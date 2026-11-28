@@ -12,12 +12,12 @@
       "invariant_set_breaches": 0,
       "latency": {
         "count": 80,
-        "jitter_ms": 9.0326,
-        "max_ms": 40.0382,
-        "min_ms": 5.3256,
-        "p50_ms": 6.0502,
-        "p95_ms": 6.7436,
-        "p99_ms": 15.0828
+        "jitter_ms": 3.6911,
+        "max_ms": 10.6738,
+        "min_ms": 5.2009,
+        "p50_ms": 6.1824,
+        "p95_ms": 8.759,
+        "p99_ms": 9.8734
       },
       "mean_physics_residual": 0.00053,
       "policy_version": "baseline-v1",
@@ -32,12 +32,12 @@
       "invariant_set_breaches": 0,
       "latency": {
         "count": 80,
-        "jitter_ms": 0.9465,
-        "max_ms": 7.0113,
-        "min_ms": 5.2181,
-        "p50_ms": 5.8802,
-        "p95_ms": 6.4451,
-        "p99_ms": 6.8267
+        "jitter_ms": 4.0948,
+        "max_ms": 17.9182,
+        "min_ms": 5.4356,
+        "p50_ms": 6.2426,
+        "p95_ms": 7.7286,
+        "p99_ms": 10.3374
       },
       "mean_physics_residual": 0.02395,
       "policy_version": "candidate-v2",
@@ -52,12 +52,12 @@
       "invariant_set_breaches": 0,
       "latency": {
         "count": 80,
-        "jitter_ms": 2.908,
-        "max_ms": 7.2915,
-        "min_ms": 3.7446,
-        "p50_ms": 4.2269,
-        "p95_ms": 6.0003,
-        "p99_ms": 7.1349
+        "jitter_ms": 2.892,
+        "max_ms": 8.2032,
+        "min_ms": 3.6427,
+        "p50_ms": 4.0981,
+        "p95_ms": 5.5453,
+        "p99_ms": 6.9901
       },
       "mean_physics_residual": 0.0,
       "policy_version": "baseline-v1",
@@ -161,7 +161,7 @@
     "accepted_count": 240,
     "fallback_count": 0,
     "ledger_entries_verified": 254,
-    "ledger_root_hash": "751a7ddc7f605f83f7c5db6e62825d3fb9b5df1fc914ad2d623984e2e3753f23",
+    "ledger_root_hash": "7fd121e9e93dfc96dd4075cfa878fd875a3b4df19c55c09f16bfde9edc57abc2",
     "policy_versions_seen": [
       "baseline-v1",
       "candidate-v2"

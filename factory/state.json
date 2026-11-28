@@ -1,6 +1,6 @@
 {
   "schema": "gpai.factory_state.v1",
-  "active_wave": 4,
+  "active_wave": 5,
   "streams": {
     "rl-ppo-clipped-core": {
       "status": "done",
@@ -18,8 +18,8 @@
       "wave": 3
     },
     "rl-grpo-verifiable": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 4
     },
     "rl-reward-hacking-detector": {
@@ -58,8 +58,8 @@
       "wave": 2
     },
     "ctrl-cbf-qp-filter": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 4
     },
     "ctrl-robust-reachability": {
@@ -98,8 +98,8 @@
       "wave": 3
     },
     "harness-delegation-budget": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 4
     },
     "harness-idempotency-store": {
@@ -138,8 +138,8 @@
       "wave": 3
     },
     "hil-canopen-ethercat-sim": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 4
     },
     "hil-sensor-fusion-ekf": {
@@ -178,8 +178,8 @@
       "wave": 3
     },
     "robo-occlusion-recovery": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 4
     },
     "robo-multimodal-hidden": {
@@ -218,8 +218,8 @@
       "wave": 3
     },
     "sys-kv-cache-budgeter": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 4
     },
     "sys-async-command-pipeline": {
@@ -263,8 +263,8 @@
       "wave": 2
     },
     "ops-incident-runbooks": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 4
     },
     "ops-compliance-iso-map": {
