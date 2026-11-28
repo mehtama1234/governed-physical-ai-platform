@@ -1,0 +1,78 @@
+# Governed Physical AI & Autonomy Platform
+
+An industrial-grade, end-to-end reference platform unifying **Reinforcement Learning & Policy Selection**, **Physics-Informed Surrogates & Safe MPC/Reachability Control**, a **Non-Compensatory Safety Harness**, **Hash-Chained Audit Ledgers**, and a **Threaded Modbus TCP Hardware-in-the-Loop (HIL) Qualification Bench**.
+
+> **Explicit Claim Boundary:** All qualification runs verify software contracts, deterministic physics-twin dynamics, localhost Modbus TCP HIL loopback, and tamper-evident offline replay. `physical_execution_authorized` remains `false` by design—this platform complements, and never replaces, a certified hardware Safety PLC.
+
+---
+
+## 5-Layer Architecture
+
+```text
+  [1] POLICY & LEARNING ENGINE       (src/gpai/policy/)
+      Reference LQR + Candidate Policies + Empirical-Mean Offline RL + Real Latency Profiler
+                                         │
+                                         ▼
+  [2] PHYSICS & CONTROL LAYER        (src/gpai/control/)
+      Physics-Informed Discrete Surrogate + Backward-Reachable Invariant-Set Safety Filter
+                                         │
+                                         ▼
+  [3] NON-COMPENSATORY HARNESS       (src/gpai/harness/)
+      Fail-Closed ActionGateway + Mandatory Asset ToolAuthorizer + Thread-Safe AuditLedger
+      + Fail-Closed PromotionGate / Canary Rollback / Irreversible KillSwitch
+                                         │
+                                         ▼
+  [4] SWAPPABLE EXECUTION BACKENDS   (src/gpai/backends/)
+      Headless PhysicsTwinBackend + Hardened Threaded Modbus TCP HIL Server & Client
+                                         │
+                                         ▼
+  [5] MEASURED QUALIFICATION & UI    (src/gpai/qualification/)
+      8-Fault Fail-Closed Matrix + Offline Model-Free Replay + Executive Cockpit (site/)
+```
+
+---
+
+## One-Command Quickstart
+
+Requires **Python 3.11+** (zero required third-party runtime dependencies; `pytest` optional for test runner):
+
+```bash
+# Run full unit, concurrency, TCP loopback, and E2E tests + live qualification + cockpit verify
+make check
+```
+
+Or run individual stages:
+
+```bash
+make test      # Run all unit, edge, concurrency, and E2E tests
+make qualify   # Run live Modbus TCP HIL + 8-fault matrix + offline replay + build site/index.html
+```
+
+Artifacts produced:
+- `artifacts/release_readiness.json` — Live measured latency/jitter, fault-matrix verdict, offline RL selection, and SHA-256 ledger root.
+- `artifacts/audit_ledger.jsonl` — Thread-safe, `fsync`ed, hash-chained evidence ledger.
+- `site/index.html` — Zero-CDN responsive Executive Architecture Cockpit (auto-deployed to GitHub Pages).
+
+---
+
+## Architecture Documentation
+
+- [ADR-001: Non-Compensatory Safety Harness & Fail-Closed Lifecycle](docs/architecture/ADR-001-non-compensatory-harness.md)
+- [ADR-002: Physics-Informed Surrogate & Invariant-Set Control Filter](docs/architecture/ADR-002-control-safety-filter.md)
+- [ADR-003: Measured Evidence & Explicit Epistemic Claim Boundaries](docs/architecture/ADR-003-evidence-and-claim-boundaries.md)
+- [Failure Mode & Effects Analysis (FMEA)](docs/FMEA.md)
+- [Requirement Traceability Matrix](docs/REQUIREMENT_TRACEABILITY.md)
+
+---
+
+## Connected Knowledge & Research Spine
+
+Each platform layer is grounded in first-principles research, mathematical proofs, and interactive labs across the companion portfolio:
+- **RL & Self-Improving Agents:** [Stanford CS329A Site](https://mehtama1234.github.io/stanford-cs329a-self-improving-ai-agents-concepts-research/) · `rl-first-principles` · `build-a-reasoning-lab-src` · `build-an-llm-lab-src`
+- **Systems & Latency Engineering:** `ai-systems-engineering`
+- **Optimal Control & Physics-Informed ML:** [Stanford AA203 Site](https://mehtama1234.github.io/stanford-aa203-optimal-learning-control-concepts-research/) · [Physics-Informed ML Site](https://mehtama1234.github.io/physics-informed-machine-learning-concepts-research/)
+- **Harness & Robotics Execution:** `harnessresearchsurvey` · `robotics-conferences-2025` · `robot-autonomy-lab` · `physical-ai-lab`
+
+## License
+
+MIT License — see [LICENSE](LICENSE).

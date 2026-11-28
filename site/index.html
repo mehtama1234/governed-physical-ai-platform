@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Governed Physical AI &amp; Autonomy Platform — Executive Cockpit</title>
+  <style>
+    :root {
+      --bg: #f7f5f0;
+      --surface: #ffffff;
+      --ink: #1b1917;
+      --muted: #57534e;
+      --border: #e2ddd5;
+      --accent: #9a3412;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+      --warn: #854d0e;
+      --warn-bg: #fef9c3;
+      --bad: #991b1b;
+      --bad-bg: #fee2e2;
+      --code-bg: #f1ede6;
+    }
+    [data-theme="dark"] {
+      --bg: #141210;
+      --surface: #1e1b18;
+      --ink: #f5f2eb;
+      --muted: #a8a29e;
+      --border: #332e29;
+      --accent: #ea580c;
+      --ok: #86efac;
+      --ok-bg: #14532d;
+      --warn: #fde047;
+      --warn-bg: #422006;
+      --bad: #fca5a5;
+      --bad-bg: #7f1d1d;
+      --code-bg: #292524;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 20px 24px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    h1 { margin: 6px 0 8px; font-size: clamp(1.6rem, 3vw, 2.3rem); letter-spacing: -0.02em; }
+    h2 { margin: 36px 0 12px; font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h3 { margin: 6px 0 8px; font-size: 1.05rem; }
+    p { margin: 0 0 12px; color: var(--muted); }
+    .kicker {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .badge.bad { background: var(--bad-bg); color: var(--bad); }
+    button.theme-btn {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    main { padding: 24px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin: 20px 0 28px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .stat .val { font-size: 1.65rem; font-weight: 800; color: var(--ink); margin: 4px 0; }
+    .stat .sub { font-size: 0.84rem; color: var(--muted); }
+    .boundary {
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 20px 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.86rem;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .links a:hover { text-decoration: underline; }
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-size: 0.84rem; }
+    footer { padding: 24px; text-align: center; font-size: 0.84rem; color: var(--muted); border-top: 1px solid var(--border); margin-top: 40px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div>
+        <div class="kicker">Governed Physical AI &amp; Autonomy Platform</div>
+        <h1>Executive Release Readiness Cockpit</h1>
+        <span class="badge ok">PASS · HIL LOOPBACK VERIFIED</span>
+        <span class="badge warn">PHYSICAL EXECUTION AUTHORIZED: False</span>
+      </div>
+      <button type="button" class="theme-btn" id="themeToggle">Toggle Theme</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="boundary" aria-label="Epistemic Claim Boundary">
+      <strong>Explicit Claim Boundary:</strong> Verified in deterministic physics twin and localhost Modbus TCP HIL loopback; no physical hardware or safety-PLC actuation authority is claimed.
+    </section>
+
+    <section class="stats" aria-label="Measured Qualification Metrics">
+      <div class="stat">
+        <div class="kicker">Modbus TCP HIL p95 Latency</div>
+        <div class="val">8.933 ms</div>
+        <div class="sub">Measured live via <code>time.monotonic_ns()</code> (jitter 3.058 ms)</div>
+      </div>
+      <div class="stat">
+        <div class="kicker">Fault-Injection Fail-Closed</div>
+        <div class="val">8 / 8</div>
+        <div class="sub">Stale, NaN, future, deadline, bounds, rate, asset=None, TCP drop</div>
+      </div>
+      <div class="stat">
+        <div class="kicker">Offline Replay Ledger</div>
+        <div class="val">254 entries</div>
+        <div class="sub">SHA-256 root <code>3a355d9708705d27...</code> (tamper-free)</div>
+      </div>
+      <div class="stat">
+        <div class="kicker">Promotion &amp; Rollback Gate</div>
+        <div class="val">Fail-Closed</div>
+        <div class="sub">Unsafe blocked; verified promoted &amp; rolled back to <code>baseline-v1</code></div>
+      </div>
+    </section>
+
+    <h2>1. Live Measured Control &amp; HIL Episodes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Episode</th>
+            <th>Policy</th>
+            <th>Steps</th>
+            <th>Tracking RMSE</th>
+            <th>Mean Physics Residual</th>
+            <th>Safety Filter Interventions</th>
+            <th>p50 / p95 / p99 (ms)</th>
+            <th>Unacked</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>twin-baseline</code></td>
+            <td><code>baseline-v1</code></td>
+            <td>80</td>
+            <td>0.854538</td>
+            <td>0.0</td>
+            <td>5</td>
+            <td>4.1601 / 4.7738 / 6.1495</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td><code>hil-baseline</code></td>
+            <td><code>baseline-v1</code></td>
+            <td>80</td>
+            <td>0.854565</td>
+            <td>0.00053</td>
+            <td>5</td>
+            <td>6.5599 / 8.2322 / 9.4402</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td><code>hil-candidate</code></td>
+            <td><code>candidate-v2</code></td>
+            <td>80</td>
+            <td>0.823022</td>
+            <td>0.02395</td>
+            <td>8</td>
+            <td>7.0486 / 8.933 / 10.1066</td>
+            <td>0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>2. Deterministic 8-Fault Fail-Closed Matrix</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fault Scenario</th>
+            <th>Expected Guard</th>
+            <th>Status</th>
+            <th>Actual Reason</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>stale_observation</code></td><td><code>stale_observation</code></td><td><span class='badge ok'>fallback</span></td><td><code>stale_observation</code></td><td>PASS</td></tr>
+<tr><td><code>nan_clock</code></td><td><code>non_finite_clock</code></td><td><span class='badge ok'>fallback</span></td><td><code>non_finite_clock</code></td><td>PASS</td></tr>
+<tr><td><code>future_observation</code></td><td><code>future_observation</code></td><td><span class='badge ok'>fallback</span></td><td><code>future_observation</code></td><td>PASS</td></tr>
+<tr><td><code>missed_deadline</code></td><td><code>missed_deadline</code></td><td><span class='badge ok'>fallback</span></td><td><code>missed_deadline</code></td><td>PASS</td></tr>
+<tr><td><code>action_out_of_bounds</code></td><td><code>action_out_of_bounds</code></td><td><span class='badge ok'>fallback</span></td><td><code>action_out_of_bounds</code></td><td>PASS</td></tr>
+<tr><td><code>action_rate_exceeded</code></td><td><code>action_rate_exceeded</code></td><td><span class='badge ok'>fallback</span></td><td><code>action_rate_exceeded</code></td><td>PASS</td></tr>
+<tr><td><code>unauthorized_asset_none</code></td><td><code>asset_id_required_denied</code></td><td><span class='badge ok'>rejected</span></td><td><code>asset_id_required_denied</code></td><td>PASS</td></tr>
+<tr><td><code>modbus_ack_timeout</code></td><td><code>transport_drop_detected</code></td><td><span class='badge ok'>timeout</span></td><td><code>transport_drop_detected</code></td><td>PASS</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. Non-Compensatory Offline RL &amp; Lifecycle Governance</h2>
+    <div class="grid">
+      <article class="card">
+        <div class="kicker">Offline RL Policy Selection</div>
+        <h3>Selected Safe Policy: <code>candidate-v2</code></h3>
+        <p>Rejected unsafe policies: <code>unsafe-candidate-v3</code>. Any single safety violation zeroes reward regardless of tracking accuracy.</p>
+      </article>
+      <article class="card">
+        <div class="kicker">Promotion &amp; Rollback Proof</div>
+        <h3>Unsafe Blocked &amp; Rollback Verified</h3>
+        <p>Unsafe candidate block reasons: <code>hard_safety_failures:1, held_out_reward_below_threshold:0.0000&lt;0.5000</code>. Verified candidate promoted cleanly, then rolled back to <code>baseline-v1</code> across 6 audited lifecycle events.</p>
+      </article>
+    </div>
+
+    <h2>4. Unified 5-Layer Knowledge &amp; Research Spine</h2>
+    <div class="grid">
+      <article class='card'><div class='kicker'>Layer 1 · Brain &amp; RL</div><h3>RL First Principles + Reasoning &amp; LLM Labs + Stanford CS329A</h3><p>Bandits, MDPs, PPO, DQN, GRPO, test-time compute, mechanistic interpretability, and self-improving AI agents.</p><div class='links'><a href='https://mehtama1234.github.io/stanford-cs329a-self-improving-ai-agents-concepts-research/' target='_blank' rel='noopener noreferrer'>Stanford CS329A Site</a><a href='https://github.com/mehtama1234/rl-first-principles' target='_blank' rel='noopener noreferrer'>rl-first-principles</a><a href='https://github.com/mehtama1234/build-a-reasoning-lab-src' target='_blank' rel='noopener noreferrer'>build-a-reasoning-lab-src</a><a href='https://github.com/mehtama1234/build-an-llm-lab-src' target='_blank' rel='noopener noreferrer'>build-an-llm-lab-src</a></div></article>
+<article class='card'><div class='kicker'>Layer 2 · Compute &amp; Latency</div><h3>AI Systems Engineering</h3><p>Roofline modeling, GPU memory hierarchy, CUDA streams, KV-cache budgets, and real-time inference latency.</p><div class='links'><a href='https://github.com/mehtama1234/ai-systems-engineering' target='_blank' rel='noopener noreferrer'>ai-systems-engineering</a></div></article>
+<article class='card'><div class='kicker'>Layer 3 · Physics &amp; Optimal Control</div><h3>Physics-Informed ML (ETH AISE) + Stanford AA203</h3><p>PINNs, neural operators, differentiable physics, LQR/MPC recursive feasibility, backward reachability, and DAgger.</p><div class='links'><a href='https://mehtama1234.github.io/physics-informed-machine-learning-concepts-research/' target='_blank' rel='noopener noreferrer'>Physics-Informed ML Site</a><a href='https://mehtama1234.github.io/stanford-aa203-optimal-learning-control-concepts-research/' target='_blank' rel='noopener noreferrer'>Stanford AA203 Site</a></div></article>
+<article class='card'><div class='kicker'>Layer 4 · Safety Harness &amp; Governance</div><h3>Non-Compensatory Agent Harness + Runtime Contracts</h3><p>Fail-closed ActionGateway, mandatory asset authorization, zero-leakage replay verification, hash-chained audit ledger, and kill switches.</p><div class='links'><a href='https://github.com/mehtama1234/harnessresearchsurvey' target='_blank' rel='noopener noreferrer'>harnessresearchsurvey</a><a href='https://github.com/mehtama1234/physical-ai-lab' target='_blank' rel='noopener noreferrer'>physical-ai-lab</a></div></article>
+<article class='card'><div class='kicker'>Layer 5 · Robotics &amp; Industrial Execution</div><h3>Robotics Conferences (3,987 Papers) + ROS 2 / MuJoCo / HIL</h3><p>ICRA/IROS/CoRL/RSS synthesis + 190 micro-labs, ROS 2 Jazzy &amp; MuJoCo fault qualification, and Modbus TCP / OPC UA / MQTT benches.</p><div class='links'><a href='https://github.com/mehtama1234/robotics-conferences-2025' target='_blank' rel='noopener noreferrer'>robotics-conferences-2025</a><a href='https://github.com/mehtama1234/robot-autonomy-lab' target='_blank' rel='noopener noreferrer'>robot-autonomy-lab</a></div></article>
+    </div>
+  </main>
+
+  <footer>
+    Generated directly from measured <code>artifacts/release_readiness.json</code> · Zero CDN dependencies · MIT License
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = null;
+      try { saved = localStorage.getItem("gpai-theme"); } catch (e) {}
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var dark = document.documentElement.getAttribute("data-theme") === "dark";
+        if (dark) {
+          document.documentElement.removeAttribute("data-theme");
+          try { localStorage.setItem("gpai-theme", "light"); } catch (e) {}
+        } else {
+          document.documentElement.setAttribute("data-theme", "dark");
+          try { localStorage.setItem("gpai-theme", "dark"); } catch (e) {}
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

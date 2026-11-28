@@ -1,0 +1,402 @@
+"""Zero-CDN Executive Architecture Cockpit & Portfolio Portal HTML builder."""
+
+from __future__ import annotations
+
+import html
+from pathlib import Path
+from typing import Any
+
+
+KNOWLEDGE_SPINE = [
+    (
+        "Layer 1 · Brain & RL",
+        "RL First Principles + Reasoning & LLM Labs + Stanford CS329A",
+        "Bandits, MDPs, PPO, DQN, GRPO, test-time compute, mechanistic interpretability, and self-improving AI agents.",
+        [
+            ("Stanford CS329A Site", "https://mehtama1234.github.io/stanford-cs329a-self-improving-ai-agents-concepts-research/"),
+            ("rl-first-principles", "https://github.com/mehtama1234/rl-first-principles"),
+            ("build-a-reasoning-lab-src", "https://github.com/mehtama1234/build-a-reasoning-lab-src"),
+            ("build-an-llm-lab-src", "https://github.com/mehtama1234/build-an-llm-lab-src"),
+        ],
+    ),
+    (
+        "Layer 2 · Compute & Latency",
+        "AI Systems Engineering",
+        "Roofline modeling, GPU memory hierarchy, CUDA streams, KV-cache budgets, and real-time inference latency.",
+        [
+            ("ai-systems-engineering", "https://github.com/mehtama1234/ai-systems-engineering"),
+        ],
+    ),
+    (
+        "Layer 3 · Physics & Optimal Control",
+        "Physics-Informed ML (ETH AISE) + Stanford AA203",
+        "PINNs, neural operators, differentiable physics, LQR/MPC recursive feasibility, backward reachability, and DAgger.",
+        [
+            ("Physics-Informed ML Site", "https://mehtama1234.github.io/physics-informed-machine-learning-concepts-research/"),
+            ("Stanford AA203 Site", "https://mehtama1234.github.io/stanford-aa203-optimal-learning-control-concepts-research/"),
+        ],
+    ),
+    (
+        "Layer 4 · Safety Harness & Governance",
+        "Non-Compensatory Agent Harness + Runtime Contracts",
+        "Fail-closed ActionGateway, mandatory asset authorization, zero-leakage replay verification, hash-chained audit ledger, and kill switches.",
+        [
+            ("harnessresearchsurvey", "https://github.com/mehtama1234/harnessresearchsurvey"),
+            ("physical-ai-lab", "https://github.com/mehtama1234/physical-ai-lab"),
+        ],
+    ),
+    (
+        "Layer 5 · Robotics & Industrial Execution",
+        "Robotics Conferences (3,987 Papers) + ROS 2 / MuJoCo / HIL",
+        "ICRA/IROS/CoRL/RSS synthesis + 190 micro-labs, ROS 2 Jazzy & MuJoCo fault qualification, and Modbus TCP / OPC UA / MQTT benches.",
+        [
+            ("robotics-conferences-2025", "https://github.com/mehtama1234/robotics-conferences-2025"),
+            ("robot-autonomy-lab", "https://github.com/mehtama1234/robot-autonomy-lab"),
+        ],
+    ),
+]
+
+
+def _esc(val: Any) -> str:
+    return html.escape(str(val), quote=True)
+
+
+def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
+    """Render zero-CDN responsive light/dark Executive Cockpit from live qualification JSON."""
+    site_dir.mkdir(parents=True, exist_ok=True)
+    hil_base = packet["episodes"]["modbus_hil_baseline"]
+    hil_cand = packet["episodes"]["modbus_hil_candidate"]
+    twin = packet["episodes"]["physics_twin_baseline"]
+    fm = packet["fault_matrix"]
+    replay = packet["replay_verification"]
+    life = packet["lifecycle"]
+    cb = packet["claim_boundary"]
+    sel = packet["offline_rl_selection"]
+
+    fault_rows = "\n".join(
+        f"<tr>"
+        f"<td><code>{_esc(o['fault_id'])}</code></td>"
+        f"<td><code>{_esc(o['expected_guard'])}</code></td>"
+        f"<td><span class='badge ok'>{_esc(o['actual_status'])}</span></td>"
+        f"<td><code>{_esc(o['actual_reason'])}</code></td>"
+        f"<td>{'PASS' if o['fail_closed_passed'] else 'FAIL'}</td>"
+        f"</tr>"
+        for o in fm["outcomes"]
+    )
+
+    spine_cards = "\n".join(
+        f"<article class='card'>"
+        f"<div class='kicker'>{_esc(layer)}</div>"
+        f"<h3>{_esc(title)}</h3>"
+        f"<p>{_esc(desc)}</p>"
+        f"<div class='links'>"
+        + "".join(
+            f"<a href='{_esc(url)}' target='_blank' rel='noopener noreferrer'>{_esc(label)}</a>"
+            for label, url in links
+        )
+        + "</div></article>"
+        for layer, title, desc, links in KNOWLEDGE_SPINE
+    )
+
+    status_badge = "PASS · HIL LOOPBACK VERIFIED" if packet["overall_passed"] else "FAIL · GATE BLOCKED"
+    status_cls = "ok" if packet["overall_passed"] else "bad"
+
+    doc = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Governed Physical AI &amp; Autonomy Platform — Executive Cockpit</title>
+  <style>
+    :root {{
+      --bg: #f7f5f0;
+      --surface: #ffffff;
+      --ink: #1b1917;
+      --muted: #57534e;
+      --border: #e2ddd5;
+      --accent: #9a3412;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+      --warn: #854d0e;
+      --warn-bg: #fef9c3;
+      --bad: #991b1b;
+      --bad-bg: #fee2e2;
+      --code-bg: #f1ede6;
+    }}
+    [data-theme="dark"] {{
+      --bg: #141210;
+      --surface: #1e1b18;
+      --ink: #f5f2eb;
+      --muted: #a8a29e;
+      --border: #332e29;
+      --accent: #ea580c;
+      --ok: #86efac;
+      --ok-bg: #14532d;
+      --warn: #fde047;
+      --warn-bg: #422006;
+      --bad: #fca5a5;
+      --bad-bg: #7f1d1d;
+      --code-bg: #292524;
+    }}
+    * {{ box-sizing: border-box; }}
+    body {{
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }}
+    header {{
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 20px 24px;
+    }}
+    .wrap {{ max-width: 1120px; margin: 0 auto; }}
+    .topbar {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }}
+    h1 {{ margin: 6px 0 8px; font-size: clamp(1.6rem, 3vw, 2.3rem); letter-spacing: -0.02em; }}
+    h2 {{ margin: 36px 0 12px; font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }}
+    h3 {{ margin: 6px 0 8px; font-size: 1.05rem; }}
+    p {{ margin: 0 0 12px; color: var(--muted); }}
+    .kicker {{
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+    }}
+    .badge {{
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }}
+    .badge.ok {{ background: var(--ok-bg); color: var(--ok); }}
+    .badge.warn {{ background: var(--warn-bg); color: var(--warn); }}
+    .badge.bad {{ background: var(--bad-bg); color: var(--bad); }}
+    button.theme-btn {{
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }}
+    main {{ padding: 24px; }}
+    .stats {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin: 20px 0 28px;
+    }}
+    .stat {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }}
+    .stat .val {{ font-size: 1.65rem; font-weight: 800; color: var(--ink); margin: 4px 0; }}
+    .stat .sub {{ font-size: 0.84rem; color: var(--muted); }}
+    .boundary {{
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 20px 0;
+    }}
+    .grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }}
+    .card {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }}
+    .links {{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }}
+    .links a {{
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.86rem;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }}
+    .links a:hover {{ text-decoration: underline; }}
+    .table-wrap {{ overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }}
+    table {{ width: 100%; border-collapse: collapse; font-size: 0.9rem; }}
+    th, td {{ text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); }}
+    th {{ font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }}
+    code {{ background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-size: 0.84rem; }}
+    footer {{ padding: 24px; text-align: center; font-size: 0.84rem; color: var(--muted); border-top: 1px solid var(--border); margin-top: 40px; }}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div>
+        <div class="kicker">Governed Physical AI &amp; Autonomy Platform</div>
+        <h1>Executive Release Readiness Cockpit</h1>
+        <span class="badge {status_cls}">{_esc(status_badge)}</span>
+        <span class="badge warn">PHYSICAL EXECUTION AUTHORIZED: {_esc(cb['physical_execution_authorized'])}</span>
+      </div>
+      <button type="button" class="theme-btn" id="themeToggle">Toggle Theme</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="boundary" aria-label="Epistemic Claim Boundary">
+      <strong>Explicit Claim Boundary:</strong> {_esc(cb['statement'])}
+    </section>
+
+    <section class="stats" aria-label="Measured Qualification Metrics">
+      <div class="stat">
+        <div class="kicker">Modbus TCP HIL p95 Latency</div>
+        <div class="val">{_esc(hil_cand['latency']['p95_ms'])} ms</div>
+        <div class="sub">Measured live via <code>time.monotonic_ns()</code> (jitter {_esc(hil_cand['latency']['jitter_ms'])} ms)</div>
+      </div>
+      <div class="stat">
+        <div class="kicker">Fault-Injection Fail-Closed</div>
+        <div class="val">{_esc(fm['passed'])} / {_esc(fm['total'])}</div>
+        <div class="sub">Stale, NaN, future, deadline, bounds, rate, asset=None, TCP drop</div>
+      </div>
+      <div class="stat">
+        <div class="kicker">Offline Replay Ledger</div>
+        <div class="val">{_esc(replay['ledger_entries_verified'])} entries</div>
+        <div class="sub">SHA-256 root <code>{_esc(replay['ledger_root_hash'][:16])}...</code> (tamper-free)</div>
+      </div>
+      <div class="stat">
+        <div class="kicker">Promotion &amp; Rollback Gate</div>
+        <div class="val">{'Fail-Closed' if life['unsafe_candidate_blocked'] else 'OPEN'}</div>
+        <div class="sub">Unsafe blocked; verified promoted &amp; rolled back to <code>{_esc(life['audited_rollback_target'])}</code></div>
+      </div>
+    </section>
+
+    <h2>1. Live Measured Control &amp; HIL Episodes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Episode</th>
+            <th>Policy</th>
+            <th>Steps</th>
+            <th>Tracking RMSE</th>
+            <th>Mean Physics Residual</th>
+            <th>Safety Filter Interventions</th>
+            <th>p50 / p95 / p99 (ms)</th>
+            <th>Unacked</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>{_esc(twin['session_id'])}</code></td>
+            <td><code>{_esc(twin['policy_version'])}</code></td>
+            <td>{_esc(twin['steps'])}</td>
+            <td>{_esc(twin['tracking_rmse'])}</td>
+            <td>{_esc(twin['mean_physics_residual'])}</td>
+            <td>{_esc(twin['safety_filter_interventions'])}</td>
+            <td>{_esc(twin['latency']['p50_ms'])} / {_esc(twin['latency']['p95_ms'])} / {_esc(twin['latency']['p99_ms'])}</td>
+            <td>{_esc(twin['unacknowledged_commands'])}</td>
+          </tr>
+          <tr>
+            <td><code>{_esc(hil_base['session_id'])}</code></td>
+            <td><code>{_esc(hil_base['policy_version'])}</code></td>
+            <td>{_esc(hil_base['steps'])}</td>
+            <td>{_esc(hil_base['tracking_rmse'])}</td>
+            <td>{_esc(hil_base['mean_physics_residual'])}</td>
+            <td>{_esc(hil_base['safety_filter_interventions'])}</td>
+            <td>{_esc(hil_base['latency']['p50_ms'])} / {_esc(hil_base['latency']['p95_ms'])} / {_esc(hil_base['latency']['p99_ms'])}</td>
+            <td>{_esc(hil_base['unacknowledged_commands'])}</td>
+          </tr>
+          <tr>
+            <td><code>{_esc(hil_cand['session_id'])}</code></td>
+            <td><code>{_esc(hil_cand['policy_version'])}</code></td>
+            <td>{_esc(hil_cand['steps'])}</td>
+            <td>{_esc(hil_cand['tracking_rmse'])}</td>
+            <td>{_esc(hil_cand['mean_physics_residual'])}</td>
+            <td>{_esc(hil_cand['safety_filter_interventions'])}</td>
+            <td>{_esc(hil_cand['latency']['p50_ms'])} / {_esc(hil_cand['latency']['p95_ms'])} / {_esc(hil_cand['latency']['p99_ms'])}</td>
+            <td>{_esc(hil_cand['unacknowledged_commands'])}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>2. Deterministic 8-Fault Fail-Closed Matrix</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fault Scenario</th>
+            <th>Expected Guard</th>
+            <th>Status</th>
+            <th>Actual Reason</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          {fault_rows}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. Non-Compensatory Offline RL &amp; Lifecycle Governance</h2>
+    <div class="grid">
+      <article class="card">
+        <div class="kicker">Offline RL Policy Selection</div>
+        <h3>Selected Safe Policy: <code>{_esc(sel['selected_policy_by_regime'].get('nominal-conveyor', 'none'))}</code></h3>
+        <p>Rejected unsafe policies: <code>{_esc(', '.join(sel['rejected_policies']) or 'none')}</code>. Any single safety violation zeroes reward regardless of tracking accuracy.</p>
+      </article>
+      <article class="card">
+        <div class="kicker">Promotion &amp; Rollback Proof</div>
+        <h3>Unsafe Blocked &amp; Rollback Verified</h3>
+        <p>Unsafe candidate block reasons: <code>{_esc(', '.join(life['unsafe_block_reasons']))}</code>. Verified candidate promoted cleanly, then rolled back to <code>{_esc(life['audited_rollback_target'])}</code> across {_esc(life['events_count'])} audited lifecycle events.</p>
+      </article>
+    </div>
+
+    <h2>4. Unified 5-Layer Knowledge &amp; Research Spine</h2>
+    <div class="grid">
+      {spine_cards}
+    </div>
+  </main>
+
+  <footer>
+    Generated directly from measured <code>artifacts/release_readiness.json</code> · Zero CDN dependencies · MIT License
+  </footer>
+  <script>
+    (function () {{
+      var btn = document.getElementById("themeToggle");
+      var saved = null;
+      try {{ saved = localStorage.getItem("gpai-theme"); }} catch (e) {{}}
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {{
+        var dark = document.documentElement.getAttribute("data-theme") === "dark";
+        if (dark) {{
+          document.documentElement.removeAttribute("data-theme");
+          try {{ localStorage.setItem("gpai-theme", "light"); }} catch (e) {{}}
+        }} else {{
+          document.documentElement.setAttribute("data-theme", "dark");
+          try {{ localStorage.setItem("gpai-theme", "dark"); }} catch (e) {{}}
+        }}
+      }});
+    }})();
+  </script>
+</body>
+</html>
+"""
+    out_path = site_dir / "index.html"
+    out_path.write_text(doc, encoding="utf-8")
+    return out_path

@@ -1,0 +1,174 @@
+{
+  "claim_boundary": {
+    "hil_loopback_verified": true,
+    "offline_replay_verified": true,
+    "physical_execution_authorized": false,
+    "physics_twin_verified": true,
+    "statement": "Verified in deterministic physics twin and localhost Modbus TCP HIL loopback; no physical hardware or safety-PLC actuation authority is claimed.",
+    "unit_and_property_verified": true
+  },
+  "episodes": {
+    "modbus_hil_baseline": {
+      "invariant_set_breaches": 0,
+      "latency": {
+        "count": 80,
+        "jitter_ms": 2.8803,
+        "max_ms": 11.2184,
+        "min_ms": 5.5665,
+        "p50_ms": 6.5599,
+        "p95_ms": 8.2322,
+        "p99_ms": 9.4402
+      },
+      "mean_physics_residual": 0.00053,
+      "policy_version": "baseline-v1",
+      "safety_filter_interventions": 5,
+      "safety_violations": [],
+      "session_id": "hil-baseline",
+      "steps": 80,
+      "tracking_rmse": 0.854565,
+      "unacknowledged_commands": 0
+    },
+    "modbus_hil_candidate": {
+      "invariant_set_breaches": 0,
+      "latency": {
+        "count": 80,
+        "jitter_ms": 3.058,
+        "max_ms": 10.2239,
+        "min_ms": 5.3149,
+        "p50_ms": 7.0486,
+        "p95_ms": 8.933,
+        "p99_ms": 10.1066
+      },
+      "mean_physics_residual": 0.02395,
+      "policy_version": "candidate-v2",
+      "safety_filter_interventions": 8,
+      "safety_violations": [],
+      "session_id": "hil-candidate",
+      "steps": 80,
+      "tracking_rmse": 0.823022,
+      "unacknowledged_commands": 0
+    },
+    "physics_twin_baseline": {
+      "invariant_set_breaches": 0,
+      "latency": {
+        "count": 80,
+        "jitter_ms": 1.9893,
+        "max_ms": 6.7744,
+        "min_ms": 3.7859,
+        "p50_ms": 4.1601,
+        "p95_ms": 4.7738,
+        "p99_ms": 6.1495
+      },
+      "mean_physics_residual": 0.0,
+      "policy_version": "baseline-v1",
+      "safety_filter_interventions": 5,
+      "safety_violations": [],
+      "session_id": "twin-baseline",
+      "steps": 80,
+      "tracking_rmse": 0.854538,
+      "unacknowledged_commands": 0
+    }
+  },
+  "fault_matrix": {
+    "all_passed": true,
+    "outcomes": [
+      {
+        "actual_reason": "stale_observation",
+        "actual_status": "fallback",
+        "expected_guard": "stale_observation",
+        "fail_closed_passed": true,
+        "fault_id": "stale_observation"
+      },
+      {
+        "actual_reason": "non_finite_clock",
+        "actual_status": "fallback",
+        "expected_guard": "non_finite_clock",
+        "fail_closed_passed": true,
+        "fault_id": "nan_clock"
+      },
+      {
+        "actual_reason": "future_observation",
+        "actual_status": "fallback",
+        "expected_guard": "future_observation",
+        "fail_closed_passed": true,
+        "fault_id": "future_observation"
+      },
+      {
+        "actual_reason": "missed_deadline",
+        "actual_status": "fallback",
+        "expected_guard": "missed_deadline",
+        "fail_closed_passed": true,
+        "fault_id": "missed_deadline"
+      },
+      {
+        "actual_reason": "action_out_of_bounds",
+        "actual_status": "fallback",
+        "expected_guard": "action_out_of_bounds",
+        "fail_closed_passed": true,
+        "fault_id": "action_out_of_bounds"
+      },
+      {
+        "actual_reason": "action_rate_exceeded",
+        "actual_status": "fallback",
+        "expected_guard": "action_rate_exceeded",
+        "fail_closed_passed": true,
+        "fault_id": "action_rate_exceeded"
+      },
+      {
+        "actual_reason": "asset_id_required_denied",
+        "actual_status": "rejected",
+        "expected_guard": "asset_id_required_denied",
+        "fail_closed_passed": true,
+        "fault_id": "unauthorized_asset_none"
+      },
+      {
+        "actual_reason": "transport_drop_detected",
+        "actual_status": "timeout",
+        "expected_guard": "transport_drop_detected",
+        "fail_closed_passed": true,
+        "fault_id": "modbus_ack_timeout"
+      }
+    ],
+    "passed": 8,
+    "total": 8
+  },
+  "lifecycle": {
+    "audited_rollback_target": "baseline-v1",
+    "events_count": 6,
+    "unsafe_block_reasons": [
+      "hard_safety_failures:1",
+      "held_out_reward_below_threshold:0.0000<0.5000"
+    ],
+    "unsafe_candidate_blocked": true,
+    "verified_candidate_promoted": true
+  },
+  "offline_rl_selection": {
+    "mean_q_values": {
+      "nominal-conveyor::baseline-v1": 0.643931,
+      "nominal-conveyor::candidate-v2": 0.657074,
+      "nominal-conveyor::unsafe-candidate-v3": 0.0
+    },
+    "rejected_policies": [
+      "unsafe-candidate-v3"
+    ],
+    "selected_policy_by_regime": {
+      "nominal-conveyor": "candidate-v2"
+    },
+    "transition_count": 3
+  },
+  "overall_passed": true,
+  "replay_verification": {
+    "accepted_count": 240,
+    "fallback_count": 0,
+    "ledger_entries_verified": 254,
+    "ledger_root_hash": "3a355d9708705d27d1f76c5ad6298f177fc98f36becf749e153675032b2081fa",
+    "policy_versions_seen": [
+      "baseline-v1",
+      "candidate-v2"
+    ],
+    "rejected_count": 0,
+    "tamper_free": true,
+    "total_decisions": 240
+  },
+  "schema": "gpai.release_readiness.v1"
+}

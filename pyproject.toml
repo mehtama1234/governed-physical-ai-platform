@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "governed-physical-ai-platform"
+version = "1.0.0"
+description = "End-to-end Governed Physical AI & Autonomy Platform: Policy/RL, Physics-Informed Surrogate + Safe MPC/Reachability, Non-Compensatory Safety Harness, Hash-Chained Audit Ledger, and Measured Modbus TCP HIL Qualification."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+gpai-qualify = "gpai.qualification.runner:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
