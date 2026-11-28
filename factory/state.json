@@ -1,6 +1,6 @@
 {
   "schema": "gpai.factory_state.v1",
-  "active_wave": 5,
+  "active_wave": 6,
   "streams": {
     "rl-ppo-clipped-core": {
       "status": "done",
@@ -23,8 +23,8 @@
       "wave": 4
     },
     "rl-reward-hacking-detector": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 5
     },
     "policy-distillation-int8": {
@@ -63,8 +63,8 @@
       "wave": 4
     },
     "ctrl-robust-reachability": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 5
     },
     "phys-pinn-residual-monitor": {
@@ -103,13 +103,13 @@
       "wave": 4
     },
     "harness-idempotency-store": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 5
     },
     "harness-dual-channel-estop": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 5
     },
     "harness-merkle-ledger": {
@@ -143,8 +143,8 @@
       "wave": 4
     },
     "hil-sensor-fusion-ekf": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 5
     },
     "hil-conveyor-thermal-plant": {
@@ -183,8 +183,8 @@
       "wave": 4
     },
     "robo-multimodal-hidden": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 5
     },
     "robo-bt-safety-nodes": {
@@ -223,8 +223,8 @@
       "wave": 4
     },
     "sys-async-command-pipeline": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 5
     },
     "sys-structured-otel-metrics": {
@@ -268,8 +268,8 @@
       "wave": 4
     },
     "ops-compliance-iso-map": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 5
     },
     "ui-cockpit-live-charts": {
