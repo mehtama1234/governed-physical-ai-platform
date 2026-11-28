@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GPAIFactoryWorkerResult",
+  "type": "object",
+  "required": ["stream_id", "owned_paths", "tests_ran", "tests_passed", "acceptance_ok", "summary"],
+  "properties": {
+    "stream_id": { "type": "string" },
+    "owned_paths": { "type": "array", "items": { "type": "string" } },
+    "tests_ran": { "type": "integer", "minimum": 1 },
+    "tests_passed": { "type": "integer", "minimum": 1 },
+    "acceptance_ok": { "type": "boolean" },
+    "summary": { "type": "string", "maxLength": 400 }
+  },
+  "additionalProperties": false
+}

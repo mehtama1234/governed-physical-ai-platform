@@ -1,0 +1,682 @@
+{
+  "schema": "gpai.factory_manifest.v1",
+  "batch_size": 8,
+  "max_attempts": 2,
+  "total_streams": 56,
+  "streams": [
+    {
+      "num": 1,
+      "id": "rl-ppo-clipped-core",
+      "track": "Track 1: Policy, RL & Learning Engine",
+      "wave": 1,
+      "branch": "auto/rl-ppo-clipped-core",
+      "owned_paths": [
+        "src/gpai/policy/streams/ppo_clipped",
+        "tests/policy/test_ppo_clipped.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/policy/test_ppo_clipped.py"
+    },
+    {
+      "num": 2,
+      "id": "rl-offline-cql-iql",
+      "track": "Track 1: Policy, RL & Learning Engine",
+      "wave": 2,
+      "branch": "auto/rl-offline-cql-iql",
+      "owned_paths": [
+        "src/gpai/policy/streams/offline_cql",
+        "tests/policy/test_offline_cql.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/policy/test_offline_cql.py"
+    },
+    {
+      "num": 3,
+      "id": "rl-dagger-loop",
+      "track": "Track 1: Policy, RL & Learning Engine",
+      "wave": 3,
+      "branch": "auto/rl-dagger-loop",
+      "owned_paths": [
+        "src/gpai/policy/streams/dagger_loop",
+        "tests/policy/test_dagger_loop.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/policy/test_dagger_loop.py"
+    },
+    {
+      "num": 4,
+      "id": "rl-grpo-verifiable",
+      "track": "Track 1: Policy, RL & Learning Engine",
+      "wave": 4,
+      "branch": "auto/rl-grpo-verifiable",
+      "owned_paths": [
+        "src/gpai/policy/streams/grpo_verifiable",
+        "tests/policy/test_grpo_verifiable.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/policy/test_grpo_verifiable.py"
+    },
+    {
+      "num": 5,
+      "id": "rl-reward-hacking-detector",
+      "track": "Track 1: Policy, RL & Learning Engine",
+      "wave": 5,
+      "branch": "auto/rl-reward-hacking-detector",
+      "owned_paths": [
+        "src/gpai/policy/streams/reward_hacking",
+        "tests/policy/test_reward_hacking.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/policy/test_reward_hacking.py"
+    },
+    {
+      "num": 6,
+      "id": "policy-distillation-int8",
+      "track": "Track 1: Policy, RL & Learning Engine",
+      "wave": 6,
+      "branch": "auto/policy-distillation-int8",
+      "owned_paths": [
+        "src/gpai/policy/streams/distillation_int8",
+        "tests/policy/test_distillation_int8.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/policy/test_distillation_int8.py"
+    },
+    {
+      "num": 7,
+      "id": "policy-ood-uncertainty",
+      "track": "Track 1: Policy, RL & Learning Engine",
+      "wave": 7,
+      "branch": "auto/policy-ood-uncertainty",
+      "owned_paths": [
+        "src/gpai/policy/streams/ood_uncertainty",
+        "tests/policy/test_ood_uncertainty.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/policy/test_ood_uncertainty.py"
+    },
+    {
+      "num": 8,
+      "id": "policy-artifact-signing",
+      "track": "Track 1: Policy, RL & Learning Engine",
+      "wave": 7,
+      "branch": "auto/policy-artifact-signing",
+      "owned_paths": [
+        "src/gpai/policy/streams/artifact_signing",
+        "tests/policy/test_artifact_signing.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/policy/test_artifact_signing.py"
+    },
+    {
+      "num": 9,
+      "id": "ctrl-riccati-lqr-solver",
+      "track": "Track 2: Physics World Models & Safe Control",
+      "wave": 1,
+      "branch": "auto/ctrl-riccati-lqr-solver",
+      "owned_paths": [
+        "src/gpai/control/streams/riccati_lqr",
+        "tests/control/test_riccati_lqr.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/control/test_riccati_lqr.py"
+    },
+    {
+      "num": 10,
+      "id": "ctrl-ilqr-trajectory",
+      "track": "Track 2: Physics World Models & Safe Control",
+      "wave": 3,
+      "branch": "auto/ctrl-ilqr-trajectory",
+      "owned_paths": [
+        "src/gpai/control/streams/ilqr_trajectory",
+        "tests/control/test_ilqr_trajectory.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/control/test_ilqr_trajectory.py"
+    },
+    {
+      "num": 11,
+      "id": "ctrl-mpc-receding",
+      "track": "Track 2: Physics World Models & Safe Control",
+      "wave": 2,
+      "branch": "auto/ctrl-mpc-receding",
+      "owned_paths": [
+        "src/gpai/control/streams/mpc_receding",
+        "tests/control/test_mpc_receding.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/control/test_mpc_receding.py"
+    },
+    {
+      "num": 12,
+      "id": "ctrl-cbf-qp-filter",
+      "track": "Track 2: Physics World Models & Safe Control",
+      "wave": 4,
+      "branch": "auto/ctrl-cbf-qp-filter",
+      "owned_paths": [
+        "src/gpai/control/streams/cbf_qp_filter",
+        "tests/control/test_cbf_qp_filter.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/control/test_cbf_qp_filter.py"
+    },
+    {
+      "num": 13,
+      "id": "ctrl-robust-reachability",
+      "track": "Track 2: Physics World Models & Safe Control",
+      "wave": 5,
+      "branch": "auto/ctrl-robust-reachability",
+      "owned_paths": [
+        "src/gpai/control/streams/robust_reachability",
+        "tests/control/test_robust_reachability.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/control/test_robust_reachability.py"
+    },
+    {
+      "num": 14,
+      "id": "phys-pinn-residual-monitor",
+      "track": "Track 2: Physics World Models & Safe Control",
+      "wave": 6,
+      "branch": "auto/phys-pinn-residual-monitor",
+      "owned_paths": [
+        "src/gpai/control/streams/pinn_residual",
+        "tests/control/test_pinn_residual.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/control/test_pinn_residual.py"
+    },
+    {
+      "num": 15,
+      "id": "phys-sindy-sysid",
+      "track": "Track 2: Physics World Models & Safe Control",
+      "wave": 6,
+      "branch": "auto/phys-sindy-sysid",
+      "owned_paths": [
+        "src/gpai/control/streams/sindy_sysid",
+        "tests/control/test_sindy_sysid.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/control/test_sindy_sysid.py"
+    },
+    {
+      "num": 16,
+      "id": "phys-long-horizon-rollout",
+      "track": "Track 2: Physics World Models & Safe Control",
+      "wave": 7,
+      "branch": "auto/phys-long-horizon-rollout",
+      "owned_paths": [
+        "src/gpai/control/streams/long_horizon_rollout",
+        "tests/control/test_long_horizon_rollout.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/control/test_long_horizon_rollout.py"
+    },
+    {
+      "num": 17,
+      "id": "harness-property-fuzzer",
+      "track": "Track 3: Non-Compensatory Safety Harness & Governance",
+      "wave": 1,
+      "branch": "auto/harness-property-fuzzer",
+      "owned_paths": [
+        "src/gpai/harness/streams/property_fuzzer",
+        "tests/harness/test_property_fuzzer.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/harness/test_property_fuzzer.py"
+    },
+    {
+      "num": 18,
+      "id": "harness-lease-manager",
+      "track": "Track 3: Non-Compensatory Safety Harness & Governance",
+      "wave": 2,
+      "branch": "auto/harness-lease-manager",
+      "owned_paths": [
+        "src/gpai/harness/streams/lease_manager",
+        "tests/harness/test_lease_manager.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/harness/test_lease_manager.py"
+    },
+    {
+      "num": 19,
+      "id": "harness-rbac-sod",
+      "track": "Track 3: Non-Compensatory Safety Harness & Governance",
+      "wave": 3,
+      "branch": "auto/harness-rbac-sod",
+      "owned_paths": [
+        "src/gpai/harness/streams/rbac_sod",
+        "tests/harness/test_rbac_sod.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/harness/test_rbac_sod.py"
+    },
+    {
+      "num": 20,
+      "id": "harness-delegation-budget",
+      "track": "Track 3: Non-Compensatory Safety Harness & Governance",
+      "wave": 4,
+      "branch": "auto/harness-delegation-budget",
+      "owned_paths": [
+        "src/gpai/harness/streams/delegation_budget",
+        "tests/harness/test_delegation_budget.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/harness/test_delegation_budget.py"
+    },
+    {
+      "num": 21,
+      "id": "harness-idempotency-store",
+      "track": "Track 3: Non-Compensatory Safety Harness & Governance",
+      "wave": 5,
+      "branch": "auto/harness-idempotency-store",
+      "owned_paths": [
+        "src/gpai/harness/streams/idempotency_store",
+        "tests/harness/test_idempotency_store.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/harness/test_idempotency_store.py"
+    },
+    {
+      "num": 22,
+      "id": "harness-dual-channel-estop",
+      "track": "Track 3: Non-Compensatory Safety Harness & Governance",
+      "wave": 5,
+      "branch": "auto/harness-dual-channel-estop",
+      "owned_paths": [
+        "src/gpai/harness/streams/dual_channel_estop",
+        "tests/harness/test_dual_channel_estop.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/harness/test_dual_channel_estop.py"
+    },
+    {
+      "num": 23,
+      "id": "harness-merkle-ledger",
+      "track": "Track 3: Non-Compensatory Safety Harness & Governance",
+      "wave": 6,
+      "branch": "auto/harness-merkle-ledger",
+      "owned_paths": [
+        "src/gpai/harness/streams/merkle_ledger",
+        "tests/harness/test_merkle_ledger.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/harness/test_merkle_ledger.py"
+    },
+    {
+      "num": 24,
+      "id": "harness-replay-determinism",
+      "track": "Track 3: Non-Compensatory Safety Harness & Governance",
+      "wave": 7,
+      "branch": "auto/harness-replay-determinism",
+      "owned_paths": [
+        "src/gpai/harness/streams/replay_determinism",
+        "tests/harness/test_replay_determinism.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/harness/test_replay_determinism.py"
+    },
+    {
+      "num": 25,
+      "id": "hil-modbus-fc16-batch",
+      "track": "Track 4: Industrial Protocols, HIL & Hardware Bridges",
+      "wave": 1,
+      "branch": "auto/hil-modbus-fc16-batch",
+      "owned_paths": [
+        "src/gpai/backends/streams/modbus_fc16",
+        "tests/backends/test_modbus_fc16.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/backends/test_modbus_fc16.py"
+    },
+    {
+      "num": 26,
+      "id": "hil-opcua-state-bridge",
+      "track": "Track 4: Industrial Protocols, HIL & Hardware Bridges",
+      "wave": 2,
+      "branch": "auto/hil-opcua-state-bridge",
+      "owned_paths": [
+        "src/gpai/backends/streams/opcua_bridge",
+        "tests/backends/test_opcua_bridge.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/backends/test_opcua_bridge.py"
+    },
+    {
+      "num": 27,
+      "id": "hil-mqtt-sparkplug-b",
+      "track": "Track 4: Industrial Protocols, HIL & Hardware Bridges",
+      "wave": 3,
+      "branch": "auto/hil-mqtt-sparkplug-b",
+      "owned_paths": [
+        "src/gpai/backends/streams/mqtt_sparkplug",
+        "tests/backends/test_mqtt_sparkplug.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/backends/test_mqtt_sparkplug.py"
+    },
+    {
+      "num": 28,
+      "id": "hil-canopen-ethercat-sim",
+      "track": "Track 4: Industrial Protocols, HIL & Hardware Bridges",
+      "wave": 4,
+      "branch": "auto/hil-canopen-ethercat-sim",
+      "owned_paths": [
+        "src/gpai/backends/streams/ethercat_sim",
+        "tests/backends/test_ethercat_sim.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/backends/test_ethercat_sim.py"
+    },
+    {
+      "num": 29,
+      "id": "hil-sensor-fusion-ekf",
+      "track": "Track 4: Industrial Protocols, HIL & Hardware Bridges",
+      "wave": 5,
+      "branch": "auto/hil-sensor-fusion-ekf",
+      "owned_paths": [
+        "src/gpai/backends/streams/sensor_fusion_ekf",
+        "tests/backends/test_sensor_fusion_ekf.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/backends/test_sensor_fusion_ekf.py"
+    },
+    {
+      "num": 30,
+      "id": "hil-conveyor-thermal-plant",
+      "track": "Track 4: Industrial Protocols, HIL & Hardware Bridges",
+      "wave": 6,
+      "branch": "auto/hil-conveyor-thermal-plant",
+      "owned_paths": [
+        "src/gpai/backends/streams/thermal_plant",
+        "tests/backends/test_thermal_plant.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/backends/test_thermal_plant.py"
+    },
+    {
+      "num": 31,
+      "id": "hil-network-impairment",
+      "track": "Track 4: Industrial Protocols, HIL & Hardware Bridges",
+      "wave": 6,
+      "branch": "auto/hil-network-impairment",
+      "owned_paths": [
+        "src/gpai/backends/streams/network_impairment",
+        "tests/backends/test_network_impairment.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/backends/test_network_impairment.py"
+    },
+    {
+      "num": 32,
+      "id": "hil-ros2-bridge-contract",
+      "track": "Track 4: Industrial Protocols, HIL & Hardware Bridges",
+      "wave": 7,
+      "branch": "auto/hil-ros2-bridge-contract",
+      "owned_paths": [
+        "src/gpai/backends/streams/ros2_bridge",
+        "tests/backends/test_ros2_bridge.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/backends/test_ros2_bridge.py"
+    },
+    {
+      "num": 33,
+      "id": "robo-kinematics-ik",
+      "track": "Track 5: Robotics, Manipulation & Multimodal Perception",
+      "wave": 1,
+      "branch": "auto/robo-kinematics-ik",
+      "owned_paths": [
+        "src/gpai/robotics/streams/kinematics_ik",
+        "tests/robotics/test_kinematics_ik.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/robotics/test_kinematics_ik.py"
+    },
+    {
+      "num": 34,
+      "id": "robo-collision-capsule",
+      "track": "Track 5: Robotics, Manipulation & Multimodal Perception",
+      "wave": 2,
+      "branch": "auto/robo-collision-capsule",
+      "owned_paths": [
+        "src/gpai/robotics/streams/collision_capsule",
+        "tests/robotics/test_collision_capsule.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/robotics/test_collision_capsule.py"
+    },
+    {
+      "num": 35,
+      "id": "robo-placement-oracle",
+      "track": "Track 5: Robotics, Manipulation & Multimodal Perception",
+      "wave": 3,
+      "branch": "auto/robo-placement-oracle",
+      "owned_paths": [
+        "src/gpai/robotics/streams/placement_oracle",
+        "tests/robotics/test_placement_oracle.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/robotics/test_placement_oracle.py"
+    },
+    {
+      "num": 36,
+      "id": "robo-occlusion-recovery",
+      "track": "Track 5: Robotics, Manipulation & Multimodal Perception",
+      "wave": 4,
+      "branch": "auto/robo-occlusion-recovery",
+      "owned_paths": [
+        "src/gpai/robotics/streams/occlusion_recovery",
+        "tests/robotics/test_occlusion_recovery.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/robotics/test_occlusion_recovery.py"
+    },
+    {
+      "num": 37,
+      "id": "robo-multimodal-hidden",
+      "track": "Track 5: Robotics, Manipulation & Multimodal Perception",
+      "wave": 5,
+      "branch": "auto/robo-multimodal-hidden",
+      "owned_paths": [
+        "src/gpai/robotics/streams/multimodal_hidden",
+        "tests/robotics/test_multimodal_hidden.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/robotics/test_multimodal_hidden.py"
+    },
+    {
+      "num": 38,
+      "id": "robo-bt-safety-nodes",
+      "track": "Track 5: Robotics, Manipulation & Multimodal Perception",
+      "wave": 6,
+      "branch": "auto/robo-bt-safety-nodes",
+      "owned_paths": [
+        "src/gpai/robotics/streams/bt_safety_nodes",
+        "tests/robotics/test_bt_safety_nodes.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/robotics/test_bt_safety_nodes.py"
+    },
+    {
+      "num": 39,
+      "id": "robo-sim2real-domain-rand",
+      "track": "Track 5: Robotics, Manipulation & Multimodal Perception",
+      "wave": 7,
+      "branch": "auto/robo-sim2real-domain-rand",
+      "owned_paths": [
+        "src/gpai/robotics/streams/sim2real_dr",
+        "tests/robotics/test_sim2real_dr.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/robotics/test_sim2real_dr.py"
+    },
+    {
+      "num": 40,
+      "id": "robo-cross-embodiment",
+      "track": "Track 5: Robotics, Manipulation & Multimodal Perception",
+      "wave": 7,
+      "branch": "auto/robo-cross-embodiment",
+      "owned_paths": [
+        "src/gpai/robotics/streams/cross_embodiment",
+        "tests/robotics/test_cross_embodiment.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/robotics/test_cross_embodiment.py"
+    },
+    {
+      "num": 41,
+      "id": "sys-wcet-latency-guard",
+      "track": "Track 6: AI Systems, Real-Time Serving & Performance",
+      "wave": 1,
+      "branch": "auto/sys-wcet-latency-guard",
+      "owned_paths": [
+        "src/gpai/systems/streams/wcet_guard",
+        "tests/systems/test_wcet_guard.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/systems/test_wcet_guard.py"
+    },
+    {
+      "num": 42,
+      "id": "sys-memory-pool-zeroalloc",
+      "track": "Track 6: AI Systems, Real-Time Serving & Performance",
+      "wave": 2,
+      "branch": "auto/sys-memory-pool-zeroalloc",
+      "owned_paths": [
+        "src/gpai/systems/streams/zeroalloc_ring",
+        "tests/systems/test_zeroalloc_ring.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/systems/test_zeroalloc_ring.py"
+    },
+    {
+      "num": 43,
+      "id": "sys-roofline-budgeter",
+      "track": "Track 6: AI Systems, Real-Time Serving & Performance",
+      "wave": 3,
+      "branch": "auto/sys-roofline-budgeter",
+      "owned_paths": [
+        "src/gpai/systems/streams/roofline_budgeter",
+        "tests/systems/test_roofline_budgeter.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/systems/test_roofline_budgeter.py"
+    },
+    {
+      "num": 44,
+      "id": "sys-kv-cache-budgeter",
+      "track": "Track 6: AI Systems, Real-Time Serving & Performance",
+      "wave": 4,
+      "branch": "auto/sys-kv-cache-budgeter",
+      "owned_paths": [
+        "src/gpai/systems/streams/kv_cache_budgeter",
+        "tests/systems/test_kv_cache_budgeter.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/systems/test_kv_cache_budgeter.py"
+    },
+    {
+      "num": 45,
+      "id": "sys-async-command-pipeline",
+      "track": "Track 6: AI Systems, Real-Time Serving & Performance",
+      "wave": 5,
+      "branch": "auto/sys-async-command-pipeline",
+      "owned_paths": [
+        "src/gpai/systems/streams/async_pipeline",
+        "tests/systems/test_async_pipeline.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/systems/test_async_pipeline.py"
+    },
+    {
+      "num": 46,
+      "id": "sys-structured-otel-metrics",
+      "track": "Track 6: AI Systems, Real-Time Serving & Performance",
+      "wave": 6,
+      "branch": "auto/sys-structured-otel-metrics",
+      "owned_paths": [
+        "src/gpai/systems/streams/otel_metrics",
+        "tests/systems/test_otel_metrics.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/systems/test_otel_metrics.py"
+    },
+    {
+      "num": 47,
+      "id": "sys-load-soak-harness",
+      "track": "Track 6: AI Systems, Real-Time Serving & Performance",
+      "wave": 7,
+      "branch": "auto/sys-load-soak-harness",
+      "owned_paths": [
+        "src/gpai/systems/streams/load_soak",
+        "tests/systems/test_load_soak.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/systems/test_load_soak.py"
+    },
+    {
+      "num": 48,
+      "id": "sys-chaos-fault-injector",
+      "track": "Track 6: AI Systems, Real-Time Serving & Performance",
+      "wave": 7,
+      "branch": "auto/sys-chaos-fault-injector",
+      "owned_paths": [
+        "src/gpai/systems/streams/chaos_injector",
+        "tests/systems/test_chaos_injector.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/systems/test_chaos_injector.py"
+    },
+    {
+      "num": 49,
+      "id": "sec-supply-chain-sbom",
+      "track": "Track 7: Security, Compliance, Release & Executive Portal",
+      "wave": 1,
+      "branch": "auto/sec-supply-chain-sbom",
+      "owned_paths": [
+        "src/gpai/release/streams/supply_chain_sbom",
+        "tests/release/test_supply_chain_sbom.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/release/test_supply_chain_sbom.py"
+    },
+    {
+      "num": 50,
+      "id": "sec-pii-secret-gate",
+      "track": "Track 7: Security, Compliance, Release & Executive Portal",
+      "wave": 2,
+      "branch": "auto/sec-pii-secret-gate",
+      "owned_paths": [
+        "src/gpai/release/streams/pii_secret_gate",
+        "tests/release/test_pii_secret_gate.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/release/test_pii_secret_gate.py"
+    },
+    {
+      "num": 51,
+      "id": "sec-signed-release-bundle",
+      "track": "Track 7: Security, Compliance, Release & Executive Portal",
+      "wave": 3,
+      "branch": "auto/sec-signed-release-bundle",
+      "owned_paths": [
+        "src/gpai/release/streams/signed_release",
+        "tests/release/test_signed_release.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/release/test_signed_release.py"
+    },
+    {
+      "num": 52,
+      "id": "ops-shadow-canary-sim",
+      "track": "Track 7: Security, Compliance, Release & Executive Portal",
+      "wave": 2,
+      "branch": "auto/ops-shadow-canary-sim",
+      "owned_paths": [
+        "src/gpai/release/streams/shadow_canary",
+        "tests/release/test_shadow_canary.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/release/test_shadow_canary.py"
+    },
+    {
+      "num": 53,
+      "id": "ops-incident-runbooks",
+      "track": "Track 7: Security, Compliance, Release & Executive Portal",
+      "wave": 4,
+      "branch": "auto/ops-incident-runbooks",
+      "owned_paths": [
+        "src/gpai/release/streams/incident_runbooks",
+        "tests/release/test_incident_runbooks.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/release/test_incident_runbooks.py"
+    },
+    {
+      "num": 54,
+      "id": "ops-compliance-iso-map",
+      "track": "Track 7: Security, Compliance, Release & Executive Portal",
+      "wave": 5,
+      "branch": "auto/ops-compliance-iso-map",
+      "owned_paths": [
+        "src/gpai/release/streams/compliance_iso_map",
+        "tests/release/test_compliance_iso_map.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/release/test_compliance_iso_map.py"
+    },
+    {
+      "num": 55,
+      "id": "ui-cockpit-live-charts",
+      "track": "Track 7: Security, Compliance, Release & Executive Portal",
+      "wave": 6,
+      "branch": "auto/ui-cockpit-live-charts",
+      "owned_paths": [
+        "src/gpai/release/streams/cockpit_charts",
+        "tests/release/test_cockpit_charts.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest -v tests/release/test_cockpit_charts.py"
+    },
+    {
+      "num": 56,
+      "id": "factory-orchestrator-ci",
+      "track": "Track 7: Security, Compliance, Release & Executive Portal",
+      "wave": 1,
+      "branch": "auto/factory-orchestrator-ci",
+      "owned_paths": [
+        "factory/manifest.json",
+        "factory/state.json",
+        "factory/worker_schema.json",
+        "factory/integrate.py"
+      ],
+      "acceptance_cmd": "python3 -m py_compile factory/integrate.py && python3 -c \"import json; json.load(open('factory/manifest.json')); json.load(open('factory/state.json'))\""
+    }
+  ]
+}

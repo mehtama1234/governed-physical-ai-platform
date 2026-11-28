@@ -1,0 +1,286 @@
+{
+  "schema": "gpai.factory_state.v1",
+  "active_wave": 2,
+  "streams": {
+    "rl-ppo-clipped-core": {
+      "status": "done",
+      "attempts": 1,
+      "wave": 1
+    },
+    "rl-offline-cql-iql": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 2
+    },
+    "rl-dagger-loop": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 3
+    },
+    "rl-grpo-verifiable": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 4
+    },
+    "rl-reward-hacking-detector": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 5
+    },
+    "policy-distillation-int8": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 6
+    },
+    "policy-ood-uncertainty": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 7
+    },
+    "policy-artifact-signing": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 7
+    },
+    "ctrl-riccati-lqr-solver": {
+      "status": "done",
+      "attempts": 1,
+      "wave": 1
+    },
+    "ctrl-ilqr-trajectory": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 3
+    },
+    "ctrl-mpc-receding": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 2
+    },
+    "ctrl-cbf-qp-filter": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 4
+    },
+    "ctrl-robust-reachability": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 5
+    },
+    "phys-pinn-residual-monitor": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 6
+    },
+    "phys-sindy-sysid": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 6
+    },
+    "phys-long-horizon-rollout": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 7
+    },
+    "harness-property-fuzzer": {
+      "status": "done",
+      "attempts": 1,
+      "wave": 1
+    },
+    "harness-lease-manager": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 2
+    },
+    "harness-rbac-sod": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 3
+    },
+    "harness-delegation-budget": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 4
+    },
+    "harness-idempotency-store": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 5
+    },
+    "harness-dual-channel-estop": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 5
+    },
+    "harness-merkle-ledger": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 6
+    },
+    "harness-replay-determinism": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 7
+    },
+    "hil-modbus-fc16-batch": {
+      "status": "done",
+      "attempts": 1,
+      "wave": 1
+    },
+    "hil-opcua-state-bridge": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 2
+    },
+    "hil-mqtt-sparkplug-b": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 3
+    },
+    "hil-canopen-ethercat-sim": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 4
+    },
+    "hil-sensor-fusion-ekf": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 5
+    },
+    "hil-conveyor-thermal-plant": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 6
+    },
+    "hil-network-impairment": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 6
+    },
+    "hil-ros2-bridge-contract": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 7
+    },
+    "robo-kinematics-ik": {
+      "status": "done",
+      "attempts": 1,
+      "wave": 1
+    },
+    "robo-collision-capsule": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 2
+    },
+    "robo-placement-oracle": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 3
+    },
+    "robo-occlusion-recovery": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 4
+    },
+    "robo-multimodal-hidden": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 5
+    },
+    "robo-bt-safety-nodes": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 6
+    },
+    "robo-sim2real-domain-rand": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 7
+    },
+    "robo-cross-embodiment": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 7
+    },
+    "sys-wcet-latency-guard": {
+      "status": "done",
+      "attempts": 1,
+      "wave": 1
+    },
+    "sys-memory-pool-zeroalloc": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 2
+    },
+    "sys-roofline-budgeter": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 3
+    },
+    "sys-kv-cache-budgeter": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 4
+    },
+    "sys-async-command-pipeline": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 5
+    },
+    "sys-structured-otel-metrics": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 6
+    },
+    "sys-load-soak-harness": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 7
+    },
+    "sys-chaos-fault-injector": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 7
+    },
+    "sec-supply-chain-sbom": {
+      "status": "done",
+      "attempts": 1,
+      "wave": 1
+    },
+    "sec-pii-secret-gate": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 2
+    },
+    "sec-signed-release-bundle": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 3
+    },
+    "ops-shadow-canary-sim": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 2
+    },
+    "ops-incident-runbooks": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 4
+    },
+    "ops-compliance-iso-map": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 5
+    },
+    "ui-cockpit-live-charts": {
+      "status": "pending",
+      "attempts": 0,
+      "wave": 6
+    },
+    "factory-orchestrator-ci": {
+      "status": "done",
+      "attempts": 1,
+      "wave": 1
+    }
+  }
+}

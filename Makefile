@@ -12,6 +12,7 @@ qualify:
 site: qualify
 
 check: test qualify
+	$(PYTHON) factory/integrate.py --verify-only
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.qualification.verify_site --site-dir site --artifacts-dir artifacts
 
 clean:
