@@ -1,6 +1,6 @@
 {
   "schema": "gpai.factory_state.v1",
-  "active_wave": 2,
+  "active_wave": 3,
   "streams": {
     "rl-ppo-clipped-core": {
       "status": "done",
@@ -8,8 +8,8 @@
       "wave": 1
     },
     "rl-offline-cql-iql": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 2
     },
     "rl-dagger-loop": {
@@ -53,8 +53,8 @@
       "wave": 3
     },
     "ctrl-mpc-receding": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 2
     },
     "ctrl-cbf-qp-filter": {
@@ -88,8 +88,8 @@
       "wave": 1
     },
     "harness-lease-manager": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 2
     },
     "harness-rbac-sod": {
@@ -128,8 +128,8 @@
       "wave": 1
     },
     "hil-opcua-state-bridge": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 2
     },
     "hil-mqtt-sparkplug-b": {
@@ -168,8 +168,8 @@
       "wave": 1
     },
     "robo-collision-capsule": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 2
     },
     "robo-placement-oracle": {
@@ -208,8 +208,8 @@
       "wave": 1
     },
     "sys-memory-pool-zeroalloc": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 2
     },
     "sys-roofline-budgeter": {
@@ -248,8 +248,8 @@
       "wave": 1
     },
     "sec-pii-secret-gate": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 2
     },
     "sec-signed-release-bundle": {
@@ -258,8 +258,8 @@
       "wave": 3
     },
     "ops-shadow-canary-sim": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 2
     },
     "ops-incident-runbooks": {
