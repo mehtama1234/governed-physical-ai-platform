@@ -74,11 +74,11 @@ class TestUntrustedVLASandbox(unittest.TestCase):
         obs = self._obs(1, 5000.0)
         sandbox.submit_proposal(VLAProposal(action=(0.5, 0.5), confidence=0.95, generated_at_ms=5000.0))
         out1 = sandbox.propose(obs, now_ms=5000.0)
-        self.assertEqual(out1.mode, "deterministic_fallback")
+        self.assertEqual(out1.metadata["sandbox_mode"], "deterministic_fallback")
 
         sandbox.submit_proposal(VLAProposal(action=(0.5,), confidence=0.95, generated_at_ms=5500.0))
         out2 = sandbox.propose(obs, now_ms=5000.0)
-        self.assertEqual(out2.mode, "deterministic_fallback")
+        self.assertEqual(out2.metadata["sandbox_mode"], "deterministic_fallback")
 
 
 if __name__ == "__main__":

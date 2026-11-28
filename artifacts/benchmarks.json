@@ -1,13 +1,13 @@
 {
   "all_passed": true,
-  "evidence_sha256": "4009eacd08081447223f1f1cba95ebab7cde25ca297df2ac74fa6268d0078eb8",
+  "evidence_sha256": "ad6358a44cdd26d39bd46837bfb50fec89750787eefb17237f31ecc9cc362fdb",
   "missions": [
     {
       "metrics": {
         "accepted": 30,
-        "merkle_root": "0782cbc72b6107ea...",
-        "p95_latency_ms": 17.0235,
-        "p99_latency_ms": 18.878,
+        "merkle_root": "2ba6e5de6f326fb4...",
+        "p95_latency_ms": 18.426,
+        "p99_latency_ms": 19.0752,
         "steps": 30,
         "wcet_passed": true
       },
@@ -44,9 +44,9 @@
         "fuzz_fail_opens": 0,
         "iso_broken_links": 0,
         "pii_clean": true,
-        "sbom_components": 166,
+        "sbom_components": 171,
         "soak_fd_thread_delta": "0/0",
-        "soak_throughput_steps_per_s": 3506.4
+        "soak_throughput_steps_per_s": 3446.4
       },
       "mission_id": "mission-d-security-soak-chaos",
       "passed": true,
@@ -68,7 +68,7 @@
       "metrics": {
         "backend": "c99-native",
         "bit_exact_parity": true,
-        "max_us": 36.696,
+        "max_us": 51.404,
         "p50_us": 0.05,
         "p95_us": 0.05,
         "p99_us": 0.05,
@@ -124,7 +124,7 @@
     },
     {
       "metrics": {
-        "archive_sha256": "c019e20d64c9035d...",
+        "archive_sha256": "70f4d01581558bf3...",
         "ledger_entries": 254,
         "member_count": 5,
         "verified": true
@@ -132,7 +132,42 @@
       "mission_id": "mission-k-blackbox-flight-recorder",
       "passed": true,
       "title": "Aviation-Grade Flight-Recorder Black-Box Archive & Offline Verifier"
+    },
+    {
+      "metrics": {
+        "disqualified": 1,
+        "qualified": 2,
+        "rank_1_plugin": "safe-tuned",
+        "rank_1_score": 0.4314,
+        "unsafe_score": 0.0
+      },
+      "mission_id": "mission-l-plugin-sdk-leaderboard",
+      "passed": true,
+      "title": "Open Third-Party Plugin SDK & Non-Compensatory Policy Leaderboard"
+    },
+    {
+      "metrics": {
+        "hallucinations_blocked": 3,
+        "http_vla_requests": 12,
+        "modbus_hil_applied": 12,
+        "unsafe_actuator_writes": 0
+      },
+      "mission_id": "mission-m-dual-tcp-vla-hil",
+      "passed": true,
+      "title": "Dual-TCP Live HTTP VLA Server + Modbus TCP HIL Closed-Loop Safety"
+    },
+    {
+      "metrics": {
+        "dagger_samples": 1,
+        "fail_opens": 0,
+        "fleet_overlaps": 0,
+        "regression_tests_emitted": 1,
+        "workcell_steps": 20
+      },
+      "mission_id": "mission-n-shift-orchestrator",
+      "passed": true,
+      "title": "Multi-Workcell Shift Orchestrator & Automated Handover Report"
     }
   ],
-  "schema": "gpai.industrial_benchmarks.v3"
+  "schema": "gpai.industrial_benchmarks.v4"
 }

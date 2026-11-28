@@ -254,8 +254,13 @@ class UntrustedVLASandbox:
             observation_id=obs.observation_id,
             observation_time_ms=obs.timestamp_ms,
             deadline_ms=obs.timestamp_ms + 50.0,
-            mode="vla_sandboxed",
-            metadata={"vla_source": prop.source, "confidence": prop.confidence, "reason": "vla_accepted"},
+            mode="autonomous",
+            metadata={
+                "sandbox_mode": "vla_sandboxed",
+                "vla_source": prop.source,
+                "confidence": prop.confidence,
+                "reason": "vla_accepted",
+            },
         )
 
     def _make_fallback(self, obs: Observation, tick_ms: float, *, reason: str) -> ActionProposal:
@@ -272,8 +277,12 @@ class UntrustedVLASandbox:
             observation_id=obs.observation_id,
             observation_time_ms=obs.timestamp_ms,
             deadline_ms=obs.timestamp_ms + 50.0,
-            mode="deterministic_fallback",
-            metadata={"fallback_reason": reason, "decided_at_ms": tick_ms},
+            mode="autonomous",
+            metadata={
+                "sandbox_mode": "deterministic_fallback",
+                "fallback_reason": reason,
+                "decided_at_ms": tick_ms,
+            },
         )
 
     def stats(self) -> VLASandboxStats:

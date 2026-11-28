@@ -231,7 +231,7 @@ class ModbusHILBackend:
             self.write_register(REG_COMMAND_ACCEL, encoded)
             readback = self.read_registers(REG_COMMAND_ACCEL, 1)[0]
             applied_ms = time.monotonic() * 1000.0
-            rtt_ms = (time.monotonic_ns() - t0) / 1_000_000.0
+            rtt_ms = max(0.0, (time.monotonic_ns() - t0) / 1_000_000.0)
             actual_action = round(_decode_s16(readback), 6)
             return CommandAck(
                 session_id=command.session_id,
@@ -245,7 +245,7 @@ class ModbusHILBackend:
             )
         except (ConnectionError, TimeoutError, OSError):
             failed_ms = time.monotonic() * 1000.0
-            rtt_ms = (time.monotonic_ns() - t0) / 1_000_000.0
+            rtt_ms = max(0.0, (time.monotonic_ns() - t0) / 1_000_000.0)
             return CommandAck(
                 session_id=command.session_id,
                 sequence=command.sequence,

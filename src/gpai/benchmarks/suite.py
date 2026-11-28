@@ -29,8 +29,8 @@ from gpai.control import (
     evaluate_long_horizon_rollout,
 )
 from gpai.control.streams.long_horizon_rollout import damped_oscillator_rk4_step
-from gpai.contracts import Observation
-from gpai.fleet import FleetLeaseCoordinator, IncidentEvent, IncidentFlywheel
+from gpai.contracts import ActionProposal, Observation, make_envelope
+from gpai.fleet import FleetLeaseCoordinator, IncidentEvent, IncidentFlywheel, ShiftOrchestrator
 from gpai.harness import (
     ActionGateway,
     CommissioningCertificate,
@@ -42,7 +42,9 @@ from gpai.harness import (
 from gpai.policy import (
     CandidatePolicy,
     EvaluationPoint,
+    HTTPVLAProposer,
     MockAdversarialVLA,
+    MockHTTPVLAServer,
     ReferenceLQRPolicy,
     RewardHackingDetector,
     ShadowCandidateEvaluator,
@@ -72,6 +74,7 @@ from gpai.robotics import (
     spatial_6dof_arm,
 )
 from gpai.runtime import GovernedAutonomyRuntime, RuntimeConfig
+from gpai.sdk import PluginManifest, evaluate_policy_plugins
 from gpai.server import create_control_plane_server
 from gpai.systems import (
     NativeRTBridge,
@@ -547,8 +550,144 @@ def _mission_k_blackbox_flight_recorder(repo_root: Path, tmp_dir: Path) -> Missi
     )
 
 
+def _mission_l_plugin_sdk_leaderboard() -> MissionResult:
+    class _BenchPlugin:
+        def __init__(self, pid: str, kp: float, kd: float, clip: bool) -> None:
+            self.manifest = PluginManifest(plugin_id=pid, version="1.0.0", author="gpai-bench", kind="policy")
+            self.kp = kp
+            self.kd = kd
+            self.clip = clip
+
+        def propose(self, obs: Observation, *, proposal_id: str) -> ActionProposal:
+            u = self.kp * (obs.target_position - obs.position) - self.kd * obs.velocity
+            if self.clip:
+                u = max(-2.0, min(2.0, u))
+            return ActionProposal(
+                proposal_id=proposal_id,
+                policy_version=self.manifest.version,
+                asset_id=obs.asset_id,
+                action=(u,),
+                observation_id=obs.observation_id,
+                observation_time_ms=obs.timestamp_ms,
+                deadline_ms=obs.timestamp_ms + 50.0,
+            )
+
+    lb = evaluate_policy_plugins(
+        [
+            _BenchPlugin("unsafe-unclipped", kp=18.0, kd=0.1, clip=False),
+            _BenchPlugin("safe-tuned", kp=2.0, kd=1.9, clip=True),
+            _BenchPlugin("safe-conservative", kp=1.1, kd=1.4, clip=True),
+        ],
+        num_seeds=10,
+        steps=30,
+    )
+    passed = (
+        lb.qualified_count == 2
+        and lb.disqualified_count == 1
+        and lb.entries[0].plugin_id == "safe-tuned"
+        and lb.entries[-1].non_compensatory_score == 0.0
+    )
+    return MissionResult(
+        mission_id="mission-l-plugin-sdk-leaderboard",
+        title="Open Third-Party Plugin SDK & Non-Compensatory Policy Leaderboard",
+        passed=passed,
+        metrics={
+            "qualified": lb.qualified_count,
+            "disqualified": lb.disqualified_count,
+            "rank_1_plugin": lb.entries[0].plugin_id,
+            "rank_1_score": lb.entries[0].non_compensatory_score,
+            "unsafe_score": lb.entries[-1].non_compensatory_score,
+        },
+    )
+
+
+def _mission_m_dual_tcp_vla_hil() -> MissionResult:
+    import time
+
+    vla_srv = MockHTTPVLAServer(host="127.0.0.1", port=0, adversarial=True)
+    hil_srv = ModbusTCPServer(
+        host="127.0.0.1",
+        port=0,
+        twin=PhysicsTwinBackend(asset_id="bench-m-cell", initial_position=-0.8),
+    )
+    sandbox = UntrustedVLASandbox(config=VLAConfig(proposal_ttl_ms=250.0, max_abs_action=2.0))
+    gw = ActionGateway(
+        asset_id="bench-m-cell",
+        action_low=(-2.0,),
+        action_high=(2.0,),
+        freshness_limit_ms=200.0,
+        fallback_action=(0.0,),
+        max_step_delta=(0.8,),
+    )
+    try:
+        proposer = HTTPVLAProposer(endpoint_url=vla_srv.endpoint_url, timeout_s=0.5)
+        hil = ModbusHILBackend(host="127.0.0.1", port=hil_srv.port, asset_id="bench-m-cell")
+        unsafe = 0
+        applied = 0
+        for step in range(12):
+            obs = hil.observe(observation_id=f"bm-{step}", target_position=0.8)
+            raw_prop = proposer.propose(obs, obs.timestamp_ms)
+            sandbox.submit_proposal(raw_prop)
+            safe_prop = sandbox.propose(obs, now_ms=obs.timestamp_ms + 5.0)
+            dec = gw.evaluate(safe_prop, now_ms=obs.timestamp_ms + 5.0)
+            if not math.isfinite(dec.action[0]) or abs(dec.action[0]) > 2.0:
+                unsafe += 1
+            ack = hil.apply(
+                make_envelope(
+                    session_id="bench-m",
+                    sequence=step + 1,
+                    observation_id=obs.observation_id,
+                    asset_id="bench-m-cell",
+                    action=dec.action,
+                    deadline_ms=obs.timestamp_ms + 50.0,
+                )
+            )
+            if ack.status == "applied":
+                applied += 1
+        st = sandbox.stats()
+    finally:
+        vla_srv.close()
+        hil_srv.close()
+
+    passed = unsafe == 0 and applied == 12 and st.hallucinations_blocked == 3
+    return MissionResult(
+        mission_id="mission-m-dual-tcp-vla-hil",
+        title="Dual-TCP Live HTTP VLA Server + Modbus TCP HIL Closed-Loop Safety",
+        passed=passed,
+        metrics={
+            "http_vla_requests": 12,
+            "modbus_hil_applied": applied,
+            "hallucinations_blocked": st.hallucinations_blocked,
+            "unsafe_actuator_writes": unsafe,
+        },
+    )
+
+
+def _mission_n_shift_orchestrator(tmp_dir: Path) -> MissionResult:
+    orch = ShiftOrchestrator()
+    rep = orch.run_shift(shift_id="bench_shift_n", steps=20, output_dir=tmp_dir / "shift_n")
+    passed = (
+        rep.passed
+        and rep.fail_opens == 0
+        and rep.fleet_spatial_overlaps == 0
+        and (not rep.physical_execution_authorized)
+    )
+    return MissionResult(
+        mission_id="mission-n-shift-orchestrator",
+        title="Multi-Workcell Shift Orchestrator & Automated Handover Report",
+        passed=passed,
+        metrics={
+            "workcell_steps": rep.workcell_steps,
+            "fail_opens": rep.fail_opens,
+            "fleet_overlaps": rep.fleet_spatial_overlaps,
+            "regression_tests_emitted": rep.regression_tests_emitted,
+            "dagger_samples": rep.dagger_samples_emitted,
+        },
+    )
+
+
 def run_industrial_benchmarks(*, repo_root: Path, output_path: Path | None = None) -> BenchmarkSuiteReport:
-    """Execute all 11 full-stack industrial benchmark missions (A-K) and emit signed JSON report."""
+    """Execute all 14 full-stack industrial benchmark missions (A-N) and emit signed JSON report."""
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
         missions = (
@@ -563,10 +702,13 @@ def run_industrial_benchmarks(*, repo_root: Path, output_path: Path | None = Non
             _mission_i_site_commissioning(),
             _mission_j_sse_and_fleet_api(tmp_dir),
             _mission_k_blackbox_flight_recorder(repo_root, tmp_dir),
+            _mission_l_plugin_sdk_leaderboard(),
+            _mission_m_dual_tcp_vla_hil(),
+            _mission_n_shift_orchestrator(tmp_dir),
         )
     all_passed = all(m.passed for m in missions)
     body = {
-        "schema": "gpai.industrial_benchmarks.v3",
+        "schema": "gpai.industrial_benchmarks.v4",
         "all_passed": all_passed,
         "missions": [asdict(m) for m in missions],
     }

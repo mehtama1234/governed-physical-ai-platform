@@ -1,0 +1,47 @@
+{
+  "disqualified_count": 1,
+  "entries": [
+    {
+      "author": "gpai-reference",
+      "cvar_5pct_rmse": 1.1642,
+      "disqualification_reasons": [],
+      "mean_rmse": 1.1431,
+      "non_compensatory_score": 0.4643,
+      "plugin_id": "gpai-tuned-lqr",
+      "qualified": true,
+      "rank": 1,
+      "safety_violations": 0,
+      "version": "1.0.0"
+    },
+    {
+      "author": "gpai-reference",
+      "cvar_5pct_rmse": 1.2772,
+      "disqualification_reasons": [],
+      "mean_rmse": 1.2553,
+      "non_compensatory_score": 0.4413,
+      "plugin_id": "gpai-conservative-pd",
+      "qualified": true,
+      "rank": 2,
+      "safety_violations": 0,
+      "version": "1.0.0"
+    },
+    {
+      "author": "gpai-reference",
+      "cvar_5pct_rmse": 1.8,
+      "disqualification_reasons": [
+        "non_compensatory_safety_violations:800"
+      ],
+      "mean_rmse": 1.8,
+      "non_compensatory_score": 0.0,
+      "plugin_id": "unsafe-unclipped-demo",
+      "qualified": false,
+      "rank": 3,
+      "safety_violations": 800,
+      "version": "1.0.0"
+    }
+  ],
+  "evidence_sha256": "062caf60607218d4c5a662d327ea6a188a2f488192fa1e42c08e54e605f6d4b9",
+  "qualified_count": 2,
+  "schema": "gpai.policy_leaderboard.v1",
+  "total_evaluated": 3
+}

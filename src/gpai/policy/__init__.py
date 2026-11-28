@@ -63,6 +63,7 @@ from gpai.policy.vla_adapter import (
     VLAProposer,
     VLASandboxStats,
 )
+from gpai.policy.vla_server import MockHTTPVLAServer
 
 __all__ = [
     "ArtifactVerificationError",
@@ -85,6 +86,7 @@ __all__ = [
     "LatencyStats",
     "MahalanobisOODDetector",
     "MockAdversarialVLA",
+    "MockHTTPVLAServer",
     "OODConfig",
     "OODVerdict",
     "OfflinePolicySelector",

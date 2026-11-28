@@ -23,6 +23,12 @@ blackbox:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli blackbox --output artifacts/flight_recorder_blackbox.tar.gz
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli blackbox --output artifacts/flight_recorder_blackbox.tar.gz --verify
 
+leaderboard:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli leaderboard --output artifacts/leaderboard.json
+
+shift:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli shift --output-dir artifacts/shifts
+
 site: benchmark qualify
 
 security:
@@ -40,7 +46,7 @@ drills:
 arch-check:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m unittest -v tests/test_architecture_boundaries.py tests/test_runtime_and_cli.py tests/test_server_and_benchmarks.py
 
-check: native test benchmark qualify dossier blackbox security sbom compliance
+check: native test benchmark leaderboard qualify dossier blackbox security sbom compliance
 	$(PYTHON) factory/integrate.py --verify-only
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli verify --site-dir site --artifacts-dir artifacts
 

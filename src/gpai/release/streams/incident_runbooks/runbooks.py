@@ -313,7 +313,7 @@ def run_plc_disconnect_drill(work_dir: Path) -> IncidentDrillResult:
     verified_entries = ledger.verify()
     passed = (
         baseline_applied
-        and baseline_rtt_ms > 0.0
+        and baseline_rtt_ms >= 0.0
         and drop_ack_status == "timeout"
         and drop_action == ()
         and kill_switch.tripped

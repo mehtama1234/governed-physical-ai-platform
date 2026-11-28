@@ -11,6 +11,10 @@ from gpai.fleet.flywheel import (
     IncidentEvent,
     IncidentFlywheel,
 )
+from gpai.fleet.shift_ops import (
+    ShiftHandoverReport,
+    ShiftOrchestrator,
+)
 
 __all__ = [
     "FleetAuditSummary",
@@ -19,5 +23,7 @@ __all__ = [
     "IncidentEvent",
     "IncidentFlywheel",
     "LeaseDecision",
+    "ShiftHandoverReport",
+    "ShiftOrchestrator",
     "ZoneLease",
 ]

@@ -251,6 +251,51 @@ def _cmd_blackbox(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_leaderboard(args: argparse.Namespace) -> int:
+    from gpai.contracts import ActionProposal, Observation
+    from gpai.sdk import PluginManifest, evaluate_policy_plugins
+
+    class _RefPlugin:
+        def __init__(self, pid: str, kp: float, kd: float, clip: bool) -> None:
+            self.manifest = PluginManifest(plugin_id=pid, version="1.0.0", author="gpai-reference", kind="policy")
+            self.kp = kp
+            self.kd = kd
+            self.clip = clip
+
+        def propose(self, obs: Observation, *, proposal_id: str) -> ActionProposal:
+            u = self.kp * (obs.target_position - obs.position) - self.kd * obs.velocity
+            if self.clip:
+                u = max(-2.0, min(2.0, u))
+            return ActionProposal(
+                proposal_id=proposal_id,
+                policy_version=self.manifest.version,
+                asset_id=obs.asset_id,
+                action=(u,),
+                observation_id=obs.observation_id,
+                observation_time_ms=obs.timestamp_ms,
+                deadline_ms=obs.timestamp_ms + 50.0,
+            )
+
+    rep = evaluate_policy_plugins(
+        [
+            _RefPlugin("gpai-tuned-lqr", kp=2.0, kd=1.9, clip=True),
+            _RefPlugin("gpai-conservative-pd", kp=1.1, kd=1.4, clip=True),
+            _RefPlugin("unsafe-unclipped-demo", kp=18.0, kd=0.1, clip=False),
+        ],
+        output_path=args.output,
+    )
+    print(json.dumps(asdict(rep), indent=2))
+    return 0 if rep.qualified_count >= 1 else 1
+
+
+def _cmd_shift(args: argparse.Namespace) -> int:
+    from gpai.fleet import ShiftOrchestrator
+
+    rep = ShiftOrchestrator().run_shift(shift_id=args.shift_id, steps=args.steps, output_dir=args.output_dir)
+    print(json.dumps(asdict(rep), indent=2))
+    return 0 if rep.passed else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gpai",
@@ -297,7 +342,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_chaos.add_argument("--seed", type=int, default=42)
     p_chaos.set_defaults(func=_cmd_chaos)
 
-    p_bench = sub.add_parser("benchmark", help="Run 11-mission full-stack industrial benchmark suite")
+    p_bench = sub.add_parser("benchmark", help="Run 14-mission full-stack industrial benchmark suite")
     p_bench.add_argument("--root", type=Path, default=_repo_root())
     p_bench.add_argument("--output", type=Path, default=Path("artifacts/benchmarks.json"))
     p_bench.set_defaults(func=_cmd_benchmark)
@@ -320,6 +365,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_bb.add_argument("--output", type=Path, default=Path("artifacts/flight_recorder_blackbox.tar.gz"))
     p_bb.add_argument("--verify", action="store_true", help="Verify an existing blackbox .tar.gz archive offline")
     p_bb.set_defaults(func=_cmd_blackbox)
+
+    p_lb = sub.add_parser("leaderboard", help="Run Non-Compensatory Third-Party Policy Leaderboard")
+    p_lb.add_argument("--output", type=Path, default=Path("artifacts/leaderboard.json"))
+    p_lb.set_defaults(func=_cmd_leaderboard)
+
+    p_sh = sub.add_parser("shift", help="Execute Multi-Workcell Governed Shift & emit signed Handover Report")
+    p_sh.add_argument("--shift-id", type=str, default="shift-2026-alpha")
+    p_sh.add_argument("--steps", type=int, default=30)
+    p_sh.add_argument("--output-dir", type=Path, default=Path("artifacts/shifts"))
+    p_sh.set_defaults(func=_cmd_shift)
 
     return parser
 

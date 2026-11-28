@@ -1,0 +1,59 @@
+{
+  "schema": "gpai.roadmap.v4",
+  "version": "4.0.0",
+  "claim_boundary": {
+    "physical_execution_authorized": false,
+    "verified_rung": "L2-open-ecosystem-and-shift-ops-verified"
+  },
+  "epics": [
+    {
+      "epic_id": "epic-10-open-plugin-sdk-and-leaderboard",
+      "horizon": "H4C",
+      "title": "Open Third-Party Plugin SDK & Non-Compensatory Policy Leaderboard",
+      "owned_paths": [
+        "src/gpai/sdk/__init__.py",
+        "src/gpai/sdk/contracts.py",
+        "src/gpai/sdk/leaderboard.py",
+        "examples/custom_policy_plugin.py",
+        "tests/sdk/test_plugin_sdk.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/sdk/test_plugin_sdk.py -v",
+      "status": "done"
+    },
+    {
+      "epic_id": "epic-11-dual-tcp-vla-hil-closed-loop",
+      "horizon": "H2F",
+      "title": "Dual-TCP Live HTTP VLA Server + Modbus TCP HIL Closed-Loop Safety",
+      "owned_paths": [
+        "src/gpai/policy/vla_server.py",
+        "tests/policy/test_dual_tcp_vla_hil.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/policy/test_dual_tcp_vla_hil.py -v",
+      "status": "done"
+    },
+    {
+      "epic_id": "epic-12-shift-orchestrator-handover",
+      "horizon": "H3C",
+      "title": "Multi-Workcell Shift Orchestrator & Automated Handover Report",
+      "owned_paths": [
+        "src/gpai/fleet/shift_ops.py",
+        "tests/fleet/test_shift_ops.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/fleet/test_shift_ops.py -v",
+      "status": "done"
+    },
+    {
+      "epic_id": "epic-13-ecosystem-cli-and-14-mission-cockpit",
+      "horizon": "H4D",
+      "title": "Unified Ecosystem CLI (leaderboard, shift) & 14-Mission Cockpit",
+      "owned_paths": [
+        "src/gpai/cli.py",
+        "src/gpai/benchmarks/suite.py",
+        "src/gpai/qualification/report.py",
+        "Makefile"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/test_server_and_benchmarks.py -v",
+      "status": "done"
+    }
+  ]
+}
