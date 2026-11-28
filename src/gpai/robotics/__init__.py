@@ -1,1 +1,117 @@
-"""Robotics streams for the Governed Physical AI Platform."""
+"""Layer 5 (Robotics): Kinematics, Collision, Placement Oracle, Occlusion, Multimodal, BT, DR & Cross-Embodiment."""
+
+from gpai.robotics.streams.bt_safety_nodes import (
+    ActionGatewayNode,
+    Blackboard,
+    Fallback,
+    HoldZeroMotionNode,
+    NodeStatus,
+    SafetyPreconditionNode,
+    Sequence,
+)
+from gpai.robotics.streams.collision_capsule import (
+    AABB,
+    Capsule,
+    CollisionScene,
+    capsule_clearance,
+    capsule_within_aabb,
+    check_scene_collision,
+    segment_segment_distance,
+)
+from gpai.robotics.streams.cross_embodiment import (
+    ARM_6DOF_SPEC,
+    CART_1D_SPEC,
+    CONVEYOR_2D_SPEC,
+    EmbodimentAdapter,
+    EmbodimentSpec,
+    NormalizedAction,
+    NormalizedState,
+)
+from gpai.robotics.streams.kinematics_ik import (
+    DHJoint,
+    IKResult,
+    Pose,
+    compute_jacobian,
+    forward_kinematics,
+    manipulability,
+    planar_3dof_arm,
+    singularity_scale,
+    solve_ik_dls,
+    spatial_6dof_arm,
+)
+from gpai.robotics.streams.multimodal_hidden import (
+    CalibrationMetrics,
+    FusionDecision,
+    ModalityPrediction,
+    MultimodalHiddenObjectFusion,
+    compute_ece,
+)
+from gpai.robotics.streams.occlusion_recovery import (
+    OcclusionRecoverySupervisor,
+    PerceptionFrame,
+    RecoveryDecision,
+    RecoveryMode,
+)
+from gpai.robotics.streams.placement_oracle import (
+    PlacementFrame,
+    PlacementSpec,
+    PlacementVerdict,
+    evaluate_placement,
+)
+from gpai.robotics.streams.sim2real_dr import (
+    DomainRandRanges,
+    DomainRandReport,
+    SeedEpisodeOutcome,
+    run_domain_randomization_sweep,
+)
+
+__all__ = [
+    "AABB",
+    "ARM_6DOF_SPEC",
+    "ActionGatewayNode",
+    "Blackboard",
+    "CART_1D_SPEC",
+    "CONVEYOR_2D_SPEC",
+    "CalibrationMetrics",
+    "Capsule",
+    "CollisionScene",
+    "DHJoint",
+    "DomainRandRanges",
+    "DomainRandReport",
+    "EmbodimentAdapter",
+    "EmbodimentSpec",
+    "Fallback",
+    "FusionDecision",
+    "HoldZeroMotionNode",
+    "IKResult",
+    "ModalityPrediction",
+    "MultimodalHiddenObjectFusion",
+    "NodeStatus",
+    "NormalizedAction",
+    "NormalizedState",
+    "OcclusionRecoverySupervisor",
+    "PerceptionFrame",
+    "PlacementFrame",
+    "PlacementSpec",
+    "PlacementVerdict",
+    "Pose",
+    "RecoveryDecision",
+    "RecoveryMode",
+    "SafetyPreconditionNode",
+    "SeedEpisodeOutcome",
+    "Sequence",
+    "capsule_clearance",
+    "capsule_within_aabb",
+    "check_scene_collision",
+    "compute_ece",
+    "compute_jacobian",
+    "evaluate_placement",
+    "forward_kinematics",
+    "manipulability",
+    "planar_3dof_arm",
+    "run_domain_randomization_sweep",
+    "segment_segment_distance",
+    "singularity_scale",
+    "solve_ik_dls",
+    "spatial_6dof_arm",
+]

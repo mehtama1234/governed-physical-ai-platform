@@ -15,6 +15,7 @@ dependencies = []
 dev = ["pytest>=8.0"]
 
 [project.scripts]
+gpai = "gpai.cli:main"
 gpai-qualify = "gpai.qualification.runner:main"
 
 [tool.setuptools.packages.find]

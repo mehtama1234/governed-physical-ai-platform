@@ -34,29 +34,37 @@ An industrial-grade, end-to-end reference platform unifying **Reinforcement Lear
 
 ## One-Command Quickstart
 
-Requires **Python 3.11+** (zero required third-party runtime dependencies; `pytest` optional for test runner):
+Requires **Python 3.11+** (zero required third-party runtime dependencies):
 
 ```bash
-# Run full unit, concurrency, TCP loopback, and E2E tests + live qualification + cockpit verify
+# Run full test suite (485+ tests), live Modbus TCP HIL qualification, PII/SBOM/ISO gates,
+# 56/56 factory verification, and Executive Cockpit verification
 make check
 ```
 
-Or run individual stages:
+Unified production CLI (`python3 -m gpai.cli` or `gpai` after `pip install -e .`):
 
 ```bash
-make test      # Run all unit, edge, concurrency, and E2E tests
-make qualify   # Run live Modbus TCP HIL + 8-fault matrix + offline replay + build site/index.html
+PYTHONPATH=src python3 -m gpai.cli info        # Platform domains & 56/56 stream inventory
+PYTHONPATH=src python3 -m gpai.cli qualify     # Live HIL + 8-fault matrix + build site/index.html
+PYTHONPATH=src python3 -m gpai.cli security    # PII & secret CI gate (0 leaks)
+PYTHONPATH=src python3 -m gpai.cli sbom        # Deterministic CycloneDX 1.5 SBOM audit
+PYTHONPATH=src python3 -m gpai.cli compliance  # ISO 10218 / IEC 61508 / NIST AI RMF links
+PYTHONPATH=src python3 -m gpai.cli drills      # 4/4 executable operational incident drills
+PYTHONPATH=src python3 -m gpai.cli soak        # Continuous load soak (0 FD/thread leaks)
+PYTHONPATH=src python3 -m gpai.cli chaos       # Compound simultaneous fault storm (0 fail-opens)
 ```
 
 Artifacts produced:
 - `artifacts/release_readiness.json` — Live measured latency/jitter, fault-matrix verdict, offline RL selection, and SHA-256 ledger root.
 - `artifacts/audit_ledger.jsonl` — Thread-safe, `fsync`ed, hash-chained evidence ledger.
-- `site/index.html` — Zero-CDN responsive Executive Architecture Cockpit (auto-deployed to GitHub Pages).
+- `site/index.html` — Zero-CDN responsive Executive Architecture Cockpit with live SVG charts (auto-deployed to GitHub Pages).
 
 ---
 
 ## Architecture Documentation
 
+- [System Design & Layer Dependency Graph](docs/SYSTEM_DESIGN.md)
 - [ADR-001: Non-Compensatory Safety Harness & Fail-Closed Lifecycle](docs/architecture/ADR-001-non-compensatory-harness.md)
 - [ADR-002: Physics-Informed Surrogate & Invariant-Set Control Filter](docs/architecture/ADR-002-control-safety-filter.md)
 - [ADR-003: Measured Evidence & Explicit Epistemic Claim Boundaries](docs/architecture/ADR-003-evidence-and-claim-boundaries.md)

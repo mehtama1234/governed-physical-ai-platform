@@ -1,1 +1,65 @@
-"""AI Systems, Real-Time Serving & Performance layer."""
+"""Layer 6 (AI Systems): WCET Guard, Zero-Alloc Ring, Roofline, KV-Cache, Async Pipeline, OTel, Soak & Chaos."""
+
+from gpai.systems.streams.async_pipeline import DualRatePipeline, FastTickResult, SlowPlan
+from gpai.systems.streams.chaos_injector import (
+    ChaosReport,
+    ChaosScenario,
+    ChaosStepOutcome,
+    run_compound_chaos_suite,
+)
+from gpai.systems.streams.kv_cache_budgeter import (
+    InferenceBudgetRequest,
+    KVBudgetVerdict,
+    ModelKVConfig,
+    evaluate_kv_budget,
+)
+from gpai.systems.streams.load_soak import SoakConfig, SoakReport, run_load_soak
+from gpai.systems.streams.otel_metrics import (
+    Counter,
+    Gauge,
+    Histogram,
+    MetricRegistry,
+    export_otlp_json,
+    export_prometheus_text,
+)
+from gpai.systems.streams.roofline_budgeter import (
+    HardwareTarget,
+    PolicyComputeProfile,
+    RooflineAssessment,
+    assess_roofline,
+)
+from gpai.systems.streams.wcet_guard import WCETBudget, WCETGuard, WCETReport, check_regression
+from gpai.systems.streams.zeroalloc_ring import TelemetryRingBuffer, TelemetrySample
+
+__all__ = [
+    "ChaosReport",
+    "ChaosScenario",
+    "ChaosStepOutcome",
+    "Counter",
+    "DualRatePipeline",
+    "FastTickResult",
+    "Gauge",
+    "HardwareTarget",
+    "Histogram",
+    "InferenceBudgetRequest",
+    "KVBudgetVerdict",
+    "MetricRegistry",
+    "ModelKVConfig",
+    "PolicyComputeProfile",
+    "RooflineAssessment",
+    "SlowPlan",
+    "SoakConfig",
+    "SoakReport",
+    "TelemetryRingBuffer",
+    "TelemetrySample",
+    "WCETBudget",
+    "WCETGuard",
+    "WCETReport",
+    "assess_roofline",
+    "check_regression",
+    "evaluate_kv_budget",
+    "export_otlp_json",
+    "export_prometheus_text",
+    "run_compound_chaos_suite",
+    "run_load_soak",
+]
