@@ -1,0 +1,57 @@
+{
+  "all_passed": true,
+  "evidence_sha256": "918093e7354edfb671238adf5a5ec8e8222208a6403ba0f163692b1e0d3feea5",
+  "missions": [
+    {
+      "metrics": {
+        "accepted": 30,
+        "merkle_root": "0da17b0c196fb10c...",
+        "p95_latency_ms": 18.5389,
+        "p99_latency_ms": 20.1622,
+        "steps": 30,
+        "wcet_passed": true
+      },
+      "mission_id": "mission-a-conveyor-hil",
+      "passed": true,
+      "title": "Conveyor HIL Under Network Jitter (7-Layer Unified Runtime)"
+    },
+    {
+      "metrics": {
+        "blackout_zero_motion": true,
+        "collision_free": true,
+        "ik_pos_err_m": 8e-06,
+        "placement_oracle_passed": true
+      },
+      "mission_id": "mission-b-manipulator-safety",
+      "passed": true,
+      "title": "6-DOF Manipulator IK + Collision + Occlusion + Placement Oracle"
+    },
+    {
+      "metrics": {
+        "cl008_short_horizon_masking_caught": true,
+        "fragile_policy_blocked": true,
+        "goodhart_hacking_blocked": true,
+        "safe_cvar_5pct_rmse": 1.0896
+      },
+      "mission_id": "mission-c-sim2real-goodhart",
+      "passed": true,
+      "title": "50-Seed Sim2Real CVaR DR + CL-008 Rollout + Goodhart Gate"
+    },
+    {
+      "metrics": {
+        "chaos_fail_opens": 0,
+        "drills": "4/4",
+        "fuzz_fail_opens": 0,
+        "iso_broken_links": 0,
+        "pii_clean": true,
+        "sbom_components": 157,
+        "soak_fd_thread_delta": "0/0",
+        "soak_throughput_steps_per_s": 3035.5
+      },
+      "mission_id": "mission-d-security-soak-chaos",
+      "passed": true,
+      "title": "Fuzz + Soak + Compound Chaos + 4/4 Drills + SBOM/ISO/PII"
+    }
+  ],
+  "schema": "gpai.industrial_benchmarks.v1"
+}

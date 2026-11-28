@@ -6,10 +6,13 @@ import argparse
 from dataclasses import asdict
 import json
 from pathlib import Path
+import signal
 import sys
 import tempfile
+import time
 
 from gpai import __version__
+from gpai.benchmarks import run_industrial_benchmarks
 from gpai.qualification.runner import run_qualification
 from gpai.qualification.verify_site import verify_outputs
 from gpai.release import (
@@ -18,6 +21,7 @@ from gpai.release import (
     scan_directory,
     validate_compliance_map,
 )
+from gpai.server import create_control_plane_server
 from gpai.systems import SoakConfig, run_compound_chaos_suite, run_load_soak
 
 
@@ -167,6 +171,48 @@ def _cmd_chaos(args: argparse.Namespace) -> int:
     return 0 if rep.fail_open_count == 0 and rep.ledger_verified else 1
 
 
+def _cmd_benchmark(args: argparse.Namespace) -> int:
+    report = run_industrial_benchmarks(repo_root=args.root, output_path=args.output)
+    print(
+        json.dumps(
+            {
+                "all_passed": report.all_passed,
+                "missions": [
+                    {"mission_id": m.mission_id, "passed": m.passed, "metrics": m.metrics}
+                    for m in report.missions
+                ],
+                "evidence_sha256": report.evidence_sha256,
+            },
+            indent=2,
+        )
+    )
+    return 0 if report.all_passed else 1
+
+
+def _cmd_serve(args: argparse.Namespace) -> int:
+    server = create_control_plane_server(
+        host=args.host,
+        port=args.port,
+        ledger_path=args.ledger,
+        site_dir=args.site_dir if args.site_dir.exists() else None,
+    )
+    print(json.dumps({"listening": server.base_url, "asset_id": server.runtime.config.asset_id}, indent=2), flush=True)
+    stop = False
+
+    def _handle(_signum: int, _frame: object) -> None:
+        nonlocal stop
+        stop = True
+
+    signal.signal(signal.SIGINT, _handle)
+    signal.signal(signal.SIGTERM, _handle)
+    try:
+        while not stop:
+            time.sleep(0.2)
+    finally:
+        server.close()
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gpai",
@@ -212,6 +258,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_chaos.add_argument("--storm-steps", type=int, default=30)
     p_chaos.add_argument("--seed", type=int, default=42)
     p_chaos.set_defaults(func=_cmd_chaos)
+
+    p_bench = sub.add_parser("benchmark", help="Run 4-mission full-stack industrial benchmark suite")
+    p_bench.add_argument("--root", type=Path, default=_repo_root())
+    p_bench.add_argument("--output", type=Path, default=Path("artifacts/benchmarks.json"))
+    p_bench.set_defaults(func=_cmd_benchmark)
+
+    p_serve = sub.add_parser("serve", help="Start live HTTP control-plane & Prometheus telemetry server")
+    p_serve.add_argument("--host", type=str, default="127.0.0.1")
+    p_serve.add_argument("--port", type=int, default=8080)
+    p_serve.add_argument("--ledger", type=Path, default=Path("artifacts/live_ledger.jsonl"))
+    p_serve.add_argument("--site-dir", type=Path, default=Path("site"))
+    p_serve.set_defaults(func=_cmd_serve)
 
     return parser
 
