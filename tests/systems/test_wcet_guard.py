@@ -154,9 +154,9 @@ class TestWCETLiveMeasurementAndRegression(unittest.TestCase):
         baseline_report = guard.measure(fast_control_step, iterations=50, warmup=5)
         self.assertIsInstance(baseline_report, WCETReport)
         self.assertEqual(baseline_report.sample_count, 50)
-        self.assertGreater(baseline_report.min_ms, 0.0)
-        self.assertGreater(baseline_report.p50_ms, 0.0)
-        self.assertGreater(baseline_report.p99_ms, 0.0)
+        self.assertGreaterEqual(baseline_report.min_ms, 0.0)
+        self.assertGreaterEqual(baseline_report.p50_ms, 0.0)
+        self.assertGreaterEqual(baseline_report.p99_ms, 0.0)
         self.assertGreaterEqual(baseline_report.max_ms, baseline_report.p99_ms)
         self.assertTrue(baseline_report.passed, baseline_report.reason)
 

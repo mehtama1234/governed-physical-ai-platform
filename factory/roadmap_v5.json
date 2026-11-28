@@ -1,0 +1,45 @@
+{
+  "schema": "gpai.roadmap.v5",
+  "version": "2.0.0",
+  "claim_boundary": {
+    "physical_execution_authorized": false,
+    "verified_rung": "L2-v2-0-0-production-release-verified"
+  },
+  "epics": [
+    {
+      "epic_id": "epic-14-preflight-doctor",
+      "horizon": "H4E",
+      "title": "Pre-Flight Systems Diagnostics & Environment Auditor (gpai doctor)",
+      "owned_paths": [
+        "src/gpai/release/doctor.py",
+        "tests/release/test_doctor.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/release/test_doctor.py -v",
+      "status": "done"
+    },
+    {
+      "epic_id": "epic-15-cockpit-leaderboard-and-dossier-panels",
+      "horizon": "H4E",
+      "title": "Non-Compensatory Leaderboard & Regulatory Dossier Panels in Executive Cockpit",
+      "owned_paths": [
+        "src/gpai/qualification/report.py",
+        "site/index.html"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m gpai.cli verify --site-dir site --artifacts-dir artifacts",
+      "status": "done"
+    },
+    {
+      "epic_id": "epic-16-v2-release-packaging-and-mission-o",
+      "horizon": "H4E",
+      "title": "v2.0.0 Release Packaging, CHANGELOG & 15-Mission Benchmark Suite (A-O)",
+      "owned_paths": [
+        "pyproject.toml",
+        "src/gpai/__init__.py",
+        "CHANGELOG.md",
+        "src/gpai/benchmarks/suite.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/test_server_and_benchmarks.py -v",
+      "status": "done"
+    }
+  ]
+}

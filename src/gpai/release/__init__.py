@@ -44,6 +44,12 @@ from gpai.release.conformity_dossier import (
     verify_conformity_dossier,
     verify_conformity_dossier_file,
 )
+from gpai.release.doctor import (
+    DoctorCheck,
+    DoctorReport,
+    run_preflight_doctor,
+    run_preflight_doctor_dict,
+)
 from gpai.release.streams.supply_chain_sbom import (
     audit_supply_chain,
     generate_cyclonedx_sbom,
@@ -55,6 +61,8 @@ __all__ = [
     "CanaryStepResult",
     "ComplianceAuditReport",
     "ComplianceControl",
+    "DoctorCheck",
+    "DoctorReport",
     "DossierVerificationResult",
     "IncidentDrillResult",
     "PIISecretFinding",
@@ -72,6 +80,8 @@ __all__ = [
     "render_latency_bar_svg",
     "render_phase_portrait_svg",
     "run_all_incident_drills",
+    "run_preflight_doctor",
+    "run_preflight_doctor_dict",
     "scan_directory",
     "scan_text",
     "validate_compliance_map",

@@ -46,7 +46,10 @@ drills:
 arch-check:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m unittest -v tests/test_architecture_boundaries.py tests/test_runtime_and_cli.py tests/test_server_and_benchmarks.py
 
-check: native test benchmark leaderboard qualify dossier blackbox security sbom compliance
+doctor:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli doctor
+
+check: native test benchmark leaderboard qualify dossier blackbox security sbom compliance doctor
 	$(PYTHON) factory/integrate.py --verify-only
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli verify --site-dir site --artifacts-dir artifacts
 

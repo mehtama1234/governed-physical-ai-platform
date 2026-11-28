@@ -1,13 +1,13 @@
 {
   "all_passed": true,
-  "evidence_sha256": "ad6358a44cdd26d39bd46837bfb50fec89750787eefb17237f31ecc9cc362fdb",
+  "evidence_sha256": "2827778d70ed5687b47c86a23a770168bd641dfd37d6957bd224222ca26f8d9c",
   "missions": [
     {
       "metrics": {
         "accepted": 30,
-        "merkle_root": "2ba6e5de6f326fb4...",
-        "p95_latency_ms": 18.426,
-        "p99_latency_ms": 19.0752,
+        "merkle_root": "04412c6875647a83...",
+        "p95_latency_ms": 18.6996,
+        "p99_latency_ms": 24.9895,
         "steps": 30,
         "wcet_passed": true
       },
@@ -44,9 +44,9 @@
         "fuzz_fail_opens": 0,
         "iso_broken_links": 0,
         "pii_clean": true,
-        "sbom_components": 171,
+        "sbom_components": 172,
         "soak_fd_thread_delta": "0/0",
-        "soak_throughput_steps_per_s": 3446.4
+        "soak_throughput_steps_per_s": 3219.8
       },
       "mission_id": "mission-d-security-soak-chaos",
       "passed": true,
@@ -68,7 +68,7 @@
       "metrics": {
         "backend": "c99-native",
         "bit_exact_parity": true,
-        "max_us": 51.404,
+        "max_us": 39.317,
         "p50_us": 0.05,
         "p95_us": 0.05,
         "p99_us": 0.05,
@@ -124,7 +124,7 @@
     },
     {
       "metrics": {
-        "archive_sha256": "70f4d01581558bf3...",
+        "archive_sha256": "932094d750073643...",
         "ledger_entries": 254,
         "member_count": 5,
         "verified": true
@@ -167,7 +167,17 @@
       "mission_id": "mission-n-shift-orchestrator",
       "passed": true,
       "title": "Multi-Workcell Shift Orchestrator & Automated Handover Report"
+    },
+    {
+      "metrics": {
+        "checks_passed": "8/8",
+        "healthy": true,
+        "physical_execution_authorized": false
+      },
+      "mission_id": "mission-o-preflight-doctor",
+      "passed": true,
+      "title": "Pre-Flight Systems Diagnostics (11 Facades, Native Parity & Signed Evidence)"
     }
   ],
-  "schema": "gpai.industrial_benchmarks.v4"
+  "schema": "gpai.industrial_benchmarks.v5"
 }

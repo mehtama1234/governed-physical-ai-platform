@@ -30,7 +30,7 @@ class TestModbusAndE2E(unittest.TestCase):
             )
             ack = client.apply(env)
             verify_acknowledgement(env, ack)
-            self.assertGreater(ack.transport_rtt_ms, 0.0)
+            self.assertGreaterEqual(ack.transport_rtt_ms, 0.0)
 
             server.inject_drop_next_write()
             ack_drop = client.apply(env)

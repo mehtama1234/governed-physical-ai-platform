@@ -296,6 +296,14 @@ def _cmd_shift(args: argparse.Namespace) -> int:
     return 0 if rep.passed else 1
 
 
+def _cmd_doctor(args: argparse.Namespace) -> int:
+    from gpai.release import run_preflight_doctor_dict
+
+    rep = run_preflight_doctor_dict(repo_root=args.root)
+    print(json.dumps(rep, indent=2))
+    return 0 if rep["healthy"] else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gpai",
@@ -342,7 +350,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_chaos.add_argument("--seed", type=int, default=42)
     p_chaos.set_defaults(func=_cmd_chaos)
 
-    p_bench = sub.add_parser("benchmark", help="Run 14-mission full-stack industrial benchmark suite")
+    p_bench = sub.add_parser("benchmark", help="Run 15-mission full-stack industrial benchmark suite")
     p_bench.add_argument("--root", type=Path, default=_repo_root())
     p_bench.add_argument("--output", type=Path, default=Path("artifacts/benchmarks.json"))
     p_bench.set_defaults(func=_cmd_benchmark)
@@ -375,6 +383,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_sh.add_argument("--steps", type=int, default=30)
     p_sh.add_argument("--output-dir", type=Path, default=Path("artifacts/shifts"))
     p_sh.set_defaults(func=_cmd_shift)
+
+    p_doc = sub.add_parser("doctor", help="Run pre-flight systems diagnostics across facades, native parity & evidence")
+    p_doc.add_argument("--root", type=Path, default=_repo_root())
+    p_doc.set_defaults(func=_cmd_doctor)
 
     return parser
 

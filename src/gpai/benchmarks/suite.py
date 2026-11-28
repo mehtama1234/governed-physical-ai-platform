@@ -686,8 +686,24 @@ def _mission_n_shift_orchestrator(tmp_dir: Path) -> MissionResult:
     )
 
 
+def _mission_o_preflight_doctor(repo_root: Path) -> MissionResult:
+    from gpai.release import run_preflight_doctor
+
+    rep = run_preflight_doctor(repo_root=repo_root)
+    return MissionResult(
+        mission_id="mission-o-preflight-doctor",
+        title="Pre-Flight Systems Diagnostics (11 Facades, Native Parity & Signed Evidence)",
+        passed=rep.healthy,
+        metrics={
+            "checks_passed": f"{rep.passed_count}/{rep.total_count}",
+            "healthy": rep.healthy,
+            "physical_execution_authorized": rep.physical_execution_authorized,
+        },
+    )
+
+
 def run_industrial_benchmarks(*, repo_root: Path, output_path: Path | None = None) -> BenchmarkSuiteReport:
-    """Execute all 14 full-stack industrial benchmark missions (A-N) and emit signed JSON report."""
+    """Execute all 15 full-stack industrial benchmark missions (A-O) and emit signed JSON report."""
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
         missions = (
@@ -705,10 +721,11 @@ def run_industrial_benchmarks(*, repo_root: Path, output_path: Path | None = Non
             _mission_l_plugin_sdk_leaderboard(),
             _mission_m_dual_tcp_vla_hil(),
             _mission_n_shift_orchestrator(tmp_dir),
+            _mission_o_preflight_doctor(repo_root),
         )
     all_passed = all(m.passed for m in missions)
     body = {
-        "schema": "gpai.industrial_benchmarks.v4",
+        "schema": "gpai.industrial_benchmarks.v5",
         "all_passed": all_passed,
         "missions": [asdict(m) for m in missions],
     }

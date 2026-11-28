@@ -65,7 +65,9 @@ class TestSupplyChainSBOM(unittest.TestCase):
 
         root_comp = sbom_a["metadata"]["component"]
         self.assertEqual(root_comp["name"], "governed-physical-ai-platform")
-        self.assertEqual(root_comp["version"], "1.0.0")
+        from gpai import __version__
+
+        self.assertEqual(root_comp["version"], __version__)
         self.assertEqual(root_comp["licenses"], [{"license": {"id": "MIT"}}])
 
         file_components = [c for c in sbom_a["components"] if c["type"] == "file"]

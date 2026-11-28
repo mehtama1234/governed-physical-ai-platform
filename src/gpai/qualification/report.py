@@ -155,7 +155,42 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
             for m in missions_list
         )
     if not bench_rows:
-        bench_rows = "<tr><td colspan='4'>Run <code>gpai benchmark</code> to populate the 7-mission scorecard.</td></tr>"
+        bench_rows = "<tr><td colspan='4'>Run <code>gpai benchmark</code> to populate the 15-mission scorecard.</td></tr>"
+
+    lb_rows = ""
+    lb_file = repo_root / "artifacts" / "leaderboard.json"
+    if lb_file.is_file():
+        lb_data = json.loads(lb_file.read_text(encoding="utf-8"))
+        lb_rows = "\n".join(
+            f"<tr>"
+            f"<td><strong>#{_esc(e['rank'])}</strong></td>"
+            f"<td><code>{_esc(e['plugin_id'])}</code></td>"
+            f"<td>{_esc(e['non_compensatory_score'])}</td>"
+            f"<td>{_esc(e['mean_rmse'])} / {_esc(e['cvar_5pct_rmse'])}</td>"
+            f"<td>{_esc(e['safety_violations'])}</td>"
+            f"<td><span class='badge {'ok' if e['qualified'] else 'bad'}'>{'QUALIFIED' if e['qualified'] else 'DISQUALIFIED'}</span></td>"
+            f"</tr>"
+            for e in lb_data.get("entries", [])
+        )
+    if not lb_rows:
+        lb_rows = "<tr><td colspan='6'>Run <code>gpai leaderboard</code> to populate rankings.</td></tr>"
+
+    dossier_rows = ""
+    dossier_sha = "not-yet-generated"
+    dossier_file = repo_root / "artifacts" / "conformity_dossier.json"
+    if dossier_file.is_file():
+        d_data = json.loads(dossier_file.read_text(encoding="utf-8"))
+        dossier_sha = str(d_data.get("attestation", {}).get("payload_sha256", ""))[:16] + "..."
+        dossier_rows = "\n".join(
+            f"<tr>"
+            f"<td><code>{_esc(fw_id)}</code></td>"
+            f"<td>{_esc(fw_meta.get('scope', ''))}</td>"
+            f"<td><span class='badge {'ok' if fw_meta.get('passed') else 'bad'}'>{'PASS' if fw_meta.get('passed') else 'FAIL'}</span></td>"
+            f"</tr>"
+            for fw_id, fw_meta in d_data.get("regulatory_frameworks", {}).items()
+        )
+    if not dossier_rows:
+        dossier_rows = "<tr><td colspan='3'>Run <code>gpai dossier</code> to generate conformity evidence.</td></tr>"
 
     doc = f"""<!DOCTYPE html>
 <html lang="en">
@@ -418,6 +453,41 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
           {bench_rows}
         </tbody>
       </table>
+    </div>
+
+    <h2>3b. Non-Compensatory Policy Plugin Leaderboard &amp; Regulatory Conformity Dossier</h2>
+    <div class="grid">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Plugin</th>
+              <th>Score</th>
+              <th>RMSE / CVaR-5%</th>
+              <th>Violations</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {lb_rows}
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Framework (Dossier <code>{_esc(dossier_sha)}</code>)</th>
+              <th>Scope</th>
+              <th>Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            {dossier_rows}
+          </tbody>
+        </table>
+      </div>
     </div>
 
     <h2>4. Live Control-Plane Operator Console</h2>

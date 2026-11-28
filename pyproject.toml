@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "governed-physical-ai-platform"
-version = "1.0.0"
+version = "2.0.0"
 description = "End-to-end Governed Physical AI & Autonomy Platform: Policy/RL, Physics-Informed Surrogate + Safe MPC/Reachability, Non-Compensatory Safety Harness, Hash-Chained Audit Ledger, and Measured Modbus TCP HIL Qualification."
 readme = "README.md"
 license = { file = "LICENSE" }
