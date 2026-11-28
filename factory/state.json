@@ -33,13 +33,13 @@
       "wave": 6
     },
     "policy-ood-uncertainty": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 7
     },
     "policy-artifact-signing": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 7
     },
     "ctrl-riccati-lqr-solver": {
@@ -78,8 +78,8 @@
       "wave": 6
     },
     "phys-long-horizon-rollout": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 7
     },
     "harness-property-fuzzer": {
@@ -118,8 +118,8 @@
       "wave": 6
     },
     "harness-replay-determinism": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 7
     },
     "hil-modbus-fc16-batch": {
@@ -158,8 +158,8 @@
       "wave": 6
     },
     "hil-ros2-bridge-contract": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 7
     },
     "robo-kinematics-ik": {
@@ -193,13 +193,13 @@
       "wave": 6
     },
     "robo-sim2real-domain-rand": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 7
     },
     "robo-cross-embodiment": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 7
     },
     "sys-wcet-latency-guard": {
@@ -233,13 +233,13 @@
       "wave": 6
     },
     "sys-load-soak-harness": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 7
     },
     "sys-chaos-fault-injector": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 7
     },
     "sec-supply-chain-sbom": {
