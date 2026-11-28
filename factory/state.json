@@ -1,6 +1,6 @@
 {
   "schema": "gpai.factory_state.v1",
-  "active_wave": 3,
+  "active_wave": 4,
   "streams": {
     "rl-ppo-clipped-core": {
       "status": "done",
@@ -13,8 +13,8 @@
       "wave": 2
     },
     "rl-dagger-loop": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 3
     },
     "rl-grpo-verifiable": {
@@ -48,8 +48,8 @@
       "wave": 1
     },
     "ctrl-ilqr-trajectory": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 3
     },
     "ctrl-mpc-receding": {
@@ -93,8 +93,8 @@
       "wave": 2
     },
     "harness-rbac-sod": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 3
     },
     "harness-delegation-budget": {
@@ -133,8 +133,8 @@
       "wave": 2
     },
     "hil-mqtt-sparkplug-b": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 3
     },
     "hil-canopen-ethercat-sim": {
@@ -173,8 +173,8 @@
       "wave": 2
     },
     "robo-placement-oracle": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 3
     },
     "robo-occlusion-recovery": {
@@ -213,8 +213,8 @@
       "wave": 2
     },
     "sys-roofline-budgeter": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 3
     },
     "sys-kv-cache-budgeter": {
@@ -253,8 +253,8 @@
       "wave": 2
     },
     "sec-signed-release-bundle": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 3
     },
     "ops-shadow-canary-sim": {
