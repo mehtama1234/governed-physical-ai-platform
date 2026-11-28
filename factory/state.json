@@ -1,6 +1,6 @@
 {
   "schema": "gpai.factory_state.v1",
-  "active_wave": 6,
+  "active_wave": 7,
   "streams": {
     "rl-ppo-clipped-core": {
       "status": "done",
@@ -28,8 +28,8 @@
       "wave": 5
     },
     "policy-distillation-int8": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 6
     },
     "policy-ood-uncertainty": {
@@ -68,13 +68,13 @@
       "wave": 5
     },
     "phys-pinn-residual-monitor": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 6
     },
     "phys-sindy-sysid": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 6
     },
     "phys-long-horizon-rollout": {
@@ -113,8 +113,8 @@
       "wave": 5
     },
     "harness-merkle-ledger": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 6
     },
     "harness-replay-determinism": {
@@ -148,13 +148,13 @@
       "wave": 5
     },
     "hil-conveyor-thermal-plant": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 6
     },
     "hil-network-impairment": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 6
     },
     "hil-ros2-bridge-contract": {
@@ -188,8 +188,8 @@
       "wave": 5
     },
     "robo-bt-safety-nodes": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 6
     },
     "robo-sim2real-domain-rand": {
@@ -228,8 +228,8 @@
       "wave": 5
     },
     "sys-structured-otel-metrics": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 6
     },
     "sys-load-soak-harness": {
@@ -273,8 +273,8 @@
       "wave": 5
     },
     "ui-cockpit-live-charts": {
-      "status": "pending",
-      "attempts": 0,
+      "status": "done",
+      "attempts": 1,
       "wave": 6
     },
     "factory-orchestrator-ci": {
