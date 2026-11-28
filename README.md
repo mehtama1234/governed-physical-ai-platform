@@ -64,6 +64,7 @@ Artifacts produced:
 
 ## Architecture Documentation
 
+- [Platform Vision & Four-Horizon Roadmap](docs/VISION.md)
 - [System Design & Layer Dependency Graph](docs/SYSTEM_DESIGN.md)
 - [ADR-001: Non-Compensatory Safety Harness & Fail-Closed Lifecycle](docs/architecture/ADR-001-non-compensatory-harness.md)
 - [ADR-002: Physics-Informed Surrogate & Invariant-Set Control Filter](docs/architecture/ADR-002-control-safety-filter.md)
