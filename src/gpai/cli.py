@@ -17,9 +17,11 @@ from gpai.qualification.runner import run_qualification
 from gpai.qualification.verify_site import verify_outputs
 from gpai.release import (
     audit_supply_chain,
+    generate_conformity_dossier,
     run_all_incident_drills,
     scan_directory,
     validate_compliance_map,
+    verify_conformity_dossier_file,
 )
 from gpai.server import create_control_plane_server
 from gpai.systems import SoakConfig, run_compound_chaos_suite, run_load_soak
@@ -52,10 +54,13 @@ def _cmd_info(_args: argparse.Namespace) -> int:
                     "gpai.harness",
                     "gpai.backends",
                     "gpai.robotics",
+                    "gpai.fleet",
                     "gpai.systems",
                     "gpai.release",
                     "gpai.runtime",
                     "gpai.qualification",
+                    "gpai.benchmarks",
+                    "gpai.server",
                 ],
             },
             indent=2,
@@ -213,6 +218,27 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_dossier(args: argparse.Namespace) -> int:
+    if args.verify:
+        res = verify_conformity_dossier_file(args.output)
+        print(json.dumps(res, indent=2))
+        return 0 if res["verified"] else 1
+    dossier = generate_conformity_dossier(repo_root=args.root, output_path=args.output)
+    print(
+        json.dumps(
+            {
+                "schema": dossier["schema"],
+                "output": str(args.output),
+                "payload_sha256": dossier["attestation"]["payload_sha256"],
+                "frameworks_passed": all(v["passed"] for v in dossier["regulatory_frameworks"].values()),
+                "physical_execution_authorized": dossier["claim_boundary"]["physical_execution_authorized"],
+            },
+            indent=2,
+        )
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gpai",
@@ -270,6 +296,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_serve.add_argument("--ledger", type=Path, default=Path("artifacts/live_ledger.jsonl"))
     p_serve.add_argument("--site-dir", type=Path, default=Path("site"))
     p_serve.set_defaults(func=_cmd_serve)
+
+    p_dos = sub.add_parser("dossier", help="Generate or verify signed Regulatory Conformity Dossier (ADR-007)")
+    p_dos.add_argument("--root", type=Path, default=_repo_root())
+    p_dos.add_argument("--output", type=Path, default=Path("artifacts/conformity_dossier.json"))
+    p_dos.add_argument("--verify", action="store_true", help="Verify an existing dossier file offline")
+    p_dos.set_defaults(func=_cmd_dossier)
 
     return parser
 

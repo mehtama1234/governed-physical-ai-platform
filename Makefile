@@ -1,18 +1,25 @@
 PYTHON ?= python3
 PYTHONPATH := src
 
-.PHONY: test qualify benchmark site security sbom compliance drills arch-check check clean
+.PHONY: native test qualify benchmark dossier site security sbom compliance drills arch-check check clean
 
-test:
+native:
+	$(MAKE) -C native/gpai_rt_core
+
+test: native
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m unittest discover -v -s tests -p "test_*.py"
 
 qualify:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli qualify --output-dir artifacts --site-dir site
 
-benchmark:
+benchmark: native
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli benchmark --output artifacts/benchmarks.json
 
-site: qualify
+dossier:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli dossier --output artifacts/conformity_dossier.json
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli dossier --output artifacts/conformity_dossier.json --verify
+
+site: benchmark qualify
 
 security:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli security
@@ -29,9 +36,10 @@ drills:
 arch-check:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m unittest -v tests/test_architecture_boundaries.py tests/test_runtime_and_cli.py tests/test_server_and_benchmarks.py
 
-check: test qualify benchmark security sbom compliance
+check: native test benchmark qualify dossier security sbom compliance
 	$(PYTHON) factory/integrate.py --verify-only
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli verify --site-dir site --artifacts-dir artifacts
 
 clean:
 	rm -rf .pytest_cache artifacts/*.tmp
+	$(MAKE) -C native/gpai_rt_core clean

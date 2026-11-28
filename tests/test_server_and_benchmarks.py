@@ -101,15 +101,19 @@ class TestServerAndBenchmarks(unittest.TestCase):
                 )
                 self.assertEqual(code, 400)
                 self.assertIn("error", err)
+                # 8. Benchmarks API endpoint
+                code, b_json = _http_json(f"{server.base_url}/api/v1/benchmarks")
+                self.assertEqual(code, 200)
+                self.assertIn("missions", b_json)
             finally:
                 server.close()
 
-    def test_four_mission_industrial_benchmark_suite(self) -> None:
+    def test_seven_mission_industrial_benchmark_suite(self) -> None:
         repo_root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as tmp:
             out_json = Path(tmp) / "benchmarks.json"
             report = run_industrial_benchmarks(repo_root=repo_root, output_path=out_json)
             self.assertTrue(report.all_passed, f"Benchmark failed: {report.missions}")
-            self.assertEqual(len(report.missions), 4)
+            self.assertEqual(len(report.missions), 7)
             self.assertEqual(len(report.evidence_sha256), 64)
             self.assertTrue(out_json.is_file())

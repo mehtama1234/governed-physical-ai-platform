@@ -53,22 +53,32 @@ PYTHONPATH=src python3 -m gpai.cli compliance  # ISO 10218 / IEC 61508 / NIST AI
 PYTHONPATH=src python3 -m gpai.cli drills      # 4/4 executable operational incident drills
 PYTHONPATH=src python3 -m gpai.cli soak        # Continuous load soak (0 FD/thread leaks)
 PYTHONPATH=src python3 -m gpai.cli chaos       # Compound simultaneous fault storm (0 fail-opens)
+PYTHONPATH=src python3 -m gpai.cli benchmark   # 7-mission full-stack industrial benchmarks (A-G)
+PYTHONPATH=src python3 -m gpai.cli dossier --verify  # Signed Regulatory Conformity Dossier (ISO/IEC/NIST/EU AI Act)
+PYTHONPATH=src python3 -m gpai.cli serve --port 8080 # Live HTTP Control-Plane & Prometheus server
 ```
 
 Artifacts produced:
 - `artifacts/release_readiness.json` — Live measured latency/jitter, fault-matrix verdict, offline RL selection, and SHA-256 ledger root.
+- `artifacts/benchmarks.json` — Signed 7-mission industrial benchmark evidence (HIL, 6-DOF, CVaR/Goodhart, Chaos, VLA Sandbox, C99 Hot-Path, Fleet/Flywheel).
+- `artifacts/conformity_dossier.json` — Signed offline-verifiable Regulatory Conformity Dossier (ISO 10218-2, IEC 61508 advisory, NIST AI RMF, EU AI Act).
 - `artifacts/audit_ledger.jsonl` — Thread-safe, `fsync`ed, hash-chained evidence ledger.
-- `site/index.html` — Zero-CDN responsive Executive Architecture Cockpit with live SVG charts (auto-deployed to GitHub Pages).
+- `site/index.html` — Zero-CDN responsive Executive Cockpit with live SVG charts, 7-mission scorecard & Live Control-Plane Operator Console.
 
 ---
 
 ## Architecture Documentation
 
 - [Platform Vision & Four-Horizon Roadmap](docs/VISION.md)
+- [V2 Technical Specification (Horizons 2–4)](docs/SPEC_V2.md)
 - [System Design & Layer Dependency Graph](docs/SYSTEM_DESIGN.md)
 - [ADR-001: Non-Compensatory Safety Harness & Fail-Closed Lifecycle](docs/architecture/ADR-001-non-compensatory-harness.md)
 - [ADR-002: Physics-Informed Surrogate & Invariant-Set Control Filter](docs/architecture/ADR-002-control-safety-filter.md)
 - [ADR-003: Measured Evidence & Explicit Epistemic Claim Boundaries](docs/architecture/ADR-003-evidence-and-claim-boundaries.md)
+- [ADR-004: Untrusted VLA / Foundation-Policy Sandbox](docs/architecture/ADR-004-untrusted-vla-sandbox.md)
+- [ADR-005: Native Real-Time C99 Hot-Path Core & Parity Fallback](docs/architecture/ADR-005-native-realtime-hotpath.md)
+- [ADR-006: Federated Multi-Robot Fleet Governance & Incident Flywheel](docs/architecture/ADR-006-federated-fleet-governance.md)
+- [ADR-007: Flight Recorder & Regulatory Conformity Dossier](docs/architecture/ADR-007-flight-recorder-and-conformity-dossier.md)
 - [Failure Mode & Effects Analysis (FMEA)](docs/FMEA.md)
 - [Requirement Traceability Matrix](docs/REQUIREMENT_TRACEABILITY.md)
 

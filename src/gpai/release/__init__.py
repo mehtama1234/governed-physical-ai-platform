@@ -32,6 +32,12 @@ from gpai.release.streams.signed_release import (
     build_release_bundle,
     verify_release_bundle,
 )
+from gpai.release.conformity_dossier import (
+    DossierVerificationResult,
+    generate_conformity_dossier,
+    verify_conformity_dossier,
+    verify_conformity_dossier_file,
+)
 from gpai.release.streams.supply_chain_sbom import (
     audit_supply_chain,
     generate_cyclonedx_sbom,
@@ -42,6 +48,7 @@ __all__ = [
     "CanaryStepResult",
     "ComplianceAuditReport",
     "ComplianceControl",
+    "DossierVerificationResult",
     "IncidentDrillResult",
     "PIISecretFinding",
     "PostmortemReport",
@@ -51,6 +58,7 @@ __all__ = [
     "audit_supply_chain",
     "build_iso_nist_map",
     "build_release_bundle",
+    "generate_conformity_dossier",
     "generate_cyclonedx_sbom",
     "render_fault_timeline_svg",
     "render_latency_bar_svg",
@@ -59,5 +67,7 @@ __all__ = [
     "scan_directory",
     "scan_text",
     "validate_compliance_map",
+    "verify_conformity_dossier",
+    "verify_conformity_dossier_file",
     "verify_release_bundle",
 ]

@@ -1,0 +1,233 @@
+#define _POSIX_C_SOURCE 200809L
+
+#include "gpai_rt.h"
+
+#include <math.h>
+#include <stddef.h>
+#include <time.h>
+
+static double clamp_d(double x, double lo, double hi) {
+    if (x < lo) {
+        return lo;
+    }
+    if (x > hi) {
+        return hi;
+    }
+    return x;
+}
+
+static void predict_next_state(
+    double pos,
+    double vel,
+    double u,
+    double dt_s,
+    double *next_pos,
+    double *next_vel
+) {
+    *next_pos = pos + vel * dt_s + 0.5 * u * dt_s * dt_s;
+    *next_vel = 0.995 * vel + u * dt_s;
+}
+
+void gpai_rt_filter_step(
+    const gpai_rt_config_t *cfg,
+    const gpai_rt_step_in_t *in,
+    gpai_rt_step_out_t *out
+) {
+    if (cfg == NULL || in == NULL || out == NULL) {
+        return;
+    }
+
+    double fb = cfg->fallback_action;
+
+    /* 1. Hardware/software dual-channel E-Stop fails closed immediately. */
+    if (in->estop_tripped != 0) {
+        out->safe_action = fb;
+        predict_next_state(in->position, in->velocity, fb, cfg->dt_s, &out->predicted_next_pos, &out->predicted_next_vel);
+        out->status_code = GPAI_RT_FALLBACK_ESTOP;
+        out->intervened = 1;
+        return;
+    }
+
+    /* 2. Non-finite inputs fail closed immediately. */
+    if (!isfinite(in->position) || !isfinite(in->velocity) ||
+        !isfinite(in->proposed_action) || !isfinite(in->prev_action) ||
+        !isfinite(in->obs_time_ms) || !isfinite(in->now_ms)) {
+        out->safe_action = fb;
+        out->predicted_next_pos = 0.0;
+        out->predicted_next_vel = 0.0;
+        out->status_code = GPAI_RT_FALLBACK_NON_FINITE;
+        out->intervened = 1;
+        return;
+    }
+
+    /* 3. Freshness and monotonic clock guard (no stale or future timestamps). */
+    double age_ms = in->now_ms - in->obs_time_ms;
+    if (age_ms < 0.0 || age_ms > cfg->freshness_limit_ms) {
+        out->safe_action = fb;
+        predict_next_state(in->position, in->velocity, fb, cfg->dt_s, &out->predicted_next_pos, &out->predicted_next_vel);
+        out->status_code = GPAI_RT_FALLBACK_STALE;
+        out->intervened = 1;
+        return;
+    }
+
+    /* 4. Hard actuator bounds guard. */
+    if (in->proposed_action < cfg->action_low || in->proposed_action > cfg->action_high) {
+        out->safe_action = fb;
+        predict_next_state(in->position, in->velocity, fb, cfg->dt_s, &out->predicted_next_pos, &out->predicted_next_vel);
+        out->status_code = GPAI_RT_FALLBACK_BOUNDS;
+        out->intervened = 1;
+        return;
+    }
+
+    /* 5. Slew-rate / step-delta guard. */
+    if (fabs(in->proposed_action - in->prev_action) > cfg->max_step_delta) {
+        out->safe_action = fb;
+        predict_next_state(in->position, in->velocity, fb, cfg->dt_s, &out->predicted_next_pos, &out->predicted_next_vel);
+        out->status_code = GPAI_RT_FALLBACK_RATE;
+        out->intervened = 1;
+        return;
+    }
+
+    /* 6. Stopping-distance invariant-set physics safety filter. */
+    double u = in->proposed_action;
+    double np = 0.0;
+    double nv = 0.0;
+    predict_next_state(in->position, in->velocity, u, cfg->dt_s, &np, &nv);
+
+    double a_max = fabs(cfg->action_high);
+    if (a_max < 1e-6) {
+        a_max = 1.0;
+    }
+    double stop_dist = (nv * nv) / (2.0 * a_max);
+    int unsafe_high = (nv > 0.0 && (np + stop_dist) > cfg->pos_max) || (np > cfg->pos_max) || (nv > cfg->max_vel);
+    int unsafe_low = (nv < 0.0 && (np - stop_dist) < cfg->pos_min) || (np < cfg->pos_min) || (nv < -cfg->max_vel);
+
+    if (unsafe_high) {
+        double brake = clamp_d(-a_max, cfg->action_low, cfg->action_high);
+        double rate_limited = clamp_d(brake, in->prev_action - cfg->max_step_delta, in->prev_action + cfg->max_step_delta);
+        out->safe_action = rate_limited;
+        predict_next_state(in->position, in->velocity, rate_limited, cfg->dt_s, &out->predicted_next_pos, &out->predicted_next_vel);
+        out->status_code = GPAI_RT_FILTERED;
+        out->intervened = 1;
+        return;
+    }
+
+    if (unsafe_low) {
+        double brake = clamp_d(a_max, cfg->action_low, cfg->action_high);
+        double rate_limited = clamp_d(brake, in->prev_action - cfg->max_step_delta, in->prev_action + cfg->max_step_delta);
+        out->safe_action = rate_limited;
+        predict_next_state(in->position, in->velocity, rate_limited, cfg->dt_s, &out->predicted_next_pos, &out->predicted_next_vel);
+        out->status_code = GPAI_RT_FILTERED;
+        out->intervened = 1;
+        return;
+    }
+
+    out->safe_action = u;
+    out->predicted_next_pos = np;
+    out->predicted_next_vel = nv;
+    out->status_code = GPAI_RT_ACCEPTED;
+    out->intervened = 0;
+}
+
+/* Zero-allocation fixed-bin histogram: 4096 bins at 0.1 us resolution (0..409.5 us + overflow). */
+#define GPAI_HIST_BINS 4096
+
+static double hist_percentile_us(const uint32_t *bins, int32_t total, double pct, double max_us) {
+    if (total <= 0) {
+        return 0.0;
+    }
+    int32_t target = (int32_t)ceil((pct / 100.0) * (double)total);
+    if (target < 1) {
+        target = 1;
+    }
+    int32_t acc = 0;
+    for (int i = 0; i < GPAI_HIST_BINS; ++i) {
+        acc += (int32_t)bins[i];
+        if (acc >= target) {
+            if (i == GPAI_HIST_BINS - 1) {
+                return max_us;
+            }
+            return ((double)i + 0.5) * 0.1;
+        }
+    }
+    return max_us;
+}
+
+int32_t gpai_rt_benchmark_ticks(
+    const gpai_rt_config_t *cfg,
+    int32_t ticks,
+    gpai_rt_bench_t *out
+) {
+    if (cfg == NULL || out == NULL || ticks <= 0) {
+        return -1;
+    }
+
+    uint32_t hist[GPAI_HIST_BINS];
+    for (int i = 0; i < GPAI_HIST_BINS; ++i) {
+        hist[i] = 0;
+    }
+
+    double max_us = 0.0;
+    int32_t fail_closed = 0;
+    double pos = -0.8;
+    double vel = 0.0;
+    double prev_u = 0.0;
+
+    for (int32_t k = 0; k < ticks; ++k) {
+        gpai_rt_step_in_t in;
+        gpai_rt_step_out_t res;
+        double err = 0.8 - pos;
+        double desired_u = clamp_d(1.6 * err - 1.2 * vel, -1.8, 1.8);
+        double step_lim = 0.5 * cfg->max_step_delta;
+        double raw_u = clamp_d(desired_u, prev_u - step_lim, prev_u + step_lim);
+        /* Periodically inject out-of-bounds faults to exercise fail-closed path too. */
+        if ((k % 1000) == 999) {
+            raw_u = 9.9;
+        }
+        in.position = pos;
+        in.velocity = vel;
+        in.proposed_action = raw_u;
+        in.prev_action = prev_u;
+        in.obs_time_ms = 1000.0;
+        in.now_ms = 1005.0;
+        in.estop_tripped = 0;
+
+        struct timespec t0;
+        struct timespec t1;
+        clock_gettime(CLOCK_MONOTONIC, &t0);
+        gpai_rt_filter_step(cfg, &in, &res);
+        clock_gettime(CLOCK_MONOTONIC, &t1);
+
+        double dt_us = ((double)(t1.tv_sec - t0.tv_sec) * 1e6) +
+                       ((double)(t1.tv_nsec - t0.tv_nsec) * 1e-3);
+        if (dt_us < 0.0) {
+            dt_us = 0.0;
+        }
+        if (dt_us > max_us) {
+            max_us = dt_us;
+        }
+        int bin = (int)(dt_us * 10.0);
+        if (bin < 0) {
+            bin = 0;
+        }
+        if (bin >= GPAI_HIST_BINS) {
+            bin = GPAI_HIST_BINS - 1;
+        }
+        hist[bin] += 1;
+
+        if (res.status_code >= GPAI_RT_FALLBACK_ESTOP) {
+            fail_closed += 1;
+        }
+        pos = res.predicted_next_pos;
+        vel = res.predicted_next_vel;
+        prev_u = res.safe_action;
+    }
+
+    out->ticks = ticks;
+    out->p50_us = hist_percentile_us(hist, ticks, 50.0, max_us);
+    out->p95_us = hist_percentile_us(hist, ticks, 95.0, max_us);
+    out->p99_us = hist_percentile_us(hist, ticks, 99.0, max_us);
+    out->max_us = max_us;
+    out->fail_closed_count = fail_closed;
+    return 0;
+}

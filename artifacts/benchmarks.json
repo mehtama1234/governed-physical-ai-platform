@@ -1,13 +1,13 @@
 {
   "all_passed": true,
-  "evidence_sha256": "918093e7354edfb671238adf5a5ec8e8222208a6403ba0f163692b1e0d3feea5",
+  "evidence_sha256": "e468a4f19b6c3c49db0467dfe697ce77fb1bbc144879fecde3b993ba684ecd8b",
   "missions": [
     {
       "metrics": {
         "accepted": 30,
-        "merkle_root": "0da17b0c196fb10c...",
-        "p95_latency_ms": 18.5389,
-        "p99_latency_ms": 20.1622,
+        "merkle_root": "aed5d8a8651a8d0c...",
+        "p95_latency_ms": 19.842,
+        "p99_latency_ms": 21.5402,
         "steps": 30,
         "wcet_passed": true
       },
@@ -44,14 +44,52 @@
         "fuzz_fail_opens": 0,
         "iso_broken_links": 0,
         "pii_clean": true,
-        "sbom_components": 157,
+        "sbom_components": 163,
         "soak_fd_thread_delta": "0/0",
-        "soak_throughput_steps_per_s": 3035.5
+        "soak_throughput_steps_per_s": 3089.2
       },
       "mission_id": "mission-d-security-soak-chaos",
       "passed": true,
       "title": "Fuzz + Soak + Compound Chaos + 4/4 Drills + SBOM/ISO/PII"
+    },
+    {
+      "metrics": {
+        "hallucinations_blocked": 30,
+        "stale_or_low_conf_fallbacks": 20,
+        "total_ticks": 60,
+        "unsafe_actions_emitted": 0,
+        "vla_accepted": 10
+      },
+      "mission_id": "mission-e-untrusted-vla-sandbox",
+      "passed": true,
+      "title": "Untrusted VLA Hallucination, NaN & Stall Sandbox (ADR-004)"
+    },
+    {
+      "metrics": {
+        "backend": "c99-native",
+        "bit_exact_parity": true,
+        "max_us": 44.19,
+        "p50_us": 0.05,
+        "p95_us": 0.05,
+        "p99_us": 0.05,
+        "ticks": 100000
+      },
+      "mission_id": "mission-f-native-rt-hotpath",
+      "passed": true,
+      "title": "Native C99 100k-Tick Hot-Path (<100us p99) & Bit-Exact Parity (ADR-005)"
+    },
+    {
+      "metrics": {
+        "estop_leases_revoked": 4,
+        "flywheel_dagger_samples": 1,
+        "flywheel_regression_test_emitted": true,
+        "sod_reset_enforced": true,
+        "spatial_overlaps": 0
+      },
+      "mission_id": "mission-g-fleet-and-flywheel",
+      "passed": true,
+      "title": "8-Robot Fleet Zone Arbitration + Atomic E-Stop + Incident Flywheel (ADR-006)"
     }
   ],
-  "schema": "gpai.industrial_benchmarks.v1"
+  "schema": "gpai.industrial_benchmarks.v2"
 }

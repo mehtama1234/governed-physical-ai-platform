@@ -128,12 +128,34 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
     phase_svg = render_phase_portrait_svg(traj, target_position=0.8)
 
     factory_done, factory_total = 0, 56
-    state_file = Path(__file__).resolve().parents[3] / "factory" / "state.json"
+    repo_root = Path(__file__).resolve().parents[3]
+    state_file = repo_root / "factory" / "state.json"
     if state_file.is_file():
         st_data = json.loads(state_file.read_text(encoding="utf-8"))
         streams_map = st_data.get("streams", {})
         factory_total = len(streams_map)
         factory_done = sum(1 for v in streams_map.values() if v.get("status") == "done")
+
+    bench_rows = ""
+    bench_sha = "not-yet-generated"
+    bench_count = 0
+    bench_file = repo_root / "artifacts" / "benchmarks.json"
+    if bench_file.is_file():
+        b_data = json.loads(bench_file.read_text(encoding="utf-8"))
+        bench_sha = str(b_data.get("evidence_sha256", ""))[:16] + "..."
+        missions_list = b_data.get("missions", [])
+        bench_count = len(missions_list)
+        bench_rows = "\n".join(
+            f"<tr>"
+            f"<td><code>{_esc(m['mission_id'])}</code></td>"
+            f"<td>{_esc(m['title'])}</td>"
+            f"<td><code>{_esc(', '.join(f'{k}={v}' for k, v in m.get('metrics', {}).items()))}</code></td>"
+            f"<td><span class='badge {'ok' if m.get('passed') else 'bad'}'>{'PASS' if m.get('passed') else 'FAIL'}</span></td>"
+            f"</tr>"
+            for m in missions_list
+        )
+    if not bench_rows:
+        bench_rows = "<tr><td colspan='4'>Run <code>gpai benchmark</code> to populate the 7-mission scorecard.</td></tr>"
 
     doc = f"""<!DOCTYPE html>
 <html lang="en">
@@ -381,7 +403,42 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
       </table>
     </div>
 
-    <h2>2. Deterministic 8-Fault Fail-Closed Matrix</h2>
+    <h2>3. Industrial Benchmark Scorecard ({_esc(bench_count)} Missions · SHA-256 <code>{_esc(bench_sha)}</code>)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mission ID</th>
+            <th>Scope</th>
+            <th>Measured Metrics</th>
+            <th>Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          {bench_rows}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>4. Live Control-Plane Operator Console</h2>
+    <article class="card">
+      <div class="topbar" style="margin-bottom:12px">
+        <div>
+          <div class="kicker">Zero-CDN Runtime Operations</div>
+          <span class="badge warn" id="cpModeBadge">Detecting ControlPlaneServer...</span>
+        </div>
+        <div class="links" style="margin-top:0">
+          <button type="button" class="theme-btn" id="btnStatus">Refresh Status</button>
+          <button type="button" class="theme-btn" id="btnStep">Step Runtime</button>
+          <button type="button" class="theme-btn" id="btnTrip">Trip E-Stop</button>
+          <button type="button" class="theme-btn" id="btnReset">Dual-Channel Reset</button>
+          <button type="button" class="theme-btn" id="btnProof">Verify Merkle Proof</button>
+        </div>
+      </div>
+      <pre id="cpOutput" style="margin:0;padding:12px;border-radius:8px;background:var(--code-bg);overflow-x:auto;font-size:0.82rem;">Waiting for telemetry...</pre>
+    </article>
+
+    <h2>5. Deterministic 8-Fault Fail-Closed Matrix</h2>
     <div class="table-wrap">
       <table>
         <thead>
@@ -399,7 +456,7 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
       </table>
     </div>
 
-    <h2>3. Non-Compensatory Offline RL &amp; Lifecycle Governance</h2>
+    <h2>6. Non-Compensatory Offline RL &amp; Lifecycle Governance</h2>
     <div class="grid">
       <article class="card">
         <div class="kicker">Offline RL Policy Selection</div>
@@ -413,14 +470,14 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
       </article>
     </div>
 
-    <h2>4. Unified 5-Layer Knowledge &amp; Research Spine</h2>
+    <h2>7. Unified 5-Layer Knowledge &amp; Research Spine</h2>
     <div class="grid">
       {spine_cards}
     </div>
   </main>
 
   <footer>
-    Generated directly from measured <code>artifacts/release_readiness.json</code> · Zero CDN dependencies · MIT License
+    Generated directly from measured <code>artifacts/release_readiness.json</code> &amp; <code>artifacts/benchmarks.json</code> · Zero CDN dependencies · MIT License
   </footer>
   <script>
     (function () {{
@@ -438,6 +495,55 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
           try {{ localStorage.setItem("gpai-theme", "dark"); }} catch (e) {{}}
         }}
       }});
+
+      var badge = document.getElementById("cpModeBadge");
+      var out = document.getElementById("cpOutput");
+      function show(obj) {{
+        out.textContent = typeof obj === "string" ? obj : JSON.stringify(obj, null, 2);
+      }}
+      function callApi(path, method, payload) {{
+        var opts = {{ method: method || "GET", headers: {{}} }};
+        if (payload) {{
+          opts.headers["Content-Type"] = "application/json";
+          opts.body = JSON.stringify(payload);
+        }}
+        return fetch(path, opts).then(function (r) {{
+          return r.json().then(function (data) {{ return {{ status: r.status, data: data }}; }});
+        }});
+      }}
+      function refreshStatus() {{
+        callApi("/api/v1/status", "GET").then(function (res) {{
+          badge.className = "badge ok";
+          badge.textContent = "LIVE · ControlPlaneServer Connected";
+          show(res.data);
+        }}).catch(function () {{
+          badge.className = "badge warn";
+          badge.textContent = "SNAPSHOT MODE (Static GitHub Pages · Run `gpai serve` for live API)";
+          show({{
+            mode: "static_snapshot",
+            hint: "Run `PYTHONPATH=src python3 -m gpai.cli serve --port 8080` to enable live stepping, E-Stop control, and Merkle proof queries."
+          }});
+        }});
+      }}
+      document.getElementById("btnStatus").addEventListener("click", refreshStatus);
+      document.getElementById("btnStep").addEventListener("click", function () {{
+        callApi("/api/v1/step", "POST", {{ target_position: 0.8 }}).then(function (r) {{ show(r); }}).catch(refreshStatus);
+      }});
+      document.getElementById("btnTrip").addEventListener("click", function () {{
+        callApi("/api/v1/estop/trip", "POST", {{ reason: "operator_console_estop" }}).then(function (r) {{ show(r); }}).catch(refreshStatus);
+      }});
+      document.getElementById("btnReset").addEventListener("click", function () {{
+        callApi("/api/v1/estop/reset", "POST", {{
+          operator_id: "console-operator-1",
+          channel_a_ok: true,
+          channel_b_ok: true,
+          reason: "operator_console_verified_clear"
+        }}).then(function (r) {{ show(r); }}).catch(refreshStatus);
+      }});
+      document.getElementById("btnProof").addEventListener("click", function () {{
+        callApi("/api/v1/ledger/proof?index=0", "GET").then(function (r) {{ show(r); }}).catch(refreshStatus);
+      }});
+      refreshStatus();
     }})();
   </script>
 </body>

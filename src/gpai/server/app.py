@@ -164,6 +164,30 @@ class ControlPlaneServer:
                         )
                     return
 
+                if path == "/api/v1/benchmarks":
+                    bench_file = (
+                        parent.site_dir.parent / "artifacts" / "benchmarks.json"
+                        if parent.site_dir is not None
+                        else Path("artifacts/benchmarks.json")
+                    )
+                    if bench_file.is_file():
+                        self._send_json(HTTPStatus.OK, json.loads(bench_file.read_text(encoding="utf-8")))
+                    else:
+                        self._send_json(HTTPStatus.OK, {"schema": "gpai.industrial_benchmarks.v2", "missions": []})
+                    return
+
+                if path == "/api/v1/dossier":
+                    dossier_file = (
+                        parent.site_dir.parent / "artifacts" / "conformity_dossier.json"
+                        if parent.site_dir is not None
+                        else Path("artifacts/conformity_dossier.json")
+                    )
+                    if dossier_file.is_file():
+                        self._send_json(HTTPStatus.OK, json.loads(dossier_file.read_text(encoding="utf-8")))
+                    else:
+                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "dossier_not_generated"})
+                    return
+
                 if path in ("/", "/index.html") and parent.site_dir is not None:
                     index_file = parent.site_dir / "index.html"
                     if index_file.is_file():

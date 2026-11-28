@@ -48,6 +48,15 @@ from gpai.policy.streams.reward_hacking import (
     HackingAlert,
     RewardHackingDetector,
 )
+from gpai.policy.vla_adapter import (
+    HTTPVLAProposer,
+    MockAdversarialVLA,
+    UntrustedVLASandbox,
+    VLAConfig,
+    VLAProposal,
+    VLAProposer,
+    VLASandboxStats,
+)
 
 __all__ = [
     "ArtifactVerificationError",
@@ -63,10 +72,12 @@ __all__ = [
     "GRPOConfig",
     "GRPOUpdateResult",
     "GroupRollout",
+    "HTTPVLAProposer",
     "HackingAlert",
     "LatencyProfiler",
     "LatencyStats",
     "MahalanobisOODDetector",
+    "MockAdversarialVLA",
     "OODConfig",
     "OODVerdict",
     "OfflinePolicySelector",
@@ -80,6 +91,11 @@ __all__ = [
     "RewardHackingDetector",
     "RolloutStep",
     "SelectionReport",
+    "UntrustedVLASandbox",
+    "VLAConfig",
+    "VLAProposal",
+    "VLAProposer",
+    "VLASandboxStats",
     "compute_gae",
     "compute_group_advantages",
     "distill_and_quantize_policy",

@@ -28,6 +28,14 @@ from gpai.systems.streams.roofline_budgeter import (
     RooflineAssessment,
     assess_roofline,
 )
+from gpai.systems.native_rt import (
+    NativeRTBridge,
+    RTBenchReport,
+    RTConfig,
+    RTStepInput,
+    RTStepOutput,
+    py_filter_step,
+)
 from gpai.systems.streams.wcet_guard import WCETBudget, WCETGuard, WCETReport, check_regression
 from gpai.systems.streams.zeroalloc_ring import TelemetryRingBuffer, TelemetrySample
 
@@ -45,7 +53,12 @@ __all__ = [
     "KVBudgetVerdict",
     "MetricRegistry",
     "ModelKVConfig",
+    "NativeRTBridge",
     "PolicyComputeProfile",
+    "RTBenchReport",
+    "RTConfig",
+    "RTStepInput",
+    "RTStepOutput",
     "RooflineAssessment",
     "SlowPlan",
     "SoakConfig",
@@ -60,6 +73,7 @@ __all__ = [
     "evaluate_kv_budget",
     "export_otlp_json",
     "export_prometheus_text",
+    "py_filter_step",
     "run_compound_chaos_suite",
     "run_load_soak",
 ]

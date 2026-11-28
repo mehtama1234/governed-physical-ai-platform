@@ -20,10 +20,13 @@ HIGHER_DOMAINS = frozenset(
         "harness",
         "backends",
         "robotics",
+        "fleet",
         "systems",
         "release",
         "runtime",
         "qualification",
+        "benchmarks",
+        "server",
         "cli",
     }
 )
@@ -62,6 +65,7 @@ class TestArchitectureBoundaries(unittest.TestCase):
             "gpai.harness",
             "gpai.backends",
             "gpai.robotics",
+            "gpai.fleet",
             "gpai.systems",
             "gpai.release",
             "gpai.runtime",

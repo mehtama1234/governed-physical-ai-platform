@@ -1,0 +1,75 @@
+{
+  "schema": "gpai.roadmap.v2",
+  "version": "2.0.0",
+  "claim_boundary": {
+    "physical_execution_authorized": false,
+    "verified_rung": "L1-loopback-hil-and-native-rt"
+  },
+  "epics": [
+    {
+      "epic_id": "epic-1-live-console-and-scorecard",
+      "horizon": "H2A",
+      "title": "Live Operator Console & Industrial Benchmark Scorecard",
+      "adr": "docs/SPEC_V2.md",
+      "owned_paths": [
+        "src/gpai/qualification/report.py",
+        "src/gpai/server/app.py",
+        "site/index.html"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/test_server_and_benchmarks.py -v",
+      "status": "done"
+    },
+    {
+      "epic_id": "epic-2-untrusted-vla-sandbox",
+      "horizon": "H2B",
+      "title": "Untrusted VLA / Foundation-Policy Sandbox & Dual-Rate Bridge",
+      "adr": "docs/architecture/ADR-004-untrusted-vla-sandbox.md",
+      "owned_paths": [
+        "src/gpai/policy/vla_adapter.py",
+        "tests/policy/test_vla_sandbox.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/policy/test_vla_sandbox.py -v",
+      "status": "done"
+    },
+    {
+      "epic_id": "epic-3-native-realtime-hotpath",
+      "horizon": "H2C",
+      "title": "Native Real-Time C99 Hot-Path Core & ctypes Parity Bridge",
+      "adr": "docs/architecture/ADR-005-native-realtime-hotpath.md",
+      "owned_paths": [
+        "native/gpai_rt_core/gpai_rt.h",
+        "native/gpai_rt_core/gpai_rt.c",
+        "src/gpai/systems/native_rt.py",
+        "tests/systems/test_native_rt.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/systems/test_native_rt.py -v",
+      "status": "done"
+    },
+    {
+      "epic_id": "epic-4-fleet-governance-and-flywheel",
+      "horizon": "H3",
+      "title": "Federated Multi-Robot Fleet Governance & Incident-to-Regression Flywheel",
+      "adr": "docs/architecture/ADR-006-federated-fleet-governance.md",
+      "owned_paths": [
+        "src/gpai/fleet/__init__.py",
+        "src/gpai/fleet/coordinator.py",
+        "src/gpai/fleet/flywheel.py",
+        "tests/fleet/test_fleet_and_flywheel.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/fleet/test_fleet_and_flywheel.py -v",
+      "status": "done"
+    },
+    {
+      "epic_id": "epic-5-regulatory-conformity-dossier",
+      "horizon": "H4",
+      "title": "Automated Regulatory Conformity Dossier & Flight Recorder Verifier",
+      "adr": "docs/architecture/ADR-007-flight-recorder-and-conformity-dossier.md",
+      "owned_paths": [
+        "src/gpai/release/conformity_dossier.py",
+        "tests/release/test_conformity_dossier.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/release/test_conformity_dossier.py -v",
+      "status": "done"
+    }
+  ]
+}

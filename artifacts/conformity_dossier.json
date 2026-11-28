@@ -1,0 +1,71 @@
+{
+  "attestation": {
+    "algorithm": "HMAC-SHA256-canonical-json",
+    "hmac_sha256": "bf76737016a74031fbbe07eaa6b35c4aafea83cd9a7d8d1e899e89c79b9cc848",
+    "payload_sha256": "5f6457d9186296fc6e5a0a293b6511ea8e731444ba0a69c47962d4f68f845c1f"
+  },
+  "claim_boundary": {
+    "physical_execution_authorized": false,
+    "statement": "Software, twin, localhost HIL, native C99 hot-path, and offline replay evidence verified; physical actuator authority requires certified hardware Safety PLC commissioning.",
+    "verified_rung": "L1-loopback-hil-and-native-rt"
+  },
+  "evidence_digests": {
+    "audit_ledger_sha256": "40777b000809fc71069498eccf5eaca29b1ad2096f0dde2c5593a999b4d8bda1",
+    "benchmarks_sha256": "f592e8e36f0909ea102bc341eb3b8235a6cdbaa43da7b7e83e4664567a1f94e3",
+    "release_readiness_sha256": "874da5b1ad8a6f7003560c9a1259969c7fade87fb3cf3bc91091b5dabaae993c"
+  },
+  "flight_recorder": {
+    "entry_count": 254,
+    "ledger_present": true,
+    "merkle_root": "2de45e1fdb3cf4fc76f9ef3e3a90250b612332c5f47b915fcd5c787ceb6c76c4",
+    "sample_leaf_hash": "6d1e49b46f47bb26cef217a7c83e30153627e6e4138ce48c1bc425032a701380",
+    "sample_leaf_index": 0,
+    "sample_proof_depth": 8,
+    "sample_proof_verified": true
+  },
+  "gates": {
+    "benchmark_mission_count": 7,
+    "industrial_benchmarks_passed": true,
+    "iso_broken_links": 0,
+    "iso_controls_verified": 12,
+    "pii_clean": true,
+    "qualification_passed": true,
+    "sbom_compliant": true,
+    "sbom_components": 163
+  },
+  "regulatory_frameworks": {
+    "EU_AI_ACT_HIGH_RISK": {
+      "evidence_refs": [
+        "artifacts/audit_ledger.jsonl",
+        "docs/SPEC_V2.md"
+      ],
+      "passed": true,
+      "scope": "Articles 9-15 Risk Management, Record-Keeping, Transparency, Robustness & Oversight"
+    },
+    "IEC_61508_ADVISORY": {
+      "evidence_refs": [
+        "docs/FMEA.md",
+        "docs/architecture/ADR-001-non-compensatory-harness.md"
+      ],
+      "passed": true,
+      "scope": "Functional safety software boundary (complements hardware Safety PLC)"
+    },
+    "ISO_10218_2": {
+      "evidence_refs": [
+        "artifacts/release_readiness.json",
+        "artifacts/benchmarks.json"
+      ],
+      "passed": true,
+      "scope": "Industrial robot safety & dual-channel E-Stop / workspace invariants"
+    },
+    "NIST_AI_RMF_1_0": {
+      "evidence_refs": [
+        "artifacts/benchmarks.json",
+        "src/gpai/release/streams/compliance_iso_map.py"
+      ],
+      "passed": true,
+      "scope": "Govern, Map, Measure, Manage (OOD, Goodhart, CVaR DR, SBOM, PII)"
+    }
+  },
+  "schema": "gpai.conformity_dossier.v1"
+}

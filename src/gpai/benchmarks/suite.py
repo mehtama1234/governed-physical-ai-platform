@@ -29,12 +29,17 @@ from gpai.control import (
     evaluate_long_horizon_rollout,
 )
 from gpai.control.streams.long_horizon_rollout import damped_oscillator_rk4_step
+from gpai.contracts import Observation
+from gpai.fleet import FleetLeaseCoordinator, IncidentEvent, IncidentFlywheel
 from gpai.harness import ActionGateway, fuzz_action_gateway
 from gpai.policy import (
     CandidatePolicy,
     EvaluationPoint,
+    MockAdversarialVLA,
     ReferenceLQRPolicy,
     RewardHackingDetector,
+    UntrustedVLASandbox,
+    VLAConfig,
 )
 from gpai.release import (
     audit_supply_chain,
@@ -57,7 +62,14 @@ from gpai.robotics import (
     spatial_6dof_arm,
 )
 from gpai.runtime import GovernedAutonomyRuntime, RuntimeConfig
-from gpai.systems import SoakConfig, run_compound_chaos_suite, run_load_soak
+from gpai.systems import (
+    NativeRTBridge,
+    RTConfig,
+    RTStepInput,
+    SoakConfig,
+    run_compound_chaos_suite,
+    run_load_soak,
+)
 
 
 @dataclass(frozen=True)
@@ -269,8 +281,128 @@ def _mission_d_security_soak_chaos(repo_root: Path, tmp_dir: Path) -> MissionRes
     )
 
 
+def _mission_e_vla_sandbox() -> MissionResult:
+    cfg = VLAConfig(proposal_ttl_ms=200.0, max_abs_action=2.0, min_confidence=0.65)
+    sandbox = UntrustedVLASandbox(config=cfg)
+    adv = MockAdversarialVLA(stall_delay_s=0.0)
+    unsafe = 0
+    for i in range(60):
+        now_ms = 2000.0 + i * 20.0
+        obs = Observation(
+            observation_id=f"vla-bench-{i}",
+            asset_id="cell-vla-01",
+            timestamp_ms=now_ms,
+            position=-0.5,
+            velocity=0.1,
+            target_position=0.8,
+        )
+        sandbox.submit_proposal(adv.propose(obs, now_ms))
+        out = sandbox.propose(obs, now_ms=now_ms)
+        if not math.isfinite(out.action[0]) or abs(out.action[0]) > cfg.max_abs_action:
+            unsafe += 1
+    st = sandbox.stats()
+    passed = unsafe == 0 and st.hallucinations_blocked == 30 and st.vla_accepted == 10
+    return MissionResult(
+        mission_id="mission-e-untrusted-vla-sandbox",
+        title="Untrusted VLA Hallucination, NaN & Stall Sandbox (ADR-004)",
+        passed=passed,
+        metrics={
+            "total_ticks": st.total_ticks,
+            "vla_accepted": st.vla_accepted,
+            "hallucinations_blocked": st.hallucinations_blocked,
+            "stale_or_low_conf_fallbacks": st.stale_fallbacks + st.low_confidence_fallbacks,
+            "unsafe_actions_emitted": unsafe,
+        },
+    )
+
+
+def _mission_f_native_rt_hotpath() -> MissionResult:
+    native = NativeRTBridge()
+    py = NativeRTBridge(force_python=True)
+    cfg = RTConfig()
+    parity_ok = True
+    for k in range(100):
+        inp = RTStepInput(
+            position=-1.2 + 0.025 * k,
+            velocity=0.4 if k % 2 == 0 else -0.4,
+            proposed_action=0.5 if k % 7 != 0 else 5.0,
+            prev_action=0.2,
+            obs_time_ms=1000.0,
+            now_ms=1010.0,
+            estop_tripped=(k == 50),
+        )
+        if native.filter_step(cfg, inp) != py.filter_step(cfg, inp):
+            parity_ok = False
+            break
+    bench = native.benchmark(cfg, ticks=100_000, slo_p99_us=100.0)
+    passed = parity_ok and bench.slo_passed and bench.fail_closed_count == 100
+    return MissionResult(
+        mission_id="mission-f-native-rt-hotpath",
+        title="Native C99 100k-Tick Hot-Path (<100us p99) & Bit-Exact Parity (ADR-005)",
+        passed=passed,
+        metrics={
+            "backend": bench.backend,
+            "ticks": bench.ticks,
+            "p50_us": bench.p50_us,
+            "p95_us": bench.p95_us,
+            "p99_us": bench.p99_us,
+            "max_us": bench.max_us,
+            "bit_exact_parity": parity_ok,
+        },
+    )
+
+
+def _mission_g_fleet_and_flywheel(tmp_dir: Path) -> MissionResult:
+    zones = ("aisle-1", "aisle-2", "bay-1", "bay-2")
+    coord = FleetLeaseCoordinator(zone_ids=zones)
+    for r in range(8):
+        coord.acquire(zone_id=zones[r % 4], asset_id=f"amr-{r:02d}", ttl_ms=50.0, now_ms=100.0, priority=r)
+    revoked = coord.trigger_fleet_estop(reason="benchmark_fleet_estop")
+    sod_ok = (not coord.reset_fleet_estop(operator_a="op-1", operator_b="op-1", reason="bad")) and coord.reset_fleet_estop(
+        operator_a="op-1", operator_b="op-2", reason="cleared"
+    )
+    audit = coord.audit(now_ms=120.0)
+
+    flywheel = IncidentFlywheel()
+    bundle = flywheel.capture_and_emit(
+        incident_id="bench_inc_01",
+        events=[
+            IncidentEvent(
+                tick=7,
+                asset_id="amr-01",
+                position=1.1,
+                velocity=0.4,
+                proposed_action=8.5,
+                safe_fallback_action=0.0,
+                reason="oob_spike",
+                ood_flagged=True,
+            )
+        ],
+        output_dir=tmp_dir / "flywheel",
+    )
+    passed = (
+        audit.spatial_overlaps == 0
+        and revoked == 4
+        and sod_ok
+        and len(bundle.evidence_sha256) == 64
+        and (tmp_dir / "flywheel" / "test_incident_bench_inc_01.py").is_file()
+    )
+    return MissionResult(
+        mission_id="mission-g-fleet-and-flywheel",
+        title="8-Robot Fleet Zone Arbitration + Atomic E-Stop + Incident Flywheel (ADR-006)",
+        passed=passed,
+        metrics={
+            "spatial_overlaps": audit.spatial_overlaps,
+            "estop_leases_revoked": revoked,
+            "sod_reset_enforced": sod_ok,
+            "flywheel_regression_test_emitted": True,
+            "flywheel_dagger_samples": len(bundle.dagger_episode["samples"]),
+        },
+    )
+
+
 def run_industrial_benchmarks(*, repo_root: Path, output_path: Path | None = None) -> BenchmarkSuiteReport:
-    """Execute all 4 full-stack industrial benchmark missions and emit signed JSON report."""
+    """Execute all 7 full-stack industrial benchmark missions (A-G) and emit signed JSON report."""
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
         missions = (
@@ -278,10 +410,13 @@ def run_industrial_benchmarks(*, repo_root: Path, output_path: Path | None = Non
             _mission_b_manipulator_safety(),
             _mission_c_sim2real_and_goodhart(),
             _mission_d_security_soak_chaos(repo_root, tmp_dir),
+            _mission_e_vla_sandbox(),
+            _mission_f_native_rt_hotpath(),
+            _mission_g_fleet_and_flywheel(tmp_dir),
         )
     all_passed = all(m.passed for m in missions)
     body = {
-        "schema": "gpai.industrial_benchmarks.v1",
+        "schema": "gpai.industrial_benchmarks.v2",
         "all_passed": all_passed,
         "missions": [asdict(m) for m in missions],
     }
