@@ -25,6 +25,7 @@ from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 from gpai.backends import PhysicsTwinBackend
+from gpai.fleet import FleetLeaseCoordinator
 from gpai.harness import MerkleLedgerAnchor
 from gpai.policy import ReferenceLQRPolicy
 from gpai.runtime import GovernedAutonomyRuntime, RuntimeConfig
@@ -43,10 +44,12 @@ class ControlPlaneServer:
         port: int = 0,
         runtime: GovernedAutonomyRuntime,
         site_dir: Path | None = None,
+        fleet_zones: tuple[str, ...] = ("aisle-north", "aisle-south", "loading-bay-1", "loading-bay-2"),
     ) -> None:
         self.host = host
         self.runtime = runtime
         self.site_dir = site_dir
+        self.fleet = FleetLeaseCoordinator(zone_ids=fleet_zones)
         self._lock = threading.Lock()
         self._session_id = "control-plane-live"
         parent = self
@@ -188,6 +191,38 @@ class ControlPlaneServer:
                         self._send_json(HTTPStatus.NOT_FOUND, {"error": "dossier_not_generated"})
                     return
 
+                if path == "/api/v1/stream":
+                    qs = parse_qs(parsed.query)
+                    try:
+                        events_n = max(1, min(10, int(qs.get("events", ["3"])[0])))
+                    except ValueError:
+                        events_n = 3
+                    chunks: list[str] = []
+                    for seq in range(events_n):
+                        with parent._lock:
+                            rt = parent.runtime
+                            now_ms = time.monotonic() * 1000.0
+                            fl = parent.fleet.audit(now_ms=now_ms)
+                            ev = {
+                                "seq": seq,
+                                "asset_id": rt.config.asset_id,
+                                "estop_state": str(rt.estop.state),
+                                "actuation_allowed": rt.estop.actuation_allowed,
+                                "fleet_estop_active": fl.fleet_estop_active,
+                                "fleet_active_leases": fl.active_lease_count,
+                                "physical_execution_authorized": False,
+                            }
+                        chunks.append(f"id: {seq}\nevent: telemetry\ndata: {json.dumps(ev, sort_keys=True)}\n\n")
+                    self._send_text(HTTPStatus.OK, "".join(chunks), "text/event-stream; charset=utf-8")
+                    return
+
+                if path == "/api/v1/fleet/status":
+                    now_ms = time.monotonic() * 1000.0
+                    audit = parent.fleet.audit(now_ms=now_ms)
+                    leases = {k: asdict(v) for k, v in parent.fleet.active_leases(now_ms=now_ms).items()}
+                    self._send_json(HTTPStatus.OK, {"audit": asdict(audit), "active_leases": leases})
+                    return
+
                 if path in ("/", "/index.html") and parent.site_dir is not None:
                     index_file = parent.site_dir / "index.html"
                     if index_file.is_file():
@@ -266,6 +301,40 @@ class ControlPlaneServer:
                             "estop_state": state,
                             "actuation_allowed": allowed,
                         },
+                    )
+                    return
+
+                if path == "/api/v1/fleet/acquire":
+                    zone_id = str(body.get("zone_id", "")).strip()
+                    asset_id = str(body.get("asset_id", "")).strip()
+                    ttl_ms = float(body.get("ttl_ms", 5000.0))
+                    priority = int(body.get("priority", 0))
+                    now_ms = time.monotonic() * 1000.0
+                    dec = parent.fleet.acquire(
+                        zone_id=zone_id,
+                        asset_id=asset_id,
+                        ttl_ms=ttl_ms,
+                        now_ms=now_ms,
+                        priority=priority,
+                    )
+                    code = HTTPStatus.OK if dec.granted else HTTPStatus.CONFLICT
+                    self._send_json(
+                        code,
+                        {
+                            "granted": dec.granted,
+                            "reason": dec.reason,
+                            "active_holder": dec.active_holder,
+                            "lease": asdict(dec.lease) if dec.lease is not None else None,
+                        },
+                    )
+                    return
+
+                if path == "/api/v1/fleet/estop":
+                    reason = str(body.get("reason", "operator_fleet_estop")).strip() or "operator_fleet_estop"
+                    revoked = parent.fleet.trigger_fleet_estop(reason=reason)
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {"fleet_estop_active": True, "leases_revoked": revoked, "reason": reason},
                     )
                     return
 

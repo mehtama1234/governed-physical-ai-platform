@@ -1,13 +1,13 @@
 {
   "all_passed": true,
-  "evidence_sha256": "e468a4f19b6c3c49db0467dfe697ce77fb1bbc144879fecde3b993ba684ecd8b",
+  "evidence_sha256": "4009eacd08081447223f1f1cba95ebab7cde25ca297df2ac74fa6268d0078eb8",
   "missions": [
     {
       "metrics": {
         "accepted": 30,
-        "merkle_root": "aed5d8a8651a8d0c...",
-        "p95_latency_ms": 19.842,
-        "p99_latency_ms": 21.5402,
+        "merkle_root": "0782cbc72b6107ea...",
+        "p95_latency_ms": 17.0235,
+        "p99_latency_ms": 18.878,
         "steps": 30,
         "wcet_passed": true
       },
@@ -44,9 +44,9 @@
         "fuzz_fail_opens": 0,
         "iso_broken_links": 0,
         "pii_clean": true,
-        "sbom_components": 163,
+        "sbom_components": 166,
         "soak_fd_thread_delta": "0/0",
-        "soak_throughput_steps_per_s": 3089.2
+        "soak_throughput_steps_per_s": 3506.4
       },
       "mission_id": "mission-d-security-soak-chaos",
       "passed": true,
@@ -68,7 +68,7 @@
       "metrics": {
         "backend": "c99-native",
         "bit_exact_parity": true,
-        "max_us": 44.19,
+        "max_us": 36.696,
         "p50_us": 0.05,
         "p95_us": 0.05,
         "p99_us": 0.05,
@@ -89,7 +89,50 @@
       "mission_id": "mission-g-fleet-and-flywheel",
       "passed": true,
       "title": "8-Robot Fleet Zone Arbitration + Atomic E-Stop + Incident Flywheel (ADR-006)"
+    },
+    {
+      "metrics": {
+        "actuator_commands_modified": 0,
+        "safe_candidate_approved": true,
+        "unsafe_candidate_blocked": true,
+        "unsafe_counterfactual_violations": 40
+      },
+      "mission_id": "mission-h-shadow-canary",
+      "passed": true,
+      "title": "Counterfactual Shadow-Canary Evaluation (Zero Actuator Impact)"
+    },
+    {
+      "metrics": {
+        "light_curtain_breach_revoked": true,
+        "no_cert_unauthorized": true,
+        "sod_violation_blocked": true,
+        "valid_l3_granted": true
+      },
+      "mission_id": "mission-i-site-commissioning-plc",
+      "passed": true,
+      "title": "L0->L3 Site Commissioning & Hardware Safety-PLC Interlock Gate"
+    },
+    {
+      "metrics": {
+        "fleet_estop_revoked": 1,
+        "fleet_lease_granted": true,
+        "sse_stream_ok": true
+      },
+      "mission_id": "mission-j-sse-fleet-control-plane",
+      "passed": true,
+      "title": "Live SSE Telemetry Stream & Multi-Robot Fleet Control-Plane API"
+    },
+    {
+      "metrics": {
+        "archive_sha256": "c019e20d64c9035d...",
+        "ledger_entries": 254,
+        "member_count": 5,
+        "verified": true
+      },
+      "mission_id": "mission-k-blackbox-flight-recorder",
+      "passed": true,
+      "title": "Aviation-Grade Flight-Recorder Black-Box Archive & Offline Verifier"
     }
   ],
-  "schema": "gpai.industrial_benchmarks.v2"
+  "schema": "gpai.industrial_benchmarks.v3"
 }

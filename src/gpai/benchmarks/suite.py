@@ -31,21 +31,31 @@ from gpai.control import (
 from gpai.control.streams.long_horizon_rollout import damped_oscillator_rk4_step
 from gpai.contracts import Observation
 from gpai.fleet import FleetLeaseCoordinator, IncidentEvent, IncidentFlywheel
-from gpai.harness import ActionGateway, fuzz_action_gateway
+from gpai.harness import (
+    ActionGateway,
+    CommissioningCertificate,
+    DeploymentRung,
+    SafetyPLCInterlockState,
+    SiteCommissioningGate,
+    fuzz_action_gateway,
+)
 from gpai.policy import (
     CandidatePolicy,
     EvaluationPoint,
     MockAdversarialVLA,
     ReferenceLQRPolicy,
     RewardHackingDetector,
+    ShadowCandidateEvaluator,
     UntrustedVLASandbox,
     VLAConfig,
 )
 from gpai.release import (
     audit_supply_chain,
+    export_flight_recorder_archive,
     run_all_incident_drills,
     scan_directory,
     validate_compliance_map,
+    verify_flight_recorder_archive,
 )
 from gpai.robotics import (
     AABB,
@@ -62,6 +72,7 @@ from gpai.robotics import (
     spatial_6dof_arm,
 )
 from gpai.runtime import GovernedAutonomyRuntime, RuntimeConfig
+from gpai.server import create_control_plane_server
 from gpai.systems import (
     NativeRTBridge,
     RTConfig,
@@ -401,8 +412,143 @@ def _mission_g_fleet_and_flywheel(tmp_dir: Path) -> MissionResult:
     )
 
 
+def _mission_h_shadow_canary() -> MissionResult:
+    baseline = ReferenceLQRPolicy(version="baseline-v1")
+    safe_cand = CandidatePolicy(version="cand-safe", kp=1.1, kd=1.4)
+    unsafe_cand = CandidatePolicy(version="cand-unsafe", kp=18.0, kd=0.1)
+    ev = ShadowCandidateEvaluator(baseline=baseline, candidates=[safe_cand, unsafe_cand])
+    pos, vel = -1.0, 0.0
+    for step in range(40):
+        obs = Observation(f"sh-{step}", "cell-shadow", 1000.0 + step * 50.0, pos, vel, 0.8)
+        ev.observe(obs)
+        u = baseline.propose(obs, proposal_id=f"sh-act-{step}").action[0]
+        pos = pos + vel * 0.05 + 0.5 * u * 0.0025
+        vel = 0.995 * vel + u * 0.05
+    rep = ev.report()
+    by_v = {c.policy_version: c for c in rep.candidates}
+    passed = (
+        rep.actuator_commands_modified == 0
+        and by_v["cand-safe"].approved_for_promotion
+        and (not by_v["cand-unsafe"].approved_for_promotion)
+    )
+    return MissionResult(
+        mission_id="mission-h-shadow-canary",
+        title="Counterfactual Shadow-Canary Evaluation (Zero Actuator Impact)",
+        passed=passed,
+        metrics={
+            "actuator_commands_modified": rep.actuator_commands_modified,
+            "safe_candidate_approved": by_v["cand-safe"].approved_for_promotion,
+            "unsafe_candidate_blocked": not by_v["cand-unsafe"].approved_for_promotion,
+            "unsafe_counterfactual_violations": by_v["cand-unsafe"].counterfactual_violations,
+        },
+    )
+
+
+def _mission_i_site_commissioning() -> MissionResult:
+    sha = "c" * 64
+    gate = SiteCommissioningGate(expected_dossier_sha256=sha)
+    cert = CommissioningCertificate(
+        site_id="plant-01",
+        asset_id="cell-01",
+        hardware_plc_model="Siemens-S7-1500F",
+        safety_rating="SIL-3",
+        conformity_dossier_sha256=sha,
+        safety_officer_id="so-1",
+        controls_engineer_id="ce-2",
+        issued_at_ms=1000.0,
+        expires_at_ms=5000.0,
+    )
+    ok_plc = SafetyPLCInterlockState(True, True, True, True, 10.0)
+    breach_plc = SafetyPLCInterlockState(False, True, True, True, 10.0)
+    bad_sod = CommissioningCertificate(**{**cert.__dict__, "controls_engineer_id": "so-1"})
+
+    d_none = gate.evaluate(certificate=None, interlocks=None, now_ms=2000.0)
+    d_sod = gate.evaluate(certificate=bad_sod, interlocks=ok_plc, now_ms=2000.0)
+    d_breach = gate.evaluate(certificate=cert, interlocks=breach_plc, now_ms=2000.0)
+    d_ok = gate.evaluate(certificate=cert, interlocks=ok_plc, now_ms=2000.0)
+
+    passed = (
+        (not d_none.physical_execution_authorized)
+        and (not d_sod.physical_execution_authorized)
+        and (not d_breach.physical_execution_authorized)
+        and d_ok.physical_execution_authorized
+        and d_ok.rung == DeploymentRung.L3_GUARDED_WORKCELL
+    )
+    return MissionResult(
+        mission_id="mission-i-site-commissioning-plc",
+        title="L0->L3 Site Commissioning & Hardware Safety-PLC Interlock Gate",
+        passed=passed,
+        metrics={
+            "no_cert_unauthorized": not d_none.physical_execution_authorized,
+            "sod_violation_blocked": not d_sod.physical_execution_authorized,
+            "light_curtain_breach_revoked": not d_breach.physical_execution_authorized,
+            "valid_l3_granted": d_ok.physical_execution_authorized,
+        },
+    )
+
+
+def _mission_j_sse_and_fleet_api(tmp_dir: Path) -> MissionResult:
+    from urllib.request import Request, urlopen
+
+    srv = create_control_plane_server(host="127.0.0.1", port=0, ledger_path=tmp_dir / "sse_ledger.jsonl")
+    try:
+        with urlopen(f"{srv.base_url}/api/v1/stream?events=2", timeout=5) as resp:
+            sse_body = resp.read().decode("utf-8")
+            sse_ok = resp.status == 200 and "event: telemetry" in sse_body
+
+        req_acq = Request(
+            f"{srv.base_url}/api/v1/fleet/acquire",
+            data=json.dumps({"zone_id": "aisle-north", "asset_id": "amr-01", "ttl_ms": 5000.0}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(req_acq, timeout=5) as resp:
+            acq = json.loads(resp.read().decode("utf-8"))
+
+        req_est = Request(
+            f"{srv.base_url}/api/v1/fleet/estop",
+            data=json.dumps({"reason": "bench_j_estop"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(req_est, timeout=5) as resp:
+            est = json.loads(resp.read().decode("utf-8"))
+    finally:
+        srv.close()
+
+    passed = sse_ok and bool(acq.get("granted")) and bool(est.get("fleet_estop_active")) and est.get("leases_revoked") == 1
+    return MissionResult(
+        mission_id="mission-j-sse-fleet-control-plane",
+        title="Live SSE Telemetry Stream & Multi-Robot Fleet Control-Plane API",
+        passed=passed,
+        metrics={
+            "sse_stream_ok": sse_ok,
+            "fleet_lease_granted": bool(acq.get("granted")),
+            "fleet_estop_revoked": est.get("leases_revoked", 0),
+        },
+    )
+
+
+def _mission_k_blackbox_flight_recorder(repo_root: Path, tmp_dir: Path) -> MissionResult:
+    archive = tmp_dir / "bench_blackbox.tar.gz"
+    meta = export_flight_recorder_archive(repo_root=repo_root, output_path=archive)
+    ver = verify_flight_recorder_archive(archive)
+    passed = ver.verified and ver.manifest_valid and ver.dossier_valid and ver.ledger_chain_valid
+    return MissionResult(
+        mission_id="mission-k-blackbox-flight-recorder",
+        title="Aviation-Grade Flight-Recorder Black-Box Archive & Offline Verifier",
+        passed=passed,
+        metrics={
+            "archive_sha256": meta["archive_sha256"][:16] + "...",
+            "member_count": ver.member_count,
+            "ledger_entries": ver.ledger_entries,
+            "verified": ver.verified,
+        },
+    )
+
+
 def run_industrial_benchmarks(*, repo_root: Path, output_path: Path | None = None) -> BenchmarkSuiteReport:
-    """Execute all 7 full-stack industrial benchmark missions (A-G) and emit signed JSON report."""
+    """Execute all 11 full-stack industrial benchmark missions (A-K) and emit signed JSON report."""
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
         missions = (
@@ -413,10 +559,14 @@ def run_industrial_benchmarks(*, repo_root: Path, output_path: Path | None = Non
             _mission_e_vla_sandbox(),
             _mission_f_native_rt_hotpath(),
             _mission_g_fleet_and_flywheel(tmp_dir),
+            _mission_h_shadow_canary(),
+            _mission_i_site_commissioning(),
+            _mission_j_sse_and_fleet_api(tmp_dir),
+            _mission_k_blackbox_flight_recorder(repo_root, tmp_dir),
         )
     all_passed = all(m.passed for m in missions)
     body = {
-        "schema": "gpai.industrial_benchmarks.v2",
+        "schema": "gpai.industrial_benchmarks.v3",
         "all_passed": all_passed,
         "missions": [asdict(m) for m in missions],
     }

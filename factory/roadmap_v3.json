@@ -1,0 +1,55 @@
+{
+  "schema": "gpai.roadmap.v3",
+  "version": "3.0.0",
+  "claim_boundary": {
+    "physical_execution_authorized": false,
+    "verified_rung": "L2-shadow-canary-and-blackbox-verified"
+  },
+  "epics": [
+    {
+      "epic_id": "epic-6-counterfactual-shadow-canary",
+      "horizon": "H2D",
+      "title": "Live Counterfactual Shadow-Canary Evaluator",
+      "owned_paths": [
+        "src/gpai/policy/shadow_evaluator.py",
+        "tests/policy/test_shadow_evaluator.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/policy/test_shadow_evaluator.py -v",
+      "status": "done"
+    },
+    {
+      "epic_id": "epic-7-site-commissioning-plc-gate",
+      "horizon": "H2E",
+      "title": "Site Commissioning & Hardware Safety-PLC Interlock Gate",
+      "owned_paths": [
+        "src/gpai/harness/commissioning.py",
+        "tests/harness/test_commissioning.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/harness/test_commissioning.py -v",
+      "status": "done"
+    },
+    {
+      "epic_id": "epic-8-sse-telemetry-and-fleet-api",
+      "horizon": "H3B",
+      "title": "Live SSE Telemetry Stream & Fleet Control-Plane API",
+      "owned_paths": [
+        "src/gpai/server/app.py",
+        "src/gpai/qualification/report.py",
+        "site/index.html"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/test_server_and_benchmarks.py -v",
+      "status": "done"
+    },
+    {
+      "epic_id": "epic-9-flight-recorder-blackbox",
+      "horizon": "H4B",
+      "title": "Aviation-Grade Flight-Recorder Black-Box Archive & Offline Verifier",
+      "owned_paths": [
+        "src/gpai/release/blackbox.py",
+        "tests/release/test_blackbox.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/release/test_blackbox.py -v",
+      "status": "done"
+    }
+  ]
+}

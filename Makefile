@@ -1,7 +1,7 @@
 PYTHON ?= python3
 PYTHONPATH := src
 
-.PHONY: native test qualify benchmark dossier site security sbom compliance drills arch-check check clean
+.PHONY: native test qualify benchmark dossier blackbox site security sbom compliance drills arch-check check clean
 
 native:
 	$(MAKE) -C native/gpai_rt_core
@@ -18,6 +18,10 @@ benchmark: native
 dossier:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli dossier --output artifacts/conformity_dossier.json
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli dossier --output artifacts/conformity_dossier.json --verify
+
+blackbox:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli blackbox --output artifacts/flight_recorder_blackbox.tar.gz
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli blackbox --output artifacts/flight_recorder_blackbox.tar.gz --verify
 
 site: benchmark qualify
 
@@ -36,7 +40,7 @@ drills:
 arch-check:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m unittest -v tests/test_architecture_boundaries.py tests/test_runtime_and_cli.py tests/test_server_and_benchmarks.py
 
-check: native test benchmark qualify dossier security sbom compliance
+check: native test benchmark qualify dossier blackbox security sbom compliance
 	$(PYTHON) factory/integrate.py --verify-only
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli verify --site-dir site --artifacts-dir artifacts
 

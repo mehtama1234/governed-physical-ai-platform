@@ -433,6 +433,8 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
           <button type="button" class="theme-btn" id="btnTrip">Trip E-Stop</button>
           <button type="button" class="theme-btn" id="btnReset">Dual-Channel Reset</button>
           <button type="button" class="theme-btn" id="btnProof">Verify Merkle Proof</button>
+          <button type="button" class="theme-btn" id="btnFleet">Fleet Status</button>
+          <button type="button" class="theme-btn" id="btnSse">Read SSE Stream</button>
         </div>
       </div>
       <pre id="cpOutput" style="margin:0;padding:12px;border-radius:8px;background:var(--code-bg);overflow-x:auto;font-size:0.82rem;">Waiting for telemetry...</pre>
@@ -542,6 +544,12 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
       }});
       document.getElementById("btnProof").addEventListener("click", function () {{
         callApi("/api/v1/ledger/proof?index=0", "GET").then(function (r) {{ show(r); }}).catch(refreshStatus);
+      }});
+      document.getElementById("btnFleet").addEventListener("click", function () {{
+        callApi("/api/v1/fleet/status", "GET").then(function (r) {{ show(r); }}).catch(refreshStatus);
+      }});
+      document.getElementById("btnSse").addEventListener("click", function () {{
+        fetch("/api/v1/stream?events=3").then(function (r) {{ return r.text(); }}).then(function (t) {{ show(t); }}).catch(refreshStatus);
       }});
       refreshStatus();
     }})();

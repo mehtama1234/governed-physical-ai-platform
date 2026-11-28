@@ -48,6 +48,12 @@ from gpai.policy.streams.reward_hacking import (
     HackingAlert,
     RewardHackingDetector,
 )
+from gpai.policy.shadow_evaluator import (
+    CandidateShadowMetrics,
+    ShadowCandidateEvaluator,
+    ShadowEvalConfig,
+    ShadowEvaluationReport,
+)
 from gpai.policy.vla_adapter import (
     HTTPVLAProposer,
     MockAdversarialVLA,
@@ -62,6 +68,7 @@ __all__ = [
     "ArtifactVerificationError",
     "CQLConfig",
     "CandidatePolicy",
+    "CandidateShadowMetrics",
     "ConservativeQTable",
     "DAggerConfig",
     "DAggerRoundReport",
@@ -91,6 +98,9 @@ __all__ = [
     "RewardHackingDetector",
     "RolloutStep",
     "SelectionReport",
+    "ShadowCandidateEvaluator",
+    "ShadowEvalConfig",
+    "ShadowEvaluationReport",
     "UntrustedVLASandbox",
     "VLAConfig",
     "VLAProposal",

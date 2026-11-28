@@ -43,6 +43,13 @@ from gpai.harness.streams.replay_determinism import (
     run_deterministic_replay,
     verify_replay_parity,
 )
+from gpai.harness.commissioning import (
+    CommissioningCertificate,
+    CommissioningDecision,
+    DeploymentRung,
+    SafetyPLCInterlockState,
+    SiteCommissioningGate,
+)
 from gpai.harness.verifier import (
     NonCompensatoryVerifier,
     ReplayVerificationReport,
@@ -58,10 +65,13 @@ __all__ = [
     "ChangeRequest",
     "ChannelStatus",
     "CommandLeaseManager",
+    "CommissioningCertificate",
+    "CommissioningDecision",
     "DelegationEnforcer",
     "DelegationNode",
     "DelegationPolicy",
     "DelegationVerdict",
+    "DeploymentRung",
     "DualChannelEStop",
     "FuzzReport",
     "IdempotencyRecord",
@@ -84,7 +94,9 @@ __all__ = [
     "ReplayRunResult",
     "ReplayVerificationReport",
     "Role",
+    "SafetyPLCInterlockState",
     "SafetyState",
+    "SiteCommissioningGate",
     "SoDPolicyEngine",
     "ToolAuthorizer",
     "ToolCall",

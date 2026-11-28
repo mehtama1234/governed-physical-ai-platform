@@ -105,15 +105,37 @@ class TestServerAndBenchmarks(unittest.TestCase):
                 code, b_json = _http_json(f"{server.base_url}/api/v1/benchmarks")
                 self.assertEqual(code, 200)
                 self.assertIn("missions", b_json)
+
+                # 9. SSE Telemetry Stream & Fleet Control-Plane API
+                with urlopen(f"{server.base_url}/api/v1/stream?events=2", timeout=5) as resp:
+                    self.assertEqual(resp.status, 200)
+                    sse = resp.read().decode("utf-8")
+                self.assertIn("event: telemetry", sse)
+
+                code, acq = _http_json(
+                    f"{server.base_url}/api/v1/fleet/acquire",
+                    method="POST",
+                    payload={"zone_id": "aisle-north", "asset_id": "amr-01", "ttl_ms": 5000.0},
+                )
+                self.assertEqual(code, 200)
+                self.assertTrue(acq["granted"])
+
+                code, fest = _http_json(
+                    f"{server.base_url}/api/v1/fleet/estop",
+                    method="POST",
+                    payload={"reason": "test_fleet_estop"},
+                )
+                self.assertEqual(code, 200)
+                self.assertEqual(fest["leases_revoked"], 1)
             finally:
                 server.close()
 
-    def test_seven_mission_industrial_benchmark_suite(self) -> None:
+    def test_eleven_mission_industrial_benchmark_suite(self) -> None:
         repo_root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as tmp:
             out_json = Path(tmp) / "benchmarks.json"
             report = run_industrial_benchmarks(repo_root=repo_root, output_path=out_json)
             self.assertTrue(report.all_passed, f"Benchmark failed: {report.missions}")
-            self.assertEqual(len(report.missions), 7)
+            self.assertEqual(len(report.missions), 11)
             self.assertEqual(len(report.evidence_sha256), 64)
             self.assertTrue(out_json.is_file())

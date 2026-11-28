@@ -17,11 +17,13 @@ from gpai.qualification.runner import run_qualification
 from gpai.qualification.verify_site import verify_outputs
 from gpai.release import (
     audit_supply_chain,
+    export_flight_recorder_archive,
     generate_conformity_dossier,
     run_all_incident_drills,
     scan_directory,
     validate_compliance_map,
     verify_conformity_dossier_file,
+    verify_flight_recorder_archive_dict,
 )
 from gpai.server import create_control_plane_server
 from gpai.systems import SoakConfig, run_compound_chaos_suite, run_load_soak
@@ -239,6 +241,16 @@ def _cmd_dossier(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_blackbox(args: argparse.Namespace) -> int:
+    if args.verify:
+        res = verify_flight_recorder_archive_dict(args.output)
+        print(json.dumps(res, indent=2))
+        return 0 if res["verified"] else 1
+    meta = export_flight_recorder_archive(repo_root=args.root, output_path=args.output)
+    print(json.dumps(meta, indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gpai",
@@ -285,7 +297,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_chaos.add_argument("--seed", type=int, default=42)
     p_chaos.set_defaults(func=_cmd_chaos)
 
-    p_bench = sub.add_parser("benchmark", help="Run 4-mission full-stack industrial benchmark suite")
+    p_bench = sub.add_parser("benchmark", help="Run 11-mission full-stack industrial benchmark suite")
     p_bench.add_argument("--root", type=Path, default=_repo_root())
     p_bench.add_argument("--output", type=Path, default=Path("artifacts/benchmarks.json"))
     p_bench.set_defaults(func=_cmd_benchmark)
@@ -302,6 +314,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_dos.add_argument("--output", type=Path, default=Path("artifacts/conformity_dossier.json"))
     p_dos.add_argument("--verify", action="store_true", help="Verify an existing dossier file offline")
     p_dos.set_defaults(func=_cmd_dossier)
+
+    p_bb = sub.add_parser("blackbox", help="Export or verify tamper-evident Flight-Recorder Black-Box .tar.gz archive")
+    p_bb.add_argument("--root", type=Path, default=_repo_root())
+    p_bb.add_argument("--output", type=Path, default=Path("artifacts/flight_recorder_blackbox.tar.gz"))
+    p_bb.add_argument("--verify", action="store_true", help="Verify an existing blackbox .tar.gz archive offline")
+    p_bb.set_defaults(func=_cmd_blackbox)
 
     return parser
 

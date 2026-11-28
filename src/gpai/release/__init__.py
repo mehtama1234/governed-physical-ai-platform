@@ -32,6 +32,12 @@ from gpai.release.streams.signed_release import (
     build_release_bundle,
     verify_release_bundle,
 )
+from gpai.release.blackbox import (
+    BlackBoxVerificationResult,
+    export_flight_recorder_archive,
+    verify_flight_recorder_archive,
+    verify_flight_recorder_archive_dict,
+)
 from gpai.release.conformity_dossier import (
     DossierVerificationResult,
     generate_conformity_dossier,
@@ -44,6 +50,7 @@ from gpai.release.streams.supply_chain_sbom import (
 )
 
 __all__ = [
+    "BlackBoxVerificationResult",
     "CanaryConfig",
     "CanaryStepResult",
     "ComplianceAuditReport",
@@ -58,6 +65,7 @@ __all__ = [
     "audit_supply_chain",
     "build_iso_nist_map",
     "build_release_bundle",
+    "export_flight_recorder_archive",
     "generate_conformity_dossier",
     "generate_cyclonedx_sbom",
     "render_fault_timeline_svg",
@@ -69,5 +77,7 @@ __all__ = [
     "validate_compliance_map",
     "verify_conformity_dossier",
     "verify_conformity_dossier_file",
+    "verify_flight_recorder_archive",
+    "verify_flight_recorder_archive_dict",
     "verify_release_bundle",
 ]

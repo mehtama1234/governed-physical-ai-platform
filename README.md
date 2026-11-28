@@ -53,17 +53,19 @@ PYTHONPATH=src python3 -m gpai.cli compliance  # ISO 10218 / IEC 61508 / NIST AI
 PYTHONPATH=src python3 -m gpai.cli drills      # 4/4 executable operational incident drills
 PYTHONPATH=src python3 -m gpai.cli soak        # Continuous load soak (0 FD/thread leaks)
 PYTHONPATH=src python3 -m gpai.cli chaos       # Compound simultaneous fault storm (0 fail-opens)
-PYTHONPATH=src python3 -m gpai.cli benchmark   # 7-mission full-stack industrial benchmarks (A-G)
+PYTHONPATH=src python3 -m gpai.cli benchmark   # 11-mission full-stack industrial benchmarks (A-K)
 PYTHONPATH=src python3 -m gpai.cli dossier --verify  # Signed Regulatory Conformity Dossier (ISO/IEC/NIST/EU AI Act)
-PYTHONPATH=src python3 -m gpai.cli serve --port 8080 # Live HTTP Control-Plane & Prometheus server
+PYTHONPATH=src python3 -m gpai.cli blackbox --verify # Tamper-evident Flight-Recorder Black-Box .tar.gz archive
+PYTHONPATH=src python3 -m gpai.cli serve --port 8080 # Live HTTP Control-Plane, SSE Stream, Fleet API & Prometheus
 ```
 
 Artifacts produced:
 - `artifacts/release_readiness.json` — Live measured latency/jitter, fault-matrix verdict, offline RL selection, and SHA-256 ledger root.
-- `artifacts/benchmarks.json` — Signed 7-mission industrial benchmark evidence (HIL, 6-DOF, CVaR/Goodhart, Chaos, VLA Sandbox, C99 Hot-Path, Fleet/Flywheel).
+- `artifacts/benchmarks.json` — Signed 11-mission industrial benchmark evidence (A–K: HIL, 6-DOF, CVaR/Goodhart, Chaos, VLA Sandbox, C99 Hot-Path, Fleet/Flywheel, Shadow-Canary, Safety-PLC Commissioning, SSE/Fleet API, Black-Box Flight Recorder).
 - `artifacts/conformity_dossier.json` — Signed offline-verifiable Regulatory Conformity Dossier (ISO 10218-2, IEC 61508 advisory, NIST AI RMF, EU AI Act).
+- `artifacts/flight_recorder_blackbox.tar.gz` — Tamper-evident aviation-grade Black-Box archive bundling all evidence + SHA-256 manifest.
 - `artifacts/audit_ledger.jsonl` — Thread-safe, `fsync`ed, hash-chained evidence ledger.
-- `site/index.html` — Zero-CDN responsive Executive Cockpit with live SVG charts, 7-mission scorecard & Live Control-Plane Operator Console.
+- `site/index.html` — Zero-CDN responsive Executive Cockpit with live SVG charts, 11-mission scorecard & Live Control-Plane / Fleet / SSE Operator Console.
 
 ---
 
@@ -71,6 +73,7 @@ Artifacts produced:
 
 - [Platform Vision & Four-Horizon Roadmap](docs/VISION.md)
 - [V2 Technical Specification (Horizons 2–4)](docs/SPEC_V2.md)
+- [V3 Technical Specification (Shadow-Canary, Commissioning, SSE/Fleet & Black-Box)](docs/SPEC_V3.md)
 - [System Design & Layer Dependency Graph](docs/SYSTEM_DESIGN.md)
 - [ADR-001: Non-Compensatory Safety Harness & Fail-Closed Lifecycle](docs/architecture/ADR-001-non-compensatory-harness.md)
 - [ADR-002: Physics-Informed Surrogate & Invariant-Set Control Filter](docs/architecture/ADR-002-control-safety-filter.md)
