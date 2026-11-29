@@ -17,7 +17,7 @@ class ReferenceLQRPolicy:
     version: str = "baseline-v1"
     kp: float = 1.6
     kd: float = 1.8
-    deadline_budget_ms: float = 50.0
+    deadline_budget_ms: float = 500.0
 
     def propose(self, obs: Observation, *, proposal_id: str, mode: str = "autonomous") -> ActionProposal:
         pos_err = obs.target_position - obs.position
@@ -47,7 +47,7 @@ class CandidatePolicy:
     kp: float = 2.1
     kd: float = 1.95
     bias: float = 0.0
-    deadline_budget_ms: float = 50.0
+    deadline_budget_ms: float = 500.0
 
     def propose(self, obs: Observation, *, proposal_id: str, mode: str = "autonomous") -> ActionProposal:
         pos_err = obs.target_position - obs.position

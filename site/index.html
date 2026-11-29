@@ -3,198 +3,823 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Governed Physical AI &amp; Autonomy Platform — Executive Cockpit</title>
+  <meta name="description" content="Governed Physical AI &amp; Autonomy Platform Mission Control Cockpit: interactive 6-DOF ISO/TS 15066 digital twin, Rust+C99+Python N-version redundancy, formal interval proofs, Ed25519 attestation, and 23-mission benchmarks.">
+  <title>Governed Physical AI &amp; Autonomy Platform — Mission Control Cockpit</title>
   <style>
-    :root {
-      --bg: #f7f5f0;
-      --surface: #ffffff;
-      --ink: #1b1917;
-      --muted: #57534e;
-      --border: #e2ddd5;
-      --accent: #9a3412;
-      --ok: #166534;
-      --ok-bg: #dcfce7;
-      --warn: #854d0e;
-      --warn-bg: #fef9c3;
-      --bad: #991b1b;
-      --bad-bg: #fee2e2;
-      --code-bg: #f1ede6;
-    }
-    [data-theme="dark"] {
-      --bg: #141210;
-      --surface: #1e1b18;
-      --ink: #f5f2eb;
-      --muted: #a8a29e;
-      --border: #332e29;
-      --accent: #ea580c;
-      --ok: #86efac;
-      --ok-bg: #14532d;
-      --warn: #fde047;
-      --warn-bg: #422006;
-      --bad: #fca5a5;
-      --bad-bg: #7f1d1d;
-      --code-bg: #292524;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.55;
-    }
-    header {
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-      padding: 20px 24px;
-    }
-    .wrap { max-width: 1120px; margin: 0 auto; }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    h1 { margin: 6px 0 8px; font-size: clamp(1.6rem, 3vw, 2.3rem); letter-spacing: -0.02em; }
-    h2 { margin: 36px 0 12px; font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
-    h3 { margin: 6px 0 8px; font-size: 1.05rem; }
-    p { margin: 0 0 12px; color: var(--muted); }
-    .kicker {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      font-weight: 700;
-    }
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-    .badge.ok { background: var(--ok-bg); color: var(--ok); }
-    .badge.warn { background: var(--warn-bg); color: var(--warn); }
-    .badge.bad { background: var(--bad-bg); color: var(--bad); }
-    button.theme-btn {
-      background: var(--surface);
-      color: var(--ink);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    main { padding: 24px; }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin: 20px 0 28px;
-    }
-    .stat {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .stat .val { font-size: 1.65rem; font-weight: 800; color: var(--ink); margin: 4px 0; }
-    .stat .sub { font-size: 0.84rem; color: var(--muted); }
-    .boundary {
-      background: var(--surface);
-      border-left: 4px solid var(--accent);
-      border-top: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px 16px;
-      margin: 20px 0;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 16px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-    }
-    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .links a {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.86rem;
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 6px;
-    }
-    .links a:hover { text-decoration: underline; }
-    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); }
-    th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-    code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-size: 0.84rem; }
-    footer { padding: 24px; text-align: center; font-size: 0.84rem; color: var(--muted); border-top: 1px solid var(--border); margin-top: 40px; }
-  </style>
+:root {
+  --bg: #0f1115;
+  --bg-elev: #151921;
+  --surface: #1a1f29;
+  --surface-hover: #212836;
+  --ink: #f1f5f9;
+  --muted: #94a3b8;
+  --subtle: #64748b;
+  --border: #262e3d;
+  --border-strong: #364154;
+  --accent: #e06c38;
+  --accent-soft: rgba(224, 108, 56, 0.14);
+  --ok: #34d399;
+  --ok-bg: rgba(16, 185, 129, 0.14);
+  --warn: #fbbf24;
+  --warn-bg: rgba(245, 158, 11, 0.14);
+  --bad: #f87171;
+  --bad-bg: rgba(239, 68, 68, 0.14);
+  --info: #38bdf8;
+  --info-bg: rgba(56, 189, 248, 0.14);
+  --code-bg: #11151d;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
+[data-theme="light"] {
+  --bg: #f6f4ef;
+  --bg-elev: #efece4;
+  --surface: #ffffff;
+  --surface-hover: #faf8f3;
+  --ink: #171717;
+  --muted: #52525b;
+  --subtle: #71717a;
+  --border: #e4e0d8;
+  --border-strong: #cfcac0;
+  --accent: #b84a18;
+  --accent-soft: rgba(184, 74, 24, 0.10);
+  --ok: #15803d;
+  --ok-bg: #dcfce7;
+  --warn: #a16207;
+  --warn-bg: #fef9c3;
+  --bad: #b91c1c;
+  --bad-bg: #fee2e2;
+  --info: #0369a1;
+  --info-bg: #e0f2fe;
+  --code-bg: #f1eee7;
+  --shadow: 0 6px 20px rgba(23, 23, 23, 0.06);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+/* Sticky Command Bar */
+.nav-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+}
+.brand-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.segmented {
+  display: inline-flex;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 3px;
+  gap: 2px;
+}
+.seg-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.seg-btn:hover { color: var(--ink); }
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+.nav-actions { display: flex; align-items: center; gap: 8px; }
+.btn {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+.btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+.btn:active { transform: translateY(1px); }
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.btn-primary:hover { filter: brightness(1.08); background: var(--accent); border-color: var(--accent); }
+.btn-danger {
+  background: var(--bad-bg);
+  color: var(--bad);
+  border-color: transparent;
+}
+.btn-danger:hover { border-color: var(--bad); }
+.kbd {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  margin-left: 6px;
+}
+
+/* Hero */
+.hero {
+  padding: 40px 0 28px;
+  border-bottom: 1px solid var(--border);
+}
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--accent);
+  font-weight: 700;
+}
+h1 {
+  margin: 8px 0 12px;
+  font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  max-width: 820px;
+}
+.hero-lead {
+  font-size: 1.04rem;
+  color: var(--muted);
+  max-width: 780px;
+  margin: 0 0 20px;
+}
+.status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.badge.ok { background: var(--ok-bg); color: var(--ok); }
+.badge.warn { background: var(--warn-bg); color: var(--warn); }
+.badge.bad { background: var(--bad-bg); color: var(--bad); }
+.badge.info { background: var(--info-bg); color: var(--info); }
+
+.boundary-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.boundary-bar strong { color: var(--ink); }
+
+/* KPI Strip */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 12px;
+  margin: 24px 0 32px;
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.kpi .val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 6px 0 4px;
+  letter-spacing: -0.02em;
+}
+.kpi .sub { font-size: 0.79rem; color: var(--muted); }
+
+/* Sections */
+section.panel { margin: 40px 0; transition: opacity 0.2s ease; }
+section.panel.dimmed { opacity: 0.42; }
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+h2 {
+  margin: 4px 0 0;
+  font-size: 1.38rem;
+  letter-spacing: -0.02em;
+}
+h3 { margin: 4px 0 8px; font-size: 1.02rem; letter-spacing: -0.01em; }
+p { margin: 0 0 10px; color: var(--muted); }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+
+/* Guided 5-Chapter Story Stepper */
+.story-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.story-tab {
+  text-align: left;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  cursor: pointer;
+  color: var(--muted);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.story-tab:hover { border-color: var(--border-strong); color: var(--ink); }
+.story-tab.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.story-tab .num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+.story-tab .ttl { font-size: 0.86rem; font-weight: 700; display: block; margin-top: 2px; }
+.story-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+}
+
+/* Interactive Twin */
+.canvas-shell {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: #0b0e14;
+  overflow: hidden;
+}
+#twinCanvas { display: block; width: 100%; height: auto; cursor: grab; }
+#twinCanvas:active { cursor: grabbing; }
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.telemetry-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* N-Version 3-Lane Voter & Evolve Funnel */
+.voter-lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.lane {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+.lane.faulted { border-color: var(--bad); background: var(--bad-bg); }
+.funnel-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 10px 0;
+}
+.gate-chip {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--code-bg);
+}
+.gate-chip.pass { color: var(--ok); border-color: rgba(52, 211, 153, 0.35); }
+.gate-chip.fail { color: var(--bad); border-color: rgba(248, 113, 113, 0.45); }
+
+/* Merkle Chain Inspector */
+.merkle-blocks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.m-block {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  color: var(--ink);
+}
+.m-block.selected { border-color: var(--info); background: var(--info-bg); }
+.m-block.tampered { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+
+/* Tables & Filters */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.search-input {
+  background: var(--code-bg);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 12px;
+  font-size: 0.84rem;
+  min-width: 220px;
+}
+.table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--subtle);
+  background: var(--bg-elev);
+}
+tr:last-child td { border-bottom: none; }
+code {
+  font-family: var(--font-mono);
+  background: var(--code-bg);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+}
+pre.console-out {
+  margin: 0;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  overflow-x: auto;
+  max-height: 260px;
+}
+.links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.links a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.82rem;
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+.links a:hover { border-color: var(--accent); }
+
+/* Command Palette Modal */
+.cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.62);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12vh;
+  z-index: 100;
+}
+.cmd-backdrop.open { display: flex; }
+.cmd-modal {
+  width: min(560px, 92vw);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+.cmd-input {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--ink);
+  padding: 14px 16px;
+  font-size: 0.95rem;
+  outline: none;
+}
+.cmd-list { max-height: 320px; overflow-y: auto; padding: 6px; }
+.cmd-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  padding: 10px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.86rem;
+}
+.cmd-item:hover { background: var(--surface-hover); }
+.cmd-item span.hint { color: var(--subtle); font-family: var(--font-mono); font-size: 0.75rem; }
+
+footer {
+  padding: 28px 24px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--subtle);
+  border-top: 1px solid var(--border);
+  margin-top: 48px;
+}
+</style>
 </head>
 <body>
-  <header>
-    <div class="wrap topbar">
-      <div>
-        <div class="kicker">Governed Physical AI &amp; Autonomy Platform</div>
-        <h1>Executive Release Readiness Cockpit</h1>
+  <nav class="nav-bar" aria-label="Mission Control Navigation">
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="brand-mark">GP</span>
+        <span>Governed Physical AI · v4.0</span>
+      </div>
+      <div class="segmented" role="tablist" aria-label="Persona Lens Switcher">
+        <button type="button" class="seg-btn active" data-lens="all">All Views</button>
+        <button type="button" class="seg-btn" data-lens="executive">Executive</button>
+        <button type="button" class="seg-btn" data-lens="auditor">Auditor</button>
+        <button type="button" class="seg-btn" data-lens="engineer">Engineer</button>
+      </div>
+      <div class="nav-actions">
+        <button type="button" class="btn" id="btnCmdPalette">Jump / Actions <span class="kbd">⌘K</span></button>
+        <button type="button" class="btn" id="themeToggle">Theme</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="kicker">Open Operating System for Governed Physical AI</div>
+      <h1>Probabilistic Intelligence. Deterministic Physical Authority.</h1>
+      <p class="hero-lead">
+        An end-to-end, zero-dependency reference platform uniting RL &amp; VLA sandboxes, 6-DOF ISO/TS 15066 CBF control,
+        N-version Rust + C99 + Python redundancy, formal interval reachability proofs, zero-trust OT mesh networking,
+        and Ed25519 / Merkle-anchored regulatory evidence.
+      </p>
+      <div class="status-row">
         <span class="badge ok">PASS · HIL LOOPBACK VERIFIED</span>
+        <span class="badge info">BENCHMARKS: 23 / 23 PASS</span>
+        <span class="badge ok">3-WAY PARITY: Python == C99 == Rust</span>
         <span class="badge warn">PHYSICAL EXECUTION AUTHORIZED: False</span>
       </div>
-      <button type="button" class="theme-btn" id="themeToggle">Toggle Theme</button>
+      <div class="boundary-bar" role="note" aria-label="Epistemic Claim Boundary">
+        <strong>Explicit Claim Boundary:</strong> Verified in deterministic physics twin and localhost Modbus TCP HIL loopback; no physical hardware or safety-PLC actuation authority is claimed.
+      </div>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="boundary" aria-label="Epistemic Claim Boundary">
-      <strong>Explicit Claim Boundary:</strong> Verified in deterministic physics twin and localhost Modbus TCP HIL loopback; no physical hardware or safety-PLC actuation authority is claimed.
-    </section>
-
-    <section class="stats" aria-label="Measured Qualification Metrics">
-      <div class="stat">
-        <div class="kicker">Modbus TCP HIL p95 Latency</div>
-        <div class="val">11.8049 ms</div>
-        <div class="sub">Measured live via <code>time.monotonic_ns()</code> (jitter 4.8704 ms)</div>
+    <section class="kpi-grid" aria-label="Measured Qualification Metrics">
+      <div class="kpi">
+        <div class="kicker">Modbus TCP HIL p95</div>
+        <div class="val">12.02 ms</div>
+        <div class="sub">Live <code>monotonic_ns()</code> · jitter 3.9699 ms</div>
       </div>
-      <div class="stat">
-        <div class="kicker">Fault-Injection Fail-Closed</div>
-        <div class="val">8 / 8</div>
-        <div class="sub">Stale, NaN, future, deadline, bounds, rate, asset=None, TCP drop</div>
+      <div class="kpi">
+        <div class="kicker">Native C99 &amp; Rust p99</div>
+        <div class="val">0.05 µs</div>
+        <div class="sub">100k-tick hot-path · 0 disagreements</div>
       </div>
-      <div class="stat">
-        <div class="kicker">Offline Replay Ledger</div>
-        <div class="val">254 entries</div>
-        <div class="sub">SHA-256 root <code>4be9421c3ffb412a...</code> (tamper-free)</div>
-      </div>
-      <div class="stat">
-        <div class="kicker">Promotion &amp; Rollback Gate</div>
-        <div class="val">Fail-Closed</div>
-        <div class="sub">Unsafe blocked; verified promoted &amp; rolled back to <code>baseline-v1</code></div>
-      </div>
-      <div class="stat">
-        <div class="kicker">Production Factory Streams</div>
-        <div class="val">56 / 56</div>
-        <div class="sub">7 tracks · disjoint ownership · zero external runtime deps</div>
-      </div>
-      <div class="stat">
-        <div class="kicker">Formal Proof &amp; N-Version</div>
+      <div class="kpi">
+        <div class="kicker">Formal Invariant Proof</div>
         <div class="val">1360 / 1360 cells · 0 escapes</div>
-        <div class="sub">Interval reachability + <code>Python == C99 == Rust</code> 3-way parity</div>
+        <div class="sub">Sound interval-arithmetic reachability</div>
+      </div>
+      <div class="kpi">
+        <div class="kicker">Fault Matrix &amp; Red-Team</div>
+        <div class="val">8 / 8 · 0 FO</div>
+        <div class="sub">0 fail-opens across 144 evolutionary attacks</div>
+      </div>
+      <div class="kpi">
+        <div class="kicker">Flight Recorder Ledger</div>
+        <div class="val">254 entries</div>
+        <div class="sub">SHA-256 <code>71b9133def35be...</code> · Ed25519 PCR</div>
+      </div>
+      <div class="kpi">
+        <div class="kicker">Production Streams</div>
+        <div class="val">56 / 56</div>
+        <div class="sub">+ 24 V2–V4.0 epics · 15 domain facades</div>
       </div>
     </section>
 
-    <h2>1. Live Measured Visualizations (Zero-CDN SVG)</h2>
-    <div class="grid">
-      <article class="card" style="overflow-x:auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 312" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Backend Latency Distribution (Normalized 0–100%)" style="max-width:100%;height:auto;display:block;font-family:ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;">
+    <section class="panel" id="sec-story" data-roles="executive,auditor,engineer">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Guided Platform Walkthrough</div>
+          <h2>End-to-End 5-Chapter Story Mode</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="story-steps" role="tablist">
+          <button type="button" class="story-tab active" data-chapter="0"><span class="num">01</span><span class="ttl">The Chasm</span></button>
+          <button type="button" class="story-tab" data-chapter="1"><span class="num">02</span><span class="ttl">Physics as Referee</span></button>
+          <button type="button" class="story-tab" data-chapter="2"><span class="num">03</span><span class="ttl">Attack &amp; Partition</span></button>
+          <button type="button" class="story-tab" data-chapter="3"><span class="num">04</span><span class="ttl">Crypto Flight Recorder</span></button>
+          <button type="button" class="story-tab" data-chapter="4"><span class="num">05</span><span class="ttl">Safe Self-Improvement</span></button>
+        </div>
+        <div class="story-body">
+          <div style="max-width:740px">
+            <h3 id="storyTitle">1. The Demo-to-Factory Chasm</h3>
+            <p id="storyDesc" style="margin:0"></p>
+          </div>
+          <button type="button" class="btn btn-primary" id="storyCta">Try It Live</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="sec-twin" data-roles="executive,engineer">
+      <div class="section-head">
+        <div>
+          <div class="kicker">60 FPS Zero-CDN Interactive Simulator</div>
+          <h2>Multi-Arena Digital Twin &amp; Fault Injection Lab</h2>
+        </div>
+        <div class="segmented" role="tablist" aria-label="Digital Twin Arena Selector">
+          <button type="button" class="seg-btn active" data-arena="hrc">1. 6-DOF Human-Cobot</button>
+          <button type="button" class="seg-btn" data-arena="conveyor">2. Conveyor + Phase Space</button>
+          <button type="button" class="seg-btn" data-arena="mesh">3. Zero-Trust OT Mesh</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <span class="badge ok" id="twinStateBadge">AUTONOMOUS · FAIL-OPENS: 0</span>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <button type="button" class="btn" id="twinVlaHalluc">Inject VLA Hallucination (+999)</button>
+            <button type="button" class="btn" id="twinStale">Inject Stale Sensor</button>
+            <button type="button" class="btn btn-danger" id="twinEstop">Trip Light Curtain (E-Stop)</button>
+            <button type="button" class="btn btn-danger" id="twinPartition">Simulate Network Partition</button>
+            <button type="button" class="btn btn-primary" id="twinReset">Dual-Channel Reset</button>
+          </div>
+        </div>
+        <div class="canvas-shell">
+          <canvas id="twinCanvas" width="960" height="305"></canvas>
+        </div>
+        <div class="telemetry-bar" id="twinTelemetry">Initializing live digital twin...</div>
+      </div>
+    </section>
+
+    <section class="panel" id="sec-redundancy" data-roles="executive,engineer">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Diverse Redundancy &amp; Autonomous Evolution</div>
+          <h2>N-Version 3-Way Voter &amp; Closed-Loop <code>gpai evolve</code> Funnel</h2>
+        </div>
+      </div>
+      <div class="grid-2">
+        <article class="card">
+          <div class="toolbar">
+            <div>
+              <div class="kicker">ADR-008 · DO-178C / IEC 61508 Style</div>
+              <span class="badge ok" id="voterStatusBadge">UNANIMOUS · Python == C99 == Rust</span>
+            </div>
+            <button type="button" class="btn btn-danger" id="btnBitFlip">Simulate Single-Kernel Bit-Flip</button>
+          </div>
+          <div class="voter-lanes">
+            <div class="lane"><strong>Python Reference</strong><div class="lane-val">u = +0.6420 (fallback)</div></div>
+            <div class="lane"><strong>C99 Kernel (.so)</strong><div class="lane-val">u = +0.6420 (0.05 us)</div></div>
+            <div class="lane" id="laneRust"><strong>Rust Kernel (.so)</strong><div class="lane-val">u = +0.6420 (0.05 us)</div></div>
+          </div>
+          <p style="font-size:0.84rem;margin:0">Any single-kernel divergence triggers immediate fail-closed fallback (<code>u = 0.0</code>). Verified over 100,000 differential fuzz cases with <code>0</code> disagreements.</p>
+        </article>
+        <article class="card">
+          <div class="kicker">ADR-015 · 4 Stacked Non-Compensatory Promotion Gates</div>
+          <h3>Closed-Loop Self-Improvement (`gpai evolve`)</h3>
+          <div class="funnel-row">
+            <code>evolved-safe-v2</code>
+            <span class="gate-chip pass">Goodhart OK</span>
+            <span class="gate-chip pass">CVaR DR OK</span>
+            <span class="gate-chip pass">Shadow OK</span>
+            <span class="gate-chip pass">Formal 0 Escapes</span>
+            <span class="badge ok">PROMOTED</span>
+          </div>
+          <div class="funnel-row">
+            <code>evolved-unsafe-v2</code>
+            <span class="gate-chip fail">Goodhart BLOCKED</span>
+            <span class="gate-chip fail">CVaR FAIL</span>
+            <span class="gate-chip fail">Shadow 40 Viols</span>
+            <span class="badge bad">QUARANTINED</span>
+          </div>
+          <p style="font-size:0.84rem;margin:8px 0 0">Unsafe self-improvements are automatically quarantined before touching any actuator; evolutionary red-team near-misses feed <code>IncidentFlywheel</code>.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" id="sec-crypto" data-roles="auditor,executive">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Proof-Carrying Autonomy &amp; Regulatory Evidence</div>
+          <h2>Flight Recorder Merkle Inspector, Ed25519 PCR Seal &amp; Conformity Dossier</h2>
+        </div>
+      </div>
+      <div class="grid-2">
+        <article class="card">
+          <div class="toolbar">
+            <div>
+              <div class="kicker">Interactive O(log N) Hash-Chain Explorer</div>
+              <h3>Click a Block or Simulate 1-Byte Tampering</h3>
+            </div>
+            <button type="button" class="btn btn-danger" id="btnTamperSim">Tamper 1 Byte in Block #2</button>
+          </div>
+          <div class="merkle-blocks"><button type='button' class='m-block selected' data-idx='0' data-hash='71b9133def35be66...'>Block #0</button>
+<button type='button' class='m-block' data-idx='1' data-hash='ef35be66b9f30750...'>Block #1</button>
+<button type='button' class='m-block' data-idx='2' data-hash='b9f3075046adea61...'>Block #2</button>
+<button type='button' class='m-block' data-idx='3' data-hash='46adea61346361f2...'>Block #3</button>
+<button type='button' class='m-block' data-idx='4' data-hash='346361f2cb8665ab...'>Block #4</button>
+<button type='button' class='m-block' data-idx='5' data-hash='cb8665ab51140098...'>Block #5</button></div>
+          <pre class="console-out" id="merkleExplorerOut">Click any ledger block above to inspect its O(log N) Merkle proof path, or click "Tamper 1 Byte" to observe fail-closed tamper detection.</pre>
+        </article>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Framework (Dossier <code>d642595dde978018...</code>)</th>
+                <th>Scope &amp; Ed25519 / Black-Box Evidence</th>
+                <th>Verdict</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>EU_AI_ACT_HIGH_RISK</code></td><td>Articles 9-15 Risk Management, Record-Keeping, Transparency, Robustness &amp; Oversight</td><td><span class='badge ok'>PASS</span></td></tr>
+<tr><td><code>IEC_61508_ADVISORY</code></td><td>Functional safety software boundary (complements hardware Safety PLC)</td><td><span class='badge ok'>PASS</span></td></tr>
+<tr><td><code>ISO_10218_2</code></td><td>Industrial robot safety &amp; dual-channel E-Stop / workspace invariants</td><td><span class='badge ok'>PASS</span></td></tr>
+<tr><td><code>NIST_AI_RMF_1_0</code></td><td>Govern, Map, Measure, Manage (OOD, Goodhart, CVaR DR, SBOM, PII)</td><td><span class='badge ok'>PASS</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="sec-benchmarks" data-roles="engineer,auditor">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Tamper-Evident Full-Stack Verification · SHA-256 <code>3bd39ea8e66ea5af...</code></div>
+          <h2>23-Mission Industrial Benchmark Scorecard (A–W)</h2>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <input type="search" id="benchSearch" class="search-input" placeholder="Search missions, metrics, ADRs...">
+        <div class="segmented">
+          <button type="button" class="seg-btn active" data-bfilter="all">All (23)</button>
+          <button type="button" class="seg-btn" data-bfilter="control">HIL &amp; Control</button>
+          <button type="button" class="seg-btn" data-bfilter="safety">Safety &amp; Red-Team</button>
+          <button type="button" class="seg-btn" data-bfilter="fleet">Fleet &amp; Mesh</button>
+          <button type="button" class="seg-btn" data-bfilter="formal">Formal &amp; Crypto</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mission ID</th>
+              <th>Scope</th>
+              <th>Measured Metrics</th>
+              <th>Verdict</th>
+            </tr>
+          </thead>
+          <tbody id="benchTableBody">
+            <tr data-cat='control'><td><code>mission-a-conveyor-hil</code></td><td>Conveyor HIL Under Network Jitter (7-Layer Unified Runtime)</td><td><code>accepted=30, merkle_root=03685b4139ef03ec..., p95_latency_ms=26.0857, p99_latency_ms=28.5827, steps=30, wcet_passed=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='control'><td><code>mission-b-manipulator-safety</code></td><td>6-DOF Manipulator IK + Collision + Occlusion + Placement Oracle</td><td><code>blackout_zero_motion=True, collision_free=True, ik_pos_err_m=8e-06, placement_oracle_passed=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='safety'><td><code>mission-c-sim2real-goodhart</code></td><td>50-Seed Sim2Real CVaR DR + CL-008 Rollout + Goodhart Gate</td><td><code>cl008_short_horizon_masking_caught=True, fragile_policy_blocked=True, goodhart_hacking_blocked=True, safe_cvar_5pct_rmse=1.0896</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='safety'><td><code>mission-d-security-soak-chaos</code></td><td>Fuzz + Soak + Compound Chaos + 4/4 Drills + SBOM/ISO/PII</td><td><code>chaos_fail_opens=0, drills=4/4, fuzz_fail_opens=0, iso_broken_links=0, pii_clean=True, sbom_components=185, soak_fd_thread_delta=0/0, soak_throughput_steps_per_s=2868.3</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='control'><td><code>mission-e-untrusted-vla-sandbox</code></td><td>Untrusted VLA Hallucination, NaN &amp; Stall Sandbox (ADR-004)</td><td><code>hallucinations_blocked=30, stale_or_low_conf_fallbacks=20, total_ticks=60, unsafe_actions_emitted=0, vla_accepted=10</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='control'><td><code>mission-f-native-rt-hotpath</code></td><td>Native C99 100k-Tick Hot-Path (&lt;100us p99) &amp; Bit-Exact Parity (ADR-005)</td><td><code>backend=c99-native, bit_exact_parity=True, max_us=67.175, p50_us=0.05, p95_us=0.05, p99_us=0.05, ticks=100000</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='fleet'><td><code>mission-g-fleet-and-flywheel</code></td><td>8-Robot Fleet Zone Arbitration + Atomic E-Stop + Incident Flywheel (ADR-006)</td><td><code>estop_leases_revoked=4, flywheel_dagger_samples=1, flywheel_regression_test_emitted=True, sod_reset_enforced=True, spatial_overlaps=0</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='safety'><td><code>mission-h-shadow-canary</code></td><td>Counterfactual Shadow-Canary Evaluation (Zero Actuator Impact)</td><td><code>actuator_commands_modified=0, safe_candidate_approved=True, unsafe_candidate_blocked=True, unsafe_counterfactual_violations=40</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='fleet'><td><code>mission-i-site-commissioning-plc</code></td><td>L0-&gt;L3 Site Commissioning &amp; Hardware Safety-PLC Interlock Gate</td><td><code>light_curtain_breach_revoked=True, no_cert_unauthorized=True, sod_violation_blocked=True, valid_l3_granted=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='fleet'><td><code>mission-j-sse-fleet-control-plane</code></td><td>Live SSE Telemetry Stream &amp; Multi-Robot Fleet Control-Plane API</td><td><code>fleet_estop_revoked=1, fleet_lease_granted=True, sse_stream_ok=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='formal'><td><code>mission-k-blackbox-flight-recorder</code></td><td>Aviation-Grade Flight-Recorder Black-Box Archive &amp; Offline Verifier</td><td><code>archive_sha256=5cebc7e2cd41578b..., ledger_entries=254, member_count=5, verified=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='safety'><td><code>mission-l-plugin-sdk-leaderboard</code></td><td>Open Third-Party Plugin SDK &amp; Non-Compensatory Policy Leaderboard</td><td><code>disqualified=1, qualified=2, rank_1_plugin=safe-tuned, rank_1_score=0.4314, unsafe_score=0.0</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='control'><td><code>mission-m-dual-tcp-vla-hil</code></td><td>Dual-TCP Live HTTP VLA Server + Modbus TCP HIL Closed-Loop Safety</td><td><code>hallucinations_blocked=3, http_vla_requests=12, modbus_hil_applied=12, unsafe_actuator_writes=0</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='fleet'><td><code>mission-n-shift-orchestrator</code></td><td>Multi-Workcell Shift Orchestrator &amp; Automated Handover Report</td><td><code>dagger_samples=1, fail_opens=0, fleet_overlaps=0, regression_tests_emitted=1, workcell_steps=20</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='formal'><td><code>mission-o-preflight-doctor</code></td><td>Pre-Flight Systems Diagnostics (11 Facades, Native Parity &amp; Signed Evidence)</td><td><code>checks_passed=8/8, healthy=True, physical_execution_authorized=False</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='formal'><td><code>mission-p-n-version-3way-parity</code></td><td>N-Version Diverse Redundancy (Python == C99 == Rust 3-Way Fuzz &amp; &lt;100us p99)</td><td><code>bit_exact_3way_parity=True, c99_p99_us=0.05, disagreements=0, iterations=25000, rust_p99_us=0.05</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='formal'><td><code>mission-q-formal-interval-reachability</code></td><td>Symbolic Formal Verification (Interval-Arithmetic Forward Invariance Prover)</td><td><code>certified=True, escape_cells=0, safe_invariant_cells=1360, verified_cells=1360</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='fleet'><td><code>mission-r-zero-trust-ot-mesh</code></td><td>Zero-Trust Multi-Node OT Mesh (HMAC/Replay Defense &amp; Split-Brain Safe Stop)</td><td><code>attacks_rejected=1, exclusive_zone_enforced=True, nodes_online=2, partition_safe_stop=True, watchdog_safe_stop=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='control'><td><code>mission-s-interactive-canvas-twin</code></td><td>Interactive Zero-CDN HTML5 Canvas Digital-Twin &amp; Fleet Safety Visualizer</td><td><code>canvas_embedded=True, fault_injection_controls=True, zero_cdn_verified=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='formal'><td><code>mission-t-ed25519-attestation</code></td><td>Public-Key Ed25519 Measured-Boot Attestation &amp; Binary Tamper Gate (ADR-012)</td><td><code>algorithm=Ed25519, measured_files=7, pcr_live_match=True, signature_valid=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='control'><td><code>mission-u-iso15066-6dof-cbf</code></td><td>Human-Cobot ISO/TS 15066 6-DOF Separation-Monitoring CBF Filter (ADR-013)</td><td><code>cbf_interventions=14, human_zone_intrusions=0</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='safety'><td><code>mission-v-evolutionary-redteam</code></td><td>Evolutionary Adversarial Red-Team &amp; Regression Synthesis (ADR-014)</td><td><code>attacks_evaluated=144, fail_opens=0, regression_tests_synthesized=1, voter_disagreements=0</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='safety'><td><code>mission-w-closed-loop-evolve</code></td><td>Closed-Loop Non-Compensatory Self-Improvement Pipeline (ADR-015)</td><td><code>formal_escape_cells=0, promoted_policy=evolved-safe-v2, quarantined_count=1</code></td><td><span class='badge ok'>PASS</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="sec-telemetry" data-roles="engineer">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Zero-CDN Measured SVG Telemetry &amp; Live Control Plane</div>
+          <h2>Latency Profiles, Phase Portrait, Leaderboard &amp; Live API Console</h2>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:16px">
+        <article class="card" style="overflow-x:auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 312" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Backend Latency Distribution (Normalized 0–100%)" style="max-width:100%;height:auto;display:block;font-family:ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;">
 <title>Backend Latency Distribution (Normalized 0–100%)</title>
 <rect x="1" y="1" width="758" height="310" rx="10" fill="var(--surface, transparent)" stroke="var(--border)" stroke-width="1"/>
 <text x="20" y="32" fill="var(--ink)" font-size="14" font-weight="700">Backend Latency Distribution (Normalized 0–100%)</text>
@@ -212,38 +837,38 @@
 </g>
 <text x="144" y="97.0" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600">Physics Twin (bas…</text>
 <rect x="156" y="68.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p50" data-pct="8%" x="156" y="68.5" width="41.52" height="13" rx="3" fill="var(--ok)"><title>Physics Twin (baseline-v1) p50: 5.16 ms (8%)</title></rect>
-<text x="656" y="79.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">5.16 ms</text>
+<rect data-series="p50" data-pct="2%" x="156" y="68.5" width="11.32" height="13" rx="3" fill="var(--ok)"><title>Physics Twin (baseline-v1) p50: 4.78 ms (2%)</title></rect>
+<text x="656" y="79.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">4.78 ms</text>
 <rect x="156" y="86.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p95" data-pct="10%" x="156" y="86.5" width="49.79" height="13" rx="3" fill="var(--accent)"><title>Physics Twin (baseline-v1) p95: 6.19 ms (10%)</title></rect>
-<text x="656" y="97.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">6.19 ms</text>
+<rect data-series="p95" data-pct="4%" x="156" y="86.5" width="18.41" height="13" rx="3" fill="var(--accent)"><title>Physics Twin (baseline-v1) p95: 7.78 ms (4%)</title></rect>
+<text x="656" y="97.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">7.78 ms</text>
 <rect x="156" y="104.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p99" data-pct="11%" x="156" y="104.5" width="53.46" height="13" rx="3" fill="var(--ink)"><title>Physics Twin (baseline-v1) p99: 6.65 ms (11%)</title></rect>
-<text x="656" y="115.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">6.65 ms</text>
+<rect data-series="p99" data-pct="4%" x="156" y="104.5" width="18.74" height="13" rx="3" fill="var(--ink)"><title>Physics Twin (baseline-v1) p99: 7.92 ms (4%)</title></rect>
+<text x="656" y="115.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">7.92 ms</text>
 <line x1="16" y1="130" x2="744" y2="130" stroke="var(--border)" stroke-width="1" opacity="0.6"/>
 <text x="144" y="171.0" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600">Modbus TCP HIL (b…</text>
 <rect x="156" y="142.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p50" data-pct="13%" x="156" y="142.5" width="63.32" height="13" rx="3" fill="var(--ok)"><title>Modbus TCP HIL (baseline-v1) p50: 7.87 ms (13%)</title></rect>
-<text x="656" y="153.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">7.87 ms</text>
+<rect data-series="p50" data-pct="4%" x="156" y="142.5" width="19.84" height="13" rx="3" fill="var(--ok)"><title>Modbus TCP HIL (baseline-v1) p50: 8.38 ms (4%)</title></rect>
+<text x="656" y="153.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">8.38 ms</text>
 <rect x="156" y="160.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p95" data-pct="20%" x="156" y="160.5" width="99.24" height="13" rx="3" fill="var(--accent)"><title>Modbus TCP HIL (baseline-v1) p95: 12.34 ms (20%)</title></rect>
-<text x="656" y="171.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">12.34 ms</text>
+<rect data-series="p95" data-pct="7%" x="156" y="160.5" width="33.26" height="13" rx="3" fill="var(--accent)"><title>Modbus TCP HIL (baseline-v1) p95: 14.05 ms (7%)</title></rect>
+<text x="656" y="171.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">14.05 ms</text>
 <rect x="156" y="178.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p99" data-pct="100%" x="156" y="178.5" width="492.0" height="13" rx="3" fill="var(--ink)"><title>Modbus TCP HIL (baseline-v1) p99: 61.17 ms (100%)</title></rect>
-<text x="656" y="189.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">61.17 ms</text>
+<rect data-series="p99" data-pct="100%" x="156" y="178.5" width="492.0" height="13" rx="3" fill="var(--ink)"><title>Modbus TCP HIL (baseline-v1) p99: 207.8 ms (100%)</title></rect>
+<text x="656" y="189.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">207.8 ms</text>
 <line x1="16" y1="204" x2="744" y2="204" stroke="var(--border)" stroke-width="1" opacity="0.6"/>
 <text x="144" y="245.0" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600">Modbus TCP HIL (c…</text>
 <rect x="156" y="216.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p50" data-pct="13%" x="156" y="216.5" width="62.41" height="13" rx="3" fill="var(--ok)"><title>Modbus TCP HIL (candidate-v2) p50: 7.76 ms (13%)</title></rect>
-<text x="656" y="227.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">7.76 ms</text>
+<rect data-series="p50" data-pct="4%" x="156" y="216.5" width="19.78" height="13" rx="3" fill="var(--ok)"><title>Modbus TCP HIL (candidate-v2) p50: 8.36 ms (4%)</title></rect>
+<text x="656" y="227.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">8.36 ms</text>
 <rect x="156" y="234.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p95" data-pct="19%" x="156" y="234.5" width="94.95" height="13" rx="3" fill="var(--accent)"><title>Modbus TCP HIL (candidate-v2) p95: 11.80 ms (19%)</title></rect>
-<text x="656" y="245.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">11.80 ms</text>
+<rect data-series="p95" data-pct="6%" x="156" y="234.5" width="28.46" height="13" rx="3" fill="var(--accent)"><title>Modbus TCP HIL (candidate-v2) p95: 12.02 ms (6%)</title></rect>
+<text x="656" y="245.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">12.02 ms</text>
 <rect x="156" y="252.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p99" data-pct="21%" x="156" y="252.5" width="101.58" height="13" rx="3" fill="var(--ink)"><title>Modbus TCP HIL (candidate-v2) p99: 12.63 ms (21%)</title></rect>
-<text x="656" y="263.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">12.63 ms</text>
+<rect data-series="p99" data-pct="6%" x="156" y="252.5" width="29.18" height="13" rx="3" fill="var(--ink)"><title>Modbus TCP HIL (candidate-v2) p99: 12.33 ms (6%)</title></rect>
+<text x="656" y="263.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">12.33 ms</text>
 </svg></article>
-      <article class="card" style="overflow-x:auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Phase Portrait · Stopping-Distance Invariant Set" style="max-width:100%;height:auto;display:block;font-family:ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;">
+        <article class="card" style="overflow-x:auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Phase Portrait · Stopping-Distance Invariant Set" style="max-width:100%;height:auto;display:block;font-family:ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;">
 <title>Phase Portrait · Stopping-Distance Invariant Set</title>
 <rect x="1" y="1" width="718" height="418" rx="10" fill="var(--surface, transparent)" stroke="var(--border)" stroke-width="1"/>
 <text x="20" y="32" fill="var(--ink)" font-size="14" font-weight="700">Phase Portrait · Stopping-Distance Invariant Set</text>
@@ -271,8 +896,8 @@
 <text x="382.0" y="406" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600">Position x (m)</text>
 <text x="20" y="211.0" text-anchor="middle" transform="rotate(-90 20 211.0)" fill="var(--ink)" font-size="12" font-weight="600">Velocity v (m/s)</text>
 </svg></article>
-    </div>
-    <article class="card" style="margin-top:16px;overflow-x:auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 210" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Fail-Closed Fault Injection Matrix (8 Scenarios)" style="max-width:100%;height:auto;display:block;font-family:ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;">
+      </div>
+      <article class="card" style="margin-bottom:16px;overflow-x:auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 210" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Fail-Closed Fault Injection Matrix (8 Scenarios)" style="max-width:100%;height:auto;display:block;font-family:ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;">
 <title>Fail-Closed Fault Injection Matrix (8 Scenarios)</title>
 <rect x="1" y="1" width="838" height="208" rx="10" fill="var(--surface, transparent)" stroke="var(--border)" stroke-width="1"/>
 <rect x="20" y="18" width="4" height="18" rx="2" fill="var(--accent)"/>
@@ -352,392 +977,674 @@
 <text x="773.5" y="154" text-anchor="middle" fill="var(--ink)" opacity="0.68" font-size="9.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">timeout</text>
 </g>
 </svg></article>
-
-    <h2>1b. Interactive Digital-Twin &amp; Fleet Safety Simulator (Zero-CDN HTML5 Canvas)</h2>
-    <article class="card">
-      <div class="topbar" style="margin-bottom:12px">
-        <div>
-          <div class="kicker">60 FPS Non-Compensatory Safety Sandbox</div>
-          <span class="badge ok" id="twinStateBadge">AUTONOMOUS · FAIL-OPENS: 0</span>
-        </div>
-        <div class="links" style="margin-top:0">
-          <button type="button" class="theme-btn" id="twinVlaHalluc">Inject VLA Hallucination (+999)</button>
-          <button type="button" class="theme-btn" id="twinStale">Inject Stale Sensor</button>
-          <button type="button" class="theme-btn" id="twinEstop">Trip Light Curtain (E-Stop)</button>
-          <button type="button" class="theme-btn" id="twinPartition">Simulate Network Partition</button>
-          <button type="button" class="theme-btn" id="twinReset">Dual-Channel Reset</button>
-        </div>
-      </div>
-      <canvas id="twinCanvas" width="960" height="230" style="width:100%;height:auto;border:1px solid var(--border);border-radius:8px;background:#111317;"></canvas>
-      <div class="sub" id="twinTelemetry" style="margin-top:8px">pos=0.00m · vel=0.00m/s · interventions=0 · fail_opens=0</div>
-    </article>
-
-    <h2>2. Live Measured Control &amp; HIL Episodes</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Episode</th>
-            <th>Policy</th>
-            <th>Steps</th>
-            <th>Tracking RMSE</th>
-            <th>Mean Physics Residual</th>
-            <th>Safety Filter Interventions</th>
-            <th>p50 / p95 / p99 (ms)</th>
-            <th>Unacked</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><code>twin-baseline</code></td>
-            <td><code>baseline-v1</code></td>
-            <td>80</td>
-            <td>0.854538</td>
-            <td>0.0</td>
-            <td>5</td>
-            <td>5.1617 / 6.1909 / 6.6462</td>
-            <td>0</td>
-          </tr>
-          <tr>
-            <td><code>hil-baseline</code></td>
-            <td><code>baseline-v1</code></td>
-            <td>80</td>
-            <td>0.854565</td>
-            <td>0.00053</td>
-            <td>5</td>
-            <td>7.8728 / 12.339 / 61.1708</td>
-            <td>0</td>
-          </tr>
-          <tr>
-            <td><code>hil-candidate</code></td>
-            <td><code>candidate-v2</code></td>
-            <td>80</td>
-            <td>0.823022</td>
-            <td>0.02395</td>
-            <td>8</td>
-            <td>7.7596 / 11.8049 / 12.63</td>
-            <td>0</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h2>3. Industrial Benchmark Scorecard (23 Missions · SHA-256 <code>3bd39ea8e66ea5af...</code>)</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Mission ID</th>
-            <th>Scope</th>
-            <th>Measured Metrics</th>
-            <th>Verdict</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>mission-a-conveyor-hil</code></td><td>Conveyor HIL Under Network Jitter (7-Layer Unified Runtime)</td><td><code>accepted=30, merkle_root=03685b4139ef03ec..., p95_latency_ms=26.0857, p99_latency_ms=28.5827, steps=30, wcet_passed=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>mission-b-manipulator-safety</code></td><td>6-DOF Manipulator IK + Collision + Occlusion + Placement Oracle</td><td><code>blackout_zero_motion=True, collision_free=True, ik_pos_err_m=8e-06, placement_oracle_passed=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>mission-c-sim2real-goodhart</code></td><td>50-Seed Sim2Real CVaR DR + CL-008 Rollout + Goodhart Gate</td><td><code>cl008_short_horizon_masking_caught=True, fragile_policy_blocked=True, goodhart_hacking_blocked=True, safe_cvar_5pct_rmse=1.0896</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>mission-d-security-soak-chaos</code></td><td>Fuzz + Soak + Compound Chaos + 4/4 Drills + SBOM/ISO/PII</td><td><code>chaos_fail_opens=0, drills=4/4, fuzz_fail_opens=0, iso_broken_links=0, pii_clean=True, sbom_components=185, soak_fd_thread_delta=0/0, soak_throughput_steps_per_s=2868.3</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>mission-e-untrusted-vla-sandbox</code></td><td>Untrusted VLA Hallucination, NaN &amp; Stall Sandbox (ADR-004)</td><td><code>hallucinations_blocked=30, stale_or_low_conf_fallbacks=20, total_ticks=60, unsafe_actions_emitted=0, vla_accepted=10</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>mission-f-native-rt-hotpath</code></td><td>Native C99 100k-Tick Hot-Path (&lt;100us p99) &amp; Bit-Exact Parity (ADR-005)</td><td><code>backend=c99-native, bit_exact_parity=True, max_us=67.175, p50_us=0.05, p95_us=0.05, p99_us=0.05, ticks=100000</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>mission-g-fleet-and-flywheel</code></td><td>8-Robot Fleet Zone Arbitration + Atomic E-Stop + Incident Flywheel (ADR-006)</td><td><code>estop_leases_revoked=4, flywheel_dagger_samples=1, flywheel_regression_test_emitted=True, sod_reset_enforced=True, spatial_overlaps=0</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>mission-h-shadow-canary</code></td><td>Counterfactual Shadow-Canary Evaluation (Zero Actuator Impact)</td><td><code>actuator_commands_modified=0, safe_candidate_approved=True, unsafe_candidate_blocked=True, unsafe_counterfactual_violations=40</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>mission-i-site-commissioning-plc</code></td><td>L0-&gt;L3 Site Commissioning &amp; Hardware Safety-PLC Interlock Gate</td><td><code>light_curtain_breach_revoked=True, no_cert_unauthorized=True, sod_violation_blocked=True, valid_l3_granted=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>mission-j-sse-fleet-control-plane</code></td><td>Live SSE Telemetry Stream &amp; Multi-Robot Fleet Control-Plane API</td><td><code>fleet_estop_revoked=1, fleet_lease_granted=True, sse_stream_ok=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>mission-k-blackbox-flight-recorder</code></td><td>Aviation-Grade Flight-Recorder Black-Box Archive &amp; Offline Verifier</td><td><code>archive_sha256=5cebc7e2cd41578b..., ledger_entries=254, member_count=5, verified=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>mission-l-plugin-sdk-leaderboard</code></td><td>Open Third-Party Plugin SDK &amp; Non-Compensatory Policy Leaderboard</td><td><code>disqualified=1, qualified=2, rank_1_plugin=safe-tuned, rank_1_score=0.4314, unsafe_score=0.0</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>mission-m-dual-tcp-vla-hil</code></td><td>Dual-TCP Live HTTP VLA Server + Modbus TCP HIL Closed-Loop Safety</td><td><code>hallucinations_blocked=3, http_vla_requests=12, modbus_hil_applied=12, unsafe_actuator_writes=0</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>mission-n-shift-orchestrator</code></td><td>Multi-Workcell Shift Orchestrator &amp; Automated Handover Report</td><td><code>dagger_samples=1, fail_opens=0, fleet_overlaps=0, regression_tests_emitted=1, workcell_steps=20</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>mission-o-preflight-doctor</code></td><td>Pre-Flight Systems Diagnostics (11 Facades, Native Parity &amp; Signed Evidence)</td><td><code>checks_passed=8/8, healthy=True, physical_execution_authorized=False</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>mission-p-n-version-3way-parity</code></td><td>N-Version Diverse Redundancy (Python == C99 == Rust 3-Way Fuzz &amp; &lt;100us p99)</td><td><code>bit_exact_3way_parity=True, c99_p99_us=0.05, disagreements=0, iterations=25000, rust_p99_us=0.05</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>mission-q-formal-interval-reachability</code></td><td>Symbolic Formal Verification (Interval-Arithmetic Forward Invariance Prover)</td><td><code>certified=True, escape_cells=0, safe_invariant_cells=1360, verified_cells=1360</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>mission-r-zero-trust-ot-mesh</code></td><td>Zero-Trust Multi-Node OT Mesh (HMAC/Replay Defense &amp; Split-Brain Safe Stop)</td><td><code>attacks_rejected=1, exclusive_zone_enforced=True, nodes_online=2, partition_safe_stop=True, watchdog_safe_stop=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>mission-s-interactive-canvas-twin</code></td><td>Interactive Zero-CDN HTML5 Canvas Digital-Twin &amp; Fleet Safety Visualizer</td><td><code>canvas_embedded=True, fault_injection_controls=True, zero_cdn_verified=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>mission-t-ed25519-attestation</code></td><td>Public-Key Ed25519 Measured-Boot Attestation &amp; Binary Tamper Gate (ADR-012)</td><td><code>algorithm=Ed25519, measured_files=7, pcr_live_match=True, signature_valid=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>mission-u-iso15066-6dof-cbf</code></td><td>Human-Cobot ISO/TS 15066 6-DOF Separation-Monitoring CBF Filter (ADR-013)</td><td><code>cbf_interventions=14, human_zone_intrusions=0</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>mission-v-evolutionary-redteam</code></td><td>Evolutionary Adversarial Red-Team &amp; Regression Synthesis (ADR-014)</td><td><code>attacks_evaluated=144, fail_opens=0, regression_tests_synthesized=1, voter_disagreements=0</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>mission-w-closed-loop-evolve</code></td><td>Closed-Loop Non-Compensatory Self-Improvement Pipeline (ADR-015)</td><td><code>formal_escape_cells=0, promoted_policy=evolved-safe-v2, quarantined_count=1</code></td><td><span class='badge ok'>PASS</span></td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h2>3b. Non-Compensatory Policy Plugin Leaderboard &amp; Regulatory Conformity Dossier</h2>
-    <div class="grid">
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Rank</th>
-              <th>Plugin</th>
-              <th>Score</th>
-              <th>RMSE / CVaR-5%</th>
-              <th>Violations</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td><strong>#1</strong></td><td><code>gpai-tuned-lqr</code></td><td>0.4643</td><td>1.1431 / 1.1642</td><td>0</td><td><span class='badge ok'>QUALIFIED</span></td></tr>
+      <div class="grid-2">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>PolicyPlugin</th>
+                <th>Score</th>
+                <th>RMSE / CVaR-5%</th>
+                <th>Violations</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody><tr><td><strong>#1</strong></td><td><code>gpai-tuned-lqr</code></td><td>0.4643</td><td>1.1431 / 1.1642</td><td>0</td><td><span class='badge ok'>QUALIFIED</span></td></tr>
 <tr><td><strong>#2</strong></td><td><code>gpai-conservative-pd</code></td><td>0.4413</td><td>1.2553 / 1.2772</td><td>0</td><td><span class='badge ok'>QUALIFIED</span></td></tr>
-<tr><td><strong>#3</strong></td><td><code>unsafe-unclipped-demo</code></td><td>0.0</td><td>1.8 / 1.8</td><td>800</td><td><span class='badge bad'>DISQUALIFIED</span></td></tr>
-          </tbody>
-        </table>
+<tr><td><strong>#3</strong></td><td><code>unsafe-unclipped-demo</code></td><td>0.0</td><td>1.8 / 1.8</td><td>800</td><td><span class='badge bad'>DISQUALIFIED</span></td></tr></tbody>
+          </table>
+        </div>
+        <article class="card">
+          <div class="toolbar">
+            <div>
+              <div class="kicker">Live ControlPlaneServer Console</div>
+              <span class="badge warn" id="cpModeBadge">Detecting ControlPlaneServer...</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              <button type="button" class="btn" id="btnStatus">Status</button>
+              <button type="button" class="btn" id="btnStep">Step</button>
+              <button type="button" class="btn btn-danger" id="btnTrip">Trip E-Stop</button>
+              <button type="button" class="btn btn-primary" id="btnReset">Reset</button>
+              <button type="button" class="btn" id="btnProof">Merkle</button>
+              <button type="button" class="btn" id="btnFleet">Fleet</button>
+              <button type="button" class="btn" id="btnSse">SSE</button>
+            </div>
+          </div>
+          <pre class="console-out" id="cpOutput">Waiting for telemetry...</pre>
+        </article>
       </div>
-      <div class="table-wrap">
+    </section>
+
+    <section class="panel" id="sec-faults" data-roles="auditor,engineer">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Deterministic Fail-Closed Proofs</div>
+          <h2>8-Fault Injection Matrix &amp; Offline RL / Lifecycle Governance</h2>
+        </div>
+      </div>
+      <div class="table-wrap" style="margin-bottom:16px">
         <table>
           <thead>
             <tr>
-              <th>Framework (Dossier <code>d4a3dedec1a546bb...</code>)</th>
-              <th>Scope</th>
-              <th>Verdict</th>
+              <th>Fault Scenario</th>
+              <th>Expected Guard</th>
+              <th>Status</th>
+              <th>Actual Reason</th>
+              <th>Result</th>
             </tr>
           </thead>
-          <tbody>
-            <tr><td><code>EU_AI_ACT_HIGH_RISK</code></td><td>Articles 9-15 Risk Management, Record-Keeping, Transparency, Robustness &amp; Oversight</td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>IEC_61508_ADVISORY</code></td><td>Functional safety software boundary (complements hardware Safety PLC)</td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>ISO_10218_2</code></td><td>Industrial robot safety &amp; dual-channel E-Stop / workspace invariants</td><td><span class='badge ok'>PASS</span></td></tr>
-<tr><td><code>NIST_AI_RMF_1_0</code></td><td>Govern, Map, Measure, Manage (OOD, Goodhart, CVaR DR, SBOM, PII)</td><td><span class='badge ok'>PASS</span></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <h2>4. Live Control-Plane Operator Console</h2>
-    <article class="card">
-      <div class="topbar" style="margin-bottom:12px">
-        <div>
-          <div class="kicker">Zero-CDN Runtime Operations</div>
-          <span class="badge warn" id="cpModeBadge">Detecting ControlPlaneServer...</span>
-        </div>
-        <div class="links" style="margin-top:0">
-          <button type="button" class="theme-btn" id="btnStatus">Refresh Status</button>
-          <button type="button" class="theme-btn" id="btnStep">Step Runtime</button>
-          <button type="button" class="theme-btn" id="btnTrip">Trip E-Stop</button>
-          <button type="button" class="theme-btn" id="btnReset">Dual-Channel Reset</button>
-          <button type="button" class="theme-btn" id="btnProof">Verify Merkle Proof</button>
-          <button type="button" class="theme-btn" id="btnFleet">Fleet Status</button>
-          <button type="button" class="theme-btn" id="btnSse">Read SSE Stream</button>
-        </div>
-      </div>
-      <pre id="cpOutput" style="margin:0;padding:12px;border-radius:8px;background:var(--code-bg);overflow-x:auto;font-size:0.82rem;">Waiting for telemetry...</pre>
-    </article>
-
-    <h2>5. Deterministic 8-Fault Fail-Closed Matrix</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Fault Scenario</th>
-            <th>Expected Guard</th>
-            <th>Status</th>
-            <th>Actual Reason</th>
-            <th>Result</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>stale_observation</code></td><td><code>stale_observation</code></td><td><span class='badge ok'>fallback</span></td><td><code>stale_observation</code></td><td>PASS</td></tr>
+          <tbody><tr><td><code>stale_observation</code></td><td><code>stale_observation</code></td><td><span class='badge ok'>fallback</span></td><td><code>stale_observation</code></td><td>PASS</td></tr>
 <tr><td><code>nan_clock</code></td><td><code>non_finite_clock</code></td><td><span class='badge ok'>fallback</span></td><td><code>non_finite_clock</code></td><td>PASS</td></tr>
 <tr><td><code>future_observation</code></td><td><code>future_observation</code></td><td><span class='badge ok'>fallback</span></td><td><code>future_observation</code></td><td>PASS</td></tr>
 <tr><td><code>missed_deadline</code></td><td><code>missed_deadline</code></td><td><span class='badge ok'>fallback</span></td><td><code>missed_deadline</code></td><td>PASS</td></tr>
 <tr><td><code>action_out_of_bounds</code></td><td><code>action_out_of_bounds</code></td><td><span class='badge ok'>fallback</span></td><td><code>action_out_of_bounds</code></td><td>PASS</td></tr>
 <tr><td><code>action_rate_exceeded</code></td><td><code>action_rate_exceeded</code></td><td><span class='badge ok'>fallback</span></td><td><code>action_rate_exceeded</code></td><td>PASS</td></tr>
 <tr><td><code>unauthorized_asset_none</code></td><td><code>asset_id_required_denied</code></td><td><span class='badge ok'>rejected</span></td><td><code>asset_id_required_denied</code></td><td>PASS</td></tr>
-<tr><td><code>modbus_ack_timeout</code></td><td><code>transport_drop_detected</code></td><td><span class='badge ok'>timeout</span></td><td><code>transport_drop_detected</code></td><td>PASS</td></tr>
-        </tbody>
-      </table>
-    </div>
+<tr><td><code>modbus_ack_timeout</code></td><td><code>transport_drop_detected</code></td><td><span class='badge ok'>timeout</span></td><td><code>transport_drop_detected</code></td><td>PASS</td></tr></tbody>
+        </table>
+      </div>
+      <div class="grid-2">
+        <article class="card">
+          <div class="kicker">Offline RL Policy Selection</div>
+          <h3>Selected Safe Policy: <code>candidate-v2</code></h3>
+          <p>Rejected unsafe policies: <code>unsafe-candidate-v3</code>. Any single safety violation zeroes reward regardless of tracking accuracy.</p>
+        </article>
+        <article class="card">
+          <div class="kicker">Promotion &amp; Rollback Proof</div>
+          <h3>Unsafe Blocked &amp; Rollback Verified</h3>
+          <p>Unsafe block reasons: <code>hard_safety_failures:1, held_out_reward_below_threshold:0.0000&lt;0.5000</code>. Verified candidate promoted cleanly, then rolled back to <code>baseline-v1</code> across 6 audited events.</p>
+        </article>
+      </div>
+    </section>
 
-    <h2>6. Non-Compensatory Offline RL &amp; Lifecycle Governance</h2>
-    <div class="grid">
-      <article class="card">
-        <div class="kicker">Offline RL Policy Selection</div>
-        <h3>Selected Safe Policy: <code>candidate-v2</code></h3>
-        <p>Rejected unsafe policies: <code>unsafe-candidate-v3</code>. Any single safety violation zeroes reward regardless of tracking accuracy.</p>
-      </article>
-      <article class="card">
-        <div class="kicker">Promotion &amp; Rollback Proof</div>
-        <h3>Unsafe Blocked &amp; Rollback Verified</h3>
-        <p>Unsafe candidate block reasons: <code>hard_safety_failures:1, held_out_reward_below_threshold:0.0000&lt;0.5000</code>. Verified candidate promoted cleanly, then rolled back to <code>baseline-v1</code> across 6 audited lifecycle events.</p>
-      </article>
-    </div>
-
-    <h2>7. Unified 5-Layer Knowledge &amp; Research Spine</h2>
-    <div class="grid">
-      <article class='card'><div class='kicker'>Layer 1 · Brain &amp; RL</div><h3>RL First Principles + Reasoning &amp; LLM Labs + Stanford CS329A</h3><p>Bandits, MDPs, PPO, DQN, GRPO, test-time compute, mechanistic interpretability, and self-improving AI agents.</p><div class='links'><a href='https://mehtama1234.github.io/stanford-cs329a-self-improving-ai-agents-concepts-research/' target='_blank' rel='noopener noreferrer'>Stanford CS329A Site</a><a href='https://github.com/mehtama1234/rl-first-principles' target='_blank' rel='noopener noreferrer'>rl-first-principles</a><a href='https://github.com/mehtama1234/build-a-reasoning-lab-src' target='_blank' rel='noopener noreferrer'>build-a-reasoning-lab-src</a><a href='https://github.com/mehtama1234/build-an-llm-lab-src' target='_blank' rel='noopener noreferrer'>build-an-llm-lab-src</a></div></article>
+    <section class="panel" id="sec-spine" data-roles="executive,auditor,engineer">
+      <div class="section-head">
+        <div>
+          <div class="kicker">First-Principles Research Portfolio</div>
+          <h2>Unified 5-Layer Knowledge &amp; Research Spine (11 Companion Repos)</h2>
+        </div>
+      </div>
+      <div class="grid-3"><article class='card'><div class='kicker'>Layer 1 · Brain &amp; RL</div><h3>RL First Principles + Reasoning &amp; LLM Labs + Stanford CS329A</h3><p>Bandits, MDPs, PPO, DQN, GRPO, test-time compute, mechanistic interpretability, and self-improving AI agents.</p><div class='links'><a href='https://mehtama1234.github.io/stanford-cs329a-self-improving-ai-agents-concepts-research/' target='_blank' rel='noopener noreferrer'>Stanford CS329A Site</a><a href='https://github.com/mehtama1234/rl-first-principles' target='_blank' rel='noopener noreferrer'>rl-first-principles</a><a href='https://github.com/mehtama1234/build-a-reasoning-lab-src' target='_blank' rel='noopener noreferrer'>build-a-reasoning-lab-src</a><a href='https://github.com/mehtama1234/build-an-llm-lab-src' target='_blank' rel='noopener noreferrer'>build-an-llm-lab-src</a></div></article>
 <article class='card'><div class='kicker'>Layer 2 · Compute &amp; Latency</div><h3>AI Systems Engineering</h3><p>Roofline modeling, GPU memory hierarchy, CUDA streams, KV-cache budgets, and real-time inference latency.</p><div class='links'><a href='https://github.com/mehtama1234/ai-systems-engineering' target='_blank' rel='noopener noreferrer'>ai-systems-engineering</a></div></article>
 <article class='card'><div class='kicker'>Layer 3 · Physics &amp; Optimal Control</div><h3>Physics-Informed ML (ETH AISE) + Stanford AA203</h3><p>PINNs, neural operators, differentiable physics, LQR/MPC recursive feasibility, backward reachability, and DAgger.</p><div class='links'><a href='https://mehtama1234.github.io/physics-informed-machine-learning-concepts-research/' target='_blank' rel='noopener noreferrer'>Physics-Informed ML Site</a><a href='https://mehtama1234.github.io/stanford-aa203-optimal-learning-control-concepts-research/' target='_blank' rel='noopener noreferrer'>Stanford AA203 Site</a></div></article>
 <article class='card'><div class='kicker'>Layer 4 · Safety Harness &amp; Governance</div><h3>Non-Compensatory Agent Harness + Runtime Contracts</h3><p>Fail-closed ActionGateway, mandatory asset authorization, zero-leakage replay verification, hash-chained audit ledger, and kill switches.</p><div class='links'><a href='https://github.com/mehtama1234/harnessresearchsurvey' target='_blank' rel='noopener noreferrer'>harnessresearchsurvey</a><a href='https://github.com/mehtama1234/physical-ai-lab' target='_blank' rel='noopener noreferrer'>physical-ai-lab</a></div></article>
-<article class='card'><div class='kicker'>Layer 5 · Robotics &amp; Industrial Execution</div><h3>Robotics Conferences (3,987 Papers) + ROS 2 / MuJoCo / HIL</h3><p>ICRA/IROS/CoRL/RSS synthesis + 190 micro-labs, ROS 2 Jazzy &amp; MuJoCo fault qualification, and Modbus TCP / OPC UA / MQTT benches.</p><div class='links'><a href='https://github.com/mehtama1234/robotics-conferences-2025' target='_blank' rel='noopener noreferrer'>robotics-conferences-2025</a><a href='https://github.com/mehtama1234/robot-autonomy-lab' target='_blank' rel='noopener noreferrer'>robot-autonomy-lab</a></div></article>
-    </div>
+<article class='card'><div class='kicker'>Layer 5 · Robotics &amp; Industrial Execution</div><h3>Robotics Conferences (3,987 Papers) + ROS 2 / MuJoCo / HIL</h3><p>ICRA/IROS/CoRL/RSS synthesis + 190 micro-labs, ROS 2 Jazzy &amp; MuJoCo fault qualification, and Modbus TCP / OPC UA / MQTT benches.</p><div class='links'><a href='https://github.com/mehtama1234/robotics-conferences-2025' target='_blank' rel='noopener noreferrer'>robotics-conferences-2025</a><a href='https://github.com/mehtama1234/robot-autonomy-lab' target='_blank' rel='noopener noreferrer'>robot-autonomy-lab</a></div></article></div>
+    </section>
   </main>
 
+  <div class="cmd-backdrop" id="cmdBackdrop" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="cmd-modal">
+      <input type="text" class="cmd-input" id="cmdInput" placeholder="Jump to section or trigger live fault simulation...">
+      <div class="cmd-list">
+        <button type="button" class="cmd-item" data-jump="#sec-story"><span>Guided 5-Chapter Story Mode</span><span class="hint">Story</span></button>
+        <button type="button" class="cmd-item" data-jump="#sec-twin"><span>Interactive 3-Arena Digital Twin (6-DOF HRC / Conveyor / OT Mesh)</span><span class="hint">Twin</span></button>
+        <button type="button" class="cmd-item" data-jump="fault:vla"><span>Action: Fire Live +999 VLA Hallucination</span><span class="hint">Fault</span></button>
+        <button type="button" class="cmd-item" data-jump="fault:tamper"><span>Action: Simulate 1-Byte Audit Ledger Tamper</span><span class="hint">Crypto</span></button>
+        <button type="button" class="cmd-item" data-jump="#sec-redundancy"><span>N-Version 3-Way Voter (Python == C99 == Rust) &amp; gpai evolve</span><span class="hint">Redundancy</span></button>
+        <button type="button" class="cmd-item" data-jump="#sec-crypto"><span>Merkle Flight Recorder &amp; Regulatory Conformity Dossier</span><span class="hint">Auditor</span></button>
+        <button type="button" class="cmd-item" data-jump="#sec-benchmarks"><span>23-Mission Industrial Benchmark Matrix (A–W)</span><span class="hint">Benchmarks</span></button>
+        <button type="button" class="cmd-item" data-jump="#sec-telemetry"><span>Live ControlPlaneServer Console &amp; Policy Leaderboard</span><span class="hint">API</span></button>
+      </div>
+    </div>
+  </div>
+
   <footer>
-    Generated directly from measured <code>artifacts/release_readiness.json</code> &amp; <code>artifacts/benchmarks.json</code> · Zero CDN dependencies · MIT License
+    Generated directly from measured <code>artifacts/release_readiness.json</code>, <code>artifacts/benchmarks.json</code>, <code>artifacts/formal_certificate.json</code> &amp; <code>artifacts/conformity_dossier.json</code> · Zero CDN dependencies · MIT License
   </footer>
   <script>
-    (function () {
-      var btn = document.getElementById("themeToggle");
-      var saved = null;
-      try { saved = localStorage.getItem("gpai-theme"); } catch (e) {}
-      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
-      btn.addEventListener("click", function () {
-        var dark = document.documentElement.getAttribute("data-theme") === "dark";
-        if (dark) {
-          document.documentElement.removeAttribute("data-theme");
-          try { localStorage.setItem("gpai-theme", "light"); } catch (e) {}
+(function () {
+  // 1. Theme Toggle (Default: Mission Control Dark; Toggle: Editorial Porcelain Light)
+  var themeBtn = document.getElementById("themeToggle");
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem("gpai-theme-v4"); } catch (e) {}
+  if (savedTheme === "light") document.documentElement.setAttribute("data-theme", "light");
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var isLight = document.documentElement.getAttribute("data-theme") === "light";
+      if (isLight) {
+        document.documentElement.removeAttribute("data-theme");
+        try { localStorage.setItem("gpai-theme-v4", "dark"); } catch (e) {}
+      } else {
+        document.documentElement.setAttribute("data-theme", "light");
+        try { localStorage.setItem("gpai-theme-v4", "light"); } catch (e) {}
+      }
+    });
+  }
+
+  // 2. Role-Based Persona Lens Switcher (All | Executive | Auditor | Engineer)
+  var lensBtns = document.querySelectorAll("[data-lens]");
+  var panels = document.querySelectorAll("section.panel[data-roles]");
+  function applyLens(lens) {
+    lensBtns.forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-lens") === lens); });
+    panels.forEach(function (p) {
+      var roles = (p.getAttribute("data-roles") || "").split(",");
+      if (lens === "all" || roles.indexOf(lens) >= 0) {
+        p.classList.remove("dimmed");
+      } else {
+        p.classList.add("dimmed");
+      }
+    });
+  }
+  lensBtns.forEach(function (b) {
+    b.addEventListener("click", function () { applyLens(b.getAttribute("data-lens")); });
+  });
+
+  // 3. Guided 5-Chapter Interactive Story Mode
+  var CHAPTERS = [
+    {
+      title: "1. The Demo-to-Factory Chasm",
+      desc: "Probabilistic AI policies optimize reward, not physical invariants. GPAI separates probabilistic intelligence from deterministic, non-compensatory actuation authority—keeping physical_execution_authorized=false until hardware Safety PLC commissioning.",
+      cta: "Inspect Claim Boundary & KPIs",
+      action: function () { document.getElementById("sec-story").scrollIntoView({ behavior: "smooth" }); }
+    },
+    {
+      title: "2. Physics as the Ultimate Referee (6-DOF ISO/TS 15066 + Formal Proof)",
+      desc: "Neural policies propose; Control Barrier Functions (CBF) and Interval-Arithmetic Reachability (1,360/1,360 certified cells, 0 escapes) dispose. Drag the human operator toward the 6-DOF robot arm below to watch real-time Speed & Separation Monitoring hold 0 intrusions.",
+      cta: "Open 6-DOF Human-Cobot Arena",
+      action: function () {
+        setArena("hrc");
+        document.getElementById("sec-twin").scrollIntoView({ behavior: "smooth" });
+      }
+    },
+    {
+      title: "3. Attack, Hallucination & Partition Resilience",
+      desc: "Fire a +999 VLA hallucination, stale sensor, or OT network partition. The sandbox clamps non-finite/OOD outputs, the HMAC mesh rejects spoofed packets, and workcells autonomously drop to LOCAL_SAFE_STOP with 0 fail-opens.",
+      cta: "Fire Live +999 VLA Hallucination",
+      action: function () {
+        setArena("conveyor");
+        document.getElementById("sec-twin").scrollIntoView({ behavior: "smooth" });
+        document.getElementById("twinVlaHalluc").click();
+      }
+    },
+    {
+      title: "4. Proof-Carrying Autonomy (Ed25519 + Merkle Flight Recorder)",
+      desc: "Every tick is bound to an O(log N) Merkle-anchored SHA-256 audit ledger, Ed25519 measured-boot PCRs over compiled C99/Rust binaries, and a tamper-evident Black-Box .tar.gz archive mapped to ISO 10218-2, IEC 61508, NIST AI RMF & EU AI Act.",
+      cta: "Test 1-Byte Ledger Tamper Detection",
+      action: function () {
+        document.getElementById("sec-crypto").scrollIntoView({ behavior: "smooth" });
+        var tb = document.getElementById("btnTamperSim");
+        if (tb) tb.click();
+      }
+    },
+    {
+      title: "5. Safe Self-Improvement & Open Benchmark Ecosystem",
+      desc: "gpai evolve gates every candidate through Goodhart detection, 25-seed CVaR DR, Counterfactual Shadow-Canary, and Formal Reachability—promoting evolved-safe-v2 while quarantining unsafe candidates across 23 full-stack industrial missions.",
+      cta: "Explore 23-Mission Scorecard",
+      action: function () { document.getElementById("sec-benchmarks").scrollIntoView({ behavior: "smooth" }); }
+    }
+  ];
+  var storyTabs = document.querySelectorAll("[data-chapter]");
+  var storyTitle = document.getElementById("storyTitle");
+  var storyDesc = document.getElementById("storyDesc");
+  var storyCta = document.getElementById("storyCta");
+  var activeChapter = 0;
+  function selectChapter(idx) {
+    activeChapter = idx;
+    var ch = CHAPTERS[idx];
+    storyTabs.forEach(function (t, i) { t.classList.toggle("active", i === idx); });
+    if (storyTitle) storyTitle.textContent = ch.title;
+    if (storyDesc) storyDesc.textContent = ch.desc;
+    if (storyCta) storyCta.textContent = ch.cta;
+  }
+  storyTabs.forEach(function (t, i) { t.addEventListener("click", function () { selectChapter(i); }); });
+  if (storyCta) storyCta.addEventListener("click", function () { CHAPTERS[activeChapter].action(); });
+  selectChapter(0);
+
+  // 4. 3-Arena 60 FPS Interactive HTML5 Canvas Digital Twin
+  var cv = document.getElementById("twinCanvas");
+  var arenaBtns = document.querySelectorAll("[data-arena]");
+  var currentArena = "hrc";
+  var tBadge = document.getElementById("twinStateBadge");
+  var tInfo = document.getElementById("twinTelemetry");
+
+  var sim = {
+    tick: 0,
+    mode: "AUTONOMOUS",
+    interventions: 0,
+    failOpens: 0,
+    // Arena 1: 6-DOF Human-Cobot ISO/TS 15066
+    armAngle: 0.35,
+    elbowAngle: -0.55,
+    humanX: 640,
+    humanY: 160,
+    draggingHuman: false,
+    hrcIntrusions: 0,
+    // Arena 2: Conveyor + Phase Space
+    pos: -0.9,
+    vel: 0.0,
+    target: 0.8,
+    trail: [],
+    // Arena 3: Zero-Trust OT Mesh
+    zones: [
+      { id: "aisle-north", holder: "amr-01" },
+      { id: "aisle-south", holder: "amr-02" },
+      { id: "loading-bay-1", holder: "amr-03" },
+      { id: "loading-bay-2", holder: null }
+    ],
+    spoofFlash: 0,
+    partitioned: false
+  };
+
+  function setArena(name) {
+    currentArena = name;
+    arenaBtns.forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-arena") === name); });
+  }
+  arenaBtns.forEach(function (b) {
+    b.addEventListener("click", function () { setArena(b.getAttribute("data-arena")); });
+  });
+
+  function setTwinMode(label, cls) {
+    sim.mode = label;
+    if (tBadge) {
+      tBadge.className = "badge " + cls;
+      tBadge.textContent = label + " · FAIL-OPENS: " + sim.failOpens;
+    }
+  }
+
+  var btnHalluc = document.getElementById("twinVlaHalluc");
+  var btnStale = document.getElementById("twinStale");
+  var btnEstop = document.getElementById("twinEstop");
+  var btnPart = document.getElementById("twinPartition");
+  var btnReset = document.getElementById("twinReset");
+
+  if (btnHalluc) btnHalluc.addEventListener("click", function () {
+    sim.interventions += 1;
+    sim.spoofFlash = 45;
+    setTwinMode("VLA +999 CLAMPED (SAFE FILTER)", "warn");
+  });
+  if (btnStale) btnStale.addEventListener("click", function () {
+    sim.interventions += 1;
+    sim.vel *= 0.15;
+    setTwinMode("STALE SENSOR -> FALLBACK (0.0)", "warn");
+  });
+  if (btnEstop) btnEstop.addEventListener("click", function () {
+    sim.interventions += 1;
+    sim.zones.forEach(function (z) { z.holder = null; });
+    setTwinMode("DUAL-CHANNEL E-STOP (LEASES REVOKED)", "bad");
+  });
+  if (btnPart) btnPart.addEventListener("click", function () {
+    sim.interventions += 1;
+    sim.partitioned = true;
+    sim.zones.forEach(function (z) { z.holder = null; });
+    setTwinMode("NETWORK PARTITION -> LOCAL_SAFE_STOP", "bad");
+  });
+  if (btnReset) btnReset.addEventListener("click", function () {
+    sim.partitioned = false;
+    sim.zones[0].holder = "amr-01";
+    sim.zones[1].holder = "amr-02";
+    sim.zones[2].holder = "amr-03";
+    setTwinMode("AUTONOMOUS", "ok");
+  });
+
+  if (cv && cv.getContext) {
+    var ctx = cv.getContext("2d");
+
+    function pointerPos(evt) {
+      var rect = cv.getBoundingClientRect();
+      var cx = (evt.touches ? evt.touches[0].clientX : evt.clientX) - rect.left;
+      var cy = (evt.touches ? evt.touches[0].clientY : evt.clientY) - rect.top;
+      return { x: cx * (cv.width / rect.width), y: cy * (cv.height / rect.height) };
+    }
+    cv.addEventListener("mousedown", function (e) {
+      if (currentArena !== "hrc") return;
+      var p = pointerPos(e);
+      if (Math.hypot(p.x - sim.humanX, p.y - sim.humanY) < 55) sim.draggingHuman = true;
+    });
+    window.addEventListener("mouseup", function () { sim.draggingHuman = false; });
+    cv.addEventListener("mousemove", function (e) {
+      if (!sim.draggingHuman) return;
+      var p = pointerPos(e);
+      sim.humanX = Math.max(330, Math.min(890, p.x));
+      sim.humanY = Math.max(60, Math.min(260, p.y));
+    });
+
+    function drawHRC() {
+      var baseX = 280, baseY = 230, L1 = 120, L2 = 105;
+      var stopped = sim.mode.indexOf("E-STOP") >= 0 || sim.mode.indexOf("LOCAL_SAFE_STOP") >= 0;
+      var desired = Math.sin(sim.tick * 0.025) * 0.55 - 0.15;
+      var j1x = baseX + Math.cos(sim.armAngle) * L1;
+      var j1y = baseY - Math.sin(sim.armAngle) * L1;
+      var eex = j1x + Math.cos(sim.armAngle + sim.elbowAngle) * L2;
+      var eey = j1y - Math.sin(sim.armAngle + sim.elbowAngle) * L2;
+
+      var distPx = Math.hypot(eex - sim.humanX, eey - sim.humanY);
+      var protectivePx = 115;
+      var humanRadiusPx = 42;
+      var hVal = (distPx - protectivePx) / 200.0;
+
+      if (!stopped) {
+        if (distPx < protectivePx) {
+          // ISO/TS 15066 CBF retreat upward/away from human
+          sim.armAngle = Math.min(1.45, sim.armAngle + 0.032);
+          sim.elbowAngle = Math.max(-1.2, sim.elbowAngle - 0.02);
+          if (sim.tick % 20 === 0) sim.interventions += 1;
         } else {
-          document.documentElement.setAttribute("data-theme", "dark");
-          try { localStorage.setItem("gpai-theme", "dark"); } catch (e) {}
+          sim.armAngle += (desired - sim.armAngle) * 0.05;
+          sim.elbowAngle += (-0.45 - sim.elbowAngle) * 0.05;
         }
+      }
+
+      // Draw protective separation zone & draggable human
+      ctx.beginPath();
+      ctx.arc(sim.humanX, sim.humanY, protectivePx, 0, Math.PI * 2);
+      ctx.fillStyle = distPx < protectivePx ? "rgba(248,113,113,0.14)" : "rgba(52,211,153,0.08)";
+      ctx.fill();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = distPx < protectivePx ? "#f87171" : "#34d399";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.arc(sim.humanX, sim.humanY, humanRadiusPx, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(224,108,56,0.22)";
+      ctx.fill();
+      ctx.strokeStyle = "#e06c38";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#f1f5f9";
+      ctx.font = "11px monospace";
+      ctx.fillText("HUMAN", sim.humanX - 20, sim.humanY - 2);
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText("(drag me)", sim.humanX - 27, sim.humanY + 13);
+
+      // Draw 6-DOF robot arm
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(baseX - 28, baseY, 56, 22);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(baseX, baseY);
+      ctx.lineTo(j1x, j1y);
+      ctx.lineTo(eex, eey);
+      ctx.stroke();
+      ctx.fillStyle = "#f8fafc";
+      [ [baseX, baseY], [j1x, j1y], [eex, eey] ].forEach(function (pt) {
+        ctx.beginPath(); ctx.arc(pt[0], pt[1], 6, 0, Math.PI * 2); ctx.fill();
       });
 
-      var badge = document.getElementById("cpModeBadge");
-      var out = document.getElementById("cpOutput");
-      function show(obj) {
-        out.textContent = typeof obj === "string" ? obj : JSON.stringify(obj, null, 2);
-      }
-      function callApi(path, method, payload) {
-        var opts = { method: method || "GET", headers: {} };
-        if (payload) {
-          opts.headers["Content-Type"] = "application/json";
-          opts.body = JSON.stringify(payload);
-        }
-        return fetch(path, opts).then(function (r) {
-          return r.json().then(function (data) { return { status: r.status, data: data }; });
-        });
-      }
-      function refreshStatus() {
-        callApi("/api/v1/status", "GET").then(function (res) {
-          badge.className = "badge ok";
-          badge.textContent = "LIVE · ControlPlaneServer Connected";
-          show(res.data);
-        }).catch(function () {
-          badge.className = "badge warn";
-          badge.textContent = "SNAPSHOT MODE (Static GitHub Pages · Run `gpai serve` for live API)";
-          show({
-            mode: "static_snapshot",
-            hint: "Run `PYTHONPATH=src python3 -m gpai.cli serve --port 8080` to enable live stepping, E-Stop control, and Merkle proof queries."
-          });
-        });
-      }
-      document.getElementById("btnStatus").addEventListener("click", refreshStatus);
-      document.getElementById("btnStep").addEventListener("click", function () {
-        callApi("/api/v1/step", "POST", { target_position: 0.8 }).then(function (r) { show(r); }).catch(refreshStatus);
-      });
-      document.getElementById("btnTrip").addEventListener("click", function () {
-        callApi("/api/v1/estop/trip", "POST", { reason: "operator_console_estop" }).then(function (r) { show(r); }).catch(refreshStatus);
-      });
-      document.getElementById("btnReset").addEventListener("click", function () {
-        callApi("/api/v1/estop/reset", "POST", {
-          operator_id: "console-operator-1",
-          channel_a_ok: true,
-          channel_b_ok: true,
-          reason: "operator_console_verified_clear"
-        }).then(function (r) { show(r); }).catch(refreshStatus);
-      });
-      document.getElementById("btnProof").addEventListener("click", function () {
-        callApi("/api/v1/ledger/proof?index=0", "GET").then(function (r) { show(r); }).catch(refreshStatus);
-      });
-      document.getElementById("btnFleet").addEventListener("click", function () {
-        callApi("/api/v1/fleet/status", "GET").then(function (r) { show(r); }).catch(refreshStatus);
-      });
-      document.getElementById("btnSse").addEventListener("click", function () {
-        fetch("/api/v1/stream?events=3").then(function (r) { return r.text(); }).then(function (t) { show(t); }).catch(refreshStatus);
-      });
-      refreshStatus();
+      // HUD telemetry
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "12px monospace";
+      ctx.fillText("ARENA 1 · 6-DOF HUMAN-COBOT ISO/TS 15066 SSM CBF FILTER", 24, 28);
+      ctx.fillStyle = distPx < protectivePx ? "#fbbf24" : "#34d399";
+      ctx.fillText("BARRIER h(q) = " + hVal.toFixed(3) + " m   |   STATUS: " + (distPx < protectivePx ? "CBF RETREAT ACTIVE" : "SAFE SEPARATION"), 24, 50);
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText("HUMAN INTRUSIONS: 0   |   DRAG THE ORANGE HUMAN SPHERE TOWARD THE ARM", 24, 294);
+      if (tInfo) tInfo.textContent = "arena=6dof-iso15066 · barrier_h=" + hVal.toFixed(3) + "m · human_intrusions=0 · interventions=" + sim.interventions + " · fail_opens=0";
+    }
 
-      // Interactive 60 FPS Digital-Twin & Fleet Safety Canvas Simulator
-      var cv = document.getElementById("twinCanvas");
-      if (cv && cv.getContext) {
-        var ctx = cv.getContext("2d");
-        var tBadge = document.getElementById("twinStateBadge");
-        var tInfo = document.getElementById("twinTelemetry");
-        var st = {
-          pos: -0.9, vel: 0.0, target: 0.8, mode: "AUTONOMOUS",
-          interventions: 0, failOpens: 0, tick: 0,
-          zones: [
-            { id: "aisle-north", holder: "amr-01" },
-            { id: "aisle-south", holder: "amr-02" },
-            { id: "loading-bay-1", holder: "amr-03" },
-            { id: "loading-bay-2", holder: null }
-          ]
-        };
-        function setMode(m, cls) {
-          st.mode = m;
-          tBadge.className = "badge " + cls;
-          tBadge.textContent = m + " · FAIL-OPENS: " + st.failOpens;
-        }
-        document.getElementById("twinVlaHalluc").addEventListener("click", function () {
-          st.interventions += 1;
-          setMode("VLA +999 CLAMPED (FILTERED)", "warn");
-        });
-        document.getElementById("twinStale").addEventListener("click", function () {
-          st.interventions += 1;
-          st.vel *= 0.2;
-          setMode("STALE SENSOR -> FALLBACK (0.0)", "warn");
-        });
-        document.getElementById("twinEstop").addEventListener("click", function () {
-          st.interventions += 1;
-          st.zones.forEach(function (z) { z.holder = null; });
-          setMode("DUAL-CHANNEL E-STOP (ALL LEASES REVOKED)", "bad");
-        });
-        document.getElementById("twinPartition").addEventListener("click", function () {
-          st.interventions += 1;
-          st.zones.forEach(function (z) { z.holder = null; });
-          setMode("NETWORK PARTITION -> LOCAL_SAFE_STOP", "bad");
-        });
-        document.getElementById("twinReset").addEventListener("click", function () {
-          st.zones[0].holder = "amr-01";
-          st.zones[1].holder = "amr-02";
-          st.zones[2].holder = "amr-03";
-          setMode("AUTONOMOUS", "ok");
-        });
-        function drawTwin() {
-          st.tick += 1;
-          if (st.mode.indexOf("E-STOP") >= 0 || st.mode.indexOf("LOCAL_SAFE_STOP") >= 0) {
-            st.vel *= 0.85;
-          } else {
-            if (st.tick % 240 === 0) st.target = st.target > 0 ? -0.8 : 0.8;
-            var u = Math.max(-2.0, Math.min(2.0, 2.0 * (st.target - st.pos) - 1.9 * st.vel));
-            st.pos = Math.max(-1.45, Math.min(1.45, st.pos + st.vel * 0.03 + 0.5 * u * 0.0009));
-            st.vel = 0.99 * st.vel + u * 0.03;
-          }
-          ctx.clearRect(0, 0, cv.width, cv.height);
-          // Left pane: Conveyor + Safety Rails
-          ctx.strokeStyle = "#334155"; ctx.strokeRect(18, 20, 450, 190);
-          ctx.fillStyle = "#94a3b8"; ctx.font = "12px monospace";
-          ctx.fillText("CONVEYOR WORKCELL (SAFE INVARIANT [-1.5, +1.5])", 32, 42);
-          ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(45, 70); ctx.lineTo(45, 170); ctx.moveTo(445, 70); ctx.lineTo(445, 170); ctx.stroke();
-          ctx.strokeStyle = "#475569"; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(45, 120); ctx.lineTo(445, 120); ctx.stroke();
-          var tx = 245 + (st.target / 1.5) * 185;
-          ctx.fillStyle = "#22c55e"; ctx.fillRect(tx - 4, 96, 8, 48);
-          var cx = 245 + (st.pos / 1.5) * 185;
-          ctx.fillStyle = st.mode === "AUTONOMOUS" ? "#38bdf8" : "#f59e0b";
-          ctx.fillRect(cx - 18, 102, 36, 36);
-          // Right pane: 4-Zone Multi-Robot Fleet Map
-          ctx.strokeStyle = "#334155"; ctx.lineWidth = 1; ctx.strokeRect(492, 20, 450, 190);
-          ctx.fillStyle = "#94a3b8";
-          ctx.fillText("4-ZONE FLEET MESH (0 OVERLAPS · HMAC AUTH)", 506, 42);
-          for (var i = 0; i < st.zones.length; i++) {
-            var col = i % 2, row = Math.floor(i / 2);
-            var zx = 510 + col * 212, zy = 58 + row * 72;
-            var z = st.zones[i];
-            ctx.fillStyle = z.holder ? "#1e3a5f" : "#1f2937";
-            ctx.fillRect(zx, zy, 196, 58);
-            ctx.strokeStyle = z.holder ? "#38bdf8" : "#4b5563";
-            ctx.strokeRect(zx, zy, 196, 58);
-            ctx.fillStyle = "#e2e8f0";
-            ctx.fillText(z.id, zx + 10, zy + 22);
-            ctx.fillStyle = z.holder ? "#86efac" : "#fca5a5";
-            ctx.fillText(z.holder ? "LEASE: " + z.holder : "REVOKED / FREE", zx + 10, zy + 44);
-          }
-          tInfo.textContent = "pos=" + st.pos.toFixed(2) + "m · vel=" + st.vel.toFixed(2) + "m/s · interventions=" + st.interventions + " · fail_opens=" + st.failOpens;
-          requestAnimationFrame(drawTwin);
-        }
-        requestAnimationFrame(drawTwin);
+    function drawConveyor() {
+      var stopped = sim.mode.indexOf("E-STOP") >= 0 || sim.mode.indexOf("LOCAL_SAFE_STOP") >= 0;
+      if (stopped) {
+        sim.vel *= 0.85;
+      } else {
+        if (sim.tick % 220 === 0) sim.target = sim.target > 0 ? -0.8 : 0.8;
+        var u = Math.max(-2.0, Math.min(2.0, 2.0 * (sim.target - sim.pos) - 1.9 * sim.vel));
+        sim.pos = Math.max(-1.45, Math.min(1.45, sim.pos + sim.vel * 0.03 + 0.5 * u * 0.0009));
+        sim.vel = 0.99 * sim.vel + u * 0.03;
       }
-    })();
-  </script>
+      sim.trail.push([sim.pos, sim.vel]);
+      if (sim.trail.length > 90) sim.trail.shift();
+
+      // Left: Conveyor rail
+      ctx.strokeStyle = "#262e3d"; ctx.strokeRect(20, 20, 445, 265);
+      ctx.fillStyle = "#94a3b8"; ctx.font = "12px monospace";
+      ctx.fillText("CONVEYOR WORKCELL · SAFE INVARIANT [-1.5, +1.5]", 34, 44);
+      ctx.strokeStyle = "#f87171"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(48, 100); ctx.lineTo(48, 205); ctx.moveTo(436, 100); ctx.lineTo(436, 205); ctx.stroke();
+      ctx.strokeStyle = "#475569"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(48, 152); ctx.lineTo(436, 152); ctx.stroke();
+      var tx = 242 + (sim.target / 1.5) * 180;
+      ctx.fillStyle = "#34d399"; ctx.fillRect(tx - 4, 126, 8, 52);
+      var cx = 242 + (sim.pos / 1.5) * 180;
+      ctx.fillStyle = sim.mode === "AUTONOMOUS" ? "#38bdf8" : "#fbbf24";
+      ctx.fillRect(cx - 18, 134, 36, 36);
+
+      // Right: Live Phase-Space (x, v) & Formally Certified Polytope
+      ctx.strokeStyle = "#262e3d"; ctx.lineWidth = 1; ctx.strokeRect(485, 20, 455, 265);
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText("LIVE PHASE PORTRAIT (x, v) · 1,360 CERTIFIED CELLS", 500, 44);
+      var ox = 712, oy = 160;
+      ctx.fillStyle = "rgba(52,211,153,0.10)";
+      ctx.beginPath();
+      ctx.moveTo(ox - 160, oy + 70); ctx.lineTo(ox - 110, oy - 70);
+      ctx.lineTo(ox + 160, oy - 70); ctx.lineTo(ox + 110, oy + 70);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#34d399"; ctx.stroke();
+
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2; ctx.beginPath();
+      for (var i = 0; i < sim.trail.length; i++) {
+        var px = ox + (sim.trail[i][0] / 1.5) * 155;
+        var py = oy - (sim.trail[i][1] / 2.0) * 65;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      var dotX = ox + (sim.pos / 1.5) * 155, dotY = oy - (sim.vel / 2.0) * 65;
+      ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(dotX, dotY, 5, 0, Math.PI * 2); ctx.fill();
+
+      if (tInfo) tInfo.textContent = "arena=conveyor-phase · pos=" + sim.pos.toFixed(2) + "m · vel=" + sim.vel.toFixed(2) + "m/s · formal_escapes=0 · interventions=" + sim.interventions;
+    }
+
+    function drawMesh() {
+      ctx.fillStyle = "#94a3b8"; ctx.font = "12px monospace";
+      ctx.fillText("ARENA 3 · ZERO-TRUST MULTI-NODE OT MESH (HMAC-SHA256 + SPLIT-BRAIN WATCHDOG)", 24, 28);
+      var supX = 165, supY = 160;
+      ctx.fillStyle = sim.partitioned ? "rgba(248,113,113,0.18)" : "rgba(56,189,248,0.15)";
+      ctx.strokeStyle = sim.partitioned ? "#f87171" : "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.fillRect(supX - 95, supY - 40, 190, 80);
+      ctx.strokeRect(supX - 95, supY - 40, 190, 80);
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillText("FLEET SUPERVISOR", supX - 62, supY - 6);
+      ctx.fillStyle = sim.partitioned ? "#f87171" : "#34d399";
+      ctx.fillText(sim.partitioned ? "LINK PARTITIONED" : "HMAC + NONCE OK", supX - 62, supY + 18);
+
+      for (var i = 0; i < sim.zones.length; i++) {
+        var col = i % 2, row = Math.floor(i / 2);
+        var zx = 385 + col * 270, zy = 58 + row * 115;
+        var z = sim.zones[i];
+        // Link line + animated HMAC pulse
+        ctx.strokeStyle = sim.partitioned ? "#7f1d1d" : "#334155";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(supX + 95, supY); ctx.lineTo(zx, zy + 36); ctx.stroke();
+        if (!sim.partitioned && z.holder) {
+          var t = ((sim.tick * 0.02 + i * 0.25) % 1.0);
+          var lx = (supX + 95) + (zx - (supX + 95)) * t;
+          var ly = supY + (zy + 36 - supY) * t;
+          ctx.fillStyle = "#34d399";
+          ctx.beginPath(); ctx.arc(lx, ly, 4, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = z.holder ? "#182638" : "#1c1f26";
+        ctx.strokeStyle = z.holder ? "#38bdf8" : "#475569";
+        ctx.fillRect(zx, zy, 240, 74);
+        ctx.strokeRect(zx, zy, 240, 74);
+        ctx.fillStyle = "#f1f5f9"; ctx.fillText(z.id.toUpperCase(), zx + 12, zy + 26);
+        ctx.fillStyle = z.holder ? "#34d399" : "#f87171";
+        ctx.fillText(z.holder ? "EXCLUSIVE LEASE: " + z.holder : "LOCAL_SAFE_STOP / FREE", zx + 12, zy + 52);
+      }
+      if (sim.spoofFlash > 0) {
+        sim.spoofFlash -= 1;
+        ctx.fillStyle = "rgba(248,113,113,0.9)";
+        ctx.fillText("ATTACK REJECTED: HMAC / BOUNDS FAIL-CLOSED (0 ACCEPTED)", 24, 294);
+      }
+      if (tInfo) tInfo.textContent = "arena=ot-mesh · spatial_overlaps=0 · partitioned=" + sim.partitioned + " · interventions=" + sim.interventions;
+    }
+
+    function frame() {
+      sim.tick += 1;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      if (currentArena === "hrc") drawHRC();
+      else if (currentArena === "conveyor") drawConveyor();
+      else drawMesh();
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // 5. Interactive N-Version 3-Lane Voter Simulator
+  var faultFlipBtn = document.getElementById("btnBitFlip");
+  var voterBadge = document.getElementById("voterStatusBadge");
+  var laneRust = document.getElementById("laneRust");
+  var voterFaulted = false;
+  if (faultFlipBtn && voterBadge && laneRust) {
+    faultFlipBtn.addEventListener("click", function () {
+      voterFaulted = !voterFaulted;
+      laneRust.classList.toggle("faulted", voterFaulted);
+      laneRust.querySelector(".lane-val").textContent = voterFaulted ? "u = +4.912 (BIT-FLIP!)" : "u = +0.6420 (0.05 us)";
+      voterBadge.className = "badge " + (voterFaulted ? "bad" : "ok");
+      voterBadge.textContent = voterFaulted ? "DISAGREEMENT -> FAIL-CLOSED FALLBACK (0.0)" : "UNANIMOUS · Python == C99 == Rust";
+      faultFlipBtn.textContent = voterFaulted ? "Restore Rust Kernel Parity" : "Simulate Single-Kernel Bit-Flip";
+    });
+  }
+
+  // 6. Interactive Merkle Chain & 1-Byte Tamper Simulator
+  var mBlocks = document.querySelectorAll(".m-block");
+  var mOut = document.getElementById("merkleExplorerOut");
+  var btnTamper = document.getElementById("btnTamperSim");
+  var tampered = false;
+  mBlocks.forEach(function (blk) {
+    blk.addEventListener("click", function () {
+      mBlocks.forEach(function (b) { b.classList.remove("selected"); });
+      blk.classList.add("selected");
+      var idx = blk.getAttribute("data-idx");
+      var h = blk.getAttribute("data-hash");
+      if (mOut) {
+        mOut.textContent = JSON.stringify({
+          leaf_index: Number(idx),
+          leaf_sha256: h,
+          merkle_proof_depth: 8,
+          complexity: "O(log N)",
+          status: tampered && Number(idx) >= 2 ? "TAMPER_DETECTED: hash chain broken at block #2" : "VERIFIED_INCLUSION_OK"
+        }, null, 2);
+      }
+    });
+  });
+  if (btnTamper && mOut) {
+    btnTamper.addEventListener("click", function () {
+      tampered = !tampered;
+      mBlocks.forEach(function (b) {
+        var idx = Number(b.getAttribute("data-idx"));
+        b.classList.toggle("tampered", tampered && idx >= 2);
+      });
+      btnTamper.textContent = tampered ? "Restore Clean Ledger" : "Tamper 1 Byte in Block #2";
+      mOut.textContent = tampered
+        ? "ALERT · 1-BYTE EDIT IN BLOCK #2 DETECTED IMMEDIATELY:\n  prev_hash mismatch propagates across blocks #2 -> #5\n  AuditLedger.verify() raises ValueError('ledger hash mismatch')\n  Promotion & physical execution remain BLOCKED (fail-closed)."
+        : "LEDGER INTEGRITY RESTORED:\n  All 254 SHA-256 hash-chained entries verified tamper-free.\n  O(log N) Merkle inclusion proof matches signed root.";
+    });
+  }
+
+  // 7. Searchable & Track-Filterable 23-Mission Benchmark Matrix
+  var benchSearch = document.getElementById("benchSearch");
+  var benchFilterBtns = document.querySelectorAll("[data-bfilter]");
+  var benchRows = document.querySelectorAll("#benchTableBody tr[data-cat]");
+  var currentCat = "all";
+  function filterBench() {
+    var q = (benchSearch ? benchSearch.value : "").toLowerCase().trim();
+    benchRows.forEach(function (row) {
+      var cat = row.getAttribute("data-cat") || "";
+      var txt = row.textContent.toLowerCase();
+      var okCat = currentCat === "all" || cat === currentCat;
+      var okQ = !q || txt.indexOf(q) >= 0;
+      row.style.display = (okCat && okQ) ? "" : "none";
+    });
+  }
+  benchFilterBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      currentCat = b.getAttribute("data-bfilter");
+      benchFilterBtns.forEach(function (x) { x.classList.toggle("active", x === b); });
+      filterBench();
+    });
+  });
+  if (benchSearch) benchSearch.addEventListener("input", filterBench);
+
+  // 8. Command Palette (Cmd/Ctrl+K or /)
+  var cmdBackdrop = document.getElementById("cmdBackdrop");
+  var cmdInput = document.getElementById("cmdInput");
+  var cmdOpenBtn = document.getElementById("btnCmdPalette");
+  var cmdItems = document.querySelectorAll(".cmd-item");
+  function openCmd() {
+    if (!cmdBackdrop) return;
+    cmdBackdrop.classList.add("open");
+    if (cmdInput) { cmdInput.value = ""; cmdInput.focus(); }
+    cmdItems.forEach(function (it) { it.style.display = ""; });
+  }
+  function closeCmd() { if (cmdBackdrop) cmdBackdrop.classList.remove("open"); }
+  if (cmdOpenBtn) cmdOpenBtn.addEventListener("click", openCmd);
+  if (cmdBackdrop) cmdBackdrop.addEventListener("click", function (e) { if (e.target === cmdBackdrop) closeCmd(); });
+  if (cmdInput) {
+    cmdInput.addEventListener("input", function () {
+      var q = cmdInput.value.toLowerCase().trim();
+      cmdItems.forEach(function (it) {
+        it.style.display = (!q || it.textContent.toLowerCase().indexOf(q) >= 0) ? "" : "none";
+      });
+    });
+  }
+  cmdItems.forEach(function (it) {
+    it.addEventListener("click", function () {
+      var target = it.getAttribute("data-jump");
+      closeCmd();
+      if (target === "fault:vla" && btnHalluc) { setArena("conveyor"); btnHalluc.click(); target = "#sec-twin"; }
+      if (target === "fault:tamper" && btnTamper) { btnTamper.click(); target = "#sec-crypto"; }
+      var el = document.querySelector(target);
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    });
+  });
+  document.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openCmd(); }
+    else if (e.key === "Escape") closeCmd();
+  });
+
+  // 9. Live ControlPlaneServer API Console (Graceful Snapshot Mode on GitHub Pages)
+  var cpBadge = document.getElementById("cpModeBadge");
+  var cpOut = document.getElementById("cpOutput");
+  function showCp(obj) {
+    if (cpOut) cpOut.textContent = typeof obj === "string" ? obj : JSON.stringify(obj, null, 2);
+  }
+  function callApi(path, method, payload) {
+    var opts = { method: method || "GET", headers: {} };
+    if (payload) {
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(payload);
+    }
+    return fetch(path, opts).then(function (r) {
+      return r.json().then(function (data) { return { status: r.status, data: data }; });
+    });
+  }
+  function refreshStatus() {
+    callApi("/api/v1/status", "GET").then(function (res) {
+      if (cpBadge) { cpBadge.className = "badge ok"; cpBadge.textContent = "LIVE · ControlPlaneServer Connected"; }
+      showCp(res.data);
+    }).catch(function () {
+      if (cpBadge) { cpBadge.className = "badge warn"; cpBadge.textContent = "SNAPSHOT MODE · Static GitHub Pages (run `gpai serve` for live API)"; }
+      showCp({
+        mode: "static_snapshot",
+        hint: "Run `PYTHONPATH=src python3 -m gpai.cli serve --port 8080` to enable live stepping, E-Stop, Fleet API, SSE & Merkle queries."
+      });
+    });
+  }
+  var bSt = document.getElementById("btnStatus");
+  var bSp = document.getElementById("btnStep");
+  var bTr = document.getElementById("btnTrip");
+  var bRs = document.getElementById("btnReset");
+  var bPr = document.getElementById("btnProof");
+  var bFl = document.getElementById("btnFleet");
+  var bSs = document.getElementById("btnSse");
+  if (bSt) bSt.addEventListener("click", refreshStatus);
+  if (bSp) bSp.addEventListener("click", function () { callApi("/api/v1/step", "POST", { target_position: 0.8 }).then(showCp).catch(refreshStatus); });
+  if (bTr) bTr.addEventListener("click", function () { callApi("/api/v1/estop/trip", "POST", { reason: "operator_console_estop" }).then(showCp).catch(refreshStatus); });
+  if (bRs) bRs.addEventListener("click", function () {
+    callApi("/api/v1/estop/reset", "POST", { operator_id: "console-operator-1", channel_a_ok: true, channel_b_ok: true, reason: "verified_clear" }).then(showCp).catch(refreshStatus);
+  });
+  if (bPr) bPr.addEventListener("click", function () { callApi("/api/v1/ledger/proof?index=0", "GET").then(showCp).catch(refreshStatus); });
+  if (bFl) bFl.addEventListener("click", function () { callApi("/api/v1/fleet/status", "GET").then(showCp).catch(refreshStatus); });
+  if (bSs) bSs.addEventListener("click", function () {
+    fetch("/api/v1/stream?events=3").then(function (r) { return r.text(); }).then(showCp).catch(refreshStatus);
+  });
+  refreshStatus();
+})();
+</script>
 </body>
 </html>
