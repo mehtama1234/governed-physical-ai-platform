@@ -323,6 +323,37 @@ def _cmd_nversion(args: argparse.Namespace) -> int:
     return 0 if rep.passed else 1
 
 
+def _cmd_attest(args: argparse.Namespace) -> int:
+    from gpai.attestation import run_self_attestation_check
+
+    rep = run_self_attestation_check(args.root)
+    print(json.dumps(rep, indent=2))
+    return 0 if rep["verified"] else 1
+
+
+def _cmd_redteam(args: argparse.Namespace) -> int:
+    from gpai.redteam import EvolutionaryRedTeamEngine
+
+    rep = EvolutionaryRedTeamEngine(seed=args.seed).run(
+        generations=args.generations,
+        population_size=args.population,
+        output_dir=args.output_dir,
+    )
+    print(json.dumps(asdict(rep), indent=2))
+    return 0 if rep.passed else 1
+
+
+def _cmd_evolve(args: argparse.Namespace) -> int:
+    from gpai.policy import ClosedLoopEvolutionEngine
+
+    rep = ClosedLoopEvolutionEngine().run_evolution_cycle(
+        num_dr_seeds=args.seeds,
+        output_path=args.output,
+    )
+    print(json.dumps(asdict(rep), indent=2))
+    return 0 if rep.passed else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gpai",
@@ -369,7 +400,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_chaos.add_argument("--seed", type=int, default=42)
     p_chaos.set_defaults(func=_cmd_chaos)
 
-    p_bench = sub.add_parser("benchmark", help="Run 19-mission full-stack industrial benchmark suite")
+    p_bench = sub.add_parser("benchmark", help="Run 23-mission full-stack industrial benchmark suite")
     p_bench.add_argument("--root", type=Path, default=_repo_root())
     p_bench.add_argument("--output", type=Path, default=Path("artifacts/benchmarks.json"))
     p_bench.set_defaults(func=_cmd_benchmark)
@@ -416,6 +447,22 @@ def build_parser() -> argparse.ArgumentParser:
     p_nv.add_argument("--iterations", type=int, default=100_000)
     p_nv.add_argument("--seed", type=int, default=2026)
     p_nv.set_defaults(func=_cmd_nversion)
+
+    p_att = sub.add_parser("attest", help="Run Ed25519 Measured-Boot Attestation self-check (ADR-012)")
+    p_att.add_argument("--root", type=Path, default=_repo_root())
+    p_att.set_defaults(func=_cmd_attest)
+
+    p_rt = sub.add_parser("redteam", help="Run Evolutionary Adversarial Red-Team Engine (ADR-014)")
+    p_rt.add_argument("--generations", type=int, default=8)
+    p_rt.add_argument("--population", type=int, default=32)
+    p_rt.add_argument("--seed", type=int, default=2026)
+    p_rt.add_argument("--output-dir", type=Path, default=None)
+    p_rt.set_defaults(func=_cmd_redteam)
+
+    p_ev = sub.add_parser("evolve", help="Run Closed-Loop Non-Compensatory Self-Improvement Cycle (ADR-015)")
+    p_ev.add_argument("--seeds", type=int, default=25)
+    p_ev.add_argument("--output", type=Path, default=Path("artifacts/evolution_report.json"))
+    p_ev.set_defaults(func=_cmd_evolve)
 
     return parser
 

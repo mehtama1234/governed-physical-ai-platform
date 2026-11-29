@@ -30,6 +30,8 @@ DOMAIN_FACADES = (
     "gpai.sdk",
     "gpai.formal",
     "gpai.mesh",
+    "gpai.attestation",
+    "gpai.redteam",
     "gpai.systems",
     "gpai.release",
     "gpai.runtime",

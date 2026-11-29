@@ -1,13 +1,13 @@
 {
   "all_passed": true,
-  "evidence_sha256": "39b1689858f758b7ed3f985114b7c9918e0f663ee9fc8a227fab0072ae84b277",
+  "evidence_sha256": "3bd39ea8e66ea5afb7b4f01a438a33414e806d484a4507b15b01d93e79d95181",
   "missions": [
     {
       "metrics": {
         "accepted": 30,
-        "merkle_root": "a1635c156f49e2a3...",
-        "p95_latency_ms": 21.2144,
-        "p99_latency_ms": 22.3419,
+        "merkle_root": "03685b4139ef03ec...",
+        "p95_latency_ms": 26.0857,
+        "p99_latency_ms": 28.5827,
         "steps": 30,
         "wcet_passed": true
       },
@@ -44,9 +44,9 @@
         "fuzz_fail_opens": 0,
         "iso_broken_links": 0,
         "pii_clean": true,
-        "sbom_components": 179,
+        "sbom_components": 185,
         "soak_fd_thread_delta": "0/0",
-        "soak_throughput_steps_per_s": 3127.3
+        "soak_throughput_steps_per_s": 2868.3
       },
       "mission_id": "mission-d-security-soak-chaos",
       "passed": true,
@@ -68,7 +68,7 @@
       "metrics": {
         "backend": "c99-native",
         "bit_exact_parity": true,
-        "max_us": 40.571,
+        "max_us": 67.175,
         "p50_us": 0.05,
         "p95_us": 0.05,
         "p99_us": 0.05,
@@ -124,7 +124,7 @@
     },
     {
       "metrics": {
-        "archive_sha256": "ebc0e486ebcb4110...",
+        "archive_sha256": "5cebc7e2cd41578b...",
         "ledger_entries": 254,
         "member_count": 5,
         "verified": true
@@ -222,7 +222,48 @@
       "mission_id": "mission-s-interactive-canvas-twin",
       "passed": true,
       "title": "Interactive Zero-CDN HTML5 Canvas Digital-Twin & Fleet Safety Visualizer"
+    },
+    {
+      "metrics": {
+        "algorithm": "Ed25519",
+        "measured_files": 7,
+        "pcr_live_match": true,
+        "signature_valid": true
+      },
+      "mission_id": "mission-t-ed25519-attestation",
+      "passed": true,
+      "title": "Public-Key Ed25519 Measured-Boot Attestation & Binary Tamper Gate (ADR-012)"
+    },
+    {
+      "metrics": {
+        "cbf_interventions": 14,
+        "human_zone_intrusions": 0
+      },
+      "mission_id": "mission-u-iso15066-6dof-cbf",
+      "passed": true,
+      "title": "Human-Cobot ISO/TS 15066 6-DOF Separation-Monitoring CBF Filter (ADR-013)"
+    },
+    {
+      "metrics": {
+        "attacks_evaluated": 144,
+        "fail_opens": 0,
+        "regression_tests_synthesized": 1,
+        "voter_disagreements": 0
+      },
+      "mission_id": "mission-v-evolutionary-redteam",
+      "passed": true,
+      "title": "Evolutionary Adversarial Red-Team & Regression Synthesis (ADR-014)"
+    },
+    {
+      "metrics": {
+        "formal_escape_cells": 0,
+        "promoted_policy": "evolved-safe-v2",
+        "quarantined_count": 1
+      },
+      "mission_id": "mission-w-closed-loop-evolve",
+      "passed": true,
+      "title": "Closed-Loop Non-Compensatory Self-Improvement Pipeline (ADR-015)"
     }
   ],
-  "schema": "gpai.industrial_benchmarks.v6"
+  "schema": "gpai.industrial_benchmarks.v7"
 }

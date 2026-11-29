@@ -2,6 +2,14 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [4.0.0] — 2026-11-28
+
+### Public-Key Attestation, ISO/TS 15066 6-DOF HRC Safety, Red-Teaming & Autonomous Self-Improvement (`Epics 21–24`)
+- **Public-Key Ed25519 Measured-Boot Attestation (`gpai.attestation`, `gpai attest`):** TPM-style SHA-256 PCR chain over compiled C99/Rust safety kernels and core governance modules signed with asymmetric Ed25519 via system OpenSSL, enabling zero-shared-secret external verification and pre-tick-0 tamper rejection (ADR-012).
+- **Human-Cobot `ISO/TS 15066` 6-DOF CBF Filter (`gpai.control.manipulator_cbf`):** Real-time 3D Speed & Separation Monitoring Control Barrier Function clamping aggressive or hallucinated 6-DOF joint-velocity commands (`0` human separation-zone intrusions) (ADR-013).
+- **Evolutionary Adversarial Red-Team Engine (`gpai.redteam`, `gpai redteam`):** Multi-generation evolutionary attack search across the N-Version safety voter, piping discovered near-misses into `IncidentFlywheel` to synthesize permanent CI regression tests (`0` fail-opens) (ADR-014).
+- **Closed-Loop Autonomous Self-Improvement (`gpai.policy.evolve`, `gpai evolve`):** End-to-end non-compensatory self-improvement cycle gating every candidate through Goodhart detection, 25-seed CVaR DR, Counterfactual Shadow-Canary, and Formal Interval Prover—promoting safe improvements and quarantining unsafe ones, plus **23-Mission Industrial Benchmarks (`A–W`)** (ADR-015).
+
 ## [3.0.0] — 2026-11-28
 
 ### Diverse-Redundancy Formal Safety, Zero-Trust OT Mesh & Interactive Visual Twin (`Epics 17–20`)

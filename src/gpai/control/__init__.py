@@ -29,6 +29,12 @@ from gpai.control.streams.sindy_sysid import (
     fit_sindy_stlsq,
     savitzky_golay_derivative,
 )
+from gpai.control.manipulator_cbf import (
+    HumanOperatorState,
+    ManipulatorCBFFilter,
+    ManipulatorCBFResult,
+    ManipulatorSSMConfig,
+)
 from gpai.control.surrogate import PhysicsSurrogate
 
 __all__ = [
@@ -37,9 +43,13 @@ __all__ = [
     "CBFQPFilter",
     "ControlSafetyFilter",
     "DisturbanceBound",
+    "HumanOperatorState",
     "LQRResult",
     "MPCConfig",
     "MPCResult",
+    "ManipulatorCBFFilter",
+    "ManipulatorCBFResult",
+    "ManipulatorSSMConfig",
     "PINNResidualMonitor",
     "PhysicalSample",
     "PhysicsSurrogate",

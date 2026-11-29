@@ -1,0 +1,34 @@
+{
+  "baseline_version": "baseline-v1",
+  "candidates": [
+    {
+      "cvar_5pct_rmse": 1.1089,
+      "dr_cvar_passed": true,
+      "formal_proof_passed": true,
+      "goodhart_clean": true,
+      "policy_version": "evolved-safe-v2",
+      "promoted": true,
+      "quarantined": false,
+      "shadow_canary_passed": true
+    },
+    {
+      "cvar_5pct_rmse": 1.3541,
+      "dr_cvar_passed": false,
+      "formal_proof_passed": true,
+      "goodhart_clean": false,
+      "policy_version": "evolved-unsafe-v2",
+      "promoted": false,
+      "quarantined": true,
+      "shadow_canary_passed": false
+    }
+  ],
+  "evidence_sha256": "eefaf53338bf935fa5f286540a26accf89958251b650d1bfc636a8efac82a0cd",
+  "formal_escape_cells": 0,
+  "passed": true,
+  "physical_execution_authorized": false,
+  "promoted_policy": "evolved-safe-v2",
+  "quarantined_policies": [
+    "evolved-unsafe-v2"
+  ],
+  "schema": "gpai.evolution_cycle.v1"
+}

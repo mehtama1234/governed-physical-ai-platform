@@ -1,0 +1,60 @@
+{
+  "schema": "gpai.roadmap.v4_0",
+  "version": "4.0.0",
+  "claim_boundary": {
+    "physical_execution_authorized": false,
+    "verified_rung": "L2-attested-hrc-redteamed-and-self-improving"
+  },
+  "epics": [
+    {
+      "epic_id": "epic-21-ed25519-measured-boot-attestation",
+      "horizon": "H4G",
+      "title": "Public-Key Ed25519 Measured-Boot Attestation & Tamper Gate",
+      "adr": "docs/architecture/ADR-012-ed25519-measured-boot-attestation.md",
+      "owned_paths": [
+        "src/gpai/attestation/__init__.py",
+        "src/gpai/attestation/measured_boot.py",
+        "tests/attestation/test_measured_boot.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/attestation/test_measured_boot.py -v",
+      "status": "done"
+    },
+    {
+      "epic_id": "epic-22-iso-15066-6dof-manipulator-cbf",
+      "horizon": "H2H",
+      "title": "Human-Cobot ISO/TS 15066 6-DOF Separation-Monitoring CBF Filter",
+      "adr": "docs/architecture/ADR-013-iso-15066-manipulator-cbf.md",
+      "owned_paths": [
+        "src/gpai/control/manipulator_cbf.py",
+        "tests/control/test_manipulator_cbf.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/control/test_manipulator_cbf.py -v",
+      "status": "done"
+    },
+    {
+      "epic_id": "epic-23-evolutionary-redteam-engine",
+      "horizon": "H3E",
+      "title": "Evolutionary Adversarial Red-Team & Safety-Boundary Discovery Engine",
+      "adr": "docs/architecture/ADR-014-evolutionary-redteam-engine.md",
+      "owned_paths": [
+        "src/gpai/redteam/__init__.py",
+        "src/gpai/redteam/engine.py",
+        "tests/redteam/test_redteam_engine.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/redteam/test_redteam_engine.py -v",
+      "status": "done"
+    },
+    {
+      "epic_id": "epic-24-closed-loop-self-improvement",
+      "horizon": "H3F",
+      "title": "Closed-Loop Non-Compensatory Self-Improvement Pipeline (gpai evolve)",
+      "adr": "docs/architecture/ADR-015-closed-loop-self-improvement.md",
+      "owned_paths": [
+        "src/gpai/policy/evolve.py",
+        "tests/policy/test_closed_loop_evolve.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/policy/test_closed_loop_evolve.py -v",
+      "status": "done"
+    }
+  ]
+}

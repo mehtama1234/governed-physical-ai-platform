@@ -1,8 +1,8 @@
 {
   "attestation": {
     "algorithm": "HMAC-SHA256-canonical-json",
-    "hmac_sha256": "6d1e0b0dd5fc808156d64869ceb6250bc24720d8c7fb5a849c17e48e127438a5",
-    "payload_sha256": "d4a3dedec1a546bbd7143bfd789a06a710b8bcddeb1cb986f4a6e1f0a9404a4f"
+    "hmac_sha256": "0d36e495ee603bef28f9117119bf49d96337a318c3756abe394dd4290cbde02d",
+    "payload_sha256": "d642595dde9780187d47aef07971db98a221a26794b32ccd220d3081d02875ef"
   },
   "claim_boundary": {
     "physical_execution_authorized": false,
@@ -10,28 +10,28 @@
     "verified_rung": "L1-loopback-hil-and-native-rt"
   },
   "evidence_digests": {
-    "audit_ledger_sha256": "fa5d735d52f6db4cdd9af70e2d5f792124714ce82f9f45951bb75a9ad49d2da7",
-    "benchmarks_sha256": "dfe3cb37ecddaba3dde05dc230f5771ae602edf70825dfa6f38ec1e25742a267",
-    "release_readiness_sha256": "a70fcb987da62890c41bc65d25434dd1eb9b7aa65a42fd089ed1ed0e2a8690d1"
+    "audit_ledger_sha256": "f6707997c517e3428372024c889b72d27319ffd76b0a5debd2f3e423fa79b1bc",
+    "benchmarks_sha256": "9d762167f2755aa7311ef0f5fa2b10f9c6b6573245a6dc2e18b41406b51ed5fb",
+    "release_readiness_sha256": "f07d38242cd7a5fb77ffc0778870524f2eed15ebe9c4bbb47429582282efdf3c"
   },
   "flight_recorder": {
     "entry_count": 254,
     "ledger_present": true,
-    "merkle_root": "363e4515f9ce2d4521333cb015297751e007cdaa31341385847f79b9e34a267a",
-    "sample_leaf_hash": "c95ca3c9d188c374e74d08e2212847d0b8af7ed477376c36295891b8a4af50db",
+    "merkle_root": "38990252ddefcc331e667381492d21c7f26f9f95d63790a62645f1ccf167034b",
+    "sample_leaf_hash": "4221a97b57f214265cc45d76f2fe1de200d18261942a800af79a9f81d7bc5d80",
     "sample_leaf_index": 0,
     "sample_proof_depth": 8,
     "sample_proof_verified": true
   },
   "gates": {
-    "benchmark_mission_count": 19,
+    "benchmark_mission_count": 23,
     "industrial_benchmarks_passed": true,
     "iso_broken_links": 0,
     "iso_controls_verified": 12,
     "pii_clean": true,
     "qualification_passed": true,
     "sbom_compliant": true,
-    "sbom_components": 179
+    "sbom_components": 185
   },
   "regulatory_frameworks": {
     "EU_AI_ACT_HIGH_RISK": {

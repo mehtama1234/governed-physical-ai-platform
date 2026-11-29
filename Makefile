@@ -56,7 +56,16 @@ arch-check:
 doctor:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli doctor
 
-check: native formal test nversion benchmark leaderboard qualify dossier blackbox security sbom compliance doctor
+attest: native
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli attest
+
+redteam: native
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli redteam
+
+evolve:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli evolve --output artifacts/evolution_report.json
+
+check: native formal test nversion attest redteam evolve benchmark leaderboard qualify dossier blackbox security sbom compliance doctor
 	$(PYTHON) factory/integrate.py --verify-only
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli verify --site-dir site --artifacts-dir artifacts
 

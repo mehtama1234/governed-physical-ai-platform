@@ -63,13 +63,20 @@ from gpai.policy.vla_adapter import (
     VLAProposer,
     VLASandboxStats,
 )
+from gpai.policy.evolve import (
+    CandidateEvolutionVerdict,
+    ClosedLoopEvolutionEngine,
+    EvolutionCycleReport,
+)
 from gpai.policy.vla_server import MockHTTPVLAServer
 
 __all__ = [
     "ArtifactVerificationError",
     "CQLConfig",
+    "CandidateEvolutionVerdict",
     "CandidatePolicy",
     "CandidateShadowMetrics",
+    "ClosedLoopEvolutionEngine",
     "ConservativeQTable",
     "DAggerConfig",
     "DAggerRoundReport",
@@ -77,6 +84,7 @@ __all__ = [
     "DistillationConfig",
     "EnsembleUncertaintyEstimator",
     "EvaluationPoint",
+    "EvolutionCycleReport",
     "GRPOConfig",
     "GRPOUpdateResult",
     "GroupRollout",

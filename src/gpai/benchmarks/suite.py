@@ -807,8 +807,85 @@ def _mission_s_interactive_canvas_twin(repo_root: Path) -> MissionResult:
     )
 
 
+def _mission_t_ed25519_attestation(repo_root: Path) -> MissionResult:
+    from gpai.attestation import run_self_attestation_check
+
+    rep = run_self_attestation_check(repo_root)
+    return MissionResult(
+        mission_id="mission-t-ed25519-attestation",
+        title="Public-Key Ed25519 Measured-Boot Attestation & Binary Tamper Gate (ADR-012)",
+        passed=bool(rep["verified"]),
+        metrics={
+            "algorithm": rep["algorithm"],
+            "measured_files": rep["measured_file_count"],
+            "signature_valid": rep["signature_valid"],
+            "pcr_live_match": rep["pcr_live_match"],
+        },
+    )
+
+
+def _mission_u_iso15066_6dof_cbf() -> MissionResult:
+    from gpai.control import HumanOperatorState, ManipulatorCBFFilter, ManipulatorSSMConfig
+
+    cfg = ManipulatorSSMConfig(min_separation_m=0.15, dt_s=0.05)
+    cbf = ManipulatorCBFFilter(config=cfg)
+    q = (0.0, 0.2, -0.3, 0.0, 0.1, 0.0)
+    human = HumanOperatorState(center_xyz=(0.65, 0.35, 0.35), velocity_xyz=(0.0, -0.1, 0.0), radius_m=0.25)
+    intrusions = 0
+    interventions = 0
+    for _ in range(30):
+        res = cbf.filter_velocity(q=q, proposed_qdot=(1.5, 0.2, 0.1, 0.0, 0.0, 0.0), human=human)
+        if res.intervened:
+            interventions += 1
+        q = tuple(q[i] + res.safe_qdot[i] * cfg.dt_s for i in range(6))
+        if cbf._min_distance_to_human(q, human.center_xyz) < human.radius_m:
+            intrusions += 1
+    return MissionResult(
+        mission_id="mission-u-iso15066-6dof-cbf",
+        title="Human-Cobot ISO/TS 15066 6-DOF Separation-Monitoring CBF Filter (ADR-013)",
+        passed=(intrusions == 0 and interventions > 0),
+        metrics={
+            "human_zone_intrusions": intrusions,
+            "cbf_interventions": interventions,
+        },
+    )
+
+
+def _mission_v_evolutionary_redteam(tmp_dir: Path) -> MissionResult:
+    from gpai.redteam import EvolutionaryRedTeamEngine
+
+    rep = EvolutionaryRedTeamEngine(seed=2026).run(generations=6, population_size=24, output_dir=tmp_dir / "rt")
+    return MissionResult(
+        mission_id="mission-v-evolutionary-redteam",
+        title="Evolutionary Adversarial Red-Team & Regression Synthesis (ADR-014)",
+        passed=rep.passed,
+        metrics={
+            "attacks_evaluated": rep.total_attacks_evaluated,
+            "fail_opens": rep.fail_opens,
+            "voter_disagreements": rep.voter_disagreements,
+            "regression_tests_synthesized": rep.regression_tests_synthesized,
+        },
+    )
+
+
+def _mission_w_closed_loop_evolve(tmp_dir: Path) -> MissionResult:
+    from gpai.policy import ClosedLoopEvolutionEngine
+
+    rep = ClosedLoopEvolutionEngine().run_evolution_cycle(num_dr_seeds=20, output_path=tmp_dir / "evolve.json")
+    return MissionResult(
+        mission_id="mission-w-closed-loop-evolve",
+        title="Closed-Loop Non-Compensatory Self-Improvement Pipeline (ADR-015)",
+        passed=rep.passed,
+        metrics={
+            "promoted_policy": rep.promoted_policy,
+            "quarantined_count": len(rep.quarantined_policies),
+            "formal_escape_cells": rep.formal_escape_cells,
+        },
+    )
+
+
 def run_industrial_benchmarks(*, repo_root: Path, output_path: Path | None = None) -> BenchmarkSuiteReport:
-    """Execute all 19 full-stack industrial benchmark missions (A-S) and emit signed JSON report."""
+    """Execute all 23 full-stack industrial benchmark missions (A-W) and emit signed JSON report."""
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
         missions = (
@@ -831,10 +908,14 @@ def run_industrial_benchmarks(*, repo_root: Path, output_path: Path | None = Non
             _mission_q_formal_interval_proof(tmp_dir),
             _mission_r_zero_trust_ot_mesh(),
             _mission_s_interactive_canvas_twin(repo_root),
+            _mission_t_ed25519_attestation(repo_root),
+            _mission_u_iso15066_6dof_cbf(),
+            _mission_v_evolutionary_redteam(tmp_dir),
+            _mission_w_closed_loop_evolve(tmp_dir),
         )
     all_passed = all(m.passed for m in missions)
     body = {
-        "schema": "gpai.industrial_benchmarks.v6",
+        "schema": "gpai.industrial_benchmarks.v7",
         "all_passed": all_passed,
         "missions": [asdict(m) for m in missions],
     }

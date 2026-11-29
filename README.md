@@ -53,38 +53,43 @@ PYTHONPATH=src python3 -m gpai.cli compliance  # ISO 10218 / IEC 61508 / NIST AI
 PYTHONPATH=src python3 -m gpai.cli drills      # 4/4 executable operational incident drills
 PYTHONPATH=src python3 -m gpai.cli soak        # Continuous load soak (0 FD/thread leaks)
 PYTHONPATH=src python3 -m gpai.cli chaos       # Compound simultaneous fault storm (0 fail-opens)
-PYTHONPATH=src python3 -m gpai.cli benchmark   # 19-mission full-stack industrial benchmarks (A-S)
+PYTHONPATH=src python3 -m gpai.cli benchmark   # 23-mission full-stack industrial benchmarks (A-W)
 PYTHONPATH=src python3 -m gpai.cli formal      # Symbolic interval-arithmetic formal reachability proof
 PYTHONPATH=src python3 -m gpai.cli nversion    # 100k-case 3-way differential fuzz (Python == C99 == Rust)
+PYTHONPATH=src python3 -m gpai.cli attest      # Public-key Ed25519 measured-boot PCR attestation
+PYTHONPATH=src python3 -m gpai.cli redteam     # Evolutionary adversarial red-team & regression synthesis
+PYTHONPATH=src python3 -m gpai.cli evolve      # Closed-loop non-compensatory self-improvement cycle
 PYTHONPATH=src python3 -m gpai.cli leaderboard # Non-compensatory third-party PolicyPlugin leaderboard
 PYTHONPATH=src python3 -m gpai.cli shift       # Multi-workcell governed shift & signed handover report
 PYTHONPATH=src python3 -m gpai.cli dossier --verify  # Signed Regulatory Conformity Dossier (ISO/IEC/NIST/EU AI Act)
 PYTHONPATH=src python3 -m gpai.cli blackbox --verify # Tamper-evident Flight-Recorder Black-Box .tar.gz archive
-PYTHONPATH=src python3 -m gpai.cli doctor      # Pre-flight systems diagnostics (13 facades, 3-way parity, evidence)
+PYTHONPATH=src python3 -m gpai.cli doctor      # Pre-flight systems diagnostics (15 facades, 3-way parity, evidence)
 PYTHONPATH=src python3 -m gpai.cli serve --port 8080 # Live HTTP Control-Plane, SSE Stream, Fleet API & Prometheus
 ```
 
 Artifacts produced:
 - `artifacts/release_readiness.json` — Live measured latency/jitter, fault-matrix verdict, offline RL selection, and SHA-256 ledger root.
-- `artifacts/benchmarks.json` — Signed 19-mission industrial benchmark evidence (`A–S`).
+- `artifacts/benchmarks.json` — Signed 23-mission industrial benchmark evidence (`A–W`).
 - `artifacts/formal_certificate.json` — Signed interval-arithmetic forward-invariance formal safety certificate (`0` escape cells).
+- `artifacts/evolution_report.json` — Signed closed-loop self-improvement promotion & quarantine report.
 - `artifacts/leaderboard.json` — Non-compensatory third-party policy leaderboard (`examples/custom_policy_plugin.py`).
 - `artifacts/conformity_dossier.json` — Signed offline-verifiable Regulatory Conformity Dossier (ISO 10218-2, IEC 61508 advisory, NIST AI RMF, EU AI Act).
 - `artifacts/flight_recorder_blackbox.tar.gz` — Tamper-evident aviation-grade Black-Box archive bundling all evidence + SHA-256 manifest.
 - `artifacts/audit_ledger.jsonl` — Thread-safe, `fsync`ed, hash-chained evidence ledger.
-- `site/index.html` — Zero-CDN responsive Executive Cockpit with live SVG charts, 60 FPS Interactive HTML5 Canvas Digital Twin, 19-mission scorecard, Leaderboard, Conformity Dossier & Live Control-Plane / Fleet / SSE Operator Console.
+- `site/index.html` — Zero-CDN responsive Executive Cockpit with live SVG charts, 60 FPS Interactive HTML5 Canvas Digital Twin, 23-mission scorecard, Leaderboard, Conformity Dossier & Live Control-Plane / Fleet / SSE Operator Console.
 
 ---
 
 ## Architecture Documentation
 
 - [Platform Vision & Four-Horizon Roadmap](docs/VISION.md)
+- [v4.0.0 Technical Specification (Ed25519 Attestation, ISO/TS 15066 6-DOF CBF, Red-Team & Self-Improvement)](docs/SPEC_V4_0.md)
 - [v3.0.0 Technical Specification (Rust N-Version, Formal Prover, Zero-Trust OT Mesh & Canvas Twin)](docs/SPEC_V3_0.md)
 - [V2 Technical Specification (Horizons 2–4)](docs/SPEC_V2.md)
 - [V3 Technical Specification (Shadow-Canary, Commissioning, SSE/Fleet & Black-Box)](docs/SPEC_V3.md)
 - [V4 Technical Specification (Plugin SDK, Dual-TCP VLA+HIL & Shift Ops)](docs/SPEC_V4.md)
 - [System Design & Layer Dependency Graph](docs/SYSTEM_DESIGN.md)
-- [ADR-001](docs/architecture/ADR-001-non-compensatory-harness.md) · [ADR-002](docs/architecture/ADR-002-control-safety-filter.md) · [ADR-003](docs/architecture/ADR-003-evidence-and-claim-boundaries.md) · [ADR-004](docs/architecture/ADR-004-untrusted-vla-sandbox.md) · [ADR-005](docs/architecture/ADR-005-native-realtime-hotpath.md) · [ADR-006](docs/architecture/ADR-006-federated-fleet-governance.md) · [ADR-007](docs/architecture/ADR-007-flight-recorder-and-conformity-dossier.md) · [ADR-008](docs/architecture/ADR-008-n-version-rust-c99-redundancy.md) · [ADR-009](docs/architecture/ADR-009-interval-formal-verification.md) · [ADR-010](docs/architecture/ADR-010-zero-trust-ot-mesh-partition-safety.md) · [ADR-011](docs/architecture/ADR-011-interactive-canvas-digital-twin.md)
+- [ADR-001](docs/architecture/ADR-001-non-compensatory-harness.md) · [ADR-002](docs/architecture/ADR-002-control-safety-filter.md) · [ADR-003](docs/architecture/ADR-003-evidence-and-claim-boundaries.md) · [ADR-004](docs/architecture/ADR-004-untrusted-vla-sandbox.md) · [ADR-005](docs/architecture/ADR-005-native-realtime-hotpath.md) · [ADR-006](docs/architecture/ADR-006-federated-fleet-governance.md) · [ADR-007](docs/architecture/ADR-007-flight-recorder-and-conformity-dossier.md) · [ADR-008](docs/architecture/ADR-008-n-version-rust-c99-redundancy.md) · [ADR-009](docs/architecture/ADR-009-interval-formal-verification.md) · [ADR-010](docs/architecture/ADR-010-zero-trust-ot-mesh-partition-safety.md) · [ADR-011](docs/architecture/ADR-011-interactive-canvas-digital-twin.md) · [ADR-012](docs/architecture/ADR-012-ed25519-measured-boot-attestation.md) · [ADR-013](docs/architecture/ADR-013-iso-15066-manipulator-cbf.md) · [ADR-014](docs/architecture/ADR-014-evolutionary-redteam-engine.md) · [ADR-015](docs/architecture/ADR-015-closed-loop-self-improvement.md)
 - [Failure Mode & Effects Analysis (FMEA)](docs/FMEA.md)
 - [Requirement Traceability Matrix](docs/REQUIREMENT_TRACEABILITY.md)
 
