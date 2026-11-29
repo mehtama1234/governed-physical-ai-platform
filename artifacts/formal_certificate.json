@@ -1,0 +1,12 @@
+{
+  "certified": true,
+  "claim_boundary_physical_authorized": false,
+  "escape_cells": 0,
+  "evidence_sha256": "c45471560a5ea683eb6d6ae3991e89718bee8a01a8e0322746540ea795075e3e",
+  "max_verified_pos_abs": 1.49875,
+  "max_verified_vel_abs": 1.9905,
+  "safe_invariant_cells": 1360,
+  "schema": "gpai.formal_safety_certificate.v1",
+  "total_grid_cells": 1600,
+  "verified_forward_invariant_cells": 1360
+}

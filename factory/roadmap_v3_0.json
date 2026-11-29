@@ -1,0 +1,63 @@
+{
+  "schema": "gpai.roadmap.v3_0",
+  "version": "3.0.0",
+  "claim_boundary": {
+    "physical_execution_authorized": false,
+    "verified_rung": "L2-diverse-redundancy-formal-and-mesh-verified"
+  },
+  "epics": [
+    {
+      "epic_id": "epic-17-n-version-rust-safety-kernel",
+      "horizon": "H4F",
+      "title": "N-Version Diverse Redundancy: Rust Safety Kernel + 3-Way Differential Fuzzing",
+      "adr": "docs/architecture/ADR-008-n-version-rust-c99-redundancy.md",
+      "owned_paths": [
+        "native/gpai_rt_rust/src/lib.rs",
+        "src/gpai/systems/n_version.py",
+        "tests/systems/test_n_version_rust.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/systems/test_n_version_rust.py -v",
+      "status": "done"
+    },
+    {
+      "epic_id": "epic-18-formal-interval-reachability-prover",
+      "horizon": "H4F",
+      "title": "Symbolic Formal Verification & Interval-Arithmetic Reachability Prover",
+      "adr": "docs/architecture/ADR-009-interval-formal-verification.md",
+      "owned_paths": [
+        "src/gpai/formal/__init__.py",
+        "src/gpai/formal/interval.py",
+        "src/gpai/formal/prover.py",
+        "tests/formal/test_formal_prover.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/formal/test_formal_prover.py -v",
+      "status": "done"
+    },
+    {
+      "epic_id": "epic-19-zero-trust-multi-node-ot-mesh",
+      "horizon": "H3D",
+      "title": "Zero-Trust Multi-Node Distributed OT Mesh & Split-Brain Partition Safety",
+      "adr": "docs/architecture/ADR-010-zero-trust-ot-mesh-partition-safety.md",
+      "owned_paths": [
+        "src/gpai/mesh/__init__.py",
+        "src/gpai/mesh/protocol.py",
+        "src/gpai/mesh/supervisor.py",
+        "tests/mesh/test_zero_trust_mesh.py"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/mesh/test_zero_trust_mesh.py -v",
+      "status": "done"
+    },
+    {
+      "epic_id": "epic-20-interactive-canvas-digital-twin",
+      "horizon": "H2G",
+      "title": "Interactive Zero-CDN HTML5 Canvas Digital-Twin & Fleet Visualizer",
+      "adr": "docs/architecture/ADR-011-interactive-canvas-digital-twin.md",
+      "owned_paths": [
+        "src/gpai/qualification/report.py",
+        "site/index.html"
+      ],
+      "acceptance_cmd": "PYTHONPATH=src python3 -m unittest tests/test_server_and_benchmarks.py -v",
+      "status": "done"
+    }
+  ]
+}

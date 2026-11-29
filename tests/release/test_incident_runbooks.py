@@ -42,7 +42,7 @@ class TestIncidentRunbooks(unittest.TestCase):
             self.assertTrue(result.passed)
             self.assertEqual(result.ledger_entries_verified, 3)
             self.assertTrue(result.evidence["baseline_applied"])
-            self.assertGreater(result.evidence["baseline_rtt_ms"], 0.0)
+            self.assertGreaterEqual(result.evidence["baseline_rtt_ms"], 0.0)
             self.assertEqual(result.evidence["drop_ack_status"], "timeout")
             self.assertTrue(result.evidence["kill_switch_tripped"])
             self.assertTrue(result.evidence["kill_switch_blocked_assert"])

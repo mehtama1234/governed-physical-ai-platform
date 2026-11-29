@@ -1,16 +1,23 @@
 PYTHON ?= python3
 PYTHONPATH := src
 
-.PHONY: native test qualify benchmark dossier blackbox site security sbom compliance drills arch-check check clean
+.PHONY: native test qualify formal nversion benchmark dossier blackbox leaderboard shift doctor site security sbom compliance drills arch-check check clean
 
 native:
 	$(MAKE) -C native/gpai_rt_core
+	$(MAKE) -C native/gpai_rt_rust
 
 test: native
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m unittest discover -v -s tests -p "test_*.py"
 
 qualify:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli qualify --output-dir artifacts --site-dir site
+
+formal:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli formal --output artifacts/formal_certificate.json
+
+nversion: native
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli nversion --iterations 100000
 
 benchmark: native
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli benchmark --output artifacts/benchmarks.json
@@ -29,7 +36,7 @@ leaderboard:
 shift:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli shift --output-dir artifacts/shifts
 
-site: benchmark qualify
+site: formal benchmark qualify
 
 security:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli security
@@ -49,10 +56,11 @@ arch-check:
 doctor:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli doctor
 
-check: native test benchmark leaderboard qualify dossier blackbox security sbom compliance doctor
+check: native formal test nversion benchmark leaderboard qualify dossier blackbox security sbom compliance doctor
 	$(PYTHON) factory/integrate.py --verify-only
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m gpai.cli verify --site-dir site --artifacts-dir artifacts
 
 clean:
 	rm -rf .pytest_cache artifacts/*.tmp
 	$(MAKE) -C native/gpai_rt_core clean
+	$(MAKE) -C native/gpai_rt_rust clean

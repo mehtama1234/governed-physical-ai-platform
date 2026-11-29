@@ -1,13 +1,13 @@
 {
   "all_passed": true,
-  "evidence_sha256": "2827778d70ed5687b47c86a23a770168bd641dfd37d6957bd224222ca26f8d9c",
+  "evidence_sha256": "39b1689858f758b7ed3f985114b7c9918e0f663ee9fc8a227fab0072ae84b277",
   "missions": [
     {
       "metrics": {
         "accepted": 30,
-        "merkle_root": "04412c6875647a83...",
-        "p95_latency_ms": 18.6996,
-        "p99_latency_ms": 24.9895,
+        "merkle_root": "a1635c156f49e2a3...",
+        "p95_latency_ms": 21.2144,
+        "p99_latency_ms": 22.3419,
         "steps": 30,
         "wcet_passed": true
       },
@@ -44,9 +44,9 @@
         "fuzz_fail_opens": 0,
         "iso_broken_links": 0,
         "pii_clean": true,
-        "sbom_components": 172,
+        "sbom_components": 179,
         "soak_fd_thread_delta": "0/0",
-        "soak_throughput_steps_per_s": 3219.8
+        "soak_throughput_steps_per_s": 3127.3
       },
       "mission_id": "mission-d-security-soak-chaos",
       "passed": true,
@@ -68,7 +68,7 @@
       "metrics": {
         "backend": "c99-native",
         "bit_exact_parity": true,
-        "max_us": 39.317,
+        "max_us": 40.571,
         "p50_us": 0.05,
         "p95_us": 0.05,
         "p99_us": 0.05,
@@ -124,7 +124,7 @@
     },
     {
       "metrics": {
-        "archive_sha256": "932094d750073643...",
+        "archive_sha256": "ebc0e486ebcb4110...",
         "ledger_entries": 254,
         "member_count": 5,
         "verified": true
@@ -177,7 +177,52 @@
       "mission_id": "mission-o-preflight-doctor",
       "passed": true,
       "title": "Pre-Flight Systems Diagnostics (11 Facades, Native Parity & Signed Evidence)"
+    },
+    {
+      "metrics": {
+        "bit_exact_3way_parity": true,
+        "c99_p99_us": 0.05,
+        "disagreements": 0,
+        "iterations": 25000,
+        "rust_p99_us": 0.05
+      },
+      "mission_id": "mission-p-n-version-3way-parity",
+      "passed": true,
+      "title": "N-Version Diverse Redundancy (Python == C99 == Rust 3-Way Fuzz & <100us p99)"
+    },
+    {
+      "metrics": {
+        "certified": true,
+        "escape_cells": 0,
+        "safe_invariant_cells": 1360,
+        "verified_cells": 1360
+      },
+      "mission_id": "mission-q-formal-interval-reachability",
+      "passed": true,
+      "title": "Symbolic Formal Verification (Interval-Arithmetic Forward Invariance Prover)"
+    },
+    {
+      "metrics": {
+        "attacks_rejected": 1,
+        "exclusive_zone_enforced": true,
+        "nodes_online": 2,
+        "partition_safe_stop": true,
+        "watchdog_safe_stop": true
+      },
+      "mission_id": "mission-r-zero-trust-ot-mesh",
+      "passed": true,
+      "title": "Zero-Trust Multi-Node OT Mesh (HMAC/Replay Defense & Split-Brain Safe Stop)"
+    },
+    {
+      "metrics": {
+        "canvas_embedded": true,
+        "fault_injection_controls": true,
+        "zero_cdn_verified": true
+      },
+      "mission_id": "mission-s-interactive-canvas-twin",
+      "passed": true,
+      "title": "Interactive Zero-CDN HTML5 Canvas Digital-Twin & Fleet Safety Visualizer"
     }
   ],
-  "schema": "gpai.industrial_benchmarks.v5"
+  "schema": "gpai.industrial_benchmarks.v6"
 }

@@ -28,6 +28,13 @@ from gpai.systems.streams.roofline_budgeter import (
     RooflineAssessment,
     assess_roofline,
 )
+from gpai.systems.n_version import (
+    DifferentialFuzzReport,
+    NVersionSafetyVoter,
+    RustRTBridge,
+    VoterDecision,
+    run_three_way_differential_fuzz,
+)
 from gpai.systems.native_rt import (
     NativeRTBridge,
     RTBenchReport,
@@ -44,6 +51,7 @@ __all__ = [
     "ChaosScenario",
     "ChaosStepOutcome",
     "Counter",
+    "DifferentialFuzzReport",
     "DualRatePipeline",
     "FastTickResult",
     "Gauge",
@@ -53,6 +61,7 @@ __all__ = [
     "KVBudgetVerdict",
     "MetricRegistry",
     "ModelKVConfig",
+    "NVersionSafetyVoter",
     "NativeRTBridge",
     "PolicyComputeProfile",
     "RTBenchReport",
@@ -60,11 +69,13 @@ __all__ = [
     "RTStepInput",
     "RTStepOutput",
     "RooflineAssessment",
+    "RustRTBridge",
     "SlowPlan",
     "SoakConfig",
     "SoakReport",
     "TelemetryRingBuffer",
     "TelemetrySample",
+    "VoterDecision",
     "WCETBudget",
     "WCETGuard",
     "WCETReport",
@@ -76,4 +87,5 @@ __all__ = [
     "py_filter_step",
     "run_compound_chaos_suite",
     "run_load_soak",
+    "run_three_way_differential_fuzz",
 ]

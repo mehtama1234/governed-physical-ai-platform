@@ -2,6 +2,14 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [3.0.0] — 2026-11-28
+
+### Diverse-Redundancy Formal Safety, Zero-Trust OT Mesh & Interactive Visual Twin (`Epics 17–20`)
+- **N-Version Diverse Redundancy (`native/gpai_rt_rust/`, `gpai.systems.n_version`):** Zero-crate memory-safe Rust (`cdylib`) safety kernel (`libgpai_rt_rust.so`) + `NVersionSafetyVoter` + `gpai nversion` 100,000-case 3-way differential fuzzer proving `Python == C99 == Rust` bit-exact parity and `< 100 µs` p99 latency on both native kernels (ADR-008).
+- **Symbolic Formal Verification (`gpai.formal`):** Pure-Python sound interval-arithmetic forward-reachability prover (`gpai formal`) proving `0` escape cells across the continuous safe invariant set and emitting signed `artifacts/formal_certificate.json` (ADR-009).
+- **Zero-Trust Multi-Node OT Mesh (`gpai.mesh`):** Threaded localhost TCP `FleetMeshSupervisor` + `WorkcellMeshNode` with HMAC-SHA256 authentication, monotonic replay-nonce protection, and autonomous `LOCAL_SAFE_STOP` split-brain watchdog under network partition (ADR-010).
+- **Interactive Zero-CDN HTML5 Canvas Digital Twin (`site/index.html`):** 60 FPS interactive conveyor + 4-zone fleet safety simulator with one-click fault injection (*VLA Hallucination*, *Stale Sensor*, *Light Curtain E-Stop*, *Network Partition*, *Dual-Channel Reset*) and **19-Mission Industrial Benchmarks (`A–S`)** (ADR-011).
+
 ## [2.0.0] — 2026-11-28
 
 ### Horizons 2–4 Complete (`56/56` v1 Streams + `16/16` V2–V5 Epics)

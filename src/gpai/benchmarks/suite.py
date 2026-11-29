@@ -702,8 +702,113 @@ def _mission_o_preflight_doctor(repo_root: Path) -> MissionResult:
     )
 
 
+def _mission_p_n_version_rust_c99_python() -> MissionResult:
+    from gpai.systems import run_three_way_differential_fuzz
+
+    rep = run_three_way_differential_fuzz(iterations=25_000, seed=2026, bench_ticks=100_000)
+    return MissionResult(
+        mission_id="mission-p-n-version-3way-parity",
+        title="N-Version Diverse Redundancy (Python == C99 == Rust 3-Way Fuzz & <100us p99)",
+        passed=rep.passed and rep.c99_native_loaded and rep.rust_native_loaded,
+        metrics={
+            "iterations": rep.iterations,
+            "disagreements": rep.disagreements,
+            "bit_exact_3way_parity": rep.bit_exact_3way_parity,
+            "c99_p99_us": rep.c99_p99_us,
+            "rust_p99_us": rep.rust_p99_us,
+        },
+    )
+
+
+def _mission_q_formal_interval_proof(tmp_dir: Path) -> MissionResult:
+    from gpai.formal import FormalProverConfig, prove_invariant_set_reachability
+
+    cert = prove_invariant_set_reachability(
+        config=FormalProverConfig(grid_pos_cells=40, grid_vel_cells=40),
+        output_path=tmp_dir / "formal_cert.json",
+    )
+    return MissionResult(
+        mission_id="mission-q-formal-interval-reachability",
+        title="Symbolic Formal Verification (Interval-Arithmetic Forward Invariance Prover)",
+        passed=cert.certified and cert.escape_cells == 0,
+        metrics={
+            "safe_invariant_cells": cert.safe_invariant_cells,
+            "verified_cells": cert.verified_forward_invariant_cells,
+            "escape_cells": cert.escape_cells,
+            "certified": cert.certified,
+        },
+    )
+
+
+def _mission_r_zero_trust_ot_mesh() -> MissionResult:
+    from gpai.mesh import FleetMeshSupervisor, WorkcellMeshNode, envelope_to_dict, sign_mesh_envelope
+
+    sup = FleetMeshSupervisor(host="127.0.0.1", port=0)
+    try:
+        n1 = WorkcellMeshNode(node_id="conveyor-01", supervisor_host="127.0.0.1", supervisor_port=sup.port)
+        n2 = WorkcellMeshNode(node_id="arm-6dof-02", supervisor_host="127.0.0.1", supervisor_port=sup.port)
+        ok_hb = n1.heartbeat(now_ms=1000.0) and n2.heartbeat(now_ms=1000.0)
+        z1, _ = n1.request_zone(zone_id="aisle-north", ttl_ms=5000.0, now_ms=1010.0)
+        z2, _ = n2.request_zone(zone_id="aisle-north", ttl_ms=5000.0, now_ms=1015.0)
+        spoof = sign_mesh_envelope(
+            sender_id="rogue",
+            msg_type="ZONE_ACQUIRE",
+            nonce=1,
+            timestamp_ms=1020.0,
+            payload={"zone_id": "aisle-south"},
+            shared_key=b"attacker-key",
+        )
+        r_spoof = n1._send_raw(envelope_to_dict(spoof))
+        watchdog_dropped = not n2.evaluate_watchdog(now_ms=1500.0)
+        rejected_attacks = sup.rejected_attacks
+    finally:
+        sup.close()
+
+    partition_dropped = (not n1.heartbeat(now_ms=1600.0)) and (n1.state == "LOCAL_SAFE_STOP")
+    passed = (
+        ok_hb
+        and z1
+        and (not z2)
+        and r_spoof.msg_type == "REJECT"
+        and rejected_attacks >= 1
+        and watchdog_dropped
+        and partition_dropped
+    )
+    return MissionResult(
+        mission_id="mission-r-zero-trust-ot-mesh",
+        title="Zero-Trust Multi-Node OT Mesh (HMAC/Replay Defense & Split-Brain Safe Stop)",
+        passed=passed,
+        metrics={
+            "nodes_online": 2,
+            "exclusive_zone_enforced": z1 and (not z2),
+            "attacks_rejected": rejected_attacks,
+            "watchdog_safe_stop": watchdog_dropped,
+            "partition_safe_stop": partition_dropped,
+        },
+    )
+
+
+def _mission_s_interactive_canvas_twin(repo_root: Path) -> MissionResult:
+    site_html = repo_root / "site" / "index.html"
+    txt = site_html.read_text(encoding="utf-8") if site_html.is_file() else ""
+    has_canvas = 'id="twinCanvas"' in txt
+    has_controls = 'id="twinVlaHalluc"' in txt and 'id="twinPartition"' in txt
+    has_zero_cdn = "https://cdn." not in txt and "unpkg.com" not in txt
+    passed = has_canvas and has_controls and has_zero_cdn
+    return MissionResult(
+        mission_id="mission-s-interactive-canvas-twin",
+        title="Interactive Zero-CDN HTML5 Canvas Digital-Twin & Fleet Safety Visualizer",
+        passed=passed,
+        metrics={
+            "canvas_embedded": has_canvas,
+            "fault_injection_controls": has_controls,
+            "zero_cdn_verified": has_zero_cdn,
+        },
+    )
+
+
 def run_industrial_benchmarks(*, repo_root: Path, output_path: Path | None = None) -> BenchmarkSuiteReport:
-    """Execute all 15 full-stack industrial benchmark missions (A-O) and emit signed JSON report."""
+    """Execute all 19 full-stack industrial benchmark missions (A-S) and emit signed JSON report."""
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
         missions = (
@@ -722,10 +827,14 @@ def run_industrial_benchmarks(*, repo_root: Path, output_path: Path | None = Non
             _mission_m_dual_tcp_vla_hil(),
             _mission_n_shift_orchestrator(tmp_dir),
             _mission_o_preflight_doctor(repo_root),
+            _mission_p_n_version_rust_c99_python(),
+            _mission_q_formal_interval_proof(tmp_dir),
+            _mission_r_zero_trust_ot_mesh(),
+            _mission_s_interactive_canvas_twin(repo_root),
         )
     all_passed = all(m.passed for m in missions)
     body = {
-        "schema": "gpai.industrial_benchmarks.v5",
+        "schema": "gpai.industrial_benchmarks.v6",
         "all_passed": all_passed,
         "missions": [asdict(m) for m in missions],
     }

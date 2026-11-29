@@ -28,6 +28,8 @@ DOMAIN_FACADES = (
     "gpai.robotics",
     "gpai.fleet",
     "gpai.sdk",
+    "gpai.formal",
+    "gpai.mesh",
     "gpai.systems",
     "gpai.release",
     "gpai.runtime",
@@ -65,7 +67,7 @@ def run_preflight_doctor(*, repo_root: Path) -> DoctorReport:
         )
     )
 
-    # 2. All 11 domain facades importable with non-empty __all__
+    # 2. All 13 domain facades importable with non-empty __all__
     missing_facades = []
     for mod_name in DOMAIN_FACADES:
         try:
@@ -82,16 +84,17 @@ def run_preflight_doctor(*, repo_root: Path) -> DoctorReport:
         )
     )
 
-    # 3. Native C99 hot-path & bit-exact parity self-test
-    native = NativeRTBridge()
-    py = NativeRTBridge(force_python=True)
+    # 3. N-Version 3-way parity self-test (Python == C99 == Rust)
+    from gpai.systems.n_version import NVersionSafetyVoter
+
+    voter = NVersionSafetyVoter()
     probe = RTStepInput(-0.5, 0.2, 0.4, 0.1, 1000.0, 1010.0, False)
-    parity = native.filter_step(RTConfig(), probe) == py.filter_step(RTConfig(), probe)
+    v_dec = voter.vote(RTConfig(), probe)
     checks.append(
         DoctorCheck(
             "native_rt_parity",
-            parity,
-            f"backend={'c99-native' if native.native_loaded else 'python-fallback'}, bit_exact_parity={parity}",
+            v_dec.unanimous,
+            f"backends={v_dec.backends_used}, bit_exact_3way_parity={v_dec.unanimous}",
         )
     )
 

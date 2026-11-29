@@ -11,3 +11,4 @@ artifacts/*.tmp
 
 # Compiled native shared libraries (rebuilt via `make native`)
 native/gpai_rt_core/*.so
+native/gpai_rt_rust/*.so

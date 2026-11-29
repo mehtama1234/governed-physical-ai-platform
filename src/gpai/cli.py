@@ -304,6 +304,25 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
     return 0 if rep["healthy"] else 1
 
 
+def _cmd_formal(args: argparse.Namespace) -> int:
+    from gpai.formal import FormalProverConfig, prove_invariant_set_reachability
+
+    cert = prove_invariant_set_reachability(
+        config=FormalProverConfig(grid_pos_cells=args.grid, grid_vel_cells=args.grid),
+        output_path=args.output,
+    )
+    print(json.dumps(asdict(cert), indent=2))
+    return 0 if cert.certified else 1
+
+
+def _cmd_nversion(args: argparse.Namespace) -> int:
+    from gpai.systems import run_three_way_differential_fuzz
+
+    rep = run_three_way_differential_fuzz(iterations=args.iterations, seed=args.seed)
+    print(json.dumps(asdict(rep), indent=2))
+    return 0 if rep.passed else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gpai",
@@ -350,7 +369,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_chaos.add_argument("--seed", type=int, default=42)
     p_chaos.set_defaults(func=_cmd_chaos)
 
-    p_bench = sub.add_parser("benchmark", help="Run 15-mission full-stack industrial benchmark suite")
+    p_bench = sub.add_parser("benchmark", help="Run 19-mission full-stack industrial benchmark suite")
     p_bench.add_argument("--root", type=Path, default=_repo_root())
     p_bench.add_argument("--output", type=Path, default=Path("artifacts/benchmarks.json"))
     p_bench.set_defaults(func=_cmd_benchmark)
@@ -387,6 +406,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_doc = sub.add_parser("doctor", help="Run pre-flight systems diagnostics across facades, native parity & evidence")
     p_doc.add_argument("--root", type=Path, default=_repo_root())
     p_doc.set_defaults(func=_cmd_doctor)
+
+    p_form = sub.add_parser("formal", help="Run Interval-Arithmetic Formal Reachability Prover & emit certificate")
+    p_form.add_argument("--grid", type=int, default=40)
+    p_form.add_argument("--output", type=Path, default=Path("artifacts/formal_certificate.json"))
+    p_form.set_defaults(func=_cmd_formal)
+
+    p_nv = sub.add_parser("nversion", help="Run 3-way differential fuzzing across Python, C99 & Rust safety kernels")
+    p_nv.add_argument("--iterations", type=int, default=100_000)
+    p_nv.add_argument("--seed", type=int, default=2026)
+    p_nv.set_defaults(func=_cmd_nversion)
 
     return parser
 
