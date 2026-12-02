@@ -130,12 +130,12 @@ class TestServerAndBenchmarks(unittest.TestCase):
             finally:
                 server.close()
 
-    def test_twenty_nine_mission_industrial_benchmark_suite(self) -> None:
+    def test_thirty_two_mission_industrial_benchmark_suite(self) -> None:
         repo_root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as tmp:
             out_json = Path(tmp) / "benchmarks.json"
             report = run_industrial_benchmarks(repo_root=repo_root, output_path=out_json)
             self.assertTrue(report.all_passed, f"Benchmark failed: {report.missions}")
-            self.assertEqual(len(report.missions), 29)
+            self.assertEqual(len(report.missions), 32)
             self.assertEqual(len(report.evidence_sha256), 64)
             self.assertTrue(out_json.is_file())

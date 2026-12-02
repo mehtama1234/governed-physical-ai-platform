@@ -2,6 +2,14 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [7.0.0] — 2026-12-01
+
+### Hard Real-Time Edge Silicon, Industrial Safety Fieldbuses & Hardware TPM 2.0 (`Epics 33–36`)
+- **`1 kHz` Hard-RT Edge Kernel WCET Certifier & Static Zero-Heap Auditor (`gpai.systems.hard_rt`):** Statically verifies zero dynamic heap calls across C99 and Rust safety kernels, certifies `p99.9 < 500 µs` over 15k+ native ticks with `0` voter disagreements, and verifies fail-closed `HardRTDeadlineLatch` (ADR-022).
+- **Industrial Safety-PLC Fieldbus Bridge (`gpai.backends.safety_fieldbus`):** PROFIsafe-style Safety PDU (`PROFIsafeFrame`, `PROFIsafeDevice`, `IndustrialFieldbusSafetyGateway`) enforcing CRC-32 integrity, consecutive monitoring numbers, watchdog timeout, E-Stop passivation (`FV_activated`), and dual-channel operator reintegration (ADR-023).
+- **Hardware TPM 2.0 PCR0..PCR7 Bank & Nonce-Bound Quote (`gpai.attestation.tpm2_quote`):** Auto-detects Linux `/dev/tpmrm0`, measures safety kernels & governance modules into a SHA-256 `PCR0..PCR7` extend bank, and verifies OpenSSL Ed25519 nonce-bound quotes against replay and tampering (ADR-024).
+- **`gpai edge-cert` CLI & 32-Mission (`A–AF`) Industrial Benchmarks:** Added Missions `AD`, `AE`, `AF` (`32/32` passing) and updated the live Mission Control Cockpit.
+
 ## [6.0.0] — 2026-12-01
 
 ### Live Foundation VLA & World-Model Governance (`Epics 29–32`)

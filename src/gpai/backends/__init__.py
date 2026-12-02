@@ -48,6 +48,12 @@ from gpai.backends.ros2_runtime import (
     ROS2CmdVerdict,
     ROS2RuntimeConfig,
 )
+from gpai.backends.safety_fieldbus import (
+    IndustrialFieldbusSafetyGateway,
+    PROFIsafeDevice,
+    PROFIsafeFrame,
+    PROFIsafeVerdict,
+)
 from gpai.backends.streams.thermal_plant import (
     CoupledConveyorThermalPlant,
     ThermalPlantConfig,
@@ -62,6 +68,7 @@ __all__ = [
     "EtherCATMasterSim",
     "ExecutionBackend",
     "ImpairmentProfile",
+    "IndustrialFieldbusSafetyGateway",
     "MeasurementUpdateResult",
     "ModbusBatchClient",
     "ModbusBatchServer",
@@ -71,6 +78,9 @@ __all__ = [
     "OPCUANodeStore",
     "OPCUANodeValue",
     "OPCUAQuality",
+    "PROFIsafeDevice",
+    "PROFIsafeFrame",
+    "PROFIsafeVerdict",
     "PhysicsTwinBackend",
     "ProxyStats",
     "QoSProfile",

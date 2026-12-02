@@ -426,6 +426,23 @@ def _cmd_vla_audit(_args: argparse.Namespace) -> int:
     return 0 if all_ok else 1
 
 
+def _cmd_edge_cert(args: argparse.Namespace) -> int:
+    from gpai.benchmarks.suite import (
+        _mission_ad_hard_rt_1khz_wcet,
+        _mission_ae_profisafe_fieldbus_passivation,
+        _mission_af_tpm2_nonce_quote,
+    )
+
+    results = [
+        _mission_ad_hard_rt_1khz_wcet(args.root),
+        _mission_ae_profisafe_fieldbus_passivation(),
+        _mission_af_tpm2_nonce_quote(args.root),
+    ]
+    all_ok = all(r.passed for r in results)
+    print(json.dumps({"schema": "gpai.edge_cert.v1", "passed": all_ok, "checks": [asdict(r) for r in results]}, indent=2))
+    return 0 if all_ok else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gpai",
@@ -550,6 +567,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_vla = sub.add_parser("vla-audit", help="Run Foundation VLA Horizon Shield, Firewall & World-Model Audit (v6.0.0)")
     p_vla.set_defaults(func=_cmd_vla_audit)
+
+    p_edge = sub.add_parser("edge-cert", help="Run 1 kHz Hard-RT WCET, PROFIsafe & TPM 2.0 Edge Certification (v7.0.0)")
+    p_edge.add_argument("--root", type=Path, default=_repo_root())
+    p_edge.set_defaults(func=_cmd_edge_cert)
 
     return parser
 

@@ -1125,8 +1125,87 @@ def _mission_ac_world_model_divergence_monitor() -> MissionResult:
     )
 
 
+def _mission_ad_hard_rt_1khz_wcet(repo_root: Path) -> MissionResult:
+    from gpai.systems import HardRTConfig, run_hard_rt_edge_certification
+
+    rep = run_hard_rt_edge_certification(
+        repo_root=repo_root,
+        config=HardRTConfig(iterations=15_000, wcet_p999_budget_us=500.0),
+    )
+    return MissionResult(
+        mission_id="mission-ad-hard-rt-1khz-wcet",
+        title="1 kHz Hard-RT Edge Kernel WCET (<500us p99.9) & Zero-Heap Static Audit (ADR-022)",
+        passed=rep.passed,
+        metrics={
+            "c99_p999_us": rep.c99_p999_us,
+            "rust_p999_us": rep.rust_p999_us,
+            "disagreements": rep.disagreements,
+            "zero_heap_audit_passed": rep.static_memory_audit_passed,
+            "deadline_latch_verified": rep.deadline_miss_latch_verified,
+        },
+    )
+
+
+def _mission_ae_profisafe_fieldbus_passivation() -> MissionResult:
+    from gpai.backends import IndustrialFieldbusSafetyGateway
+
+    gw = IndustrialFieldbusSafetyGateway(f_address=0x0101, watchdog_timeout_ms=100.0)
+    v_ok = gw.send_safe_command(torque_cmd_milli=1200, now_ms=1000.0)
+    # CRC-32 corruption must immediately passivate (FV_activated=True, torque=0)
+    v_crc = gw.send_safe_command(torque_cmd_milli=1200, now_ms=1020.0, corrupt_crc=True)
+    # Subsequent valid frame stays passivated until explicit dual-channel reintegration
+    v_latched = gw.send_safe_command(torque_cmd_milli=1200, now_ms=1040.0)
+    reint_ok = gw.profisafe.acknowledge_reintegration(operator_id="plc-safety-eng", dual_channel_ok=True)
+    v_after = gw.send_safe_command(torque_cmd_milli=800, now_ms=1060.0)
+
+    passed = (
+        v_ok.accepted
+        and not v_ok.fv_activated
+        and not v_crc.accepted
+        and v_crc.fv_activated
+        and v_crc.applied_torque_milli == 0
+        and not v_latched.accepted
+        and v_latched.fv_activated
+        and reint_ok
+        and v_after.accepted
+    )
+    return MissionResult(
+        mission_id="mission-ae-profisafe-fieldbus-passivation",
+        title="Industrial Safety-PLC PROFIsafe PDU (CRC-32, Watchdog & FV Passivation, ADR-023)",
+        passed=passed,
+        metrics={
+            "nominal_accepted": v_ok.accepted,
+            "crc_corrupt_passivated": v_crc.fv_activated,
+            "latched_until_reintegration": v_latched.fv_activated,
+            "dual_channel_reintegrated": reint_ok and v_after.accepted,
+        },
+    )
+
+
+def _mission_af_tpm2_nonce_quote(repo_root: Path) -> MissionResult:
+    from gpai.attestation import generate_tpm2_quote, verify_tpm2_quote
+
+    fresh_nonce = "a1b2c3d4e5f60718293a4b5c6d7e8f90"
+    quote = generate_tpm2_quote(repo_root=repo_root, nonce_hex=fresh_nonce)
+    v_ok = verify_tpm2_quote(quote=quote, expected_nonce_hex=fresh_nonce, repo_root=repo_root)
+    # Anti-replay: verifying same quote against a different nonce must fail closed
+    v_replay = verify_tpm2_quote(quote=quote, expected_nonce_hex="ffffffffffffffffffffffffffffffff", repo_root=repo_root)
+    passed = v_ok.verified and (not v_replay.verified) and ("stale_or_replayed_nonce" in v_replay.reasons)
+    return MissionResult(
+        mission_id="mission-af-tpm2-nonce-quote",
+        title="Hardware TPM 2.0 PCR0..PCR7 Extend Bank & Nonce-Bound Ed25519 Quote (ADR-024)",
+        passed=passed,
+        metrics={
+            "hardware_tpm_detected": quote.hardware_tpm_detected,
+            "pcrs_measured": len(quote.pcr_bank),
+            "quote_verified": v_ok.verified,
+            "replay_nonce_rejected": not v_replay.verified,
+        },
+    )
+
+
 def run_industrial_benchmarks(*, repo_root: Path, output_path: Path | None = None) -> BenchmarkSuiteReport:
-    """Execute all 29 full-stack industrial benchmark missions (A-AC) and emit signed JSON report."""
+    """Execute all 32 full-stack industrial benchmark missions (A-AF) and emit signed JSON report."""
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
         missions = (
@@ -1159,10 +1238,13 @@ def run_industrial_benchmarks(*, repo_root: Path, output_path: Path | None = Non
             _mission_aa_action_chunk_horizon_shield(),
             _mission_ab_vla_prompt_perception_firewall(),
             _mission_ac_world_model_divergence_monitor(),
+            _mission_ad_hard_rt_1khz_wcet(repo_root),
+            _mission_ae_profisafe_fieldbus_passivation(),
+            _mission_af_tpm2_nonce_quote(repo_root),
         )
     all_passed = all(m.passed for m in missions)
     body = {
-        "schema": "gpai.industrial_benchmarks.v9",
+        "schema": "gpai.industrial_benchmarks.v10",
         "all_passed": all_passed,
         "missions": [asdict(m) for m in missions],
     }

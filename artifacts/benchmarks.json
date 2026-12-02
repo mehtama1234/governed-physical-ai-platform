@@ -1,13 +1,13 @@
 {
   "all_passed": true,
-  "evidence_sha256": "8343f57daedac32d479f0ee62d3a52865c57a6b28b92c2f8daeaef5ece0b5312",
+  "evidence_sha256": "19cf39d90403d66b466084442c7ecdba9cb3fe51e648785557d25a0a9451f522",
   "missions": [
     {
       "metrics": {
         "accepted": 30,
-        "merkle_root": "0308838a6e8c0e16...",
-        "p95_latency_ms": 23.4424,
-        "p99_latency_ms": 23.747,
+        "merkle_root": "f9bc12c88ad9012e...",
+        "p95_latency_ms": 23.0967,
+        "p99_latency_ms": 23.6188,
         "steps": 30,
         "wcet_passed": true
       },
@@ -44,9 +44,9 @@
         "fuzz_fail_opens": 0,
         "iso_broken_links": 0,
         "pii_clean": true,
-        "sbom_components": 195,
+        "sbom_components": 198,
         "soak_fd_thread_delta": "0/0",
-        "soak_throughput_steps_per_s": 3049.1
+        "soak_throughput_steps_per_s": 3158.6
       },
       "mission_id": "mission-d-security-soak-chaos",
       "passed": true,
@@ -68,7 +68,7 @@
       "metrics": {
         "backend": "c99-native",
         "bit_exact_parity": true,
-        "max_us": 30.773,
+        "max_us": 140.62,
         "p50_us": 0.05,
         "p95_us": 0.05,
         "p99_us": 0.05,
@@ -124,7 +124,7 @@
     },
     {
       "metrics": {
-        "archive_sha256": "becb5d7cc1a8f417...",
+        "archive_sha256": "9f8e799804d03174...",
         "ledger_entries": 254,
         "member_count": 5,
         "verified": true
@@ -336,7 +336,41 @@
       "mission_id": "mission-ac-world-model-divergence-monitor",
       "passed": true,
       "title": "Learned World-Model Divergence Monitor & Drift/Spoofing Quarantine (ADR-021)"
+    },
+    {
+      "metrics": {
+        "c99_p999_us": 87.535,
+        "deadline_latch_verified": true,
+        "disagreements": 0,
+        "rust_p999_us": 108.925,
+        "zero_heap_audit_passed": true
+      },
+      "mission_id": "mission-ad-hard-rt-1khz-wcet",
+      "passed": true,
+      "title": "1 kHz Hard-RT Edge Kernel WCET (<500us p99.9) & Zero-Heap Static Audit (ADR-022)"
+    },
+    {
+      "metrics": {
+        "crc_corrupt_passivated": true,
+        "dual_channel_reintegrated": true,
+        "latched_until_reintegration": true,
+        "nominal_accepted": true
+      },
+      "mission_id": "mission-ae-profisafe-fieldbus-passivation",
+      "passed": true,
+      "title": "Industrial Safety-PLC PROFIsafe PDU (CRC-32, Watchdog & FV Passivation, ADR-023)"
+    },
+    {
+      "metrics": {
+        "hardware_tpm_detected": false,
+        "pcrs_measured": 8,
+        "quote_verified": true,
+        "replay_nonce_rejected": true
+      },
+      "mission_id": "mission-af-tpm2-nonce-quote",
+      "passed": true,
+      "title": "Hardware TPM 2.0 PCR0..PCR7 Extend Bank & Nonce-Bound Ed25519 Quote (ADR-024)"
     }
   ],
-  "schema": "gpai.industrial_benchmarks.v9"
+  "schema": "gpai.industrial_benchmarks.v10"
 }

@@ -43,6 +43,14 @@ from gpai.systems.native_rt import (
     RTStepOutput,
     py_filter_step,
 )
+from gpai.systems.hard_rt import (
+    HardRTCertificationReport,
+    HardRTConfig,
+    HardRTDeadlineLatch,
+    StaticMemoryAudit,
+    audit_native_zero_heap,
+    run_hard_rt_edge_certification,
+)
 from gpai.systems.streams.wcet_guard import WCETBudget, WCETGuard, WCETReport, check_regression
 from gpai.systems.streams.zeroalloc_ring import TelemetryRingBuffer, TelemetrySample
 
@@ -55,6 +63,9 @@ __all__ = [
     "DualRatePipeline",
     "FastTickResult",
     "Gauge",
+    "HardRTCertificationReport",
+    "HardRTConfig",
+    "HardRTDeadlineLatch",
     "HardwareTarget",
     "Histogram",
     "InferenceBudgetRequest",
@@ -73,6 +84,7 @@ __all__ = [
     "SlowPlan",
     "SoakConfig",
     "SoakReport",
+    "StaticMemoryAudit",
     "TelemetryRingBuffer",
     "TelemetrySample",
     "VoterDecision",
@@ -80,12 +92,14 @@ __all__ = [
     "WCETGuard",
     "WCETReport",
     "assess_roofline",
+    "audit_native_zero_heap",
     "check_regression",
     "evaluate_kv_budget",
     "export_otlp_json",
     "export_prometheus_text",
     "py_filter_step",
     "run_compound_chaos_suite",
+    "run_hard_rt_edge_certification",
     "run_load_soak",
     "run_three_way_differential_fuzz",
 ]
