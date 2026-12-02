@@ -1,15 +1,15 @@
 {
   "all_passed": true,
-  "evidence_sha256": "7028182d94632def18033438bd5d247e654786d3d2e17b2b9d02af4cec24fecb",
+  "evidence_sha256": "18893fee2d53363ab5b8aba178d07e7041cc59469c8a2bac8e4e2a060c080652",
   "missions": [
     {
       "metrics": {
         "accepted": 30,
-        "merkle_root": "723d3b4cdb912d38...",
-        "p95_latency_ms": 23.1252,
-        "p99_latency_ms": 166.1751,
+        "merkle_root": "e9ee2404d4d1ce6d...",
+        "p95_latency_ms": 20.0611,
+        "p99_latency_ms": 22.5824,
         "steps": 30,
-        "wcet_passed": false
+        "wcet_passed": true
       },
       "mission_id": "mission-a-conveyor-hil",
       "passed": true,
@@ -44,9 +44,9 @@
         "fuzz_fail_opens": 0,
         "iso_broken_links": 0,
         "pii_clean": true,
-        "sbom_components": 204,
+        "sbom_components": 207,
         "soak_fd_thread_delta": "0/0",
-        "soak_throughput_steps_per_s": 3143.3
+        "soak_throughput_steps_per_s": 3636.2
       },
       "mission_id": "mission-d-security-soak-chaos",
       "passed": true,
@@ -68,7 +68,7 @@
       "metrics": {
         "backend": "c99-native",
         "bit_exact_parity": true,
-        "max_us": 27.521,
+        "max_us": 5888.992,
         "p50_us": 0.05,
         "p95_us": 0.05,
         "p99_us": 0.05,
@@ -124,7 +124,7 @@
     },
     {
       "metrics": {
-        "archive_sha256": "36799333969edfea...",
+        "archive_sha256": "8f5c4d7ec6657412...",
         "ledger_entries": 254,
         "member_count": 5,
         "verified": true
@@ -339,10 +339,10 @@
     },
     {
       "metrics": {
-        "c99_p999_us": 111.487,
+        "c99_p999_us": 70.073,
         "deadline_latch_verified": true,
         "disagreements": 0,
-        "rust_p999_us": 102.967,
+        "rust_p999_us": 63.847,
         "zero_heap_audit_passed": true
       },
       "mission_id": "mission-ad-hard-rt-1khz-wcet",
@@ -440,7 +440,41 @@
       "mission_id": "mission-al-regulator-audit-portal",
       "passed": true,
       "title": "Read-Only Regulator & Insurer Audit Portal Packet Verification (ADR-030)"
+    },
+    {
+      "metrics": {
+        "global_revocation_ok": true,
+        "leaderboard_rank_1": "skill-cobot-pick-v10",
+        "safe_skill_admitted": true,
+        "unsafe_skill_rejected": true
+      },
+      "mission_id": "mission-am-certified-skill-marketplace",
+      "passed": true,
+      "title": "Open Safety-Certified Skill Marketplace & Non-Compensatory Leaderboard (ADR-031)"
+    },
+    {
+      "metrics": {
+        "origin_hazard_blocked_globally": true,
+        "patch_id": "imm-4f0021924145",
+        "pii_leaked": false,
+        "raw_pixels_leaked": false,
+        "sites_immunized": 3
+      },
+      "mission_id": "mission-an-global-federated-immunity",
+      "passed": true,
+      "title": "Privacy-Preserving Global Federated 'Incident-to-Immunity' Flywheel (ADR-032)"
+    },
+    {
+      "metrics": {
+        "highest_rung_achieved": "L4_AUTONOMOUS_CERTIFIED_SW",
+        "physical_execution_authorized": false,
+        "rungs_verified": 5,
+        "sod_violation_blocked": true
+      },
+      "mission_id": "mission-ao-autonomous-l0-l4-commissioning",
+      "passed": true,
+      "title": "Autonomous L0->L4 Commissioning & SoD Continuous Recertification (ADR-033)"
     }
   ],
-  "schema": "gpai.industrial_benchmarks.v12"
+  "schema": "gpai.industrial_benchmarks.v13"
 }

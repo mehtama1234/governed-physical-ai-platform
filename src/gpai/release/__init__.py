@@ -62,6 +62,11 @@ from gpai.release.audit_portal import (
     AuditPortalPacket,
     build_regulator_audit_packet,
 )
+from gpai.release.autonomous_commissioning import (
+    AutonomousCommissioningOrchestrator,
+    CommissioningLifecycleReport,
+    RungGateResult,
+)
 from gpai.release.gsn_safety_case import (
     GSNNode,
     GSNSafetyCase,
@@ -77,9 +82,11 @@ __all__ = [
     "AirworthinessMonitor",
     "AirworthinessSLA",
     "AuditPortalPacket",
+    "AutonomousCommissioningOrchestrator",
     "BlackBoxVerificationResult",
     "CanaryConfig",
     "CanaryStepResult",
+    "CommissioningLifecycleReport",
     "ComplianceAuditReport",
     "ComplianceControl",
     "DoctorCheck",
@@ -92,6 +99,7 @@ __all__ = [
     "PostmortemReport",
     "ReleaseManifest",
     "RevocationReceipt",
+    "RungGateResult",
     "ScanReport",
     "ShadowCanaryController",
     "audit_supply_chain",

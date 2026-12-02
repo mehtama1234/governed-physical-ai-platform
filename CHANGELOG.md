@@ -2,6 +2,14 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [10.0.0] — 2026-12-01
+
+### Autonomous Certified Physical-AI Cloud-to-Edge Ecosystem (`Epics 45–48`) — `v1.0 → v10.0` Vision Complete
+- **Open Safety-Certified Policy Marketplace & Verifiable Skill Registry (`gpai.sdk.marketplace`):** Ed25519-signed `CertifiedSkillPack` and non-compensatory `CertifiedSkillMarketplace` enforcing valid signature, `0` formal escape cells, `0` safety violations, `<= 500 µs` WCET, and instant global skill revocation (ADR-031).
+- **Privacy-Preserving Global Federated 'Incident-to-Immunity' Flywheel (`gpai.fleet.federated_immunity`):** Redacts PII, IPs, and raw camera pixels from edge incidents into zero-leak `SanitizedHazardSignature` objects, synthesizes signed `ImmunityPatch` shield rules, and immunizes all global factory sites within one cycle (ADR-032).
+- **Autonomous `L0 → L4` Commissioning & Continuous Recertification (`gpai.release.autonomous_commissioning`):** Drives workcells progressively through `L0 (Formal/GSN)` → `L1 (TPM 2.0)` → `L2 (Live Airworthiness)` → `L3 (2-Officer SoD)` → `L4 (Autonomous Software-Certified)` while preserving `physical_execution_authorized: false` until hardware Safety-PLC keyswitch authorization (ADR-033).
+- **`gpai ecosystem` CLI & 41-Mission (`A–AO`) Industrial Benchmarks:** Added Missions `AM`, `AN`, `AO` (`41/41` passing) and deployed the live Mission Control Cockpit on GitHub Pages.
+
 ## [9.0.0] — 2026-12-01
 
 ### Continuous Certification & Insurance-Grade Assurance (`Epics 41–44`)

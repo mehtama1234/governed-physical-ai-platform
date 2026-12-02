@@ -11,13 +11,25 @@ from gpai.sdk.leaderboard import (
     LeaderboardReport,
     evaluate_policy_plugins,
 )
+from gpai.sdk.marketplace import (
+    CertifiedSkillMarketplace,
+    CertifiedSkillPack,
+    MarketplaceAdmissionVerdict,
+    sign_skill_pack,
+    verify_skill_signature,
+)
 
 __all__ = [
+    "CertifiedSkillMarketplace",
+    "CertifiedSkillPack",
     "LeaderboardEntry",
     "LeaderboardReport",
+    "MarketplaceAdmissionVerdict",
     "PluginConformanceReport",
     "PluginManifest",
     "PolicyPlugin",
     "evaluate_policy_plugins",
+    "sign_skill_pack",
     "validate_policy_plugin",
+    "verify_skill_signature",
 ]

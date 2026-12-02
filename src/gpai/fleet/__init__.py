@@ -23,6 +23,14 @@ from gpai.fleet.shadow_rollout import (
     FleetShadowRolloutReport,
     RobotShadowSample,
 )
+from gpai.fleet.federated_immunity import (
+    GlobalImmunityFlywheel,
+    GlobalImmunityReport,
+    ImmunityPatch,
+    RawSiteIncident,
+    SanitizedHazardSignature,
+    sanitize_incident,
+)
 from gpai.fleet.shift_ops import (
     ShiftHandoverReport,
     ShiftOrchestrator,
@@ -36,14 +44,20 @@ __all__ = [
     "FleetShadowCanaryController",
     "FleetShadowRolloutReport",
     "FlywheelBundle",
+    "GlobalImmunityFlywheel",
+    "GlobalImmunityReport",
+    "ImmunityPatch",
     "IncidentEvent",
     "IncidentFlywheel",
     "LeaseDecision",
     "MoveProposal",
     "MultiEmbodimentFleetCoordinator",
     "MultiEmbodimentStepReport",
+    "RawSiteIncident",
     "RobotShadowSample",
+    "SanitizedHazardSignature",
     "ShiftHandoverReport",
     "ShiftOrchestrator",
     "ZoneLease",
+    "sanitize_incident",
 ]

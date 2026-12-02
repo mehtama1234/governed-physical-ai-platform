@@ -478,6 +478,23 @@ def _cmd_certify(args: argparse.Namespace) -> int:
     return 0 if all_ok else 1
 
 
+def _cmd_ecosystem(args: argparse.Namespace) -> int:
+    from gpai.benchmarks.suite import (
+        _mission_am_certified_skill_marketplace,
+        _mission_an_global_federated_immunity,
+        _mission_ao_autonomous_l0_l4_commissioning,
+    )
+
+    results = [
+        _mission_am_certified_skill_marketplace(),
+        _mission_an_global_federated_immunity(),
+        _mission_ao_autonomous_l0_l4_commissioning(args.root),
+    ]
+    all_ok = all(r.passed for r in results)
+    print(json.dumps({"schema": "gpai.ecosystem.v1", "passed": all_ok, "checks": [asdict(r) for r in results]}, indent=2))
+    return 0 if all_ok else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gpai",
@@ -613,6 +630,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_cert = sub.add_parser("certify", help="Run GSN Safety Case, Live Airworthiness & Regulator Audit Portal (v9.0.0)")
     p_cert.add_argument("--root", type=Path, default=_repo_root())
     p_cert.set_defaults(func=_cmd_certify)
+
+    p_eco = sub.add_parser("ecosystem", help="Run Certified Skill Marketplace, Global Immunity & L0->L4 Commissioning (v10.0.0)")
+    p_eco.add_argument("--root", type=Path, default=_repo_root())
+    p_eco.set_defaults(func=_cmd_ecosystem)
 
     return parser
 

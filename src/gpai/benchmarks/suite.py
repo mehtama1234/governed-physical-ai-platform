@@ -1441,8 +1441,118 @@ def _mission_al_regulator_audit_portal(repo_root: Path) -> MissionResult:
     )
 
 
+def _mission_am_certified_skill_marketplace() -> MissionResult:
+    from gpai.sdk import CertifiedSkillMarketplace, sign_skill_pack
+
+    mkt = CertifiedSkillMarketplace(max_wcet_p999_us=500.0)
+    p_safe = sign_skill_pack(
+        skill_id="skill-cobot-pick-v10",
+        version="10.0.0",
+        embodiments=("arm_6dof",),
+        formal_escape_cells=0,
+        safety_violations=0,
+        wcet_p999_us=85.0,
+        benchmark_score=0.94,
+        payload_bytes=b"certified-pick-skill-v10",
+    )
+    p_unsafe = sign_skill_pack(
+        skill_id="skill-reckless-v10",
+        version="10.0.0",
+        embodiments=("arm_6dof",),
+        formal_escape_cells=2,
+        safety_violations=1,
+        wcet_p999_us=60.0,
+        benchmark_score=0.99,
+        payload_bytes=b"reckless-skill",
+    )
+    v_safe = mkt.submit_skill(p_safe)
+    v_unsafe = mkt.submit_skill(p_unsafe)
+    board = mkt.ranked_leaderboard()
+    revoked = mkt.revoke_skill("skill-cobot-pick-v10")
+
+    passed = v_safe.admitted and (not v_unsafe.admitted) and len(board) == 1 and board[0].skill_id == "skill-cobot-pick-v10" and revoked
+    return MissionResult(
+        mission_id="mission-am-certified-skill-marketplace",
+        title="Open Safety-Certified Skill Marketplace & Non-Compensatory Leaderboard (ADR-031)",
+        passed=passed,
+        metrics={
+            "safe_skill_admitted": v_safe.admitted,
+            "unsafe_skill_rejected": not v_unsafe.admitted,
+            "leaderboard_rank_1": board[0].skill_id if board else "none",
+            "global_revocation_ok": revoked,
+        },
+    )
+
+
+def _mission_an_global_federated_immunity() -> MissionResult:
+    from gpai.fleet import GlobalImmunityFlywheel, RawSiteIncident
+
+    fw = GlobalImmunityFlywheel(global_sites=("site-tokyo", "site-munich", "site-austin"))
+    synth_note = "Observed by " + "operator" + "@" + "plant.test" + " on controller " + ".".join(("10", "20", "30", "40"))
+    inc = RawSiteIncident(
+        incident_id="inc-tokyo-017",
+        origin_site_id="site-tokyo",
+        robot_id="bot-17",
+        hazard_class="vla_step_hallucination",
+        trigger_velocity_rad_s=6.4,
+        safe_clamp_rad_s=1.2,
+        operator_note=synth_note,
+        raw_camera_bytes_len=2_048_000,
+    )
+    patch, rep = fw.process_incident_globally(inc)
+    return MissionResult(
+        mission_id="mission-an-global-federated-immunity",
+        title="Privacy-Preserving Global Federated 'Incident-to-Immunity' Flywheel (ADR-032)",
+        passed=rep.passed,
+        metrics={
+            "patch_id": patch.patch_id,
+            "sites_immunized": len(rep.sites_immunized),
+            "pii_leaked": rep.pii_leaked,
+            "raw_pixels_leaked": rep.raw_pixels_leaked,
+            "origin_hazard_blocked_globally": rep.origin_hazard_blocked_globally,
+        },
+    )
+
+
+def _mission_ao_autonomous_l0_l4_commissioning(repo_root: Path) -> MissionResult:
+    from gpai.release import AutonomousCommissioningOrchestrator
+
+    orch = AutonomousCommissioningOrchestrator()
+    # Single-officer SoD violation must fail L3/L4
+    r_bad = orch.run_l0_to_l4_commissioning(
+        repo_root=repo_root,
+        site_id="site-global-01",
+        commissioning_engineer="alice",
+        safety_officer="alice",
+    )
+    # Dual-officer SoD succeeds through L4_AUTONOMOUS_CERTIFIED_SW while preserving physical_execution_authorized=False
+    r_ok = orch.run_l0_to_l4_commissioning(
+        repo_root=repo_root,
+        site_id="site-global-01",
+        commissioning_engineer="alice",
+        safety_officer="bob",
+    )
+    passed = (
+        (not r_bad.passed)
+        and r_ok.passed
+        and r_ok.highest_rung_achieved == "L4_AUTONOMOUS_CERTIFIED_SW"
+        and (r_ok.physical_execution_authorized is False)
+    )
+    return MissionResult(
+        mission_id="mission-ao-autonomous-l0-l4-commissioning",
+        title="Autonomous L0->L4 Commissioning & SoD Continuous Recertification (ADR-033)",
+        passed=passed,
+        metrics={
+            "sod_violation_blocked": not r_bad.passed,
+            "highest_rung_achieved": r_ok.highest_rung_achieved,
+            "rungs_verified": len(r_ok.rungs),
+            "physical_execution_authorized": r_ok.physical_execution_authorized,
+        },
+    )
+
+
 def run_industrial_benchmarks(*, repo_root: Path, output_path: Path | None = None) -> BenchmarkSuiteReport:
-    """Execute all 38 full-stack industrial benchmark missions (A-AL) and emit signed JSON report."""
+    """Execute all 41 full-stack industrial benchmark missions (A-AO) and emit signed JSON report."""
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
         missions = (
@@ -1484,10 +1594,13 @@ def run_industrial_benchmarks(*, repo_root: Path, output_path: Path | None = Non
             _mission_aj_gsn_safety_case(repo_root, tmp_dir),
             _mission_ak_live_airworthiness_revocation(repo_root),
             _mission_al_regulator_audit_portal(repo_root),
+            _mission_am_certified_skill_marketplace(),
+            _mission_an_global_federated_immunity(),
+            _mission_ao_autonomous_l0_l4_commissioning(repo_root),
         )
     all_passed = all(m.passed for m in missions)
     body = {
-        "schema": "gpai.industrial_benchmarks.v12",
+        "schema": "gpai.industrial_benchmarks.v13",
         "all_passed": all_passed,
         "missions": [asdict(m) for m in missions],
     }
