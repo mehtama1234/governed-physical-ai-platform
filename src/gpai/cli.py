@@ -443,6 +443,23 @@ def _cmd_edge_cert(args: argparse.Namespace) -> int:
     return 0 if all_ok else 1
 
 
+def _cmd_fleet_os(_args: argparse.Namespace) -> int:
+    from gpai.benchmarks.suite import (
+        _mission_ag_100_agent_multi_embodiment,
+        _mission_ah_fleet_shadow_canary_rollout,
+        _mission_ai_multi_site_federated_mesh,
+    )
+
+    results = [
+        _mission_ag_100_agent_multi_embodiment(),
+        _mission_ah_fleet_shadow_canary_rollout(),
+        _mission_ai_multi_site_federated_mesh(),
+    ]
+    all_ok = all(r.passed for r in results)
+    print(json.dumps({"schema": "gpai.fleet_os.v1", "passed": all_ok, "checks": [asdict(r) for r in results]}, indent=2))
+    return 0 if all_ok else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gpai",
@@ -571,6 +588,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_edge = sub.add_parser("edge-cert", help="Run 1 kHz Hard-RT WCET, PROFIsafe & TPM 2.0 Edge Certification (v7.0.0)")
     p_edge.add_argument("--root", type=Path, default=_repo_root())
     p_edge.set_defaults(func=_cmd_edge_cert)
+
+    p_fleet = sub.add_parser("fleet-os", help="Run 100-Agent Multi-Embodiment, Shadow-Canary & Multi-Site Mesh Audit (v8.0.0)")
+    p_fleet.set_defaults(func=_cmd_fleet_os)
 
     return parser
 

@@ -210,6 +210,7 @@ class GovernedAutonomyRuntime:
             ttl_ms=config.lease_ttl_ms,
             now_ms=now_ms,
         )
+        self._last_clock_ms = now_ms
         self._step_index = 0
         self._outcomes: list[RuntimeStepOutcome] = []
         self._prev_applied_u = 0.0
@@ -220,7 +221,8 @@ class GovernedAutonomyRuntime:
         step_idx = self._step_index
         self._step_index += 1
 
-        now_ms = time.monotonic() * 1000.0
+        now_ms = max(self._last_clock_ms, time.monotonic() * 1000.0)
+        self._last_clock_ms = now_ms
         self.estop.heartbeat(channel_a_ok=True, channel_b_ok=True, now_ms=now_ms)
         self._lease = self.leases.renew(
             asset_id=self.config.asset_id,
@@ -320,7 +322,7 @@ class GovernedAutonomyRuntime:
             ack_status = ack.status
             self._prev_applied_u = float(exec_action[0])
 
-        elapsed_ms = (time.monotonic_ns() - t0_ns) / 1_000_000.0
+        elapsed_ms = max(0.0, (time.monotonic_ns() - t0_ns) / 1_000_000.0)
         self._m_latency.observe(elapsed_ms)
         self.wcet.record_ms(elapsed_ms)
         status_code = 0 if gw_status == "accepted" else (1 if gw_status == "fallback" else 2)

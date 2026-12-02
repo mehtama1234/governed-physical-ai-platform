@@ -1,13 +1,13 @@
 {
   "all_passed": true,
-  "evidence_sha256": "19cf39d90403d66b466084442c7ecdba9cb3fe51e648785557d25a0a9451f522",
+  "evidence_sha256": "ea94ffb3f5fafce4450b9e0254dbd8b85846308f2a29edabc620ca3240d28f85",
   "missions": [
     {
       "metrics": {
         "accepted": 30,
-        "merkle_root": "f9bc12c88ad9012e...",
-        "p95_latency_ms": 23.0967,
-        "p99_latency_ms": 23.6188,
+        "merkle_root": "21a2893b10143b8e...",
+        "p95_latency_ms": 23.9542,
+        "p99_latency_ms": 26.2003,
         "steps": 30,
         "wcet_passed": true
       },
@@ -44,9 +44,9 @@
         "fuzz_fail_opens": 0,
         "iso_broken_links": 0,
         "pii_clean": true,
-        "sbom_components": 198,
+        "sbom_components": 201,
         "soak_fd_thread_delta": "0/0",
-        "soak_throughput_steps_per_s": 3158.6
+        "soak_throughput_steps_per_s": 3079.2
       },
       "mission_id": "mission-d-security-soak-chaos",
       "passed": true,
@@ -68,7 +68,7 @@
       "metrics": {
         "backend": "c99-native",
         "bit_exact_parity": true,
-        "max_us": 140.62,
+        "max_us": 37.775,
         "p50_us": 0.05,
         "p95_us": 0.05,
         "p99_us": 0.05,
@@ -124,7 +124,7 @@
     },
     {
       "metrics": {
-        "archive_sha256": "9f8e799804d03174...",
+        "archive_sha256": "54efe214bd5e656e...",
         "ledger_entries": 254,
         "member_count": 5,
         "verified": true
@@ -339,10 +339,10 @@
     },
     {
       "metrics": {
-        "c99_p999_us": 87.535,
+        "c99_p999_us": 107.972,
         "deadline_latch_verified": true,
         "disagreements": 0,
-        "rust_p999_us": 108.925,
+        "rust_p999_us": 99.365,
         "zero_heap_audit_passed": true
       },
       "mission_id": "mission-ad-hard-rt-1khz-wcet",
@@ -370,7 +370,42 @@
       "mission_id": "mission-af-tpm2-nonce-quote",
       "passed": true,
       "title": "Hardware TPM 2.0 PCR0..PCR7 Extend Bank & Nonce-Bound Ed25519 Quote (ADR-024)"
+    },
+    {
+      "metrics": {
+        "agent_count": 100,
+        "min_pair_clearance_m": 1.7244,
+        "moves_approved": 48,
+        "partition_safe_stops": 4,
+        "spatial_collisions": 0
+      },
+      "mission_id": "mission-ag-100-agent-multi-embodiment",
+      "passed": true,
+      "title": "100-Agent Heterogeneous Multi-Embodiment Coordinator (0 Collisions, ADR-025)"
+    },
+    {
+      "metrics": {
+        "actuator_commands_modified": 0,
+        "robots_shadowed": 50,
+        "safe_approved": true,
+        "single_violation_quarantined": true,
+        "sites_covered": 3
+      },
+      "mission_id": "mission-ah-fleet-shadow-canary-rollout",
+      "passed": true,
+      "title": "50-Robot Multi-Site Shadow-Canary Rollout (Non-Compensatory Zero-Impact, ADR-026)"
+    },
+    {
+      "metrics": {
+        "forged_envelope_rejected": true,
+        "partitioned_site_safe_stopped": true,
+        "revocation_propagated": true,
+        "sites_total": 3
+      },
+      "mission_id": "mission-ai-multi-site-federated-mesh",
+      "passed": true,
+      "title": "Zero-Trust Multi-Site Federated OT Mesh (HMAC Auth, Revocation & WAN Safe-Stop, ADR-027)"
     }
   ],
-  "schema": "gpai.industrial_benchmarks.v10"
+  "schema": "gpai.industrial_benchmarks.v11"
 }

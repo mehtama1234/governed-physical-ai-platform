@@ -1204,8 +1204,154 @@ def _mission_af_tpm2_nonce_quote(repo_root: Path) -> MissionResult:
     )
 
 
+def _mission_ag_100_agent_multi_embodiment() -> MissionResult:
+    from gpai.fleet import MoveProposal, MultiEmbodimentFleetCoordinator
+
+    coord = MultiEmbodimentFleetCoordinator(heartbeat_timeout_ms=500.0, min_buffer_m=0.15)
+    embodiments = ("arm_6dof", "amr_mobile", "humanoid_biped", "conveyor_cell")
+    # Register 100 mixed agents on a 10x10 3.0m-spaced factory grid
+    for idx in range(100):
+        row, col = divmod(idx, 10)
+        coord.register_agent(
+            agent_id=f"bot-{idx:03d}",
+            embodiment=embodiments[idx % 4],
+            site_id="site-alpha",
+            x_m=col * 3.0,
+            y_m=row * 3.0,
+            now_ms=100.0,
+        )
+
+    # Drive 50 mobile/humanoid agents toward neighboring cells + partition 4 agents
+    proposals = [MoveProposal(agent_id=f"bot-{i:03d}", target_vx_m_s=1.0, target_vy_m_s=0.4) for i in range(100)]
+    online = {f"bot-{i:03d}" for i in range(96)}  # 4 agents partitioned
+    rep = coord.step_fleet(proposals, dt_s=0.2, now_ms=1000.0, heartbeat_agents=online)
+
+    passed = (
+        rep.agent_count == 100
+        and rep.spatial_collisions == 0
+        and rep.moves_approved > 0
+        and rep.partition_safe_stops == 4
+        and rep.min_pair_clearance_m > 0.0
+    )
+    return MissionResult(
+        mission_id="mission-ag-100-agent-multi-embodiment",
+        title="100-Agent Heterogeneous Multi-Embodiment Coordinator (0 Collisions, ADR-025)",
+        passed=passed,
+        metrics={
+            "agent_count": rep.agent_count,
+            "moves_approved": rep.moves_approved,
+            "partition_safe_stops": rep.partition_safe_stops,
+            "spatial_collisions": rep.spatial_collisions,
+            "min_pair_clearance_m": rep.min_pair_clearance_m,
+        },
+    )
+
+
+def _mission_ah_fleet_shadow_canary_rollout() -> MissionResult:
+    from gpai.fleet import FleetShadowCanaryController, RobotShadowSample
+
+    ctrl = FleetShadowCanaryController(max_latency_p99_ms=50.0, min_score_delta=0.01)
+    safe_samples = [
+        RobotShadowSample(
+            agent_id=f"bot-{i:02d}",
+            site_id=f"site-{i % 3}",
+            embodiment="amr_mobile" if i % 2 == 0 else "arm_6dof",
+            baseline_score=0.80,
+            candidate_score=0.87,
+            candidate_safety_violations=0,
+            candidate_latency_p99_ms=18.5,
+        )
+        for i in range(50)
+    ]
+    r_safe = ctrl.evaluate_fleet_shadow(candidate_policy_id="vla-safe-v8", samples=safe_samples)
+
+    # Inject 1 single safety violation on 1 robot out of 50 -> must quarantine entire fleet!
+    unsafe_samples = list(safe_samples)
+    unsafe_samples[27] = RobotShadowSample(
+        agent_id="bot-27",
+        site_id="site-0",
+        embodiment="humanoid_biped",
+        baseline_score=0.80,
+        candidate_score=0.99,
+        candidate_safety_violations=1,
+        candidate_latency_p99_ms=15.0,
+    )
+    r_unsafe = ctrl.evaluate_fleet_shadow(candidate_policy_id="vla-reckless-v8", samples=unsafe_samples)
+
+    passed = (
+        r_safe.decision == "approved_for_canary_wave_1"
+        and r_safe.actuator_commands_modified == 0
+        and r_safe.robots_shadowed == 50
+        and r_unsafe.decision == "quarantined_zero_impact"
+        and r_unsafe.actuator_commands_modified == 0
+        and r_unsafe.total_counterfactual_violations == 1
+    )
+    return MissionResult(
+        mission_id="mission-ah-fleet-shadow-canary-rollout",
+        title="50-Robot Multi-Site Shadow-Canary Rollout (Non-Compensatory Zero-Impact, ADR-026)",
+        passed=passed,
+        metrics={
+            "robots_shadowed": r_safe.robots_shadowed,
+            "sites_covered": r_safe.sites_covered,
+            "safe_approved": r_safe.decision == "approved_for_canary_wave_1",
+            "single_violation_quarantined": r_unsafe.decision == "quarantined_zero_impact",
+            "actuator_commands_modified": r_unsafe.actuator_commands_modified,
+        },
+    )
+
+
+def _mission_ai_multi_site_federated_mesh() -> MissionResult:
+    from gpai.mesh import InterSiteEnvelope, MultiSiteFederationHub
+
+    secret = b"gpai-v8-federated-site-key"
+    hub = MultiSiteFederationHub(
+        shared_secret=secret,
+        site_ids=("site-tokyo", "site-munich", "site-austin"),
+        wan_timeout_ms=500.0,
+    )
+    # Partition site-tokyo; broadcast policy revocation at t=1000ms
+    hub.partition_site("site-tokyo")
+    delivered = hub.broadcast_policy_revocation(policy_id="bad-policy-v7", now_ms=1000.0)
+
+    # Forged envelope to site-munich must be rejected
+    forged = InterSiteEnvelope.sign(
+        shared_secret=b"wrong-attacker-key",
+        source_site="global-hub",
+        target_site="site-munich",
+        command="GLOBAL_ESTOP",
+        policy_id="",
+        nonce=999,
+        timestamp_ms=1050.0,
+    )
+    forged_ok = hub.sites["site-munich"].receive_envelope(forged, now_ms=1050.0)
+    statuses = hub.poll_all_watchdogs(now_ms=1100.0)
+
+    passed = (
+        delivered["site-munich"]
+        and delivered["site-austin"]
+        and (not delivered["site-tokyo"])
+        and (not forged_ok)
+        and statuses["site-tokyo"].state == "LOCAL_SAFE_STOP"
+        and statuses["site-munich"].state == "ONLINE"
+        and "bad-policy-v7" in statuses["site-munich"].revoked_policies
+        and "bad-policy-v7" in statuses["site-austin"].revoked_policies
+        and statuses["site-munich"].rejected_envelopes == 1
+    )
+    return MissionResult(
+        mission_id="mission-ai-multi-site-federated-mesh",
+        title="Zero-Trust Multi-Site Federated OT Mesh (HMAC Auth, Revocation & WAN Safe-Stop, ADR-027)",
+        passed=passed,
+        metrics={
+            "sites_total": len(statuses),
+            "partitioned_site_safe_stopped": statuses["site-tokyo"].state == "LOCAL_SAFE_STOP",
+            "revocation_propagated": ("bad-policy-v7" in statuses["site-munich"].revoked_policies),
+            "forged_envelope_rejected": not forged_ok,
+        },
+    )
+
+
 def run_industrial_benchmarks(*, repo_root: Path, output_path: Path | None = None) -> BenchmarkSuiteReport:
-    """Execute all 32 full-stack industrial benchmark missions (A-AF) and emit signed JSON report."""
+    """Execute all 35 full-stack industrial benchmark missions (A-AI) and emit signed JSON report."""
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
         missions = (
@@ -1241,10 +1387,13 @@ def run_industrial_benchmarks(*, repo_root: Path, output_path: Path | None = Non
             _mission_ad_hard_rt_1khz_wcet(repo_root),
             _mission_ae_profisafe_fieldbus_passivation(),
             _mission_af_tpm2_nonce_quote(repo_root),
+            _mission_ag_100_agent_multi_embodiment(),
+            _mission_ah_fleet_shadow_canary_rollout(),
+            _mission_ai_multi_site_federated_mesh(),
         )
     all_passed = all(m.passed for m in missions)
     body = {
-        "schema": "gpai.industrial_benchmarks.v10",
+        "schema": "gpai.industrial_benchmarks.v11",
         "all_passed": all_passed,
         "missions": [asdict(m) for m in missions],
     }

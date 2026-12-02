@@ -2,6 +2,14 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [8.0.0] — 2026-12-01
+
+### Multi-Embodiment & Multi-Site Fleet OS (`Epics 37–40`)
+- **Cross-Embodiment 100-Agent Spatial Safety Coordinator (`gpai.fleet.multi_embodiment`):** Unifies `arm_6dof`, `amr_mobile`, `humanoid_biped`, and `conveyor_cell` embodiments under one deterministic separation-envelope arbitrator (`0` spatial collisions across 100 mixed agents, heartbeat-loss safe-stops, dual-channel global E-Stop) (ADR-025).
+- **Fleet-Wide Shadow-Canary Rollout Controller (`gpai.fleet.shadow_rollout`):** Evaluates candidate AI policies across 50+ multi-site robots with `0` actuator commands modified; a single counterfactual safety violation quarantines the entire fleet rollout (ADR-026).
+- **Zero-Trust Multi-Site Federated OT Mesh (`gpai.mesh.multi_site`):** HMAC-SHA256 authenticated inter-site envelopes with monotonic replay nonces, global policy revocation broadcasts, and autonomous `LOCAL_SAFE_STOP` on WAN partition (ADR-027).
+- **`gpai fleet-os` CLI & 35-Mission (`A–AI`) Industrial Benchmarks:** Added Missions `AG`, `AH`, `AI` (`35/35` passing) and updated the live Mission Control Cockpit.
+
 ## [7.0.0] — 2026-12-01
 
 ### Hard Real-Time Edge Silicon, Industrial Safety Fieldbuses & Hardware TPM 2.0 (`Epics 33–36`)

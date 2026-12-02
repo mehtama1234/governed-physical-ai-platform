@@ -8,13 +8,23 @@ from gpai.mesh.protocol import (
     envelope_to_dict,
     sign_mesh_envelope,
 )
+from gpai.mesh.multi_site import (
+    FederatedSiteNode,
+    InterSiteEnvelope,
+    MultiSiteFederationHub,
+    SiteMeshStatus,
+)
 from gpai.mesh.supervisor import FleetMeshSupervisor, WorkcellMeshNode
 
 __all__ = [
     "DEFAULT_MESH_CONTEXT",
+    "FederatedSiteNode",
     "FleetMeshSupervisor",
+    "InterSiteEnvelope",
+    "MultiSiteFederationHub",
     "ReplayProtectedVerifier",
     "SignedMeshEnvelope",
+    "SiteMeshStatus",
     "WorkcellMeshNode",
     "envelope_from_dict",
     "envelope_to_dict",
