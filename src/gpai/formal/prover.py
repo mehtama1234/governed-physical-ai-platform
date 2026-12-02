@@ -243,7 +243,7 @@ def prove_invariant_set_reachability(
         "max_verified_pos_abs": round(max_pos_abs, 6),
         "max_verified_vel_abs": round(max_vel_abs, 6),
         "per_cell_witness_digest": witness_digest,
-        "proposition_scope": "existential_one_step_plus_fixed_point_inductive_grid_union_closure_and_runtime_center_check",
+        "proposition_scope": "existential_one_step_on_wholly_admitted_cells_plus_fixed_point_inductive_grid_union_closure_and_runtime_center_check",
         "claim_boundary_physical_authorized": False,
     }
     digest = sha256_bytes(canonical_json_bytes(body))
