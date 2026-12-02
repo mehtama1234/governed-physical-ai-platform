@@ -2,6 +2,14 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [9.0.0] — 2026-12-01
+
+### Continuous Certification & Insurance-Grade Assurance (`Epics 41–44`)
+- **Automated GSN Safety Case Generator (`gpai.release.gsn_safety_case`):** Machine-verifiable Goal Structuring Notation graph linking 6 standards (`ISO 10218-1/2`, `ISO/TS 15066`, `IEC 61508 SIL-3`, `IEC 62443`, `EU AI Act`, `NIST AI RMF`) to live SHA-256 artifacts with `0` orphans and `0` unverified solutions (ADR-028).
+- **Cryptographic Live Airworthiness Certificate & Auto-Revocation (`gpai.release.airworthiness`):** Ed25519-signed certificate bound to TPM 2.0 PCR composite digest and runtime SLA bounds; `AirworthinessMonitor` auto-revokes immediately on binary tamper, drift, or WCET breach and enforces 2-officer Separation of Duties for recertification (ADR-029).
+- **Read-Only Regulator & Insurer Audit Portal (`gpai.release.audit_portal`):** Offline-verifiable, read-only `AuditPortalPacket` uniting GSN Safety Case, Airworthiness Certificate, PCR digest, and actuarial risk summary (ADR-030).
+- **`gpai certify` CLI & 38-Mission (`A–AL`) Industrial Benchmarks:** Added Missions `AJ`, `AK`, `AL` (`38/38` passing) and updated the live Mission Control Cockpit.
+
 ## [8.0.0] — 2026-12-01
 
 ### Multi-Embodiment & Multi-Site Fleet OS (`Epics 37–40`)

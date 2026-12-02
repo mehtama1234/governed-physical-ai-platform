@@ -50,12 +50,33 @@ from gpai.release.doctor import (
     run_preflight_doctor,
     run_preflight_doctor_dict,
 )
+from gpai.release.airworthiness import (
+    AirworthinessCertificate,
+    AirworthinessMonitor,
+    AirworthinessSLA,
+    RevocationReceipt,
+    issue_airworthiness_certificate,
+    verify_airworthiness_signature,
+)
+from gpai.release.audit_portal import (
+    AuditPortalPacket,
+    build_regulator_audit_packet,
+)
+from gpai.release.gsn_safety_case import (
+    GSNNode,
+    GSNSafetyCase,
+    build_gsn_safety_case,
+)
 from gpai.release.streams.supply_chain_sbom import (
     audit_supply_chain,
     generate_cyclonedx_sbom,
 )
 
 __all__ = [
+    "AirworthinessCertificate",
+    "AirworthinessMonitor",
+    "AirworthinessSLA",
+    "AuditPortalPacket",
     "BlackBoxVerificationResult",
     "CanaryConfig",
     "CanaryStepResult",
@@ -64,18 +85,24 @@ __all__ = [
     "DoctorCheck",
     "DoctorReport",
     "DossierVerificationResult",
+    "GSNNode",
+    "GSNSafetyCase",
     "IncidentDrillResult",
     "PIISecretFinding",
     "PostmortemReport",
     "ReleaseManifest",
+    "RevocationReceipt",
     "ScanReport",
     "ShadowCanaryController",
     "audit_supply_chain",
+    "build_gsn_safety_case",
     "build_iso_nist_map",
+    "build_regulator_audit_packet",
     "build_release_bundle",
     "export_flight_recorder_archive",
     "generate_conformity_dossier",
     "generate_cyclonedx_sbom",
+    "issue_airworthiness_certificate",
     "render_fault_timeline_svg",
     "render_latency_bar_svg",
     "render_phase_portrait_svg",
@@ -85,6 +112,7 @@ __all__ = [
     "scan_directory",
     "scan_text",
     "validate_compliance_map",
+    "verify_airworthiness_signature",
     "verify_conformity_dossier",
     "verify_conformity_dossier_file",
     "verify_flight_recorder_archive",

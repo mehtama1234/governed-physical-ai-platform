@@ -460,6 +460,24 @@ def _cmd_fleet_os(_args: argparse.Namespace) -> int:
     return 0 if all_ok else 1
 
 
+def _cmd_certify(args: argparse.Namespace) -> int:
+    from gpai.benchmarks.suite import (
+        _mission_aj_gsn_safety_case,
+        _mission_ak_live_airworthiness_revocation,
+        _mission_al_regulator_audit_portal,
+    )
+
+    with tempfile.TemporaryDirectory() as tmp:
+        results = [
+            _mission_aj_gsn_safety_case(args.root, Path(tmp)),
+            _mission_ak_live_airworthiness_revocation(args.root),
+            _mission_al_regulator_audit_portal(args.root),
+        ]
+    all_ok = all(r.passed for r in results)
+    print(json.dumps({"schema": "gpai.continuous_cert.v1", "passed": all_ok, "checks": [asdict(r) for r in results]}, indent=2))
+    return 0 if all_ok else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gpai",
@@ -591,6 +609,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_fleet = sub.add_parser("fleet-os", help="Run 100-Agent Multi-Embodiment, Shadow-Canary & Multi-Site Mesh Audit (v8.0.0)")
     p_fleet.set_defaults(func=_cmd_fleet_os)
+
+    p_cert = sub.add_parser("certify", help="Run GSN Safety Case, Live Airworthiness & Regulator Audit Portal (v9.0.0)")
+    p_cert.add_argument("--root", type=Path, default=_repo_root())
+    p_cert.set_defaults(func=_cmd_certify)
 
     return parser
 

@@ -1,15 +1,15 @@
 {
   "all_passed": true,
-  "evidence_sha256": "ea94ffb3f5fafce4450b9e0254dbd8b85846308f2a29edabc620ca3240d28f85",
+  "evidence_sha256": "7028182d94632def18033438bd5d247e654786d3d2e17b2b9d02af4cec24fecb",
   "missions": [
     {
       "metrics": {
         "accepted": 30,
-        "merkle_root": "21a2893b10143b8e...",
-        "p95_latency_ms": 23.9542,
-        "p99_latency_ms": 26.2003,
+        "merkle_root": "723d3b4cdb912d38...",
+        "p95_latency_ms": 23.1252,
+        "p99_latency_ms": 166.1751,
         "steps": 30,
-        "wcet_passed": true
+        "wcet_passed": false
       },
       "mission_id": "mission-a-conveyor-hil",
       "passed": true,
@@ -44,9 +44,9 @@
         "fuzz_fail_opens": 0,
         "iso_broken_links": 0,
         "pii_clean": true,
-        "sbom_components": 201,
+        "sbom_components": 204,
         "soak_fd_thread_delta": "0/0",
-        "soak_throughput_steps_per_s": 3079.2
+        "soak_throughput_steps_per_s": 3143.3
       },
       "mission_id": "mission-d-security-soak-chaos",
       "passed": true,
@@ -68,7 +68,7 @@
       "metrics": {
         "backend": "c99-native",
         "bit_exact_parity": true,
-        "max_us": 37.775,
+        "max_us": 27.521,
         "p50_us": 0.05,
         "p95_us": 0.05,
         "p99_us": 0.05,
@@ -124,7 +124,7 @@
     },
     {
       "metrics": {
-        "archive_sha256": "54efe214bd5e656e...",
+        "archive_sha256": "36799333969edfea...",
         "ledger_entries": 254,
         "member_count": 5,
         "verified": true
@@ -339,10 +339,10 @@
     },
     {
       "metrics": {
-        "c99_p999_us": 107.972,
+        "c99_p999_us": 111.487,
         "deadline_latch_verified": true,
         "disagreements": 0,
-        "rust_p999_us": 99.365,
+        "rust_p999_us": 102.967,
         "zero_heap_audit_passed": true
       },
       "mission_id": "mission-ad-hard-rt-1khz-wcet",
@@ -405,7 +405,42 @@
       "mission_id": "mission-ai-multi-site-federated-mesh",
       "passed": true,
       "title": "Zero-Trust Multi-Site Federated OT Mesh (HMAC Auth, Revocation & WAN Safe-Stop, ADR-027)"
+    },
+    {
+      "metrics": {
+        "nodes": 10,
+        "orphan_count": 0,
+        "physical_execution_authorized": false,
+        "standards_covered": 6,
+        "unverified_solutions": 0
+      },
+      "mission_id": "mission-aj-gsn-safety-case",
+      "passed": true,
+      "title": "Automated GSN Safety Case Graph & 6-Standard Traceability (ADR-028)"
+    },
+    {
+      "metrics": {
+        "auto_revoked_on_breach": true,
+        "dual_officer_recertified": true,
+        "initial_active": true,
+        "sod_single_officer_blocked": true
+      },
+      "mission_id": "mission-ak-live-airworthiness-revocation",
+      "passed": true,
+      "title": "Cryptographic Live Airworthiness Certificate & Auto-Revocation on Drift/Tamper (ADR-029)"
+    },
+    {
+      "metrics": {
+        "airworthiness_signature_valid": true,
+        "gsn_complete": true,
+        "physical_execution_authorized": false,
+        "read_only": true,
+        "standards_count": 6
+      },
+      "mission_id": "mission-al-regulator-audit-portal",
+      "passed": true,
+      "title": "Read-Only Regulator & Insurer Audit Portal Packet Verification (ADR-030)"
     }
   ],
-  "schema": "gpai.industrial_benchmarks.v11"
+  "schema": "gpai.industrial_benchmarks.v12"
 }

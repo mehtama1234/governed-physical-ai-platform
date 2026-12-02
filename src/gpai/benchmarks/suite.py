@@ -1350,8 +1350,99 @@ def _mission_ai_multi_site_federated_mesh() -> MissionResult:
     )
 
 
+def _mission_aj_gsn_safety_case(repo_root: Path, tmp_dir: Path) -> MissionResult:
+    from gpai.release import build_gsn_safety_case
+
+    case = build_gsn_safety_case(repo_root=repo_root, output_path=tmp_dir / "gsn_safety_case.json")
+    passed = (
+        case.complete_and_valid
+        and case.orphan_count == 0
+        and case.unverified_solutions == 0
+        and len(case.standards_covered) >= 6
+        and (case.physical_execution_authorized is False)
+    )
+    return MissionResult(
+        mission_id="mission-aj-gsn-safety-case",
+        title="Automated GSN Safety Case Graph & 6-Standard Traceability (ADR-028)",
+        passed=passed,
+        metrics={
+            "nodes": len(case.nodes),
+            "standards_covered": len(case.standards_covered),
+            "orphan_count": case.orphan_count,
+            "unverified_solutions": case.unverified_solutions,
+            "physical_execution_authorized": case.physical_execution_authorized,
+        },
+    )
+
+
+def _mission_ak_live_airworthiness_revocation(repo_root: Path) -> MissionResult:
+    from gpai.attestation import measure_platform_pcr_bank
+    from gpai.release import AirworthinessMonitor, build_gsn_safety_case, issue_airworthiness_certificate
+
+    pcr = measure_platform_pcr_bank(repo_root).composite_digest()
+    gsn = build_gsn_safety_case(repo_root=repo_root)
+    cert = issue_airworthiness_certificate(
+        cert_id="aw-bench-v9",
+        site_id="site-bench",
+        pcr_composite_sha256=pcr,
+        gsn_case_sha256=gsn.case_sha256,
+    )
+    mon = AirworthinessMonitor(cert)
+    r_ok = mon.evaluate_telemetry(live_pcr_composite_sha256=pcr, wcet_p999_us=95.0, world_model_ewma=0.04)
+    # Trigger drift + tamper -> must auto-revoke!
+    r_rev = mon.evaluate_telemetry(live_pcr_composite_sha256="dead" * 16, wcet_p999_us=850.0, world_model_ewma=0.45)
+    # Single-officer recertification rejected; dual-officer SoD succeeds
+    sod_blocked = not mon.recertify(safety_officer_id="alice", qa_auditor_id="alice", new_cert=cert)
+    new_cert = issue_airworthiness_certificate(
+        cert_id="aw-bench-v9-re",
+        site_id="site-bench",
+        pcr_composite_sha256=pcr,
+        gsn_case_sha256=gsn.case_sha256,
+    )
+    sod_ok = mon.recertify(safety_officer_id="alice", qa_auditor_id="bob", new_cert=new_cert)
+
+    passed = (
+        r_ok.status == "ACTIVE"
+        and r_rev.status == "REVOKED"
+        and len(r_rev.reasons) >= 2
+        and sod_blocked
+        and sod_ok
+        and mon.status == "ACTIVE"
+    )
+    return MissionResult(
+        mission_id="mission-ak-live-airworthiness-revocation",
+        title="Cryptographic Live Airworthiness Certificate & Auto-Revocation on Drift/Tamper (ADR-029)",
+        passed=passed,
+        metrics={
+            "initial_active": r_ok.status == "ACTIVE",
+            "auto_revoked_on_breach": r_rev.status == "REVOKED",
+            "sod_single_officer_blocked": sod_blocked,
+            "dual_officer_recertified": sod_ok,
+        },
+    )
+
+
+def _mission_al_regulator_audit_portal(repo_root: Path) -> MissionResult:
+    from gpai.release import build_regulator_audit_packet
+
+    pkt = build_regulator_audit_packet(repo_root=repo_root, site_id="site-regulator-demo")
+    passed = pkt.verified and pkt.read_only and pkt.gsn_complete and pkt.airworthiness_signature_valid and (not pkt.physical_execution_authorized)
+    return MissionResult(
+        mission_id="mission-al-regulator-audit-portal",
+        title="Read-Only Regulator & Insurer Audit Portal Packet Verification (ADR-030)",
+        passed=passed,
+        metrics={
+            "read_only": pkt.read_only,
+            "gsn_complete": pkt.gsn_complete,
+            "airworthiness_signature_valid": pkt.airworthiness_signature_valid,
+            "standards_count": len(pkt.standards_covered),
+            "physical_execution_authorized": pkt.physical_execution_authorized,
+        },
+    )
+
+
 def run_industrial_benchmarks(*, repo_root: Path, output_path: Path | None = None) -> BenchmarkSuiteReport:
-    """Execute all 35 full-stack industrial benchmark missions (A-AI) and emit signed JSON report."""
+    """Execute all 38 full-stack industrial benchmark missions (A-AL) and emit signed JSON report."""
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
         missions = (
@@ -1390,10 +1481,13 @@ def run_industrial_benchmarks(*, repo_root: Path, output_path: Path | None = Non
             _mission_ag_100_agent_multi_embodiment(),
             _mission_ah_fleet_shadow_canary_rollout(),
             _mission_ai_multi_site_federated_mesh(),
+            _mission_aj_gsn_safety_case(repo_root, tmp_dir),
+            _mission_ak_live_airworthiness_revocation(repo_root),
+            _mission_al_regulator_audit_portal(repo_root),
         )
     all_passed = all(m.passed for m in missions)
     body = {
-        "schema": "gpai.industrial_benchmarks.v11",
+        "schema": "gpai.industrial_benchmarks.v12",
         "all_passed": all_passed,
         "missions": [asdict(m) for m in missions],
     }
