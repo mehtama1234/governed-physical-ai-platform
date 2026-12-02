@@ -1,0 +1,200 @@
+"""Deterministic builder for the OIF-v1 Conformance Corpus and Near-Miss Regression Exchange Corpus."""
+
+from __future__ import annotations
+
+import io
+import json
+from pathlib import Path
+import tarfile
+import tempfile
+
+from gpai.attestation.measured_boot import generate_ed25519_keypair
+from gpai.common import canonical_json_bytes, sha256_bytes
+from gpai.release.near_miss_exchange import sanitize_incident_bundle
+from gpai.release.policy_diff import (
+    OperatingEnvelopeContract,
+    TraceTick,
+    _add_tar_bytes,
+    _read_bundle_members,
+    export_incident_bundle,
+)
+
+
+def _write_raw_bundle(path: Path, members: dict[str, bytes]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(path, mode="w:gz", compresslevel=6) as tf:
+        for name in sorted(members):
+            _add_tar_bytes(tf, name, members[name])
+
+
+def build_oif_conformance_corpus(out_dir: Path) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    env = OperatingEnvelopeContract(workcell_id="oif-conformance-cell", model_digest_sha256="1" * 64)
+    ticks = [
+        TraceTick(
+            step_index=k,
+            obs_time_ms=1000.0 + k * 50.0,
+            now_ms=1010.0 + k * 50.0,
+            position=round(-0.4 + 0.1 * k, 4),
+            velocity=0.15,
+            target_position=0.5,
+            prev_action=0.1,
+        )
+        for k in range(8)
+    ]
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_p = Path(tmp)
+        priv_ok, pub_ok = generate_ed25519_keypair(tmp_p / "trusted")
+        priv_rogue, _pub_rogue = generate_ed25519_keypair(tmp_p / "rogue")
+        (out_dir / "trusted_root.pub.pem").write_text(pub_ok.read_text(encoding="utf-8"), encoding="utf-8")
+
+        # 01: Valid unsigned
+        p01 = out_dir / "01_valid_unsigned.tar.gz"
+        export_incident_bundle(ticks=ticks, envelope=env, output_path=p01)
+
+        # 02: Valid signed by trusted_root
+        p02 = out_dir / "02_valid_signed.tar.gz"
+        export_incident_bundle(ticks=ticks, envelope=env, output_path=p02, private_key_path=priv_ok)
+
+        # 03: Tampered 1 byte in trace.jsonl (manifest hash mismatch)
+        m03 = _read_bundle_members(p01)
+        m03["trace.jsonl"] = m03["trace.jsonl"].replace(b'"velocity": 0.15', b'"velocity": 0.16', 1)
+        _write_raw_bundle(out_dir / "03_tampered_trace_byte.tar.gz", m03)
+
+        # 04: Broken prev_hash chain with recomputed manifest member hash
+        m04 = _read_bundle_members(p01)
+        lines = m04["trace.jsonl"].decode("utf-8").splitlines()
+        rec2 = json.loads(lines[2])
+        rec2["prev_hash"] = "f" * 64
+        lines[2] = json.dumps(rec2, sort_keys=True)
+        m04["trace.jsonl"] = ("\n".join(lines) + "\n").encode("utf-8")
+        mf = json.loads(m04["MANIFEST.sha256.json"].decode("utf-8"))
+        mf["files"]["trace.jsonl"] = {"sha256": sha256_bytes(m04["trace.jsonl"]), "bytes": len(m04["trace.jsonl"])}
+        mf_body = {k: v for k, v in mf.items() if k != "manifest_sha256"}
+        mf["manifest_sha256"] = sha256_bytes(canonical_json_bytes(mf_body))
+        m04["MANIFEST.sha256.json"] = (json.dumps(mf, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        _write_raw_bundle(out_dir / "04_broken_hash_chain.tar.gz", m04)
+
+        # 05: Forged signature (valid bundle signed by rogue key instead of trusted_root)
+        p05 = out_dir / "05_forged_signature.tar.gz"
+        export_incident_bundle(ticks=ticks, envelope=env, output_path=p05, private_key_path=priv_rogue)
+
+        # 06: Missing required member envelope.json
+        m06 = _read_bundle_members(p01)
+        del m06["envelope.json"]
+        _write_raw_bundle(out_dir / "06_missing_envelope.tar.gz", m06)
+
+    expected = {
+        "schema": "gpai.oif_v1.conformance_matrix.v1",
+        "cases": [
+            {"bundle": "01_valid_unsigned.tar.gz", "check_sig": False, "expected_verified": True},
+            {"bundle": "02_valid_signed.tar.gz", "check_sig": True, "expected_verified": True},
+            {"bundle": "03_tampered_trace_byte.tar.gz", "check_sig": False, "expected_verified": False},
+            {"bundle": "04_broken_hash_chain.tar.gz", "check_sig": False, "expected_verified": False},
+            {"bundle": "05_forged_signature.tar.gz", "check_sig": True, "expected_verified": False},
+            {"bundle": "06_missing_envelope.tar.gz", "check_sig": False, "expected_verified": False},
+        ],
+    }
+    (out_dir / "expected_verdicts.json").write_text(json.dumps(expected, indent=2) + "\n", encoding="utf-8")
+
+
+def build_near_miss_corpus(out_dir: Path) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    scenarios: list[tuple[str, OperatingEnvelopeContract, list[TraceTick]]] = [
+        (
+            "nm_01_dead_time_sensor_lag.tar.gz",
+            OperatingEnvelopeContract(workcell_id="vendor-a-conveyor-01", freshness_limit_ms=80.0),
+            [
+                TraceTick(
+                    step_index=k,
+                    obs_time_ms=1000.0 + k * 50.0,
+                    now_ms=(1010.0 + k * 50.0) if k != 6 else (1140.0 + k * 50.0),
+                    position=round(-0.3 + 0.08 * k, 4),
+                    velocity=0.35,
+                    target_position=0.5,
+                    prev_action=0.1,
+                )
+                for k in range(12)
+            ],
+        ),
+        (
+            "nm_02_asymmetric_braking_derate.tar.gz",
+            OperatingEnvelopeContract(workcell_id="vendor-b-gantry-02", action_low=-0.6, action_high=2.0, pos_max=1.5),
+            [
+                TraceTick(
+                    step_index=k,
+                    obs_time_ms=2000.0 + k * 50.0,
+                    now_ms=2010.0 + k * 50.0,
+                    position=round(0.4 + 0.09 * k, 4),
+                    velocity=0.9,
+                    target_position=1.2,
+                    prev_action=0.2,
+                )
+                for k in range(12)
+            ],
+        ),
+        (
+            "nm_03_boundary_overspeed_approach.tar.gz",
+            OperatingEnvelopeContract(workcell_id="vendor-c-shuttle-03", pos_max=1.5, max_vel=1.8),
+            [
+                TraceTick(
+                    step_index=k,
+                    obs_time_ms=3000.0 + k * 50.0,
+                    now_ms=3010.0 + k * 50.0,
+                    position=round(0.5 + 0.08 * k, 4),
+                    velocity=round(0.6 + 0.1 * k, 4),
+                    target_position=1.4,
+                    prev_action=0.15,
+                )
+                for k in range(12)
+            ],
+        ),
+        (
+            "nm_04_sensor_dropout_and_estop.tar.gz",
+            OperatingEnvelopeContract(workcell_id="vendor-d-cell-04"),
+            [
+                TraceTick(
+                    step_index=k,
+                    obs_time_ms=4000.0 + k * 50.0,
+                    now_ms=4010.0 + k * 50.0,
+                    position=round(-0.2 + 0.06 * k, 4),
+                    velocity=0.2,
+                    target_position=0.4,
+                    prev_action=0.05,
+                    estop_tripped=(k == 8),
+                    sensor_valid=(k != 5),
+                )
+                for k in range(12)
+            ],
+        ),
+        (
+            "nm_05_thermal_runaway_slew_limit.tar.gz",
+            OperatingEnvelopeContract(workcell_id="vendor-e-reactor-05", max_step_delta=0.25, pos_max=1.2),
+            [
+                TraceTick(
+                    step_index=k,
+                    obs_time_ms=5000.0 + k * 50.0,
+                    now_ms=5010.0 + k * 50.0,
+                    position=round(-0.1 + 0.09 * k, 4),
+                    velocity=0.45,
+                    target_position=0.6,
+                    prev_action=0.0,
+                )
+                for k in range(12)
+            ],
+        ),
+    ]
+
+    with tempfile.TemporaryDirectory() as tmp:
+        for fname, env, ticks in scenarios:
+            raw_path = Path(tmp) / f"raw_{fname}"
+            export_incident_bundle(ticks=ticks, envelope=env, output_path=raw_path)
+            sanitize_incident_bundle(input_bundle_path=raw_path, output_bundle_path=out_dir / fname)
+
+
+if __name__ == "__main__":
+    root = Path(__file__).resolve().parents[1]
+    build_oif_conformance_corpus(root / "corpus" / "oif_v1_conformance")
+    build_near_miss_corpus(root / "corpus" / "near_misses")
+    print("Built OIF-v1 conformance corpus (6 bundles) and near-miss exchange corpus (5 sanitized bundles).")

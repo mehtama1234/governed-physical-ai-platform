@@ -261,8 +261,11 @@ def verify_incident_bundle(
     manifest_raw = json.loads(manifest_bytes.decode("utf-8"))
     manifest_body = {k: v for k, v in manifest_raw.items() if k != "manifest_sha256"}
     expected_m_sha = sha256_bytes(canonical_json_bytes(manifest_body))
-    manifest_ok = manifest_raw.get("manifest_sha256") == expected_m_sha
-    if not manifest_ok:
+    schema_ok = manifest_raw.get("schema") == "gpai.incident_bundle.manifest.v1"
+    if not schema_ok:
+        reasons.append("invalid_manifest_schema")
+    manifest_ok = schema_ok and (manifest_raw.get("manifest_sha256") == expected_m_sha)
+    if manifest_raw.get("manifest_sha256") != expected_m_sha:
         reasons.append("manifest_digest_mismatch")
 
     files_meta = manifest_raw.get("files", {})
@@ -274,6 +277,19 @@ def verify_incident_bundle(
         if sha256_bytes(extracted[req]) != files_meta.get(req, {}).get("sha256"):
             manifest_ok = False
             reasons.append(f"member_hash_mismatch:{req}")
+
+    if "envelope.json" in extracted:
+        try:
+            env_raw = json.loads(extracted["envelope.json"].decode("utf-8"))
+            rec_env_sha = env_raw.get("envelope_sha256")
+            env_body = {k: v for k, v in env_raw.items() if k != "envelope_sha256"}
+            calc_env_sha = sha256_bytes(canonical_json_bytes(env_body))
+            if rec_env_sha != calc_env_sha or rec_env_sha != manifest_raw.get("envelope_sha256"):
+                manifest_ok = False
+                reasons.append("envelope_digest_mismatch")
+        except Exception:
+            manifest_ok = False
+            reasons.append("envelope_json_error")
 
     # Verify trace hash chain
     trace_ok = True

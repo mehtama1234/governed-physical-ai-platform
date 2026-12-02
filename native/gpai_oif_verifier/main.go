@@ -1,0 +1,337 @@
+// Independent Zero-Dependency Go Verifier for Open Incident Format v1 (OIF-v1).
+//
+// Shares zero code, zero runtime, and zero crypto library with the Python/OpenSSL
+// reference implementation in src/gpai/release/policy_diff.py.
+package main
+
+import (
+	"archive/tar"
+	"bytes"
+	"compress/gzip"
+	"crypto/ed25519"
+	"crypto/sha256"
+	"crypto/x509"
+	"encoding/base64"
+	"encoding/hex"
+	"encoding/json"
+	"encoding/pem"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"sort"
+	"strings"
+)
+
+type VerifyResult struct {
+	Verifier        string   `json:"verifier"`
+	Verified        bool     `json:"verified"`
+	ManifestValid   bool     `json:"manifest_valid"`
+	TraceChainValid bool     `json:"trace_chain_valid"`
+	SignatureCheck  bool     `json:"signature_checked"`
+	SignatureValid  bool     `json:"signature_valid"`
+	TickCount       int      `json:"tick_count"`
+	EnvelopeSHA256  string   `json:"envelope_sha256"`
+	Reasons         []string `json:"reasons"`
+}
+
+func sha256Hex(b []byte) string {
+	sum := sha256.Sum256(b)
+	return hex.EncodeToString(sum[:])
+}
+
+// writeCanonicalJSON encodes any decoded JSON value (with json.Number preserved)
+// using Python-compatible canonical JSON: sorted keys, no spaces, no HTML escaping.
+func writeCanonicalJSON(buf *bytes.Buffer, v any) error {
+	switch val := v.(type) {
+	case nil:
+		buf.WriteString("null")
+	case bool:
+		if val {
+			buf.WriteString("true")
+		} else {
+			buf.WriteString("false")
+		}
+	case json.Number:
+		buf.WriteString(val.String())
+	case string:
+		var tmp bytes.Buffer
+		enc := json.NewEncoder(&tmp)
+		enc.SetEscapeHTML(false)
+		if err := enc.Encode(val); err != nil {
+			return err
+		}
+		buf.Write(bytes.TrimSuffix(tmp.Bytes(), []byte("\n")))
+	case []any:
+		buf.WriteByte('[')
+		for i, item := range val {
+			if i > 0 {
+				buf.WriteByte(',')
+			}
+			if err := writeCanonicalJSON(buf, item); err != nil {
+				return err
+			}
+		}
+		buf.WriteByte(']')
+	case map[string]any:
+		keys := make([]string, 0, len(val))
+		for k := range val {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		buf.WriteByte('{')
+		for i, k := range keys {
+			if i > 0 {
+				buf.WriteByte(',')
+			}
+			if err := writeCanonicalJSON(buf, k); err != nil {
+				return err
+			}
+			buf.WriteByte(':')
+			if err := writeCanonicalJSON(buf, val[k]); err != nil {
+				return err
+			}
+		}
+		buf.WriteByte('}')
+	default:
+		return fmt.Errorf("unsupported JSON type %T", v)
+	}
+	return nil
+}
+
+func canonicalSHA256(obj map[string]any) (string, error) {
+	var buf bytes.Buffer
+	if err := writeCanonicalJSON(&buf, obj); err != nil {
+		return "", err
+	}
+	return sha256Hex(buf.Bytes()), nil
+}
+
+func decodeJSONObject(raw []byte) (map[string]any, error) {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.UseNumber()
+	var obj map[string]any
+	if err := dec.Decode(&obj); err != nil {
+		return nil, err
+	}
+	if obj == nil {
+		return nil, fmt.Errorf("expected JSON object")
+	}
+	return obj, nil
+}
+
+func readTarGz(path string) (map[string][]byte, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+
+	gz, err := gzip.NewReader(f)
+	if err != nil {
+		return nil, err
+	}
+	defer gz.Close()
+
+	tr := tar.NewReader(gz)
+	members := make(map[string][]byte)
+	for {
+		hdr, err := tr.Next()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return nil, err
+		}
+		if hdr.Typeflag == tar.TypeReg {
+			data, err := io.ReadAll(tr)
+			if err != nil {
+				return nil, err
+			}
+			members[hdr.Name] = data
+		}
+	}
+	return members, nil
+}
+
+func verifyEd25519(payload []byte, sigB64 string, pubPEM []byte) bool {
+	sigBytes, err := base64.StdEncoding.DecodeString(strings.TrimSpace(sigB64))
+	if err != nil || len(sigBytes) != ed25519.SignatureSize {
+		return false
+	}
+	block, _ := pem.Decode(pubPEM)
+	if block == nil {
+		return false
+	}
+	pubAny, err := x509.ParsePKIXPublicKey(block.Bytes)
+	if err != nil {
+		return false
+	}
+	pubKey, ok := pubAny.(ed25519.PublicKey)
+	if !ok {
+		return false
+	}
+	return ed25519.Verify(pubKey, payload, sigBytes)
+}
+
+func verifyBundle(bundlePath string, pubKeyPath string) VerifyResult {
+	res := VerifyResult{
+		Verifier: "go-independent-oif-v1",
+		Reasons:  []string{},
+	}
+
+	members, err := readTarGz(bundlePath)
+	if err != nil {
+		res.Reasons = append(res.Reasons, fmt.Sprintf("tar_read_error:%v", err))
+		return res
+	}
+
+	manifestBytes, ok := members["MANIFEST.sha256.json"]
+	if !ok {
+		res.Reasons = append(res.Reasons, "missing_manifest")
+		return res
+	}
+
+	manifestObj, err := decodeJSONObject(manifestBytes)
+	if err != nil {
+		res.Reasons = append(res.Reasons, fmt.Sprintf("manifest_json_error:%v", err))
+		return res
+	}
+
+	schemaStr, _ := manifestObj["schema"].(string)
+	if schemaStr != "gpai.incident_bundle.manifest.v1" {
+		res.Reasons = append(res.Reasons, "invalid_manifest_schema")
+	}
+
+	recordedManifestSHA, _ := manifestObj["manifest_sha256"].(string)
+	manifestBody := make(map[string]any, len(manifestObj))
+	for k, v := range manifestObj {
+		if k != "manifest_sha256" {
+			manifestBody[k] = v
+		}
+	}
+	expectedManifestSHA, err := canonicalSHA256(manifestBody)
+	manifestOK := (err == nil) && (recordedManifestSHA == expectedManifestSHA) && (schemaStr == "gpai.incident_bundle.manifest.v1")
+	if recordedManifestSHA != expectedManifestSHA {
+		res.Reasons = append(res.Reasons, "manifest_digest_mismatch")
+	}
+
+	envSHA, _ := manifestObj["envelope_sha256"].(string)
+	res.EnvelopeSHA256 = envSHA
+
+	filesMap, _ := manifestObj["files"].(map[string]any)
+	for _, req := range []string{"envelope.json", "trace.jsonl"} {
+		raw, exists := members[req]
+		if !exists {
+			manifestOK = false
+			res.Reasons = append(res.Reasons, "missing_member:"+req)
+			continue
+		}
+		meta, _ := filesMap[req].(map[string]any)
+		expectedHash, _ := meta["sha256"].(string)
+		if sha256Hex(raw) != expectedHash {
+			manifestOK = false
+			res.Reasons = append(res.Reasons, "member_hash_mismatch:"+req)
+		}
+	}
+
+	// Verify envelope internal digest matches manifest envelope_sha256
+	if envBytes, hasEnv := members["envelope.json"]; hasEnv {
+		envObj, err := decodeJSONObject(envBytes)
+		if err != nil {
+			manifestOK = false
+			res.Reasons = append(res.Reasons, "envelope_json_error")
+		} else {
+			recEnvSHA, _ := envObj["envelope_sha256"].(string)
+			envBody := make(map[string]any, len(envObj))
+			for k, v := range envObj {
+				if k != "envelope_sha256" {
+					envBody[k] = v
+				}
+			}
+			calcEnvSHA, err := canonicalSHA256(envBody)
+			if err != nil || recEnvSHA != calcEnvSHA || recEnvSHA != envSHA {
+				manifestOK = false
+				res.Reasons = append(res.Reasons, "envelope_digest_mismatch")
+			}
+		}
+	}
+	res.ManifestValid = manifestOK
+
+	// Verify trace.jsonl hash chain
+	traceOK := true
+	tickCount := 0
+	prevHash := strings.Repeat("0", 64)
+	if traceBytes, hasTrace := members["trace.jsonl"]; hasTrace {
+		lines := strings.Split(string(traceBytes), "\n")
+		for idx, ln := range lines {
+			if strings.TrimSpace(ln) == "" {
+				continue
+			}
+			rec, err := decodeJSONObject([]byte(ln))
+			if err != nil {
+				traceOK = false
+				res.Reasons = append(res.Reasons, fmt.Sprintf("trace_json_error_at_line_%d", idx))
+				break
+			}
+			recHash, _ := rec["entry_hash"].(string)
+			recPrev, _ := rec["prev_hash"].(string)
+			if recPrev != prevHash {
+				traceOK = false
+				res.Reasons = append(res.Reasons, fmt.Sprintf("trace_prev_hash_mismatch_at_line_%d", idx))
+				break
+			}
+			delete(rec, "entry_hash")
+			actualHash, err := canonicalSHA256(rec)
+			if err != nil || actualHash != recHash {
+				traceOK = false
+				res.Reasons = append(res.Reasons, fmt.Sprintf("trace_entry_hash_mismatch_at_line_%d", idx))
+				break
+			}
+			prevHash = actualHash
+			tickCount++
+		}
+		tipExpected, _ := manifestObj["trace_tip_sha256"].(string)
+		if traceOK && prevHash != tipExpected {
+			traceOK = false
+			res.Reasons = append(res.Reasons, "trace_tip_sha256_mismatch")
+		}
+	} else {
+		traceOK = false
+	}
+	res.TraceChainValid = traceOK
+	res.TickCount = tickCount
+
+	// Optional external Ed25519 signature check
+	if pubKeyPath != "" {
+		res.SignatureCheck = true
+		pubPEM, err := os.ReadFile(pubKeyPath)
+		if err != nil {
+			res.Reasons = append(res.Reasons, fmt.Sprintf("pubkey_read_error:%v", err))
+		} else if sigBytes, hasSig := members["MANIFEST.sig"]; !hasSig {
+			res.Reasons = append(res.Reasons, "missing_manifest_signature")
+		} else if verifyEd25519(manifestBytes, string(sigBytes), pubPEM) {
+			res.SignatureValid = true
+		} else {
+			res.Reasons = append(res.Reasons, "invalid_ed25519_manifest_signature")
+		}
+	}
+
+	res.Verified = res.ManifestValid && res.TraceChainValid && (!res.SignatureCheck || res.SignatureValid)
+	return res
+}
+
+func main() {
+	pubkey := flag.String("pubkey", "", "Optional path to external Ed25519 public key PEM")
+	flag.Parse()
+	if flag.NArg() != 1 {
+		fmt.Fprintln(os.Stderr, "usage: gpai-oif-verify [--pubkey <pub.pem>] <bundle.tar.gz>")
+		os.Exit(2)
+	}
+	res := verifyBundle(flag.Arg(0), *pubkey)
+	out, _ := json.MarshalIndent(res, "", "  ")
+	fmt.Println(string(out))
+	if !res.Verified {
+		os.Exit(1)
+	}
+}

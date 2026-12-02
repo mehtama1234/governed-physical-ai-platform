@@ -9,6 +9,7 @@ build/
 .DS_Store
 artifacts/*.tmp
 
-# Compiled native shared libraries (rebuilt via `make native`)
+# Compiled native shared libraries & binaries (rebuilt via `make native`)
 native/gpai_rt_core/*.so
 native/gpai_rt_rust/*.so
+native/gpai_oif_verifier/gpai-oif-verify

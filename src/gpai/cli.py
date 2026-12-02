@@ -564,6 +564,49 @@ def _cmd_diff_policy(args: argparse.Namespace) -> int:
     return 1 if rep.regression_detected else 0
 
 
+def _cmd_envelope_diff(args: argparse.Namespace) -> int:
+    from dataclasses import replace
+
+    from gpai.release.envelope_claims import evaluate_envelope_change
+    from gpai.release.policy_diff import OperatingEnvelopeContract
+
+    base = OperatingEnvelopeContract(workcell_id="cell-alpha", model_digest_sha256="a" * 64)
+    if args.scenario == "urdf_change":
+        updated = replace(base, model_digest_sha256="b" * 64)
+    elif args.scenario == "braking_derate":
+        updated = replace(base, action_low=-1.2)
+    elif args.scenario == "latency_increase":
+        updated = replace(base, freshness_limit_ms=150.0)
+    else:
+        updated = replace(base, workcell_id="cell-beta")
+
+    rep = evaluate_envelope_change(base, updated)
+    print(json.dumps(asdict(rep), indent=2))
+    return 0
+
+
+def _cmd_regression_suite(args: argparse.Namespace) -> int:
+    from gpai.release.near_miss_exchange import run_near_miss_regression_suite
+
+    def _baseline(pos: float, vel: float, target: float) -> float:
+        return max(-1.2, min(1.2, 0.8 * (target - pos) - 0.5 * vel))
+
+    def _candidate(pos: float, vel: float, target: float) -> float:
+        if args.candidate_mode == "aggressive":
+            return 9.5 if pos > 0.2 else _baseline(pos, vel, target)
+        return _baseline(pos, vel, target)
+
+    rep = run_near_miss_regression_suite(
+        corpus_dir=args.corpus_dir,
+        baseline_policy=_baseline,
+        candidate_policy=_candidate,
+        baseline_name="baseline-safe-pd",
+        candidate_name=f"candidate-{args.candidate_mode}",
+    )
+    print(json.dumps(asdict(rep), indent=2))
+    return 0 if rep.passed else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gpai",
@@ -716,6 +759,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_diff.add_argument("--candidate-mode", choices=("identical", "aggressive"), default="identical")
     p_diff.add_argument("--trusted-pubkey", type=Path, default=None, help="Optional external Ed25519 public key PEM to verify bundle signature")
     p_diff.set_defaults(func=_cmd_diff_policy)
+
+    p_env = sub.add_parser("envelope-diff", help="Machine-checkable Operating Envelope claim invalidation check (North Star 2)")
+    p_env.add_argument("--scenario", choices=("urdf_change", "braking_derate", "latency_increase", "metadata_only"), default="braking_derate")
+    p_env.set_defaults(func=_cmd_envelope_diff)
+
+    p_reg = sub.add_parser("regression-suite", help="Run Cross-Vendor Near-Miss Regression Exchange suite in CI (North Star 3)")
+    p_reg.add_argument("--corpus-dir", type=Path, default=_repo_root() / "corpus" / "near_misses")
+    p_reg.add_argument("--candidate-mode", choices=("identical", "aggressive"), default="identical")
+    p_reg.set_defaults(func=_cmd_regression_suite)
 
     return parser
 

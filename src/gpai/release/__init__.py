@@ -72,6 +72,19 @@ from gpai.release.gsn_safety_case import (
     GSNSafetyCase,
     build_gsn_safety_case,
 )
+from gpai.release.envelope_claims import (
+    ALL_SAFETY_CLAIMS,
+    FIELD_CLAIM_DEPENDENCIES,
+    EnvelopeChangeReport,
+    FieldDelta,
+    evaluate_envelope_change,
+)
+from gpai.release.near_miss_exchange import (
+    RegressionSuiteReport,
+    SanitizationResult,
+    run_near_miss_regression_suite,
+    sanitize_incident_bundle,
+)
 from gpai.release.policy_diff import (
     IncidentBundleVerification,
     OperatingEnvelopeContract,
@@ -88,6 +101,7 @@ from gpai.release.streams.supply_chain_sbom import (
 )
 
 __all__ = [
+    "ALL_SAFETY_CLAIMS",
     "AirworthinessCertificate",
     "AirworthinessMonitor",
     "AirworthinessSLA",
@@ -102,6 +116,9 @@ __all__ = [
     "DoctorCheck",
     "DoctorReport",
     "DossierVerificationResult",
+    "EnvelopeChangeReport",
+    "FIELD_CLAIM_DEPENDENCIES",
+    "FieldDelta",
     "GSNNode",
     "GSNSafetyCase",
     "IncidentBundleVerification",
@@ -111,9 +128,11 @@ __all__ = [
     "PolicyDiffReport",
     "PolicyDivergence",
     "PostmortemReport",
+    "RegressionSuiteReport",
     "ReleaseManifest",
     "RevocationReceipt",
     "RungGateResult",
+    "SanitizationResult",
     "ScanReport",
     "ShadowCanaryController",
     "TraceTick",
@@ -123,6 +142,7 @@ __all__ = [
     "build_regulator_audit_packet",
     "build_release_bundle",
     "diff_policies_on_bundle",
+    "evaluate_envelope_change",
     "export_flight_recorder_archive",
     "export_incident_bundle",
     "generate_conformity_dossier",
@@ -132,8 +152,10 @@ __all__ = [
     "render_latency_bar_svg",
     "render_phase_portrait_svg",
     "run_all_incident_drills",
+    "run_near_miss_regression_suite",
     "run_preflight_doctor",
     "run_preflight_doctor_dict",
+    "sanitize_incident_bundle",
     "scan_directory",
     "scan_text",
     "validate_compliance_map",

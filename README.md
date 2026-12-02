@@ -55,6 +55,9 @@ PYTHONPATH=src python3 -m gpai.cli soak        # Continuous load soak (0 FD/thre
 PYTHONPATH=src python3 -m gpai.cli chaos       # Compound simultaneous fault storm (0 fail-opens)
 PYTHONPATH=src python3 -m gpai.cli benchmark   # 41-mission full-stack industrial benchmarks (A–AO)
 PYTHONPATH=src python3 -m gpai.cli diff-policy # Read-only incident bundle & offline policy-diff verifier
+PYTHONPATH=src python3 -m gpai.cli envelope-diff # Machine-checkable Operating Envelope claim invalidation
+PYTHONPATH=src python3 -m gpai.cli regression-suite # Cross-vendor Near-Miss Regression Exchange CI suite
+./native/gpai_oif_verifier/gpai-oif-verify corpus/oif_v1_conformance/01_valid_unsigned.tar.gz # Independent Go OIF-v1 verifier
 PYTHONPATH=src python3 -m gpai.cli formal      # Directed-rounding interval-arithmetic formal reachability proof
 PYTHONPATH=src python3 -m gpai.cli nversion    # 100k-case 3-way differential fuzz (Python == C99 == Rust)
 PYTHONPATH=src python3 -m gpai.cli attest      # Public-key Ed25519 measured-boot PCR attestation

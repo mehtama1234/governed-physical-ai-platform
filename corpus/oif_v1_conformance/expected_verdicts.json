@@ -1,0 +1,35 @@
+{
+  "schema": "gpai.oif_v1.conformance_matrix.v1",
+  "cases": [
+    {
+      "bundle": "01_valid_unsigned.tar.gz",
+      "check_sig": false,
+      "expected_verified": true
+    },
+    {
+      "bundle": "02_valid_signed.tar.gz",
+      "check_sig": true,
+      "expected_verified": true
+    },
+    {
+      "bundle": "03_tampered_trace_byte.tar.gz",
+      "check_sig": false,
+      "expected_verified": false
+    },
+    {
+      "bundle": "04_broken_hash_chain.tar.gz",
+      "check_sig": false,
+      "expected_verified": false
+    },
+    {
+      "bundle": "05_forged_signature.tar.gz",
+      "check_sig": true,
+      "expected_verified": false
+    },
+    {
+      "bundle": "06_missing_envelope.tar.gz",
+      "check_sig": false,
+      "expected_verified": false
+    }
+  ]
+}

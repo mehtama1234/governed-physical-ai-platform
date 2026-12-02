@@ -540,7 +540,7 @@ footer {
     <div class="nav-inner">
       <div class="brand">
         <span class="brand-mark">GP</span>
-        <span>Governed Physical AI · v12.0.0</span>
+        <span>Governed Physical AI · v13.0.0</span>
       </div>
       <div class="segmented" role="tablist" aria-label="Persona Lens Switcher">
         <button type="button" class="seg-btn active" data-lens="all">All Views</button>
@@ -580,8 +580,8 @@ footer {
     <section class="kpi-grid" aria-label="Measured Qualification Metrics">
       <div class="kpi">
         <div class="kicker">Modbus TCP HIL p95</div>
-        <div class="val">14.0286 ms</div>
-        <div class="sub">Live <code>monotonic_ns()</code> · jitter 49.9905 ms</div>
+        <div class="val">13.628 ms</div>
+        <div class="sub">Live <code>monotonic_ns()</code> · jitter 200.5834 ms</div>
       </div>
       <div class="kpi">
         <div class="kicker">Native C99 &amp; Rust p99</div>
@@ -601,7 +601,7 @@ footer {
       <div class="kpi">
         <div class="kicker">Flight Recorder Ledger</div>
         <div class="val">254 entries</div>
-        <div class="sub">SHA-256 <code>ab86abdbb85f8f...</code> · Ed25519 PCR</div>
+        <div class="sub">SHA-256 <code>764de04f7ef6ad...</code> · Ed25519 PCR</div>
       </div>
       <div class="kpi">
         <div class="kicker">Production Streams</div>
@@ -730,20 +730,20 @@ footer {
               <button type="button" class="btn btn-danger" id="btnTamperSim">Simulate 1-Byte Tamper</button>
             </div>
           </div>
-          <div class="merkle-blocks"><button type='button' class='m-block selected' data-idx='0' data-hash='ab86abdbb85f8fd4...'>Block #0</button>
-<button type='button' class='m-block' data-idx='1' data-hash='b85f8fd4a3259639...'>Block #1</button>
-<button type='button' class='m-block' data-idx='2' data-hash='a32596391b0ca26f...'>Block #2</button>
-<button type='button' class='m-block' data-idx='3' data-hash='1b0ca26f2993caa2...'>Block #3</button>
-<button type='button' class='m-block' data-idx='4' data-hash='2993caa2ceea802e...'>Block #4</button>
-<button type='button' class='m-block' data-idx='5' data-hash='ceea802ebe919b01...'>Block #5</button></div>
+          <div class="merkle-blocks"><button type='button' class='m-block selected' data-idx='0' data-hash='764de04f7ef6ad5b...'>Block #0</button>
+<button type='button' class='m-block' data-idx='1' data-hash='7ef6ad5bb4efab74...'>Block #1</button>
+<button type='button' class='m-block' data-idx='2' data-hash='b4efab74f5bd1982...'>Block #2</button>
+<button type='button' class='m-block' data-idx='3' data-hash='f5bd198212284fd6...'>Block #3</button>
+<button type='button' class='m-block' data-idx='4' data-hash='12284fd620ce5469...'>Block #4</button>
+<button type='button' class='m-block' data-idx='5' data-hash='20ce54697e4a0882...'>Block #5</button></div>
           <pre class="console-out" id="merkleExplorerOut">Click "Verify Release Manifest (WebCrypto SHA-256)" to compute a real browser-side SHA-256 digest of the embedded release manifest, or click "Simulate 1-Byte Tamper" for an interactive UI walkthrough.</pre>
-          <script type="application/json" id="releaseManifestData">{"canonical_payload": "{\"benchmarks_sha256\":\"806675813bc3e70439438be2ed85f6b07c3099bd11b04942af73a7deac5ea5dd\",\"conformity_dossier_sha256\":\"8987a2384fc7aaa67b79050611fd4bfa8bea85e94adc85870831034b0f280dc5\",\"formal_certificate_sha256\":\"ef54f7c644cc66fcbf754ca36ca497336a0d0e66436feb453b3e39c00c03763e\",\"ledger_root_hash\":\"ab86abdbb85f8fd4a32596391b0ca26f2993caa2ceea802ebe919b019c32bf3f\",\"mission_count\":41,\"physical_execution_authorized\":false,\"schema\":\"gpai.site.release_manifest.v1\",\"version\":\"12.0.0\"}", "expected_sha256": "963bbccb8f6ffdebb982d93d4575bda1022e9f24adce0b29b21b185bf2bcf977"}</script>
+          <script type="application/json" id="releaseManifestData">{"canonical_payload": "{\"benchmarks_sha256\":\"806675813bc3e70439438be2ed85f6b07c3099bd11b04942af73a7deac5ea5dd\",\"conformity_dossier_sha256\":\"a961610b1b5e2dc47150ee9e2bac00b9610ce66ce1d08ce953b3cf0bfa28c8e1\",\"formal_certificate_sha256\":\"ef54f7c644cc66fcbf754ca36ca497336a0d0e66436feb453b3e39c00c03763e\",\"ledger_root_hash\":\"764de04f7ef6ad5bb4efab74f5bd198212284fd620ce54697e4a0882d8badd7d\",\"mission_count\":41,\"physical_execution_authorized\":false,\"schema\":\"gpai.site.release_manifest.v1\",\"version\":\"13.0.0\"}", "expected_sha256": "8981afaffa36e64a3591671c6282b72aac26c72500d83622923db3d665cad2e8"}</script>
         </article>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Framework (Dossier <code>8987a2384fc7aaa6...</code>)</th>
+                <th>Framework (Dossier <code>a961610b1b5e2dc4...</code>)</th>
                 <th>Scope &amp; Ed25519 / Black-Box Evidence</th>
                 <th>Verdict</th>
               </tr>
@@ -859,36 +859,36 @@ footer {
 </g>
 <text x="144" y="97.0" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600">Physics Twin (bas…</text>
 <rect x="156" y="68.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p50" data-pct="7%" x="156" y="68.5" width="32.58" height="13" rx="3" fill="var(--ok)"><title>Physics Twin (baseline-v1) p50: 3.72 ms (7%)</title></rect>
-<text x="656" y="79.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">3.72 ms</text>
+<rect data-series="p50" data-pct="2%" x="156" y="68.5" width="9.39" height="13" rx="3" fill="var(--ok)"><title>Physics Twin (baseline-v1) p50: 4.00 ms (2%)</title></rect>
+<text x="656" y="79.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">4.00 ms</text>
 <rect x="156" y="86.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p95" data-pct="8%" x="156" y="86.5" width="38.74" height="13" rx="3" fill="var(--accent)"><title>Physics Twin (baseline-v1) p95: 4.42 ms (8%)</title></rect>
-<text x="656" y="97.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">4.42 ms</text>
+<rect data-series="p95" data-pct="2%" x="156" y="86.5" width="9.7" height="13" rx="3" fill="var(--accent)"><title>Physics Twin (baseline-v1) p95: 4.13 ms (2%)</title></rect>
+<text x="656" y="97.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">4.13 ms</text>
 <rect x="156" y="104.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p99" data-pct="11%" x="156" y="104.5" width="53.5" height="13" rx="3" fill="var(--ink)"><title>Physics Twin (baseline-v1) p99: 6.11 ms (11%)</title></rect>
-<text x="656" y="115.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">6.11 ms</text>
+<rect data-series="p99" data-pct="4%" x="156" y="104.5" width="19.66" height="13" rx="3" fill="var(--ink)"><title>Physics Twin (baseline-v1) p99: 8.37 ms (4%)</title></rect>
+<text x="656" y="115.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">8.37 ms</text>
 <line x1="16" y1="130" x2="744" y2="130" stroke="var(--border)" stroke-width="1" opacity="0.6"/>
 <text x="144" y="171.0" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600">Modbus TCP HIL (b…</text>
 <rect x="156" y="142.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p50" data-pct="11%" x="156" y="142.5" width="56.54" height="13" rx="3" fill="var(--ok)"><title>Modbus TCP HIL (baseline-v1) p50: 6.45 ms (11%)</title></rect>
-<text x="656" y="153.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">6.45 ms</text>
+<rect data-series="p50" data-pct="3%" x="156" y="142.5" width="13.35" height="13" rx="3" fill="var(--ok)"><title>Modbus TCP HIL (baseline-v1) p50: 5.68 ms (3%)</title></rect>
+<text x="656" y="153.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">5.68 ms</text>
 <rect x="156" y="160.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p95" data-pct="20%" x="156" y="160.5" width="97.83" height="13" rx="3" fill="var(--accent)"><title>Modbus TCP HIL (baseline-v1) p95: 11.16 ms (20%)</title></rect>
-<text x="656" y="171.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">11.16 ms</text>
+<rect data-series="p95" data-pct="6%" x="156" y="160.5" width="31.41" height="13" rx="3" fill="var(--accent)"><title>Modbus TCP HIL (baseline-v1) p95: 13.38 ms (6%)</title></rect>
+<text x="656" y="171.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">13.38 ms</text>
 <rect x="156" y="178.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p99" data-pct="29%" x="156" y="178.5" width="143.77" height="13" rx="3" fill="var(--ink)"><title>Modbus TCP HIL (baseline-v1) p99: 16.41 ms (29%)</title></rect>
-<text x="656" y="189.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">16.41 ms</text>
+<rect data-series="p99" data-pct="100%" x="156" y="178.5" width="492.0" height="13" rx="3" fill="var(--ink)"><title>Modbus TCP HIL (baseline-v1) p99: 209.5 ms (100%)</title></rect>
+<text x="656" y="189.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">209.5 ms</text>
 <line x1="16" y1="204" x2="744" y2="204" stroke="var(--border)" stroke-width="1" opacity="0.6"/>
 <text x="144" y="245.0" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600">Modbus TCP HIL (c…</text>
 <rect x="156" y="216.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p50" data-pct="11%" x="156" y="216.5" width="53.9" height="13" rx="3" fill="var(--ok)"><title>Modbus TCP HIL (candidate-v2) p50: 6.15 ms (11%)</title></rect>
-<text x="656" y="227.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">6.15 ms</text>
+<rect data-series="p50" data-pct="3%" x="156" y="216.5" width="13.39" height="13" rx="3" fill="var(--ok)"><title>Modbus TCP HIL (candidate-v2) p50: 5.70 ms (3%)</title></rect>
+<text x="656" y="227.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">5.70 ms</text>
 <rect x="156" y="234.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p95" data-pct="25%" x="156" y="234.5" width="122.94" height="13" rx="3" fill="var(--accent)"><title>Modbus TCP HIL (candidate-v2) p95: 14.03 ms (25%)</title></rect>
-<text x="656" y="245.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">14.03 ms</text>
+<rect data-series="p95" data-pct="7%" x="156" y="234.5" width="32.0" height="13" rx="3" fill="var(--accent)"><title>Modbus TCP HIL (candidate-v2) p95: 13.63 ms (7%)</title></rect>
+<text x="656" y="245.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">13.63 ms</text>
 <rect x="156" y="252.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p99" data-pct="100%" x="156" y="252.5" width="492.0" height="13" rx="3" fill="var(--ink)"><title>Modbus TCP HIL (candidate-v2) p99: 56.14 ms (100%)</title></rect>
-<text x="656" y="263.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">56.14 ms</text>
+<rect data-series="p99" data-pct="98%" x="156" y="252.5" width="484.38" height="13" rx="3" fill="var(--ink)"><title>Modbus TCP HIL (candidate-v2) p99: 206.3 ms (98%)</title></rect>
+<text x="656" y="263.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">206.3 ms</text>
 </svg></article>
         <article class="card" style="overflow-x:auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Phase Portrait · Stopping-Distance Invariant Set" style="max-width:100%;height:auto;display:block;font-family:ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;">
 <title>Phase Portrait · Stopping-Distance Invariant Set</title>

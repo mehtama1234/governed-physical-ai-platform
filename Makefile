@@ -6,6 +6,7 @@ PYTHONPATH := src
 native:
 	$(MAKE) -C native/gpai_rt_core
 	$(MAKE) -C native/gpai_rt_rust
+	$(MAKE) -C native/gpai_oif_verifier
 
 test: native
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m unittest discover -v -s tests -p "test_*.py"
@@ -73,3 +74,4 @@ clean:
 	rm -rf .pytest_cache artifacts/*.tmp
 	$(MAKE) -C native/gpai_rt_core clean
 	$(MAKE) -C native/gpai_rt_rust clean
+	$(MAKE) -C native/gpai_oif_verifier clean
