@@ -1,15 +1,15 @@
 {
   "all_passed": true,
-  "evidence_sha256": "359d6b7b0a3d30dee688de8053da55fac0d3e0046ce0c6981e30d2c6ea764a98",
+  "evidence_sha256": "8343f57daedac32d479f0ee62d3a52865c57a6b28b92c2f8daeaef5ece0b5312",
   "missions": [
     {
       "metrics": {
         "accepted": 30,
-        "merkle_root": "754f3c76524cfd92...",
-        "p95_latency_ms": 23.6855,
-        "p99_latency_ms": 159.0413,
+        "merkle_root": "0308838a6e8c0e16...",
+        "p95_latency_ms": 23.4424,
+        "p99_latency_ms": 23.747,
         "steps": 30,
-        "wcet_passed": false
+        "wcet_passed": true
       },
       "mission_id": "mission-a-conveyor-hil",
       "passed": true,
@@ -44,9 +44,9 @@
         "fuzz_fail_opens": 0,
         "iso_broken_links": 0,
         "pii_clean": true,
-        "sbom_components": 192,
+        "sbom_components": 195,
         "soak_fd_thread_delta": "0/0",
-        "soak_throughput_steps_per_s": 3130.0
+        "soak_throughput_steps_per_s": 3049.1
       },
       "mission_id": "mission-d-security-soak-chaos",
       "passed": true,
@@ -68,7 +68,7 @@
       "metrics": {
         "backend": "c99-native",
         "bit_exact_parity": true,
-        "max_us": 29.778,
+        "max_us": 30.773,
         "p50_us": 0.05,
         "p95_us": 0.05,
         "p99_us": 0.05,
@@ -124,7 +124,7 @@
     },
     {
       "metrics": {
-        "archive_sha256": "4ad62ea721f6fc0c...",
+        "archive_sha256": "becb5d7cc1a8f417...",
         "ledger_entries": 254,
         "member_count": 5,
         "verified": true
@@ -302,7 +302,41 @@
       "mission_id": "mission-z-live-sandbox-orchestrator",
       "passed": true,
       "title": "One-Command Live Sandbox Orchestrator (ControlPlane+Cockpit+HIL+VLA+ROS2, ADR-018)"
+    },
+    {
+      "metrics": {
+        "first_violation_step": 12,
+        "horizon_length": 20,
+        "nan_rejected_fail_closed": true,
+        "predicted_unsafe_contacts": 0,
+        "repaired_steps": 8
+      },
+      "mission_id": "mission-aa-action-chunk-horizon-shield",
+      "passed": true,
+      "title": "Action-Chunking Horizon Safety Shield (20-Step Predictive Rollout & NaN Fail-Closed, ADR-019)"
+    },
+    {
+      "metrics": {
+        "nominal_accepted": true,
+        "prompt_injection_blocked": true,
+        "timeout_fail_closed": true,
+        "visual_ood_blocked": true
+      },
+      "mission_id": "mission-ab-vla-prompt-perception-firewall",
+      "passed": true,
+      "title": "Foundation VLA Action-Chunk Adapter + Prompt-Injection & Visual-OOD Firewall (ADR-020)"
+    },
+    {
+      "metrics": {
+        "drift_ewma_error": 0.708861,
+        "nominal_steps_clean": true,
+        "operator_reset_ok": true,
+        "quarantined_on_drift": true
+      },
+      "mission_id": "mission-ac-world-model-divergence-monitor",
+      "passed": true,
+      "title": "Learned World-Model Divergence Monitor & Drift/Spoofing Quarantine (ADR-021)"
     }
   ],
-  "schema": "gpai.industrial_benchmarks.v8"
+  "schema": "gpai.industrial_benchmarks.v9"
 }

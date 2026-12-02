@@ -2,6 +2,14 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [6.0.0] — 2026-12-01
+
+### Live Foundation VLA & World-Model Governance (`Epics 29–32`)
+- **Action-Chunking Horizon Safety Shield (`gpai.control.action_chunk_shield`):** Multi-step predictive verifier rolling out full 16–64 step VLA action chunks on `Deterministic3DPhysicsEngine` + `ISO/TS 15066` 6-DOF CBF before Step 1 reaches actuators—repairing late-horizon violations onto the safe manifold or failing closed on NaN/malformed/irreparable chunks (ADR-019).
+- **Foundation VLA Protocol Adapter & Prompt/Perception Firewall (`gpai.policy.vla_foundation`):** Threaded localhost OpenVLA / π0-style `ActionChunkVLAServer` + `GovernedVLAFoundationClient` + `PromptPerceptionFirewall` blocking adversarial prompt injections, camera blackout/blur, visual OOD embedding spikes, and HTTP timeout stalls (ADR-020).
+- **Learned World-Model Divergence Monitor (`gpai.control.world_model_monitor`):** Real-time per-step L2 residual and EWMA drift monitor tripping fail-closed quarantine on sim-to-real divergence or sensor spoofing until explicit operator reset (ADR-021).
+- **`gpai vla-audit` CLI & 29-Mission (`A–AC`) Industrial Benchmark Suite:** Added Missions `AA`, `AB`, `AC` (`29/29` passing) and updated the live Mission Control Cockpit.
+
 ## [5.0.0] — 2026-12-01
 
 ### Real 3D URDF Physics, Live ROS 2 Bridge, One-Command Docker Sandbox & Flagship Cockpit (`Epics 25–28`)

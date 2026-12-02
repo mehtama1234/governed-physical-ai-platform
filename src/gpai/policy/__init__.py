@@ -68,11 +68,23 @@ from gpai.policy.evolve import (
     ClosedLoopEvolutionEngine,
     EvolutionCycleReport,
 )
+from gpai.policy.vla_foundation import (
+    ActionChunkVLAServer,
+    CameraHealth,
+    FirewallConfig,
+    FirewallVerdict,
+    GovernedVLAFoundationClient,
+    GovernedVLAResult,
+    PromptPerceptionFirewall,
+    VLAFoundationQuery,
+)
 from gpai.policy.vla_server import MockHTTPVLAServer
 
 __all__ = [
+    "ActionChunkVLAServer",
     "ArtifactVerificationError",
     "CQLConfig",
+    "CameraHealth",
     "CandidateEvolutionVerdict",
     "CandidatePolicy",
     "CandidateShadowMetrics",
@@ -85,8 +97,12 @@ __all__ = [
     "EnsembleUncertaintyEstimator",
     "EvaluationPoint",
     "EvolutionCycleReport",
+    "FirewallConfig",
+    "FirewallVerdict",
     "GRPOConfig",
     "GRPOUpdateResult",
+    "GovernedVLAFoundationClient",
+    "GovernedVLAResult",
     "GroupRollout",
     "HTTPVLAProposer",
     "HackingAlert",
@@ -102,6 +118,7 @@ __all__ = [
     "OfflineTransition",
     "PPOConfig",
     "PolicyBundle",
+    "PromptPerceptionFirewall",
     "QuantizationReport",
     "QuantizedLinearLayer",
     "ReferenceLQRPolicy",
@@ -113,6 +130,7 @@ __all__ = [
     "ShadowEvaluationReport",
     "UntrustedVLASandbox",
     "VLAConfig",
+    "VLAFoundationQuery",
     "VLAProposal",
     "VLAProposer",
     "VLASandboxStats",

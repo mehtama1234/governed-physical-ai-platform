@@ -409,6 +409,23 @@ def _cmd_sandbox(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_vla_audit(_args: argparse.Namespace) -> int:
+    from gpai.benchmarks.suite import (
+        _mission_aa_action_chunk_horizon_shield,
+        _mission_ab_vla_prompt_perception_firewall,
+        _mission_ac_world_model_divergence_monitor,
+    )
+
+    results = [
+        _mission_aa_action_chunk_horizon_shield(),
+        _mission_ab_vla_prompt_perception_firewall(),
+        _mission_ac_world_model_divergence_monitor(),
+    ]
+    all_ok = all(r.passed for r in results)
+    print(json.dumps({"schema": "gpai.vla_audit.v1", "passed": all_ok, "checks": [asdict(r) for r in results]}, indent=2))
+    return 0 if all_ok else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gpai",
@@ -530,6 +547,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_sbx.add_argument("--site-dir", type=Path, default=Path("site"))
     p_sbx.add_argument("--smoke-test", action="store_true", help="Run end-to-end live smoke check and exit")
     p_sbx.set_defaults(func=_cmd_sandbox)
+
+    p_vla = sub.add_parser("vla-audit", help="Run Foundation VLA Horizon Shield, Firewall & World-Model Audit (v6.0.0)")
+    p_vla.set_defaults(func=_cmd_vla_audit)
 
     return parser
 

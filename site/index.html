@@ -566,7 +566,7 @@ footer {
       </p>
       <div class="status-row">
         <span class="badge ok">PASS · HIL LOOPBACK VERIFIED</span>
-        <span class="badge info">BENCHMARKS: 26 / 26 PASS</span>
+        <span class="badge info">BENCHMARKS: 29 / 29 PASS</span>
         <span class="badge ok">3-WAY PARITY: Python == C99 == Rust</span>
         <span class="badge warn">PHYSICAL EXECUTION AUTHORIZED: False</span>
       </div>
@@ -580,8 +580,8 @@ footer {
     <section class="kpi-grid" aria-label="Measured Qualification Metrics">
       <div class="kpi">
         <div class="kicker">Modbus TCP HIL p95</div>
-        <div class="val">12.8321 ms</div>
-        <div class="sub">Live <code>monotonic_ns()</code> · jitter 6.2196 ms</div>
+        <div class="val">16.5843 ms</div>
+        <div class="sub">Live <code>monotonic_ns()</code> · jitter 205.1016 ms</div>
       </div>
       <div class="kpi">
         <div class="kicker">Native C99 &amp; Rust p99</div>
@@ -601,7 +601,7 @@ footer {
       <div class="kpi">
         <div class="kicker">Flight Recorder Ledger</div>
         <div class="val">254 entries</div>
-        <div class="sub">SHA-256 <code>43eb00ff16fd5e...</code> · Ed25519 PCR</div>
+        <div class="sub">SHA-256 <code>5a537ec80e08e4...</code> · Ed25519 PCR</div>
       </div>
       <div class="kpi">
         <div class="kicker">Production Streams</div>
@@ -727,19 +727,19 @@ footer {
             </div>
             <button type="button" class="btn btn-danger" id="btnTamperSim">Tamper 1 Byte in Block #2</button>
           </div>
-          <div class="merkle-blocks"><button type='button' class='m-block selected' data-idx='0' data-hash='43eb00ff16fd5e4c...'>Block #0</button>
-<button type='button' class='m-block' data-idx='1' data-hash='16fd5e4ccc745240...'>Block #1</button>
-<button type='button' class='m-block' data-idx='2' data-hash='cc7452401f769205...'>Block #2</button>
-<button type='button' class='m-block' data-idx='3' data-hash='1f769205742f2a10...'>Block #3</button>
-<button type='button' class='m-block' data-idx='4' data-hash='742f2a10bac7947b...'>Block #4</button>
-<button type='button' class='m-block' data-idx='5' data-hash='bac7947be19a4b1d...'>Block #5</button></div>
+          <div class="merkle-blocks"><button type='button' class='m-block selected' data-idx='0' data-hash='5a537ec80e08e48f...'>Block #0</button>
+<button type='button' class='m-block' data-idx='1' data-hash='0e08e48fb2cb1604...'>Block #1</button>
+<button type='button' class='m-block' data-idx='2' data-hash='b2cb1604cd0e63a0...'>Block #2</button>
+<button type='button' class='m-block' data-idx='3' data-hash='cd0e63a07917fba6...'>Block #3</button>
+<button type='button' class='m-block' data-idx='4' data-hash='7917fba6d897f727...'>Block #4</button>
+<button type='button' class='m-block' data-idx='5' data-hash='d897f7270d8acfd4...'>Block #5</button></div>
           <pre class="console-out" id="merkleExplorerOut">Click any ledger block above to inspect its O(log N) Merkle proof path, or click "Tamper 1 Byte" to observe fail-closed tamper detection.</pre>
         </article>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Framework (Dossier <code>330526d2897039fd...</code>)</th>
+                <th>Framework (Dossier <code>5a57c030486d6f03...</code>)</th>
                 <th>Scope &amp; Ed25519 / Black-Box Evidence</th>
                 <th>Verdict</th>
               </tr>
@@ -758,14 +758,14 @@ footer {
     <section class="panel" id="sec-benchmarks" data-roles="engineer,auditor">
       <div class="section-head">
         <div>
-          <div class="kicker">Tamper-Evident Full-Stack Verification · SHA-256 <code>359d6b7b0a3d30de...</code></div>
-          <h2>26-Mission Industrial Benchmark Scorecard (A–W)</h2>
+          <div class="kicker">Tamper-Evident Full-Stack Verification · SHA-256 <code>8343f57daedac32d...</code></div>
+          <h2>29-Mission Industrial Benchmark Scorecard (A–W)</h2>
         </div>
       </div>
       <div class="filter-bar">
         <input type="search" id="benchSearch" class="search-input" placeholder="Search missions, metrics, ADRs...">
         <div class="segmented">
-          <button type="button" class="seg-btn active" data-bfilter="all">All (26)</button>
+          <button type="button" class="seg-btn active" data-bfilter="all">All (29)</button>
           <button type="button" class="seg-btn" data-bfilter="control">HIL &amp; Control</button>
           <button type="button" class="seg-btn" data-bfilter="safety">Safety &amp; Red-Team</button>
           <button type="button" class="seg-btn" data-bfilter="fleet">Fleet &amp; Mesh</button>
@@ -783,17 +783,17 @@ footer {
             </tr>
           </thead>
           <tbody id="benchTableBody">
-            <tr data-cat='control'><td><code>mission-a-conveyor-hil</code></td><td>Conveyor HIL Under Network Jitter (7-Layer Unified Runtime)</td><td><code>accepted=30, merkle_root=754f3c76524cfd92..., p95_latency_ms=23.6855, p99_latency_ms=159.0413, steps=30, wcet_passed=False</code></td><td><span class='badge ok'>PASS</span></td></tr>
+            <tr data-cat='control'><td><code>mission-a-conveyor-hil</code></td><td>Conveyor HIL Under Network Jitter (7-Layer Unified Runtime)</td><td><code>accepted=30, merkle_root=0308838a6e8c0e16..., p95_latency_ms=23.4424, p99_latency_ms=23.747, steps=30, wcet_passed=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
 <tr data-cat='control'><td><code>mission-b-manipulator-safety</code></td><td>6-DOF Manipulator IK + Collision + Occlusion + Placement Oracle</td><td><code>blackout_zero_motion=True, collision_free=True, ik_pos_err_m=8e-06, placement_oracle_passed=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
 <tr data-cat='safety'><td><code>mission-c-sim2real-goodhart</code></td><td>50-Seed Sim2Real CVaR DR + CL-008 Rollout + Goodhart Gate</td><td><code>cl008_short_horizon_masking_caught=True, fragile_policy_blocked=True, goodhart_hacking_blocked=True, safe_cvar_5pct_rmse=1.0896</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr data-cat='safety'><td><code>mission-d-security-soak-chaos</code></td><td>Fuzz + Soak + Compound Chaos + 4/4 Drills + SBOM/ISO/PII</td><td><code>chaos_fail_opens=0, drills=4/4, fuzz_fail_opens=0, iso_broken_links=0, pii_clean=True, sbom_components=192, soak_fd_thread_delta=0/0, soak_throughput_steps_per_s=3130.0</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='safety'><td><code>mission-d-security-soak-chaos</code></td><td>Fuzz + Soak + Compound Chaos + 4/4 Drills + SBOM/ISO/PII</td><td><code>chaos_fail_opens=0, drills=4/4, fuzz_fail_opens=0, iso_broken_links=0, pii_clean=True, sbom_components=195, soak_fd_thread_delta=0/0, soak_throughput_steps_per_s=3049.1</code></td><td><span class='badge ok'>PASS</span></td></tr>
 <tr data-cat='control'><td><code>mission-e-untrusted-vla-sandbox</code></td><td>Untrusted VLA Hallucination, NaN &amp; Stall Sandbox (ADR-004)</td><td><code>hallucinations_blocked=30, stale_or_low_conf_fallbacks=20, total_ticks=60, unsafe_actions_emitted=0, vla_accepted=10</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr data-cat='control'><td><code>mission-f-native-rt-hotpath</code></td><td>Native C99 100k-Tick Hot-Path (&lt;100us p99) &amp; Bit-Exact Parity (ADR-005)</td><td><code>backend=c99-native, bit_exact_parity=True, max_us=29.778, p50_us=0.05, p95_us=0.05, p99_us=0.05, ticks=100000</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='control'><td><code>mission-f-native-rt-hotpath</code></td><td>Native C99 100k-Tick Hot-Path (&lt;100us p99) &amp; Bit-Exact Parity (ADR-005)</td><td><code>backend=c99-native, bit_exact_parity=True, max_us=30.773, p50_us=0.05, p95_us=0.05, p99_us=0.05, ticks=100000</code></td><td><span class='badge ok'>PASS</span></td></tr>
 <tr data-cat='fleet'><td><code>mission-g-fleet-and-flywheel</code></td><td>8-Robot Fleet Zone Arbitration + Atomic E-Stop + Incident Flywheel (ADR-006)</td><td><code>estop_leases_revoked=4, flywheel_dagger_samples=1, flywheel_regression_test_emitted=True, sod_reset_enforced=True, spatial_overlaps=0</code></td><td><span class='badge ok'>PASS</span></td></tr>
 <tr data-cat='safety'><td><code>mission-h-shadow-canary</code></td><td>Counterfactual Shadow-Canary Evaluation (Zero Actuator Impact)</td><td><code>actuator_commands_modified=0, safe_candidate_approved=True, unsafe_candidate_blocked=True, unsafe_counterfactual_violations=40</code></td><td><span class='badge ok'>PASS</span></td></tr>
 <tr data-cat='fleet'><td><code>mission-i-site-commissioning-plc</code></td><td>L0-&gt;L3 Site Commissioning &amp; Hardware Safety-PLC Interlock Gate</td><td><code>light_curtain_breach_revoked=True, no_cert_unauthorized=True, sod_violation_blocked=True, valid_l3_granted=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
 <tr data-cat='fleet'><td><code>mission-j-sse-fleet-control-plane</code></td><td>Live SSE Telemetry Stream &amp; Multi-Robot Fleet Control-Plane API</td><td><code>fleet_estop_revoked=1, fleet_lease_granted=True, sse_stream_ok=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
-<tr data-cat='formal'><td><code>mission-k-blackbox-flight-recorder</code></td><td>Aviation-Grade Flight-Recorder Black-Box Archive &amp; Offline Verifier</td><td><code>archive_sha256=4ad62ea721f6fc0c..., ledger_entries=254, member_count=5, verified=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='formal'><td><code>mission-k-blackbox-flight-recorder</code></td><td>Aviation-Grade Flight-Recorder Black-Box Archive &amp; Offline Verifier</td><td><code>archive_sha256=becb5d7cc1a8f417..., ledger_entries=254, member_count=5, verified=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
 <tr data-cat='safety'><td><code>mission-l-plugin-sdk-leaderboard</code></td><td>Open Third-Party Plugin SDK &amp; Non-Compensatory Policy Leaderboard</td><td><code>disqualified=1, qualified=2, rank_1_plugin=safe-tuned, rank_1_score=0.4314, unsafe_score=0.0</code></td><td><span class='badge ok'>PASS</span></td></tr>
 <tr data-cat='control'><td><code>mission-m-dual-tcp-vla-hil</code></td><td>Dual-TCP Live HTTP VLA Server + Modbus TCP HIL Closed-Loop Safety</td><td><code>hallucinations_blocked=3, http_vla_requests=12, modbus_hil_applied=12, unsafe_actuator_writes=0</code></td><td><span class='badge ok'>PASS</span></td></tr>
 <tr data-cat='fleet'><td><code>mission-n-shift-orchestrator</code></td><td>Multi-Workcell Shift Orchestrator &amp; Automated Handover Report</td><td><code>dagger_samples=1, fail_opens=0, fleet_overlaps=0, regression_tests_emitted=1, workcell_steps=20</code></td><td><span class='badge ok'>PASS</span></td></tr>
@@ -809,6 +809,9 @@ footer {
 <tr data-cat='safety'><td><code>mission-x-3d-urdf-physics-openusd</code></td><td>3D URDF Rigid-Body Physics + Human-Entry CBF + OpenUSD Export (ADR-016)</td><td><code>bit_exact_replay=True, cbf_interventions=40, dof=6, min_human_clearance_m=0.048856, mujoco_adapter=mujoco-fallback-deterministic-3d, openusd_valid=True, robot_name=gpai_industrial_6dof_cobot, unsafe_contacts=0</code></td><td><span class='badge ok'>PASS</span></td></tr>
 <tr data-cat='safety'><td><code>mission-y-live-ros2-bridge-runtime</code></td><td>Live ROS 2 Bridge Runtime (TCP Topic Router, QoS Watchdog &amp; rosbag2, ADR-017)</td><td><code>estop_fail_closed=True, normal_accepted=True, overspeed_clamped=True, rosbag2_messages=6, stale_fail_closed=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
 <tr data-cat='safety'><td><code>mission-z-live-sandbox-orchestrator</code></td><td>One-Command Live Sandbox Orchestrator (ControlPlane+Cockpit+HIL+VLA+ROS2, ADR-018)</td><td><code>cockpit_served=True, health_status_code=200, physical_execution_authorized=False, ros2_bridge_ok=True, step_accepted=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='safety'><td><code>mission-aa-action-chunk-horizon-shield</code></td><td>Action-Chunking Horizon Safety Shield (20-Step Predictive Rollout &amp; NaN Fail-Closed, ADR-019)</td><td><code>first_violation_step=12, horizon_length=20, nan_rejected_fail_closed=True, predicted_unsafe_contacts=0, repaired_steps=8</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='control'><td><code>mission-ab-vla-prompt-perception-firewall</code></td><td>Foundation VLA Action-Chunk Adapter + Prompt-Injection &amp; Visual-OOD Firewall (ADR-020)</td><td><code>nominal_accepted=True, prompt_injection_blocked=True, timeout_fail_closed=True, visual_ood_blocked=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
+<tr data-cat='safety'><td><code>mission-ac-world-model-divergence-monitor</code></td><td>Learned World-Model Divergence Monitor &amp; Drift/Spoofing Quarantine (ADR-021)</td><td><code>drift_ewma_error=0.708861, nominal_steps_clean=True, operator_reset_ok=True, quarantined_on_drift=True</code></td><td><span class='badge ok'>PASS</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -840,36 +843,36 @@ footer {
 </g>
 <text x="144" y="97.0" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600">Physics Twin (bas…</text>
 <rect x="156" y="68.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p50" data-pct="2%" x="156" y="68.5" width="11.66" height="13" rx="3" fill="var(--ok)"><title>Physics Twin (baseline-v1) p50: 5.06 ms (2%)</title></rect>
-<text x="656" y="79.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">5.06 ms</text>
+<rect data-series="p50" data-pct="2%" x="156" y="68.5" width="9.9" height="13" rx="3" fill="var(--ok)"><title>Physics Twin (baseline-v1) p50: 4.29 ms (2%)</title></rect>
+<text x="656" y="79.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">4.29 ms</text>
 <rect x="156" y="86.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p95" data-pct="4%" x="156" y="86.5" width="18.43" height="13" rx="3" fill="var(--accent)"><title>Physics Twin (baseline-v1) p95: 8.00 ms (4%)</title></rect>
+<rect data-series="p95" data-pct="4%" x="156" y="86.5" width="18.47" height="13" rx="3" fill="var(--accent)"><title>Physics Twin (baseline-v1) p95: 8.00 ms (4%)</title></rect>
 <text x="656" y="97.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">8.00 ms</text>
 <rect x="156" y="104.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p99" data-pct="4%" x="156" y="104.5" width="18.63" height="13" rx="3" fill="var(--ink)"><title>Physics Twin (baseline-v1) p99: 8.09 ms (4%)</title></rect>
-<text x="656" y="115.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">8.09 ms</text>
+<rect data-series="p99" data-pct="4%" x="156" y="104.5" width="18.47" height="13" rx="3" fill="var(--ink)"><title>Physics Twin (baseline-v1) p99: 8.00 ms (4%)</title></rect>
+<text x="656" y="115.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">8.00 ms</text>
 <line x1="16" y1="130" x2="744" y2="130" stroke="var(--border)" stroke-width="1" opacity="0.6"/>
 <text x="144" y="171.0" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600">Modbus TCP HIL (b…</text>
 <rect x="156" y="142.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p50" data-pct="4%" x="156" y="142.5" width="18.74" height="13" rx="3" fill="var(--ok)"><title>Modbus TCP HIL (baseline-v1) p50: 8.13 ms (4%)</title></rect>
-<text x="656" y="153.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">8.13 ms</text>
+<rect data-series="p50" data-pct="4%" x="156" y="142.5" width="18.47" height="13" rx="3" fill="var(--ok)"><title>Modbus TCP HIL (baseline-v1) p50: 8.00 ms (4%)</title></rect>
+<text x="656" y="153.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">8.00 ms</text>
 <rect x="156" y="160.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p95" data-pct="11%" x="156" y="160.5" width="52.84" height="13" rx="3" fill="var(--accent)"><title>Modbus TCP HIL (baseline-v1) p95: 22.94 ms (11%)</title></rect>
-<text x="656" y="171.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">22.94 ms</text>
+<rect data-series="p95" data-pct="6%" x="156" y="160.5" width="31.72" height="13" rx="3" fill="var(--accent)"><title>Modbus TCP HIL (baseline-v1) p95: 13.74 ms (6%)</title></rect>
+<text x="656" y="171.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">13.74 ms</text>
 <rect x="156" y="178.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p99" data-pct="100%" x="156" y="178.5" width="492.0" height="13" rx="3" fill="var(--ink)"><title>Modbus TCP HIL (baseline-v1) p99: 213.6 ms (100%)</title></rect>
-<text x="656" y="189.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">213.6 ms</text>
+<rect data-series="p99" data-pct="26%" x="156" y="178.5" width="129.38" height="13" rx="3" fill="var(--ink)"><title>Modbus TCP HIL (baseline-v1) p99: 56.04 ms (26%)</title></rect>
+<text x="656" y="189.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">56.04 ms</text>
 <line x1="16" y1="204" x2="744" y2="204" stroke="var(--border)" stroke-width="1" opacity="0.6"/>
 <text x="144" y="245.0" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600">Modbus TCP HIL (c…</text>
 <rect x="156" y="216.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p50" data-pct="4%" x="156" y="216.5" width="18.43" height="13" rx="3" fill="var(--ok)"><title>Modbus TCP HIL (candidate-v2) p50: 8.00 ms (4%)</title></rect>
-<text x="656" y="227.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">8.00 ms</text>
+<rect data-series="p50" data-pct="4%" x="156" y="216.5" width="18.44" height="13" rx="3" fill="var(--ok)"><title>Modbus TCP HIL (candidate-v2) p50: 7.99 ms (4%)</title></rect>
+<text x="656" y="227.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">7.99 ms</text>
 <rect x="156" y="234.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p95" data-pct="6%" x="156" y="234.5" width="29.56" height="13" rx="3" fill="var(--accent)"><title>Modbus TCP HIL (candidate-v2) p95: 12.83 ms (6%)</title></rect>
-<text x="656" y="245.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">12.83 ms</text>
+<rect data-series="p95" data-pct="8%" x="156" y="234.5" width="38.29" height="13" rx="3" fill="var(--accent)"><title>Modbus TCP HIL (candidate-v2) p95: 16.58 ms (8%)</title></rect>
+<text x="656" y="245.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">16.58 ms</text>
 <rect x="156" y="252.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p99" data-pct="7%" x="156" y="252.5" width="32.76" height="13" rx="3" fill="var(--ink)"><title>Modbus TCP HIL (candidate-v2) p99: 14.22 ms (7%)</title></rect>
-<text x="656" y="263.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">14.22 ms</text>
+<rect data-series="p99" data-pct="100%" x="156" y="252.5" width="492.0" height="13" rx="3" fill="var(--ink)"><title>Modbus TCP HIL (candidate-v2) p99: 213.1 ms (100%)</title></rect>
+<text x="656" y="263.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">213.1 ms</text>
 </svg></article>
         <article class="card" style="overflow-x:auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Phase Portrait · Stopping-Distance Invariant Set" style="max-width:100%;height:auto;display:block;font-family:ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;">
 <title>Phase Portrait · Stopping-Distance Invariant Set</title>

@@ -29,6 +29,12 @@ from gpai.control.streams.sindy_sysid import (
     fit_sindy_stlsq,
     savitzky_golay_derivative,
 )
+from gpai.control.action_chunk_shield import (
+    ActionChunk,
+    ActionChunkHorizonShield,
+    HorizonShieldConfig,
+    HorizonShieldVerdict,
+)
 from gpai.control.manipulator_cbf import (
     HumanOperatorState,
     ManipulatorCBFFilter,
@@ -36,13 +42,22 @@ from gpai.control.manipulator_cbf import (
     ManipulatorSSMConfig,
 )
 from gpai.control.surrogate import PhysicsSurrogate
+from gpai.control.world_model_monitor import (
+    WorldModelDivergenceMonitor,
+    WorldModelMonitorConfig,
+    WorldModelStepVerdict,
+)
 
 __all__ = [
+    "ActionChunk",
+    "ActionChunkHorizonShield",
     "CBFConstraint",
     "CBFFilterResult",
     "CBFQPFilter",
     "ControlSafetyFilter",
     "DisturbanceBound",
+    "HorizonShieldConfig",
+    "HorizonShieldVerdict",
     "HumanOperatorState",
     "LQRResult",
     "MPCConfig",
@@ -63,6 +78,9 @@ __all__ = [
     "SINDyConfig",
     "SINDyResult",
     "SafetyBounds",
+    "WorldModelDivergenceMonitor",
+    "WorldModelMonitorConfig",
+    "WorldModelStepVerdict",
     "compute_robust_backward_reachable_set",
     "evaluate_long_horizon_rollout",
     "fit_sindy_stlsq",
