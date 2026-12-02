@@ -495,6 +495,24 @@ def _cmd_ecosystem(args: argparse.Namespace) -> int:
     return 0 if all_ok else 1
 
 
+def _cmd_init(args: argparse.Namespace) -> int:
+    from gpai.easy import scaffold_project
+
+    created = scaffold_project(args.target_dir, project_name=args.name, embodiment=args.embodiment)
+    print(
+        json.dumps(
+            {
+                "scaffolded": True,
+                "target_dir": str(args.target_dir),
+                "embodiment": args.embodiment,
+                "files": [str(p.name) for p in created],
+            },
+            indent=2,
+        )
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gpai",
@@ -634,6 +652,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_eco = sub.add_parser("ecosystem", help="Run Certified Skill Marketplace, Global Immunity & L0->L4 Commissioning (v10.0.0)")
     p_eco.add_argument("--root", type=Path, default=_repo_root())
     p_eco.set_defaults(func=_cmd_ecosystem)
+
+    p_init = sub.add_parser("init", help="Scaffold a ready-to-run Governed Physical AI starter workcell")
+    p_init.add_argument("target_dir", type=Path, help="Directory to create the starter workcell in")
+    p_init.add_argument("--name", type=str, default=None, help="Optional project name")
+    p_init.add_argument("--embodiment", choices=("arm_6dof", "conveyor_1d"), default="arm_6dof")
+    p_init.set_defaults(func=_cmd_init)
 
     return parser
 

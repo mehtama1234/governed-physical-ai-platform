@@ -2,6 +2,14 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [10.1.0] — 2026-12-01
+
+### Developer Experience (DX) & Adoption Pack
+- **5-Line `gpai.shield_policy()` Top-Level SDK (`gpai.easy`):** Wrap any untrusted Python AI policy (`conveyor_1d` N-Version voter or `arm_6dof` ISO/TS 15066 CBF) in a fail-closed safety shield with one function call.
+- **`gpai init <dir>` Project Scaffolder:** Generates a ready-to-run starter workcell (`policy.py`, `run_safe.py`, `README.md`) in seconds.
+- **4 Runnable Persona Examples (`examples/01..04`):** End-to-end scripts for ML Engineers, Controls/ROS 2 Engineers, VLA Engineers, and Safety Auditors.
+- **Role-Based Onboarding Guide (`docs/GETTING_STARTED.md`):** 3-command quickstart per persona.
+
 ## [10.0.0] — 2026-12-01
 
 ### Autonomous Certified Physical-AI Cloud-to-Edge Ecosystem (`Epics 45–48`) — `v1.0 → v10.0` Vision Complete

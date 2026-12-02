@@ -82,6 +82,7 @@ Artifacts produced:
 
 ## Architecture Documentation
 
+- [**Getting Started — Pick Your Role (3-Command Onboarding)**](docs/GETTING_STARTED.md)
 - [Live Mission Control Cockpit (GitHub Pages)](https://mehtama1234.github.io/governed-physical-ai-platform/)
 - [Product & Platform Vision: `v4.0 → v10.0` Long-Term Roadmap](docs/ROADMAP_V5_V10.md)
 - [v10.0.0 Technical Specification (Certified Skill Marketplace, Global Immunity Flywheel & Autonomous L0→L4 Commissioning)](docs/SPEC_V10_0.md)
