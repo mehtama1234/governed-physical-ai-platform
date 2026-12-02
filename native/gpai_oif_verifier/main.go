@@ -18,21 +18,27 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"sort"
+	"strconv"
 	"strings"
 )
 
 type VerifyResult struct {
-	Verifier        string   `json:"verifier"`
-	Verified        bool     `json:"verified"`
-	ManifestValid   bool     `json:"manifest_valid"`
-	TraceChainValid bool     `json:"trace_chain_valid"`
-	SignatureCheck  bool     `json:"signature_checked"`
-	SignatureValid  bool     `json:"signature_valid"`
-	TickCount       int      `json:"tick_count"`
-	EnvelopeSHA256  string   `json:"envelope_sha256"`
-	Reasons         []string `json:"reasons"`
+	Verifier          string   `json:"verifier"`
+	Verified          bool     `json:"verified"`
+	ArchiveIntegrity  bool     `json:"archive_integrity"`
+	FormatValidity    bool     `json:"format_validity"`
+	SignatureValidity bool     `json:"signature_validity"`
+	SignerTrust       string   `json:"signer_trust"`
+	ManifestValid     bool     `json:"manifest_valid"`
+	TraceChainValid   bool     `json:"trace_chain_valid"`
+	SignatureCheck    bool     `json:"signature_checked"`
+	SignatureValid    bool     `json:"signature_valid"`
+	TickCount         int      `json:"tick_count"`
+	EnvelopeSHA256    string   `json:"envelope_sha256"`
+	Reasons           []string `json:"reasons"`
 }
 
 func sha256Hex(b []byte) string {
@@ -40,8 +46,35 @@ func sha256Hex(b []byte) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// writeCanonicalJSON encodes any decoded JSON value (with json.Number preserved)
-// using Python-compatible canonical JSON: sorted keys, no spaces, no HTML escaping.
+// canonicalNumberStr normalizes JSON numeric literals deterministically to match
+// Python's gpai.common.crypto._canonical_number_str bit-for-bit (handles 1.00, 1e2, -0.0).
+func canonicalNumberStr(n json.Number) (string, error) {
+	raw := n.String()
+	if i64, err := strconv.ParseInt(raw, 10, 64); err == nil {
+		if i64 >= -(1<<53) && i64 <= (1<<53) {
+			return strconv.FormatInt(i64, 10), nil
+		}
+		return raw, nil
+	}
+	f, err := strconv.ParseFloat(raw, 64)
+	if err != nil || math.IsNaN(f) || math.IsInf(f, 0) {
+		return "", fmt.Errorf("invalid or non-finite JSON number: %q", raw)
+	}
+	if f == 0 {
+		return "0", nil
+	}
+	af := math.Abs(f)
+	if af < 1e15 && math.Trunc(f) == f {
+		return strconv.FormatFloat(f, 'f', 0, 64), nil
+	}
+	if af >= 1e-6 && af < 1e15 {
+		return strconv.FormatFloat(f, 'f', -1, 64), nil
+	}
+	return strconv.FormatFloat(f, 'e', -1, 64), nil
+}
+
+// writeCanonicalJSON encodes any decoded JSON value using GPAI canonical JSON:
+// sorted keys, no spaces, literal UTF-8, normalized numbers, no HTML escaping.
 func writeCanonicalJSON(buf *bytes.Buffer, v any) error {
 	switch val := v.(type) {
 	case nil:
@@ -53,7 +86,11 @@ func writeCanonicalJSON(buf *bytes.Buffer, v any) error {
 			buf.WriteString("false")
 		}
 	case json.Number:
-		buf.WriteString(val.String())
+		s, err := canonicalNumberStr(val)
+		if err != nil {
+			return err
+		}
+		buf.WriteString(s)
 	case string:
 		var tmp bytes.Buffer
 		enc := json.NewEncoder(&tmp)
@@ -221,7 +258,14 @@ func verifyBundle(bundlePath string, pubKeyPath string) VerifyResult {
 		}
 	}
 	expectedManifestSHA, err := canonicalSHA256(manifestBody)
-	manifestOK := (err == nil) && (recordedManifestSHA == expectedManifestSHA) && (schemaStr == "gpai.incident_bundle.manifest.v1") && claimOK
+	formatOK := (schemaStr == "gpai.incident_bundle.manifest.v1") && claimOK
+	for _, reqField := range []string{"envelope_sha256", "trace_tip_sha256", "tick_count", "files"} {
+		if _, exists := manifestObj[reqField]; !exists {
+			formatOK = false
+			res.Reasons = append(res.Reasons, "missing_required_manifest_field:"+reqField)
+		}
+	}
+	archiveOK := (err == nil) && (recordedManifestSHA == expectedManifestSHA)
 	if recordedManifestSHA != expectedManifestSHA {
 		res.Reasons = append(res.Reasons, "manifest_digest_mismatch")
 	}
@@ -233,14 +277,14 @@ func verifyBundle(bundlePath string, pubKeyPath string) VerifyResult {
 	for _, req := range []string{"envelope.json", "trace.jsonl"} {
 		raw, exists := members[req]
 		if !exists {
-			manifestOK = false
+			archiveOK = false
 			res.Reasons = append(res.Reasons, "missing_member:"+req)
 			continue
 		}
 		meta, _ := filesMap[req].(map[string]any)
 		expectedHash, _ := meta["sha256"].(string)
 		if sha256Hex(raw) != expectedHash {
-			manifestOK = false
+			archiveOK = false
 			res.Reasons = append(res.Reasons, "member_hash_mismatch:"+req)
 		}
 	}
@@ -249,7 +293,7 @@ func verifyBundle(bundlePath string, pubKeyPath string) VerifyResult {
 	if envBytes, hasEnv := members["envelope.json"]; hasEnv {
 		envObj, err := decodeJSONObject(envBytes)
 		if err != nil {
-			manifestOK = false
+			formatOK = false
 			res.Reasons = append(res.Reasons, "envelope_json_error")
 		} else {
 			recEnvSHA, _ := envObj["envelope_sha256"].(string)
@@ -261,12 +305,15 @@ func verifyBundle(bundlePath string, pubKeyPath string) VerifyResult {
 			}
 			calcEnvSHA, err := canonicalSHA256(envBody)
 			if err != nil || recEnvSHA != calcEnvSHA || recEnvSHA != envSHA {
-				manifestOK = false
+				archiveOK = false
 				res.Reasons = append(res.Reasons, "envelope_digest_mismatch")
 			}
 		}
 	}
+	manifestOK := formatOK && archiveOK
 	res.ManifestValid = manifestOK
+	res.FormatValidity = formatOK
+	res.ArchiveIntegrity = archiveOK
 
 	// Verify trace.jsonl hash chain & declared tick_count
 	traceOK := true
@@ -319,19 +366,26 @@ func verifyBundle(bundlePath string, pubKeyPath string) VerifyResult {
 		traceOK = false
 	}
 	res.TraceChainValid = traceOK
+	res.ArchiveIntegrity = res.ArchiveIntegrity && traceOK
 	res.TickCount = tickCount
 
 	// Optional external Ed25519 signature check
+	res.SignerTrust = "unchecked"
 	if pubKeyPath != "" {
 		res.SignatureCheck = true
 		pubPEM, err := os.ReadFile(pubKeyPath)
 		if err != nil {
+			res.SignerTrust = "untrusted_or_invalid"
 			res.Reasons = append(res.Reasons, fmt.Sprintf("pubkey_read_error:%v", err))
 		} else if sigBytes, hasSig := members["MANIFEST.sig"]; !hasSig {
+			res.SignerTrust = "untrusted_or_invalid"
 			res.Reasons = append(res.Reasons, "missing_manifest_signature")
 		} else if verifyEd25519(manifestBytes, string(sigBytes), pubPEM) {
 			res.SignatureValid = true
+			res.SignatureValidity = true
+			res.SignerTrust = "trusted_root"
 		} else {
+			res.SignerTrust = "untrusted_or_invalid"
 			res.Reasons = append(res.Reasons, "invalid_ed25519_manifest_signature")
 		}
 	}

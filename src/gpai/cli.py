@@ -582,15 +582,23 @@ def _cmd_envelope_diff(args: argparse.Namespace) -> int:
     from gpai.release.envelope_claims import evaluate_envelope_change
     from gpai.release.policy_diff import OperatingEnvelopeContract
 
-    base = OperatingEnvelopeContract(workcell_id="cell-alpha", model_digest_sha256="a" * 64)
-    if args.scenario == "urdf_change":
-        updated = replace(base, model_digest_sha256="b" * 64)
-    elif args.scenario == "braking_derate":
-        updated = replace(base, action_low=-1.2)
-    elif args.scenario == "latency_increase":
-        updated = replace(base, freshness_limit_ms=150.0)
+    if args.old_envelope is not None and args.new_envelope is not None:
+        old_raw = json.loads(args.old_envelope.read_text(encoding="utf-8"))
+        new_raw = json.loads(args.new_envelope.read_text(encoding="utf-8"))
+        old_raw.pop("envelope_sha256", None)
+        new_raw.pop("envelope_sha256", None)
+        base = OperatingEnvelopeContract(**old_raw)
+        updated = OperatingEnvelopeContract(**new_raw)
     else:
-        updated = replace(base, workcell_id="cell-beta")
+        base = OperatingEnvelopeContract(workcell_id="cell-alpha", model_digest_sha256="a" * 64)
+        if args.scenario == "urdf_change":
+            updated = replace(base, model_digest_sha256="b" * 64)
+        elif args.scenario == "braking_derate":
+            updated = replace(base, action_low=-1.2)
+        elif args.scenario == "latency_increase":
+            updated = replace(base, freshness_limit_ms=150.0)
+        else:
+            updated = replace(base, workcell_id="cell-beta")
 
     rep = evaluate_envelope_change(base, updated)
     print(json.dumps(asdict(rep), indent=2))
@@ -804,6 +812,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_env = sub.add_parser("envelope-diff", help="Machine-checkable Operating Envelope claim invalidation check (North Star 2)")
     p_env.add_argument("--scenario", choices=("urdf_change", "braking_derate", "latency_increase", "metadata_only"), default="braking_derate")
+    p_env.add_argument("--old-envelope", type=Path, default=None, help="Optional baseline OperatingEnvelopeContract JSON file")
+    p_env.add_argument("--new-envelope", type=Path, default=None, help="Optional candidate OperatingEnvelopeContract JSON file")
     p_env.add_argument("--fail-on-block", action="store_true", help="Exit with code 1 when promotion_blocked is True")
     p_env.set_defaults(func=_cmd_envelope_diff)
 

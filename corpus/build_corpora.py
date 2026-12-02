@@ -108,18 +108,48 @@ def build_oif_conformance_corpus(out_dir: Path) -> None:
         m09["MANIFEST.sha256.json"] = (json.dumps(mf09, indent=2, sort_keys=True) + "\n").encode("utf-8")
         _write_raw_bundle(out_dir / "09_invalid_claim_boundary.tar.gz", m09)
 
+        # 10: Valid bundle with alternate JSON numeric spellings (1.00, 1e2, -0.0) in envelope.json
+        m10 = _read_bundle_members(p01)
+        env10_txt = m10["envelope.json"].decode("utf-8")
+        env10_txt = env10_txt.replace('"freshness_limit_ms": 100.0', '"freshness_limit_ms": 1e2')
+        env10_txt = env10_txt.replace('"fallback_action": 0.0', '"fallback_action": -0.0')
+        env10_txt = env10_txt.replace('"max_vel": 2.0', '"max_vel": 2.00')
+        m10["envelope.json"] = env10_txt.encode("utf-8")
+        mf10 = json.loads(m10["MANIFEST.sha256.json"].decode("utf-8"))
+        mf10["files"]["envelope.json"] = {"sha256": sha256_bytes(m10["envelope.json"]), "bytes": len(m10["envelope.json"])}
+        mf10_body = {k: v for k, v in mf10.items() if k != "manifest_sha256"}
+        mf10["manifest_sha256"] = sha256_bytes(canonical_json_bytes(mf10_body))
+        m10["MANIFEST.sha256.json"] = (json.dumps(mf10, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        _write_raw_bundle(out_dir / "10_valid_numeric_spellings.tar.gz", m10)
+
+        # 11: Valid empty trace (0 ticks, trace_tip_sha256 == 64 zeros)
+        p11 = out_dir / "11_valid_empty_trace.tar.gz"
+        export_incident_bundle(ticks=[], envelope=env, output_path=p11)
+
+        # 12: Missing required manifest field (envelope_sha256 removed)
+        m12 = _read_bundle_members(p01)
+        mf12 = json.loads(m12["MANIFEST.sha256.json"].decode("utf-8"))
+        del mf12["envelope_sha256"]
+        mf12_body = {k: v for k, v in mf12.items() if k != "manifest_sha256"}
+        mf12["manifest_sha256"] = sha256_bytes(canonical_json_bytes(mf12_body))
+        m12["MANIFEST.sha256.json"] = (json.dumps(mf12, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        _write_raw_bundle(out_dir / "12_missing_required_manifest_field.tar.gz", m12)
+
     expected = {
         "schema": "gpai.oif_v1.conformance_matrix.v1",
         "cases": [
-            {"bundle": "01_valid_unsigned.tar.gz", "check_sig": False, "expected_verified": True},
-            {"bundle": "02_valid_signed.tar.gz", "check_sig": True, "expected_verified": True},
-            {"bundle": "03_tampered_trace_byte.tar.gz", "check_sig": False, "expected_verified": False},
-            {"bundle": "04_broken_hash_chain.tar.gz", "check_sig": False, "expected_verified": False},
-            {"bundle": "05_forged_signature.tar.gz", "check_sig": True, "expected_verified": False},
-            {"bundle": "06_missing_envelope.tar.gz", "check_sig": False, "expected_verified": False},
-            {"bundle": "07_valid_unicode_workcell.tar.gz", "check_sig": True, "expected_verified": True},
-            {"bundle": "08_tick_count_mismatch.tar.gz", "check_sig": False, "expected_verified": False},
-            {"bundle": "09_invalid_claim_boundary.tar.gz", "check_sig": False, "expected_verified": False},
+            {"bundle": "01_valid_unsigned.tar.gz", "check_sig": False, "expected_verified": True, "expected_rule": None},
+            {"bundle": "02_valid_signed.tar.gz", "check_sig": True, "expected_verified": True, "expected_rule": None},
+            {"bundle": "03_tampered_trace_byte.tar.gz", "check_sig": False, "expected_verified": False, "expected_rule": "member_hash_mismatch:trace.jsonl"},
+            {"bundle": "04_broken_hash_chain.tar.gz", "check_sig": False, "expected_verified": False, "expected_rule": "trace_prev_hash_mismatch_at_line_2"},
+            {"bundle": "05_forged_signature.tar.gz", "check_sig": True, "expected_verified": False, "expected_rule": "invalid_ed25519_manifest_signature"},
+            {"bundle": "06_missing_envelope.tar.gz", "check_sig": False, "expected_verified": False, "expected_rule": "missing_member:envelope.json"},
+            {"bundle": "07_valid_unicode_workcell.tar.gz", "check_sig": True, "expected_verified": True, "expected_rule": None},
+            {"bundle": "08_tick_count_mismatch.tar.gz", "check_sig": False, "expected_verified": False, "expected_rule": "tick_count_mismatch"},
+            {"bundle": "09_invalid_claim_boundary.tar.gz", "check_sig": False, "expected_verified": False, "expected_rule": "invalid_claim_boundary"},
+            {"bundle": "10_valid_numeric_spellings.tar.gz", "check_sig": False, "expected_verified": True, "expected_rule": None},
+            {"bundle": "11_valid_empty_trace.tar.gz", "check_sig": False, "expected_verified": True, "expected_rule": None},
+            {"bundle": "12_missing_required_manifest_field.tar.gz", "check_sig": False, "expected_verified": False, "expected_rule": "missing_required_manifest_field:envelope_sha256"},
         ],
     }
     (out_dir / "expected_verdicts.json").write_text(json.dumps(expected, indent=2) + "\n", encoding="utf-8")

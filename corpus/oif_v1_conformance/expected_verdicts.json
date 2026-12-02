@@ -4,47 +4,74 @@
     {
       "bundle": "01_valid_unsigned.tar.gz",
       "check_sig": false,
-      "expected_verified": true
+      "expected_verified": true,
+      "expected_rule": null
     },
     {
       "bundle": "02_valid_signed.tar.gz",
       "check_sig": true,
-      "expected_verified": true
+      "expected_verified": true,
+      "expected_rule": null
     },
     {
       "bundle": "03_tampered_trace_byte.tar.gz",
       "check_sig": false,
-      "expected_verified": false
+      "expected_verified": false,
+      "expected_rule": "member_hash_mismatch:trace.jsonl"
     },
     {
       "bundle": "04_broken_hash_chain.tar.gz",
       "check_sig": false,
-      "expected_verified": false
+      "expected_verified": false,
+      "expected_rule": "trace_prev_hash_mismatch_at_line_2"
     },
     {
       "bundle": "05_forged_signature.tar.gz",
       "check_sig": true,
-      "expected_verified": false
+      "expected_verified": false,
+      "expected_rule": "invalid_ed25519_manifest_signature"
     },
     {
       "bundle": "06_missing_envelope.tar.gz",
       "check_sig": false,
-      "expected_verified": false
+      "expected_verified": false,
+      "expected_rule": "missing_member:envelope.json"
     },
     {
       "bundle": "07_valid_unicode_workcell.tar.gz",
       "check_sig": true,
-      "expected_verified": true
+      "expected_verified": true,
+      "expected_rule": null
     },
     {
       "bundle": "08_tick_count_mismatch.tar.gz",
       "check_sig": false,
-      "expected_verified": false
+      "expected_verified": false,
+      "expected_rule": "tick_count_mismatch"
     },
     {
       "bundle": "09_invalid_claim_boundary.tar.gz",
       "check_sig": false,
-      "expected_verified": false
+      "expected_verified": false,
+      "expected_rule": "invalid_claim_boundary"
+    },
+    {
+      "bundle": "10_valid_numeric_spellings.tar.gz",
+      "check_sig": false,
+      "expected_verified": true,
+      "expected_rule": null
+    },
+    {
+      "bundle": "11_valid_empty_trace.tar.gz",
+      "check_sig": false,
+      "expected_verified": true,
+      "expected_rule": null
+    },
+    {
+      "bundle": "12_missing_required_manifest_field.tar.gz",
+      "check_sig": false,
+      "expected_verified": false,
+      "expected_rule": "missing_required_manifest_field:envelope_sha256"
     }
   ]
 }

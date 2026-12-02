@@ -1,13 +1,13 @@
 {
   "all_passed": true,
-  "evidence_sha256": "85d136137a56bc5e2b9a4a6f422ae8f18f5c7e3874691329ff1a558093690b29",
+  "evidence_sha256": "fc549be4f69258b6380dee806c0c3ce0d3710a00800d5dc2641ab43846cafe2c",
   "missions": [
     {
       "metrics": {
         "accepted": 30,
-        "merkle_root": "a332fa3ce7d1b8b4...",
-        "p95_latency_ms": 21.6387,
-        "p99_latency_ms": 24.0288,
+        "merkle_root": "82a33a16db7340a5...",
+        "p95_latency_ms": 24.6725,
+        "p99_latency_ms": 25.3888,
         "steps": 30,
         "wcet_passed": true
       },
@@ -46,7 +46,7 @@
         "pii_clean": true,
         "sbom_components": 214,
         "soak_fd_thread_delta": "0/0",
-        "soak_throughput_steps_per_s": 3361.5
+        "soak_throughput_steps_per_s": 2953.3
       },
       "mission_id": "mission-d-security-soak-chaos",
       "passed": true,
@@ -68,7 +68,7 @@
       "metrics": {
         "backend": "c99-native",
         "bit_exact_parity": true,
-        "max_us": 62.714,
+        "max_us": 34.442,
         "p50_us": 0.05,
         "p95_us": 0.05,
         "p99_us": 0.05,
@@ -124,7 +124,7 @@
     },
     {
       "metrics": {
-        "archive_sha256": "51fe75306424ba46...",
+        "archive_sha256": "905a455e5caa3ae2...",
         "ledger_entries": 254,
         "member_count": 5,
         "verified": true
@@ -339,10 +339,10 @@
     },
     {
       "metrics": {
-        "c99_p999_us": 85.781,
+        "c99_p999_us": 130.107,
         "deadline_latch_verified": true,
         "disagreements": 0,
-        "rust_p999_us": 53.701,
+        "rust_p999_us": 109.805,
         "zero_heap_audit_passed": true
       },
       "mission_id": "mission-ad-hard-rt-1khz-wcet",

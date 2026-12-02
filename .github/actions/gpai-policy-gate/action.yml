@@ -27,9 +27,17 @@ inputs:
     required: false
     default: "identical"
   envelope-scenario:
-    description: "Operating envelope diff scenario to report"
+    description: "Operating envelope diff scenario to report (ignored when old-envelope and new-envelope are provided)"
     required: false
     default: "braking_derate"
+  old-envelope:
+    description: "Optional path to baseline OperatingEnvelopeContract JSON file"
+    required: false
+    default: ""
+  new-envelope:
+    description: "Optional path to PR candidate OperatingEnvelopeContract JSON file"
+    required: false
+    default: ""
   fail-on-envelope-block:
     description: "Exit non-zero if envelope diff reports promotion_blocked=true"
     required: false
@@ -86,7 +94,11 @@ runs:
           MODE="corpus_suite"
         fi
 
-        ENV_ARGS=(--scenario "${{ inputs.envelope-scenario }}")
+        if [ -n "${{ inputs.old-envelope }}" ] && [ -n "${{ inputs.new-envelope }}" ]; then
+          ENV_ARGS=(--old-envelope "${{ inputs.old-envelope }}" --new-envelope "${{ inputs.new-envelope }}")
+        else
+          ENV_ARGS=(--scenario "${{ inputs.envelope-scenario }}")
+        fi
         if [ "${{ inputs.fail-on-envelope-block }}" = "true" ]; then
           ENV_ARGS+=(--fail-on-block)
         fi

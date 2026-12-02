@@ -103,6 +103,7 @@ def ingest_csv_to_oif(
         envelope=env,
         output_path=output_path,
         private_key_path=private_key_path,
+        field_provenance=provenance,
     )
     ver = verify_incident_bundle(output_path)
     if not ver.verified:
@@ -211,6 +212,7 @@ def ingest_ndjson_to_oif(
         envelope=env,
         output_path=output_path,
         private_key_path=private_key_path,
+        field_provenance=provenance,
     )
     ver = verify_incident_bundle(output_path)
     if not ver.verified:

@@ -91,6 +91,10 @@ class IncidentBundleVerification:
     tick_count: int
     envelope_sha256: str
     reasons: tuple[str, ...]
+    archive_integrity: bool = False
+    format_validity: bool = False
+    signature_validity: bool = False
+    signer_trust: str = "unchecked"
 
 
 @dataclass(frozen=True)
@@ -107,6 +111,36 @@ class PolicyDivergence:
     candidate_reason: str
     predicted_pos_delta: float
     consequence: str
+    observed_inputs: dict[str, Any] = None  # type: ignore[assignment]
+    recomputed_decision: dict[str, Any] = None  # type: ignore[assignment]
+    modeled_one_step_consequence: dict[str, Any] = None  # type: ignore[assignment]
+
+    def __post_init__(self) -> None:
+        if self.observed_inputs is None:
+            object.__setattr__(self, "observed_inputs", dict(self.inputs))
+        if self.recomputed_decision is None:
+            object.__setattr__(
+                self,
+                "recomputed_decision",
+                {
+                    "baseline_raw": self.baseline_raw,
+                    "candidate_raw": self.candidate_raw,
+                    "baseline_safe": self.baseline_safe,
+                    "candidate_safe": self.candidate_safe,
+                    "baseline_reason": self.baseline_reason,
+                    "candidate_reason": self.candidate_reason,
+                },
+            )
+        if self.modeled_one_step_consequence is None:
+            object.__setattr__(
+                self,
+                "modeled_one_step_consequence",
+                {
+                    "predicted_pos_delta": self.predicted_pos_delta,
+                    "consequence": self.consequence,
+                    "note": "One-step envelope model delta from identical recorded state; closed-loop trajectory beyond divergence is unmodeled.",
+                },
+            )
 
 
 @dataclass(frozen=True)
@@ -128,6 +162,7 @@ class PolicyDiffReport:
     report_sha256: str
     new_candidate_interventions: int = 0
     new_candidate_unachievable: int = 0
+    insufficient_evidence_checks: tuple[str, ...] = ()
 
 
 def _add_tar_bytes(tf: tarfile.TarFile, name: str, data: bytes) -> None:
@@ -180,6 +215,7 @@ def export_incident_bundle(
     envelope: OperatingEnvelopeContract,
     output_path: Path,
     private_key_path: Path | None = None,
+    field_provenance: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Export a hash-chained, optionally Ed25519-signed read-only incident bundle (.tar.gz)."""
     env_dict = asdict(envelope)
@@ -203,7 +239,7 @@ def export_incident_bundle(
         "envelope.json": env_bytes,
         "trace.jsonl": trace_bytes,
     }
-    manifest_body = {
+    manifest_body: dict[str, Any] = {
         "schema": "gpai.incident_bundle.manifest.v1",
         "claim_boundary": {"physical_execution_authorized": False},
         "envelope_sha256": env_sha,
@@ -211,6 +247,8 @@ def export_incident_bundle(
         "trace_tip_sha256": prev_hash,
         "files": {name: {"sha256": sha256_bytes(data), "bytes": len(data)} for name, data in sorted(members.items())},
     }
+    if field_provenance is not None:
+        manifest_body["field_provenance"] = dict(sorted(field_provenance.items()))
     manifest_sha = sha256_bytes(canonical_json_bytes(manifest_body))
     manifest_payload = {**manifest_body, "manifest_sha256": manifest_sha}
     manifest_bytes = (json.dumps(manifest_payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
@@ -272,18 +310,26 @@ def verify_incident_bundle(
     claim_boundary_ok = isinstance(cb, dict) and cb.get("physical_execution_authorized") is False
     if not claim_boundary_ok:
         reasons.append("invalid_claim_boundary")
-    manifest_ok = schema_ok and claim_boundary_ok and (manifest_raw.get("manifest_sha256") == expected_m_sha)
-    if manifest_raw.get("manifest_sha256") != expected_m_sha:
+    format_ok = schema_ok and claim_boundary_ok
+    for req_field in ("envelope_sha256", "trace_tip_sha256", "tick_count", "files"):
+        if req_field not in manifest_raw:
+            format_ok = False
+            reasons.append(f"missing_required_manifest_field:{req_field}")
+
+    archive_ok = manifest_raw.get("manifest_sha256") == expected_m_sha
+    if not archive_ok:
         reasons.append("manifest_digest_mismatch")
 
     files_meta = manifest_raw.get("files", {})
+    if not isinstance(files_meta, dict):
+        files_meta = {}
     for req in ("envelope.json", "trace.jsonl"):
         if req not in extracted:
-            manifest_ok = False
+            archive_ok = False
             reasons.append(f"missing_member:{req}")
             continue
         if sha256_bytes(extracted[req]) != files_meta.get(req, {}).get("sha256"):
-            manifest_ok = False
+            archive_ok = False
             reasons.append(f"member_hash_mismatch:{req}")
 
     if "envelope.json" in extracted:
@@ -293,11 +339,13 @@ def verify_incident_bundle(
             env_body = {k: v for k, v in env_raw.items() if k != "envelope_sha256"}
             calc_env_sha = sha256_bytes(canonical_json_bytes(env_body))
             if rec_env_sha != calc_env_sha or rec_env_sha != manifest_raw.get("envelope_sha256"):
-                manifest_ok = False
+                archive_ok = False
                 reasons.append("envelope_digest_mismatch")
         except Exception:
-            manifest_ok = False
+            format_ok = False
             reasons.append("envelope_json_error")
+
+    manifest_ok = format_ok and archive_ok
 
     # Verify trace hash chain
     trace_ok = True
@@ -332,14 +380,19 @@ def verify_incident_bundle(
     # Verify optional external Ed25519 signature
     sig_checked = trusted_public_key_pem is not None
     sig_valid = False
+    signer_trust = "unchecked"
     if sig_checked:
         if "MANIFEST.sig" not in extracted:
+            signer_trust = "untrusted_or_invalid"
             reasons.append("missing_manifest_signature")
         else:
             sig_b64 = extracted["MANIFEST.sig"].decode("ascii").strip()
             assert trusted_public_key_pem is not None
             sig_valid = _verify_ed25519_bytes(manifest_bytes, sig_b64, trusted_public_key_pem)
-            if not sig_valid:
+            if sig_valid:
+                signer_trust = "trusted_root"
+            else:
+                signer_trust = "untrusted_or_invalid"
                 reasons.append("invalid_ed25519_manifest_signature")
 
     verified = manifest_ok and trace_ok and ((not sig_checked) or sig_valid)
@@ -352,6 +405,10 @@ def verify_incident_bundle(
         tick_count=tick_count,
         envelope_sha256=str(manifest_raw.get("envelope_sha256", "")),
         reasons=tuple(reasons),
+        archive_integrity=archive_ok and trace_ok,
+        format_validity=format_ok,
+        signature_validity=sig_valid,
+        signer_trust=signer_trust,
     )
 
 
@@ -392,6 +449,20 @@ def _eval_policy_on_tick(
     return raw_val, v.output.safe_action, v.output.predicted_next_pos, reason, v.output.intervened, unachievable
 
 
+def _insufficient_evidence_checks_from_manifest(manifest_raw: dict[str, Any]) -> tuple[str, ...]:
+    prov = manifest_raw.get("field_provenance")
+    if not isinstance(prov, dict):
+        return ()
+    checks: list[str] = []
+    if prov.get("prev_action") == "unknown":
+        checks.append("slew_rate_verification")
+    if prov.get("obs_time_ms") == "unknown" or prov.get("now_ms") == "unknown":
+        checks.append("freshness_age_verification")
+    if prov.get("sensor_valid") == "unknown":
+        checks.append("sensor_validity_gate")
+    return tuple(checks)
+
+
 def diff_policies_on_bundle(
     *,
     bundle_path: Path,
@@ -408,6 +479,8 @@ def diff_policies_on_bundle(
         raise ValueError(f"Incident bundle failed offline verification: {', '.join(ver.reasons)}")
 
     extracted = _read_bundle_members(bundle_path)
+    manifest_raw = json.loads(extracted["MANIFEST.sha256.json"].decode("utf-8"))
+    insufficient_checks = _insufficient_evidence_checks_from_manifest(manifest_raw)
     env_raw = json.loads(extracted["envelope.json"].decode("utf-8"))
     env_fields = {k: v for k, v in env_raw.items() if k != "envelope_sha256"}
     envelope = OperatingEnvelopeContract(**env_fields)
@@ -518,6 +591,7 @@ def diff_policies_on_bundle(
         "baseline_unachievable": base_unach,
         "candidate_unachievable": cand_unach,
         "new_candidate_unachievable": new_cand_unach,
+        "insufficient_evidence_checks": list(insufficient_checks),
         "regression_detected": regression,
         "first_divergence": asdict(first_div) if first_div is not None else None,
         "physical_execution_authorized": False,
@@ -541,6 +615,7 @@ def diff_policies_on_bundle(
         report_sha256=report_sha,
         new_candidate_interventions=new_cand_interventions,
         new_candidate_unachievable=new_cand_unach,
+        insufficient_evidence_checks=insufficient_checks,
     )
 
 

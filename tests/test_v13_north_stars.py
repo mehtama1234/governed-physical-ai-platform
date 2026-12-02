@@ -50,11 +50,12 @@ class TestNorthStar1OpenIncidentFormatConformance(unittest.TestCase):
         pub_path = CONFORMANCE_DIR / "trusted_root.pub.pem"
         pub_pem = pub_path.read_text(encoding="utf-8")
 
-        self.assertEqual(len(matrix["cases"]), 9)
+        self.assertEqual(len(matrix["cases"]), 12)
         for case in matrix["cases"]:
             bundle = CONFORMANCE_DIR / case["bundle"]
             check_sig = bool(case["check_sig"])
             expected = bool(case["expected_verified"])
+            expected_rule = case.get("expected_rule")
 
             # 1. Python reference verifier
             py_res = verify_incident_bundle(
@@ -75,6 +76,13 @@ class TestNorthStar1OpenIncidentFormatConformance(unittest.TestCase):
             self.assertEqual(go_res["manifest_valid"], py_res.manifest_valid, f"manifest_valid mismatch on {case['bundle']}")
             self.assertEqual(go_res["trace_chain_valid"], py_res.trace_chain_valid, f"trace_chain_valid mismatch on {case['bundle']}")
             self.assertEqual(go_res["signature_valid"], py_res.signature_valid, f"signature_valid mismatch on {case['bundle']}")
+            self.assertEqual(go_res["archive_integrity"], py_res.archive_integrity, f"archive_integrity mismatch on {case['bundle']}")
+            self.assertEqual(go_res["format_validity"], py_res.format_validity, f"format_validity mismatch on {case['bundle']}")
+            self.assertEqual(go_res["signature_validity"], py_res.signature_validity, f"signature_validity mismatch on {case['bundle']}")
+            self.assertEqual(go_res["signer_trust"], py_res.signer_trust, f"signer_trust mismatch on {case['bundle']}")
+            if expected_rule is not None:
+                self.assertIn(expected_rule, py_res.reasons, f"Python missing rule {expected_rule} on {case['bundle']}: {py_res.reasons}")
+                self.assertIn(expected_rule, go_res["reasons"], f"Go missing rule {expected_rule} on {case['bundle']}: {go_res['reasons']}")
             self.assertEqual(proc.returncode, 0 if expected else 1)
 
 

@@ -262,7 +262,7 @@ class ControlPlaneServer:
                 if path == "/api/v1/estop/trip":
                     reason = str(body.get("reason", "operator_api_estop")).strip() or "operator_api_estop"
                     with parent._lock:
-                        now_ms = time.monotonic() * 1000.0
+                        now_ms = max(time.monotonic() * 1000.0, parent.runtime.estop._last_seen_ms + 1.0)
                         parent.runtime.estop.trigger_estop(reason=reason, now_ms=now_ms)
                         state = str(parent.runtime.estop.state)
                         allowed = parent.runtime.estop.actuation_allowed
@@ -282,7 +282,7 @@ class ControlPlaneServer:
                         )
                         return
                     with parent._lock:
-                        now_ms = time.monotonic() * 1000.0
+                        now_ms = max(time.monotonic() * 1000.0, parent.runtime.estop._last_seen_ms + 1.0)
                         dec = parent.runtime.estop.reset(
                             operator_id=operator_id,
                             channel_a_ok=bool(body.get("channel_a_ok", True)),

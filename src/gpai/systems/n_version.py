@@ -69,20 +69,21 @@ class RustRTBridge:
                 ctypes.POINTER(_CBenchOut),
             ]
             lib.gpai_rt_rust_benchmark_ticks.restype = ctypes.c_int32
-            if hasattr(lib, "gpai_rt_rust_abi_sizes"):
-                lib.gpai_rt_rust_abi_sizes.argtypes = [ctypes.POINTER(ctypes.c_int32)]
-                lib.gpai_rt_rust_abi_sizes.restype = None
-                sizes = (ctypes.c_int32 * 4)()
-                lib.gpai_rt_rust_abi_sizes(sizes)
-                expected = (
-                    ctypes.sizeof(_CConfig),
-                    ctypes.sizeof(_CStepIn),
-                    ctypes.sizeof(_CStepOut),
-                    ctypes.sizeof(_CBenchOut),
-                )
-                if tuple(int(s) for s in sizes) != expected:
-                    raise RuntimeError(f"Rust ABI struct size mismatch: got {tuple(sizes)}, expected {expected}")
-                self._abi_verified = True
+            if not hasattr(lib, "gpai_rt_rust_abi_sizes"):
+                raise RuntimeError("Rust native library missing mandatory gpai_rt_rust_abi_sizes ABI handshake symbol")
+            lib.gpai_rt_rust_abi_sizes.argtypes = [ctypes.POINTER(ctypes.c_int32)]
+            lib.gpai_rt_rust_abi_sizes.restype = None
+            sizes = (ctypes.c_int32 * 4)()
+            lib.gpai_rt_rust_abi_sizes(sizes)
+            expected = (
+                ctypes.sizeof(_CConfig),
+                ctypes.sizeof(_CStepIn),
+                ctypes.sizeof(_CStepOut),
+                ctypes.sizeof(_CBenchOut),
+            )
+            if tuple(int(s) for s in sizes) != expected:
+                raise RuntimeError(f"Rust ABI struct size mismatch: got {tuple(sizes)}, expected {expected}")
+            self._abi_verified = True
             self._lib = lib
 
     @property
