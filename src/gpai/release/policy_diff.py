@@ -126,6 +126,8 @@ class PolicyDiffReport:
     first_divergence: PolicyDivergence | None
     physical_execution_authorized: bool
     report_sha256: str
+    new_candidate_interventions: int = 0
+    new_candidate_unachievable: int = 0
 
 
 def _add_tar_bytes(tf: tarfile.TarFile, name: str, data: bytes) -> None:
@@ -182,7 +184,9 @@ def export_incident_bundle(
     """Export a hash-chained, optionally Ed25519-signed read-only incident bundle (.tar.gz)."""
     env_dict = asdict(envelope)
     env_sha = envelope.digest_sha256()
-    env_bytes = (json.dumps({**env_dict, "envelope_sha256": env_sha}, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    env_bytes = (
+        json.dumps({**env_dict, "envelope_sha256": env_sha}, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    ).encode("utf-8")
 
     # Hash-chain every trace tick so single-byte tampering anywhere in the trace is caught
     prev_hash = "0" * 64
@@ -192,7 +196,7 @@ def export_incident_bundle(
         entry_hash = sha256_bytes(canonical_json_bytes(rec))
         rec["entry_hash"] = entry_hash
         prev_hash = entry_hash
-        trace_lines.append(json.dumps(rec, sort_keys=True))
+        trace_lines.append(json.dumps(rec, sort_keys=True, ensure_ascii=False))
     trace_bytes = ("\n".join(trace_lines) + ("\n" if trace_lines else "")).encode("utf-8")
 
     members: dict[str, bytes] = {
@@ -209,7 +213,7 @@ def export_incident_bundle(
     }
     manifest_sha = sha256_bytes(canonical_json_bytes(manifest_body))
     manifest_payload = {**manifest_body, "manifest_sha256": manifest_sha}
-    manifest_bytes = (json.dumps(manifest_payload, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    manifest_bytes = (json.dumps(manifest_payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with tarfile.open(output_path, mode="w:gz", compresslevel=6) as tf:
@@ -264,7 +268,11 @@ def verify_incident_bundle(
     schema_ok = manifest_raw.get("schema") == "gpai.incident_bundle.manifest.v1"
     if not schema_ok:
         reasons.append("invalid_manifest_schema")
-    manifest_ok = schema_ok and (manifest_raw.get("manifest_sha256") == expected_m_sha)
+    cb = manifest_raw.get("claim_boundary")
+    claim_boundary_ok = isinstance(cb, dict) and cb.get("physical_execution_authorized") is False
+    if not claim_boundary_ok:
+        reasons.append("invalid_claim_boundary")
+    manifest_ok = schema_ok and claim_boundary_ok and (manifest_raw.get("manifest_sha256") == expected_m_sha)
     if manifest_raw.get("manifest_sha256") != expected_m_sha:
         reasons.append("manifest_digest_mismatch")
 
@@ -311,6 +319,10 @@ def verify_incident_bundle(
                 break
             prev_hash = actual_hash
             tick_count += 1
+        declared_ticks = manifest_raw.get("tick_count")
+        if trace_ok and (not isinstance(declared_ticks, int) or isinstance(declared_ticks, bool) or declared_ticks != tick_count):
+            trace_ok = False
+            reasons.append("tick_count_mismatch")
         if trace_ok and prev_hash != manifest_raw.get("trace_tip_sha256"):
             trace_ok = False
             reasons.append("trace_tip_sha256_mismatch")
@@ -426,6 +438,8 @@ def diff_policies_on_bundle(
     cand_interventions = 0
     base_unach = 0
     cand_unach = 0
+    new_cand_interventions = 0
+    new_cand_unach = 0
     first_div: PolicyDivergence | None = None
 
     for tick in ticks:
@@ -436,10 +450,14 @@ def diff_policies_on_bundle(
             base_interventions += 1
         if c_int:
             cand_interventions += 1
+        if c_int and not b_int:
+            new_cand_interventions += 1
         if b_un:
             base_unach += 1
         if c_un:
             cand_unach += 1
+        if c_un and not b_un:
+            new_cand_unach += 1
 
         diverged = (b_reason != c_reason) or (abs(b_safe - c_safe) > action_tol)
         if diverged:
@@ -477,7 +495,14 @@ def diff_policies_on_bundle(
                     consequence=consequence,
                 )
 
-    regression = (cand_interventions > base_interventions) or (cand_unach > base_unach)
+    # Non-offsetting per-tick regression predicate: a new intervention or unachievable
+    # state on any tick cannot be canceled out by an improvement on a different tick.
+    regression = (
+        (new_cand_interventions > 0)
+        or (new_cand_unach > 0)
+        or (cand_interventions > base_interventions)
+        or (cand_unach > base_unach)
+    )
     bundle_sha = sha256_bytes(bundle_path.read_bytes())
     body: dict[str, Any] = {
         "schema": "gpai.policy_diff.report.v1",
@@ -489,8 +514,10 @@ def diff_policies_on_bundle(
         "divergent_ticks": divergent_ticks,
         "baseline_interventions": base_interventions,
         "candidate_interventions": cand_interventions,
+        "new_candidate_interventions": new_cand_interventions,
         "baseline_unachievable": base_unach,
         "candidate_unachievable": cand_unach,
+        "new_candidate_unachievable": new_cand_unach,
         "regression_detected": regression,
         "first_divergence": asdict(first_div) if first_div is not None else None,
         "physical_execution_authorized": False,
@@ -512,4 +539,75 @@ def diff_policies_on_bundle(
         first_divergence=first_div,
         physical_execution_authorized=False,
         report_sha256=report_sha,
+        new_candidate_interventions=new_cand_interventions,
+        new_candidate_unachievable=new_cand_unach,
+    )
+
+
+def _load_precomputed_outputs(path: Path) -> dict[int, float]:
+    """Load external controller outputs from NDJSON (`{"step_index": k, "proposed_action": u}`)."""
+    outputs: dict[int, float] = {}
+    for line_no, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        if not raw.strip():
+            continue
+        rec = json.loads(raw)
+        if "step_index" not in rec or "proposed_action" not in rec:
+            raise ValueError(f"{path}:{line_no} must contain 'step_index' and 'proposed_action'")
+        outputs[int(rec["step_index"])] = float(rec["proposed_action"])
+    return outputs
+
+
+def diff_precomputed_outputs_on_bundle(
+    *,
+    bundle_path: Path,
+    baseline_outputs_path: Path,
+    candidate_outputs_path: Path,
+    baseline_name: str = "external-baseline",
+    candidate_name: str = "external-candidate",
+    action_tol: float = 1e-6,
+    trusted_public_key_pem: str | None = None,
+) -> PolicyDiffReport:
+    """Diff two external controller NDJSON output streams on a verified OIF-v1 incident bundle.
+
+    Allows any external controls team (C++, Rust, Simulink, ROS 2) to evaluate their own
+    base vs PR controller proposals against a recorded incident bundle without wrapping
+    their controller as a Python callable. Missing step_index entries fail closed.
+    """
+    base_map = _load_precomputed_outputs(baseline_outputs_path)
+    cand_map = _load_precomputed_outputs(candidate_outputs_path)
+
+    # Verify bundle first to extract ordered ticks
+    ver = verify_incident_bundle(bundle_path, trusted_public_key_pem=trusted_public_key_pem)
+    if not ver.verified:
+        raise ValueError(f"Incident bundle failed offline verification: {', '.join(ver.reasons)}")
+
+    extracted = _read_bundle_members(bundle_path)
+    step_order = [
+        int(json.loads(ln)["step_index"])
+        for ln in extracted["trace.jsonl"].decode("utf-8").splitlines()
+        if ln.strip()
+    ]
+    base_iter = iter(step_order)
+    cand_iter = iter(step_order)
+
+    def _base_fn(_pos: float, _vel: float, _target: float) -> float:
+        step = next(base_iter)
+        if step not in base_map:
+            raise KeyError(f"missing_baseline_output_step_{step}")
+        return base_map[step]
+
+    def _cand_fn(_pos: float, _vel: float, _target: float) -> float:
+        step = next(cand_iter)
+        if step not in cand_map:
+            raise KeyError(f"missing_candidate_output_step_{step}")
+        return cand_map[step]
+
+    return diff_policies_on_bundle(
+        bundle_path=bundle_path,
+        baseline_policy=_base_fn,
+        candidate_policy=_cand_fn,
+        baseline_name=baseline_name,
+        candidate_name=candidate_name,
+        action_tol=action_tol,
+        trusted_public_key_pem=trusted_public_key_pem,
     )

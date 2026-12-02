@@ -14,6 +14,7 @@ from gpai.release.policy_diff import (
     PolicyDivergence,
     TraceTick,
     diff_policies_on_bundle,
+    diff_precomputed_outputs_on_bundle,
     export_incident_bundle,
     verify_incident_bundle,
 )
@@ -34,6 +35,7 @@ __all__ = [
     "TraceTick",
     "__version__",
     "diff_policies_on_bundle",
+    "diff_precomputed_outputs_on_bundle",
     "evaluate_envelope_change",
     "export_incident_bundle",
     "ingest_csv_to_oif",
@@ -46,4 +48,4 @@ __all__ = [
     "shield_policy",
     "verify_incident_bundle",
 ]
-__version__ = "15.0.0"
+__version__ = "16.0.0"

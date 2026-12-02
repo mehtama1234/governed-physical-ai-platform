@@ -85,6 +85,29 @@ def build_oif_conformance_corpus(out_dir: Path) -> None:
         del m06["envelope.json"]
         _write_raw_bundle(out_dir / "06_missing_envelope.tar.gz", m06)
 
+        # 07: Valid bundle with non-ASCII UTF-8 workcell_id (cross-language canonicalization parity)
+        env_utf8 = OperatingEnvelopeContract(workcell_id="café-line-α", model_digest_sha256="2" * 64)
+        p07 = out_dir / "07_valid_unicode_workcell.tar.gz"
+        export_incident_bundle(ticks=ticks, envelope=env_utf8, output_path=p07, private_key_path=priv_ok)
+
+        # 08: Declared manifest.tick_count does not match actual trace line count (valid digests otherwise)
+        m08 = _read_bundle_members(p01)
+        mf08 = json.loads(m08["MANIFEST.sha256.json"].decode("utf-8"))
+        mf08["tick_count"] = len(ticks) + 1
+        mf08_body = {k: v for k, v in mf08.items() if k != "manifest_sha256"}
+        mf08["manifest_sha256"] = sha256_bytes(canonical_json_bytes(mf08_body))
+        m08["MANIFEST.sha256.json"] = (json.dumps(mf08, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        _write_raw_bundle(out_dir / "08_tick_count_mismatch.tar.gz", m08)
+
+        # 09: Invalid claim_boundary (physical_execution_authorized=True violates OIF-v1 schema)
+        m09 = _read_bundle_members(p01)
+        mf09 = json.loads(m09["MANIFEST.sha256.json"].decode("utf-8"))
+        mf09["claim_boundary"] = {"physical_execution_authorized": True}
+        mf09_body = {k: v for k, v in mf09.items() if k != "manifest_sha256"}
+        mf09["manifest_sha256"] = sha256_bytes(canonical_json_bytes(mf09_body))
+        m09["MANIFEST.sha256.json"] = (json.dumps(mf09, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        _write_raw_bundle(out_dir / "09_invalid_claim_boundary.tar.gz", m09)
+
     expected = {
         "schema": "gpai.oif_v1.conformance_matrix.v1",
         "cases": [
@@ -94,6 +117,9 @@ def build_oif_conformance_corpus(out_dir: Path) -> None:
             {"bundle": "04_broken_hash_chain.tar.gz", "check_sig": False, "expected_verified": False},
             {"bundle": "05_forged_signature.tar.gz", "check_sig": True, "expected_verified": False},
             {"bundle": "06_missing_envelope.tar.gz", "check_sig": False, "expected_verified": False},
+            {"bundle": "07_valid_unicode_workcell.tar.gz", "check_sig": True, "expected_verified": True},
+            {"bundle": "08_tick_count_mismatch.tar.gz", "check_sig": False, "expected_verified": False},
+            {"bundle": "09_invalid_claim_boundary.tar.gz", "check_sig": False, "expected_verified": False},
         ],
     }
     (out_dir / "expected_verdicts.json").write_text(json.dumps(expected, indent=2) + "\n", encoding="utf-8")

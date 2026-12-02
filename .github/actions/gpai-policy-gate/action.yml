@@ -1,59 +1,124 @@
 name: "GPAI Policy-Regression & Envelope Gate"
-description: "Read-only CI gate that runs gpai regression-suite + envelope-diff + independent Go OIF-v1 verification and writes a PR Job Summary."
+description: "Read-only CI gate for external consumer repos: verifies OIF-v1 bundles with the independent Go verifier, diffs external baseline vs PR policy outputs (or corpus suite), and writes a PR Job Summary."
 
 inputs:
+  bundle:
+    description: "Optional single OIF-v1 .tar.gz incident bundle from the caller's repo for external policy-output diffing"
+    required: false
+    default: ""
+  baseline-outputs:
+    description: "Optional NDJSON file of baseline controller proposals ({step_index, proposed_action})"
+    required: false
+    default: ""
+  candidate-outputs:
+    description: "Optional NDJSON file of PR candidate controller proposals ({step_index, proposed_action})"
+    required: false
+    default: ""
+  trusted-pubkey:
+    description: "Optional Ed25519 public key PEM path to verify MANIFEST.sig"
+    required: false
+    default: ""
   corpus-dir:
-    description: "Directory of OIF-v1 .tar.gz near-miss incident bundles"
+    description: "Directory of OIF-v1 .tar.gz near-miss incident bundles (used when bundle is not specified)"
     required: false
     default: "corpus/near_misses"
   candidate-mode:
-    description: "Candidate policy mode (identical | aggressive)"
+    description: "Built-in demo candidate policy mode (identical | aggressive; ignored when baseline/candidate-outputs are given)"
     required: false
     default: "identical"
   envelope-scenario:
     description: "Operating envelope diff scenario to report"
     required: false
     default: "braking_derate"
+  fail-on-envelope-block:
+    description: "Exit non-zero if envelope diff reports promotion_blocked=true"
+    required: false
+    default: "false"
 
 runs:
   using: "composite"
   steps:
-    - name: Build independent Go OIF-v1 verifier
-      shell: bash
-      run: make -C native/gpai_oif_verifier
-
-    - name: Verify all corpus bundles with independent Go OIF-v1 binary
+    - name: Build independent Go OIF-v1 verifier from action repo
       shell: bash
       run: |
-        for f in "${{ inputs.corpus-dir }}"/*.tar.gz; do
-          ./native/gpai_oif_verifier/gpai-oif-verify "$f" > /dev/null
-        done
+        GPAI_ROOT="$(cd "${{ github.action_path }}/../../.." && pwd)"
+        make -C "${GPAI_ROOT}/native/gpai_oif_verifier"
 
-    - name: Run Policy-Diff Regression Suite & Emit PR Summary
+    - name: Verify OIF-v1 bundle(s) with independent Go binary
       shell: bash
       run: |
+        GPAI_ROOT="$(cd "${{ github.action_path }}/../../.." && pwd)"
+        GO_BIN="${GPAI_ROOT}/native/gpai_oif_verifier/gpai-oif-verify"
+        PUB_FLAG=()
+        if [ -n "${{ inputs.trusted-pubkey }}" ]; then
+          PUB_FLAG=(--pubkey "${{ inputs.trusted-pubkey }}")
+        fi
+        if [ -n "${{ inputs.bundle }}" ]; then
+          "${GO_BIN}" "${PUB_FLAG[@]}" "${{ inputs.bundle }}" > /dev/null
+        else
+          for f in "${{ inputs.corpus-dir }}"/*.tar.gz; do
+            "${GO_BIN}" "${PUB_FLAG[@]}" "$f" > /dev/null
+          done
+        fi
+
+    - name: Run Policy-Diff Gate & Emit PR Summary
+      shell: bash
+      run: |
+        GPAI_ROOT="$(cd "${{ github.action_path }}/../../.." && pwd)"
         set +e
-        PYTHONPATH=src python3 -m gpai.cli regression-suite \
-          --corpus-dir "${{ inputs.corpus-dir }}" \
-          --candidate-mode "${{ inputs.candidate-mode }}" > /tmp/gpai_reg.json
-        REG_RC=$?
-        PYTHONPATH=src python3 -m gpai.cli envelope-diff \
-          --scenario "${{ inputs.envelope-scenario }}" > /tmp/gpai_env.json
+        if [ -n "${{ inputs.bundle }}" ] && [ -n "${{ inputs.baseline-outputs }}" ] && [ -n "${{ inputs.candidate-outputs }}" ]; then
+          PUB_ARGS=()
+          if [ -n "${{ inputs.trusted-pubkey }}" ]; then
+            PUB_ARGS=(--trusted-pubkey "${{ inputs.trusted-pubkey }}")
+          fi
+          PYTHONPATH="${GPAI_ROOT}/src" python3 -m gpai.cli diff-policy \
+            --bundle "${{ inputs.bundle }}" \
+            --baseline-outputs "${{ inputs.baseline-outputs }}" \
+            --candidate-outputs "${{ inputs.candidate-outputs }}" \
+            "${PUB_ARGS[@]}" > /tmp/gpai_diff.json
+          GATE_RC=$?
+          MODE="external_outputs"
+        else
+          PYTHONPATH="${GPAI_ROOT}/src" python3 -m gpai.cli regression-suite \
+            --corpus-dir "${{ inputs.corpus-dir }}" \
+            --candidate-mode "${{ inputs.candidate-mode }}" > /tmp/gpai_reg.json
+          GATE_RC=$?
+          MODE="corpus_suite"
+        fi
+
+        ENV_ARGS=(--scenario "${{ inputs.envelope-scenario }}")
+        if [ "${{ inputs.fail-on-envelope-block }}" = "true" ]; then
+          ENV_ARGS+=(--fail-on-block)
+        fi
+        PYTHONPATH="${GPAI_ROOT}/src" python3 -m gpai.cli envelope-diff "${ENV_ARGS[@]}" > /tmp/gpai_env.json
+        ENV_RC=$?
         set -e
 
-        python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-        import json
-        reg = json.load(open("/tmp/gpai_reg.json"))
+        MODE="$MODE" python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+        import json, os
+        mode = os.environ["MODE"]
         env = json.load(open("/tmp/gpai_env.json"))
         print("## GPAI Policy-Regression & Operating Envelope Gate\n")
-        print(f"- **Regression Suite Passed:** `{reg['passed']}` ({reg['bundles_verified']}/{reg['bundles_evaluated']} bundles verified, `{reg['bundles_with_regression']}` regressions, `{reg['pii_leaks_detected']}` PII leaks)")
-        print(f"- **Physical Execution Authorized:** `{reg['physical_execution_authorized']}`\n")
-        print("| Bundle | Verified | Divergent Ticks | Regression | First Divergence |")
-        print("|---|---|---|---|---|")
-        for b in reg["per_bundle"]:
-            print(f"| `{b['bundle']}` | `{b['verified']}` | {b['divergent_ticks']} | `{b['regression_detected']}` | `{b['first_divergence_consequence'] or 'none'}` |")
+        if mode == "external_outputs":
+            d = json.load(open("/tmp/gpai_diff.json"))
+            print(f"- **External Policy Diff:** `{d['baseline_name']}` vs `{d['candidate_name']}` (`{d['total_ticks']}` ticks, `{d['divergent_ticks']}` divergent)")
+            print(f"- **Regression Detected:** `{d['regression_detected']}` (new candidate interventions: `{d['new_candidate_interventions']}`, new unachievable: `{d['new_candidate_unachievable']}`)")
+            print(f"- **Physical Execution Authorized:** `{d['physical_execution_authorized']}`\n")
+        else:
+            reg = json.load(open("/tmp/gpai_reg.json"))
+            print(f"- **Regression Suite Passed:** `{reg['passed']}` ({reg['bundles_verified']}/{reg['bundles_evaluated']} bundles verified, `{reg['bundles_with_regression']}` regressions, `{reg['pii_leaks_detected']}` PII leaks)")
+            print(f"- **Physical Execution Authorized:** `{reg['physical_execution_authorized']}`\n")
+            print("| Bundle | Verified | Divergent Ticks | Regression | First Divergence |")
+            print("|---|---|---|---|---|")
+            for b in reg["per_bundle"]:
+                print(f"| `{b['bundle']}` | `{b['verified']}` | {b['divergent_ticks']} | `{b['regression_detected']}` | `{b['first_divergence_consequence'] or 'none'}` |")
         print(f"\n### Operating Envelope Change (`{', '.join(env['changed_fields']) or 'none'}`)")
+        print(f"- **Promotion Blocked:** `{env['promotion_blocked']}`")
         print(f"- **Invalidated Claims:** `{', '.join(env['invalidated_claims']) or 'none'}`")
         print(f"- **Required Re-Verification:** `{', '.join(env['required_reverification_commands']) or 'none'}`")
         PY
-        exit $REG_RC
+
+        if [ "$GATE_RC" -ne 0 ]; then
+          exit "$GATE_RC"
+        fi
+        exit "$ENV_RC"

@@ -10,8 +10,8 @@ from typing import Any
 
 
 def canonical_json_bytes(obj: Any) -> bytes:
-    """Serialize obj to deterministic canonical UTF-8 JSON bytes (NaN disallowed)."""
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    """Serialize obj to deterministic canonical UTF-8 JSON bytes (NaN disallowed, literal UTF-8)."""
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False, ensure_ascii=False).encode("utf-8")
 
 
 def sha256_bytes(data: bytes) -> str:

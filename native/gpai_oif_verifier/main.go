@@ -203,6 +203,16 @@ func verifyBundle(bundlePath string, pubKeyPath string) VerifyResult {
 		res.Reasons = append(res.Reasons, "invalid_manifest_schema")
 	}
 
+	claimOK := false
+	if cb, ok := manifestObj["claim_boundary"].(map[string]any); ok {
+		if auth, exists := cb["physical_execution_authorized"].(bool); exists && !auth {
+			claimOK = true
+		}
+	}
+	if !claimOK {
+		res.Reasons = append(res.Reasons, "invalid_claim_boundary")
+	}
+
 	recordedManifestSHA, _ := manifestObj["manifest_sha256"].(string)
 	manifestBody := make(map[string]any, len(manifestObj))
 	for k, v := range manifestObj {
@@ -211,7 +221,7 @@ func verifyBundle(bundlePath string, pubKeyPath string) VerifyResult {
 		}
 	}
 	expectedManifestSHA, err := canonicalSHA256(manifestBody)
-	manifestOK := (err == nil) && (recordedManifestSHA == expectedManifestSHA) && (schemaStr == "gpai.incident_bundle.manifest.v1")
+	manifestOK := (err == nil) && (recordedManifestSHA == expectedManifestSHA) && (schemaStr == "gpai.incident_bundle.manifest.v1") && claimOK
 	if recordedManifestSHA != expectedManifestSHA {
 		res.Reasons = append(res.Reasons, "manifest_digest_mismatch")
 	}
@@ -258,7 +268,7 @@ func verifyBundle(bundlePath string, pubKeyPath string) VerifyResult {
 	}
 	res.ManifestValid = manifestOK
 
-	// Verify trace.jsonl hash chain
+	// Verify trace.jsonl hash chain & declared tick_count
 	traceOK := true
 	tickCount := 0
 	prevHash := strings.Repeat("0", 64)
@@ -295,6 +305,15 @@ func verifyBundle(bundlePath string, pubKeyPath string) VerifyResult {
 		if traceOK && prevHash != tipExpected {
 			traceOK = false
 			res.Reasons = append(res.Reasons, "trace_tip_sha256_mismatch")
+		}
+		if tcNum, ok := manifestObj["tick_count"].(json.Number); ok {
+			if declared, err := tcNum.Int64(); err != nil || int(declared) != tickCount {
+				traceOK = false
+				res.Reasons = append(res.Reasons, "tick_count_mismatch")
+			}
+		} else {
+			traceOK = false
+			res.Reasons = append(res.Reasons, "tick_count_mismatch")
 		}
 	} else {
 		traceOK = false

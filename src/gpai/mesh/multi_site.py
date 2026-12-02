@@ -117,7 +117,7 @@ class FederatedSiteNode:
         if self._state_path is None:
             return
         self._state_path.parent.mkdir(parents=True, exist_ok=True)
-        self._state_path.write_text(
+        payload = (
             json.dumps(
                 {
                     "site_id": self.site_id,
@@ -127,9 +127,11 @@ class FederatedSiteNode:
                 indent=2,
                 sort_keys=True,
             )
-            + "\n",
-            encoding="utf-8",
+            + "\n"
         )
+        tmp_path = self._state_path.with_suffix(self._state_path.suffix + ".tmp")
+        tmp_path.write_text(payload, encoding="utf-8")
+        tmp_path.replace(self._state_path)
 
     def receive_envelope(self, env: InterSiteEnvelope, *, now_ms: float) -> bool:
         if env.target_site not in (self.site_id, "*"):
@@ -177,7 +179,11 @@ class MultiSiteFederationHub:
         state_dir: Path | None = None,
     ) -> None:
         self._root_secret = shared_secret
+        self._hub_state_path = (state_dir / "hub.state.json") if state_dir is not None else None
         self._nonce = 0
+        if self._hub_state_path is not None and self._hub_state_path.is_file():
+            saved_hub = json.loads(self._hub_state_path.read_text(encoding="utf-8"))
+            self._nonce = int(saved_hub.get("nonce", 0))
         self._site_secrets: dict[str, bytes] = {
             sid: (site_secrets[sid] if (site_secrets and sid in site_secrets) else derive_site_secret(shared_secret, sid))
             for sid in site_ids
@@ -193,6 +199,15 @@ class MultiSiteFederationHub:
         }
         self._partitioned_sites: set[str] = set()
 
+    def _persist_hub_state(self) -> None:
+        if self._hub_state_path is None:
+            return
+        self._hub_state_path.parent.mkdir(parents=True, exist_ok=True)
+        payload = json.dumps({"nonce": self._nonce}, indent=2, sort_keys=True) + "\n"
+        tmp_path = self._hub_state_path.with_suffix(self._hub_state_path.suffix + ".tmp")
+        tmp_path.write_text(payload, encoding="utf-8")
+        tmp_path.replace(self._hub_state_path)
+
     def site_secret_for(self, site_id: str) -> bytes:
         return self._site_secrets[site_id]
 
@@ -201,6 +216,7 @@ class MultiSiteFederationHub:
 
     def broadcast_policy_revocation(self, *, policy_id: str, now_ms: float) -> dict[str, bool]:
         self._nonce += 1
+        self._persist_hub_state()
         delivered: dict[str, bool] = {}
         for sid, node in self.sites.items():
             if sid in self._partitioned_sites:

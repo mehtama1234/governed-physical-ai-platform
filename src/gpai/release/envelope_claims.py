@@ -155,17 +155,17 @@ def evaluate_envelope_change(
     invalidated_set: set[str] = set()
     active_set = set(active_claims)
 
-    for key in sorted(old_d.keys()):
-        if key == "schema":
-            continue
-        if old_d[key] != new_d[key]:
+    for key in sorted(set(old_d.keys()) | set(new_d.keys())):
+        old_val = old_d.get(key)
+        new_val = new_d.get(key)
+        if old_val != new_val:
             deps = tuple(c for c in FIELD_CLAIM_DEPENDENCIES.get(key, ALL_SAFETY_CLAIMS) if c in active_set)
             invalidated_set.update(deps)
             deltas.append(
                 FieldDelta(
                     field=key,
-                    old_value=old_d[key],
-                    new_value=new_d[key],
+                    old_value=old_val,
+                    new_value=new_val,
                     invalidates=deps,
                 )
             )

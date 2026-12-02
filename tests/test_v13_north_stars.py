@@ -50,7 +50,7 @@ class TestNorthStar1OpenIncidentFormatConformance(unittest.TestCase):
         pub_path = CONFORMANCE_DIR / "trusted_root.pub.pem"
         pub_pem = pub_path.read_text(encoding="utf-8")
 
-        self.assertEqual(len(matrix["cases"]), 6)
+        self.assertEqual(len(matrix["cases"]), 9)
         for case in matrix["cases"]:
             bundle = CONFORMANCE_DIR / case["bundle"]
             check_sig = bool(case["check_sig"])

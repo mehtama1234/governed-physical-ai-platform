@@ -30,6 +30,21 @@
       "bundle": "06_missing_envelope.tar.gz",
       "check_sig": false,
       "expected_verified": false
+    },
+    {
+      "bundle": "07_valid_unicode_workcell.tar.gz",
+      "check_sig": true,
+      "expected_verified": true
+    },
+    {
+      "bundle": "08_tick_count_mismatch.tar.gz",
+      "check_sig": false,
+      "expected_verified": false
+    },
+    {
+      "bundle": "09_invalid_claim_boundary.tar.gz",
+      "check_sig": false,
+      "expected_verified": false
     }
   ]
 }

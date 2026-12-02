@@ -550,14 +550,26 @@ def _cmd_diff_policy(args: argparse.Namespace) -> int:
         return max(-1.8, min(1.8, 1.2 * (target - pos) - 0.8 * vel))
 
     pub_pem = args.trusted_pubkey.read_text(encoding="utf-8") if args.trusted_pubkey else None
-    rep = diff_policies_on_bundle(
-        bundle_path=bundle_path,
-        baseline_policy=_baseline,
-        candidate_policy=_candidate,
-        baseline_name="baseline-safe-pd",
-        candidate_name=f"candidate-{args.candidate_mode}",
-        trusted_public_key_pem=pub_pem,
-    )
+    if args.baseline_outputs is not None and args.candidate_outputs is not None:
+        from gpai.release.policy_diff import diff_precomputed_outputs_on_bundle
+
+        rep = diff_precomputed_outputs_on_bundle(
+            bundle_path=bundle_path,
+            baseline_outputs_path=args.baseline_outputs,
+            candidate_outputs_path=args.candidate_outputs,
+            baseline_name=args.baseline_outputs.stem,
+            candidate_name=args.candidate_outputs.stem,
+            trusted_public_key_pem=pub_pem,
+        )
+    else:
+        rep = diff_policies_on_bundle(
+            bundle_path=bundle_path,
+            baseline_policy=_baseline,
+            candidate_policy=_candidate,
+            baseline_name="baseline-safe-pd",
+            candidate_name=f"candidate-{args.candidate_mode}",
+            trusted_public_key_pem=pub_pem,
+        )
     if tmp_dir_ctx is not None:
         tmp_dir_ctx.cleanup()
     print(json.dumps(asdict(rep), indent=2))
@@ -582,7 +594,7 @@ def _cmd_envelope_diff(args: argparse.Namespace) -> int:
 
     rep = evaluate_envelope_change(base, updated)
     print(json.dumps(asdict(rep), indent=2))
-    return 0
+    return 1 if (args.fail_on_block and rep.promotion_blocked) else 0
 
 
 def _cmd_regression_suite(args: argparse.Namespace) -> int:
@@ -612,9 +624,9 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
 
     src: Path = args.input
     if args.format == "csv" or (args.format == "auto" and src.suffix.lower() == ".csv"):
-        meta = ingest_csv_to_oif(csv_path=src, output_path=args.output, private_key_path=args.sign_key)
+        meta = ingest_csv_to_oif(csv_path=src, output_path=args.output, private_key_path=args.sign_key, strict=args.strict)
     else:
-        meta = ingest_ndjson_to_oif(ndjson_path=src, output_path=args.output, private_key_path=args.sign_key)
+        meta = ingest_ndjson_to_oif(ndjson_path=src, output_path=args.output, private_key_path=args.sign_key, strict=args.strict)
     print(json.dumps(meta, indent=2))
     return 0
 
@@ -785,11 +797,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_diff = sub.add_parser("diff-policy", help="Read-only offline policy-diff regression verifier on an incident bundle (v12.0.0)")
     p_diff.add_argument("--bundle", type=Path, default=None, help="Path to .tar.gz incident bundle (uses synthetic demo bundle if omitted)")
     p_diff.add_argument("--candidate-mode", choices=("identical", "aggressive"), default="identical")
+    p_diff.add_argument("--baseline-outputs", type=Path, default=None, help="Optional NDJSON file of external baseline policy proposals ({step_index, proposed_action})")
+    p_diff.add_argument("--candidate-outputs", type=Path, default=None, help="Optional NDJSON file of external candidate policy proposals ({step_index, proposed_action})")
     p_diff.add_argument("--trusted-pubkey", type=Path, default=None, help="Optional external Ed25519 public key PEM to verify bundle signature")
     p_diff.set_defaults(func=_cmd_diff_policy)
 
     p_env = sub.add_parser("envelope-diff", help="Machine-checkable Operating Envelope claim invalidation check (North Star 2)")
     p_env.add_argument("--scenario", choices=("urdf_change", "braking_derate", "latency_increase", "metadata_only"), default="braking_derate")
+    p_env.add_argument("--fail-on-block", action="store_true", help="Exit with code 1 when promotion_blocked is True")
     p_env.set_defaults(func=_cmd_envelope_diff)
 
     p_reg = sub.add_parser("regression-suite", help="Run Cross-Vendor Near-Miss Regression Exchange suite in CI (North Star 3)")
@@ -802,6 +817,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ing.add_argument("-o", "--output", type=Path, required=True, help="Output OIF-v1 .tar.gz bundle path")
     p_ing.add_argument("--format", choices=("auto", "csv", "ndjson"), default="auto")
     p_ing.add_argument("--sign-key", type=Path, default=None, help="Optional Ed25519 private key PEM to sign MANIFEST.sha256.json")
+    p_ing.add_argument("--strict", action="store_true", help="Fail closed if replay-critical fields (obs_time_ms, now_ms, prev_action, sensor_valid) are missing")
     p_ing.set_defaults(func=_cmd_ingest)
 
     p_plants = sub.add_parser("plants-bench", help="Run Multi-Industry Nonlinear Plant Suite (CSTR Reactor, Grid Battery, Quadrotor, v14.0.0)")
