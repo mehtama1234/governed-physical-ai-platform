@@ -2,6 +2,14 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [5.0.0] — 2026-12-01
+
+### Real 3D URDF Physics, Live ROS 2 Bridge, One-Command Docker Sandbox & Flagship Cockpit (`Epics 25–28`)
+- **Pluggable 3D URDF Rigid-Body Physics & OpenUSD Export (`gpai.sim`, `gpai sim3d`, 16th Domain Facade):** Zero-dependency URDF XML parser (`INDUSTRIAL_6DOF_URDF_XML`), `Physics3DBackend` protocol with deterministic 3D spring-damper contact solver, auto-detecting `MuJoCoPhysicsAdapter`, ASCII `.usda` OpenUSD stage exporter, and `Governed3DWorkcell` proving `0` unsafe human contacts and bit-exact SHA-256 trajectory replay (ADR-016).
+- **Live Threaded ROS 2 Bridge Runtime (`gpai.backends.ros2_runtime`):** Live TCP/NDJSON ROS 2 topic router (`ROS2BridgeServer` / `ROS2BridgeClient`) with `rclpy` detection, fail-closed staleness watchdog, velocity envelope clamping, E-Stop zero-twist latching, and validated `rosbag2` metadata export (ADR-017).
+- **One-Command Live Sandbox & Docker Compose (`gpai.sandbox`, `gpai sandbox`, `Dockerfile`, `docker-compose.yml`):** Unified 4-service orchestrator booting `ModbusTCPServer`, `MockHTTPVLAServer`, `ROS2BridgeServer`, and `ControlPlaneServer` (serving the live Mission Control Cockpit at `/`) in a single command (ADR-018).
+- **26-Mission (`A–Z`) Industrial Benchmark Suite & Flagship Zero-CDN Mission Control Cockpit:** Added Missions `X`, `Y`, `Z` (`26/26` passing) and published the redesigned Mission Control Cockpit (5-Chapter Story Mode, 3-Arena 60 FPS Digital Twin, N-Version Bit-Flip Voter, Merkle Tamper Explorer, Persona Lenses, `⌘K` Command Palette) live on GitHub Pages.
+
 ## [4.0.0] — 2026-11-28
 
 ### Public-Key Attestation, ISO/TS 15066 6-DOF HRC Safety, Red-Teaming & Autonomous Self-Improvement (`Epics 21–24`)

@@ -42,6 +42,12 @@ from gpai.backends.streams.sensor_fusion_ekf import (
     MeasurementUpdateResult,
     SensorFusionEKF,
 )
+from gpai.backends.ros2_runtime import (
+    ROS2BridgeClient,
+    ROS2BridgeServer,
+    ROS2CmdVerdict,
+    ROS2RuntimeConfig,
+)
 from gpai.backends.streams.thermal_plant import (
     CoupledConveyorThermalPlant,
     ThermalPlantConfig,
@@ -68,8 +74,12 @@ __all__ = [
     "PhysicsTwinBackend",
     "ProxyStats",
     "QoSProfile",
+    "ROS2BridgeClient",
     "ROS2BridgeContract",
+    "ROS2BridgeServer",
+    "ROS2CmdVerdict",
     "ROS2JointStateMsg",
+    "ROS2RuntimeConfig",
     "ROS2TopicSpec",
     "ROS2TwistCmdMsg",
     "RxPDO",

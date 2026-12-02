@@ -1,10 +1,9 @@
 services:
-  gpai-control-plane:
+  gpai-sandbox:
     build: .
+    container_name: gpai-mission-control-sandbox
     ports:
       - "8080:8080"
-    read_only: true
-    tmpfs:
-      - /tmp:size=64m
-    command: ["gpai", "serve", "--host", "0.0.0.0", "--port", "8080", "--ledger", "/tmp/live_ledger.jsonl"]
+    environment:
+      - PYTHONUNBUFFERED=1
     restart: unless-stopped

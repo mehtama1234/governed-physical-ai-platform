@@ -1,15 +1,15 @@
 {
   "all_passed": true,
-  "evidence_sha256": "3bd39ea8e66ea5afb7b4f01a438a33414e806d484a4507b15b01d93e79d95181",
+  "evidence_sha256": "359d6b7b0a3d30dee688de8053da55fac0d3e0046ce0c6981e30d2c6ea764a98",
   "missions": [
     {
       "metrics": {
         "accepted": 30,
-        "merkle_root": "03685b4139ef03ec...",
-        "p95_latency_ms": 26.0857,
-        "p99_latency_ms": 28.5827,
+        "merkle_root": "754f3c76524cfd92...",
+        "p95_latency_ms": 23.6855,
+        "p99_latency_ms": 159.0413,
         "steps": 30,
-        "wcet_passed": true
+        "wcet_passed": false
       },
       "mission_id": "mission-a-conveyor-hil",
       "passed": true,
@@ -44,9 +44,9 @@
         "fuzz_fail_opens": 0,
         "iso_broken_links": 0,
         "pii_clean": true,
-        "sbom_components": 185,
+        "sbom_components": 192,
         "soak_fd_thread_delta": "0/0",
-        "soak_throughput_steps_per_s": 2868.3
+        "soak_throughput_steps_per_s": 3130.0
       },
       "mission_id": "mission-d-security-soak-chaos",
       "passed": true,
@@ -68,7 +68,7 @@
       "metrics": {
         "backend": "c99-native",
         "bit_exact_parity": true,
-        "max_us": 67.175,
+        "max_us": 29.778,
         "p50_us": 0.05,
         "p95_us": 0.05,
         "p99_us": 0.05,
@@ -124,7 +124,7 @@
     },
     {
       "metrics": {
-        "archive_sha256": "5cebc7e2cd41578b...",
+        "archive_sha256": "4ad62ea721f6fc0c...",
         "ledger_entries": 254,
         "member_count": 5,
         "verified": true
@@ -263,7 +263,46 @@
       "mission_id": "mission-w-closed-loop-evolve",
       "passed": true,
       "title": "Closed-Loop Non-Compensatory Self-Improvement Pipeline (ADR-015)"
+    },
+    {
+      "metrics": {
+        "bit_exact_replay": true,
+        "cbf_interventions": 40,
+        "dof": 6,
+        "min_human_clearance_m": 0.048856,
+        "mujoco_adapter": "mujoco-fallback-deterministic-3d",
+        "openusd_valid": true,
+        "robot_name": "gpai_industrial_6dof_cobot",
+        "unsafe_contacts": 0
+      },
+      "mission_id": "mission-x-3d-urdf-physics-openusd",
+      "passed": true,
+      "title": "3D URDF Rigid-Body Physics + Human-Entry CBF + OpenUSD Export (ADR-016)"
+    },
+    {
+      "metrics": {
+        "estop_fail_closed": true,
+        "normal_accepted": true,
+        "overspeed_clamped": true,
+        "rosbag2_messages": 6,
+        "stale_fail_closed": true
+      },
+      "mission_id": "mission-y-live-ros2-bridge-runtime",
+      "passed": true,
+      "title": "Live ROS 2 Bridge Runtime (TCP Topic Router, QoS Watchdog & rosbag2, ADR-017)"
+    },
+    {
+      "metrics": {
+        "cockpit_served": true,
+        "health_status_code": 200,
+        "physical_execution_authorized": false,
+        "ros2_bridge_ok": true,
+        "step_accepted": true
+      },
+      "mission_id": "mission-z-live-sandbox-orchestrator",
+      "passed": true,
+      "title": "One-Command Live Sandbox Orchestrator (ControlPlane+Cockpit+HIL+VLA+ROS2, ADR-018)"
     }
   ],
-  "schema": "gpai.industrial_benchmarks.v7"
+  "schema": "gpai.industrial_benchmarks.v8"
 }

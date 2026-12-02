@@ -26,6 +26,7 @@ DOMAIN_FACADES = (
     "gpai.harness",
     "gpai.backends",
     "gpai.robotics",
+    "gpai.sim",
     "gpai.fleet",
     "gpai.sdk",
     "gpai.formal",

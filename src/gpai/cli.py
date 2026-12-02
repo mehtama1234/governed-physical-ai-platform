@@ -354,6 +354,61 @@ def _cmd_evolve(args: argparse.Namespace) -> int:
     return 0 if rep.passed else 1
 
 
+def _cmd_sim3d(args: argparse.Namespace) -> int:
+    from gpai.sim import Governed3DWorkcell
+
+    wc = Governed3DWorkcell()
+    rep, usda = wc.run_human_entry_scenario(steps=args.steps)
+    if args.usd_out is not None:
+        args.usd_out.parent.mkdir(parents=True, exist_ok=True)
+        args.usd_out.write_text(usda, encoding="utf-8")
+    print(json.dumps(asdict(rep), indent=2))
+    return 0 if rep.passed else 1
+
+
+def _cmd_sandbox(args: argparse.Namespace) -> int:
+    from gpai.sandbox import LiveSandboxOrchestrator
+
+    orch = LiveSandboxOrchestrator(host=args.host, http_port=args.port, site_dir=args.site_dir)
+    if args.smoke_test:
+        try:
+            rep = orch.run_smoke_check()
+            print(json.dumps(asdict(rep), indent=2))
+            return 0 if rep.passed else 1
+        finally:
+            orch.close()
+
+    print(
+        json.dumps(
+            {
+                "status": "running",
+                "cockpit_url": orch.endpoints.cockpit_url,
+                "control_plane_port": orch.endpoints.control_plane_port,
+                "modbus_hil_port": orch.endpoints.modbus_hil_port,
+                "vla_server_port": orch.endpoints.vla_server_port,
+                "ros2_bridge_port": orch.endpoints.ros2_bridge_port,
+                "physical_execution_authorized": False,
+            },
+            indent=2,
+        ),
+        flush=True,
+    )
+    stop_event = False
+
+    def _stop(_sig: int, _frame: object) -> None:
+        nonlocal stop_event
+        stop_event = True
+
+    signal.signal(signal.SIGINT, _stop)
+    signal.signal(signal.SIGTERM, _stop)
+    try:
+        while not stop_event:
+            time.sleep(0.25)
+    finally:
+        orch.close()
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gpai",
@@ -463,6 +518,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_ev.add_argument("--seeds", type=int, default=25)
     p_ev.add_argument("--output", type=Path, default=Path("artifacts/evolution_report.json"))
     p_ev.set_defaults(func=_cmd_evolve)
+
+    p_sim3d = sub.add_parser("sim3d", help="Run 3D URDF Rigid-Body Physics + Human-Entry CBF + OpenUSD Export (ADR-016)")
+    p_sim3d.add_argument("--steps", type=int, default=40)
+    p_sim3d.add_argument("--usd-out", type=Path, default=None, help="Optional path to write OpenUSD .usda stage")
+    p_sim3d.set_defaults(func=_cmd_sim3d)
+
+    p_sbx = sub.add_parser("sandbox", help="Launch One-Command Live Sandbox (ControlPlane+Cockpit+HIL+VLA+ROS2, ADR-018)")
+    p_sbx.add_argument("--host", type=str, default="127.0.0.1")
+    p_sbx.add_argument("--port", type=int, default=8080)
+    p_sbx.add_argument("--site-dir", type=Path, default=Path("site"))
+    p_sbx.add_argument("--smoke-test", action="store_true", help="Run end-to-end live smoke check and exit")
+    p_sbx.set_defaults(func=_cmd_sandbox)
 
     return parser
 

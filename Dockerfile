@@ -1,25 +1,27 @@
+# Governed Physical AI Platform — Zero-GPU Live Sandbox Container (v5.0.0)
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app/src
 
-RUN useradd --create-home --uid 10001 gpai
-WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc make libc6-dev curl \
+    && rm -rf /var/lib/apt/lists/*
 
-COPY pyproject.toml LICENSE README.md Makefile ./
+WORKDIR /app
+COPY pyproject.toml Makefile README.md LICENSE ./
 COPY src ./src
-COPY factory ./factory
-COPY docs ./docs
+COPY native ./native
 COPY site ./site
 COPY artifacts ./artifacts
 
-RUN pip install --no-cache-dir --no-deps . && chown -R gpai:gpai /app
+# Compile C99 real-time safety kernel (Rust optional; Python fallback always available)
+RUN make -C native/gpai_rt_core && pip install --no-cache-dir -e .
 
-USER gpai
 EXPOSE 8080
 
 HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 \
-  CMD python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)"
+    CMD curl -fsS http://127.0.0.1:8080/health || exit 1
 
-CMD ["gpai", "serve", "--host", "0.0.0.0", "--port", "8080"]
+CMD ["gpai", "sandbox", "--host", "0.0.0.0", "--port", "8080"]
