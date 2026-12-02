@@ -11,8 +11,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 import hashlib
 import hmac
+import json
+from pathlib import Path
 
 from gpai.common import canonical_json_bytes
+
+
+def derive_site_secret(root_secret: bytes, site_id: str) -> bytes:
+    """Derive an isolated per-site HMAC key from a root secret and site_id."""
+    return hmac.new(root_secret, f"gpai.site.key.v1:{site_id}".encode("utf-8"), hashlib.sha256).digest()
 
 
 @dataclass(frozen=True)
@@ -82,7 +89,7 @@ class SiteMeshStatus:
 
 
 class FederatedSiteNode:
-    """Autonomous factory site node enforcing HMAC auth, replay defense & WAN partition safe-stop."""
+    """Autonomous factory site node enforcing per-site HMAC auth, persistent replay defense & WAN partition safe-stop."""
 
     def __init__(
         self,
@@ -90,15 +97,39 @@ class FederatedSiteNode:
         site_id: str,
         shared_secret: bytes,
         wan_timeout_ms: float = 1000.0,
+        state_path: Path | None = None,
     ) -> None:
         self.site_id = site_id
         self._secret = shared_secret
         self.wan_timeout_ms = wan_timeout_ms
+        self._state_path = state_path
         self._last_nonce_by_source: dict[str, int] = {}
         self._last_wan_contact_ms: float = 0.0
         self._state: str = "ONLINE"
         self._revoked_policies: set[str] = set()
         self.rejected_envelopes: int = 0
+        if self._state_path is not None and self._state_path.is_file():
+            saved = json.loads(self._state_path.read_text(encoding="utf-8"))
+            self._last_nonce_by_source = {str(k): int(v) for k, v in saved.get("nonces", {}).items()}
+            self._revoked_policies = {str(p) for p in saved.get("revoked_policies", [])}
+
+    def _persist_state(self) -> None:
+        if self._state_path is None:
+            return
+        self._state_path.parent.mkdir(parents=True, exist_ok=True)
+        self._state_path.write_text(
+            json.dumps(
+                {
+                    "site_id": self.site_id,
+                    "nonces": self._last_nonce_by_source,
+                    "revoked_policies": sorted(self._revoked_policies),
+                },
+                indent=2,
+                sort_keys=True,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
 
     def receive_envelope(self, env: InterSiteEnvelope, *, now_ms: float) -> bool:
         if env.target_site not in (self.site_id, "*"):
@@ -119,6 +150,7 @@ class FederatedSiteNode:
             self._revoked_policies.add(env.policy_id)
         elif env.command == "GLOBAL_ESTOP":
             self._state = "LOCAL_SAFE_STOP"
+        self._persist_state()
         return True
 
     def check_wan_watchdog(self, *, now_ms: float) -> SiteMeshStatus:
@@ -133,16 +165,36 @@ class FederatedSiteNode:
 
 
 class MultiSiteFederationHub:
-    """Coordinates signed policy revocations and partition watchdogs across global factory sites."""
+    """Coordinates per-site signed policy revocations and partition watchdogs across global factory sites."""
 
-    def __init__(self, *, shared_secret: bytes, site_ids: tuple[str, ...], wan_timeout_ms: float = 1000.0) -> None:
-        self._secret = shared_secret
+    def __init__(
+        self,
+        *,
+        shared_secret: bytes,
+        site_ids: tuple[str, ...],
+        wan_timeout_ms: float = 1000.0,
+        site_secrets: dict[str, bytes] | None = None,
+        state_dir: Path | None = None,
+    ) -> None:
+        self._root_secret = shared_secret
         self._nonce = 0
+        self._site_secrets: dict[str, bytes] = {
+            sid: (site_secrets[sid] if (site_secrets and sid in site_secrets) else derive_site_secret(shared_secret, sid))
+            for sid in site_ids
+        }
         self.sites: dict[str, FederatedSiteNode] = {
-            sid: FederatedSiteNode(site_id=sid, shared_secret=shared_secret, wan_timeout_ms=wan_timeout_ms)
+            sid: FederatedSiteNode(
+                site_id=sid,
+                shared_secret=self._site_secrets[sid],
+                wan_timeout_ms=wan_timeout_ms,
+                state_path=(state_dir / f"{sid}.state.json") if state_dir is not None else None,
+            )
             for sid in site_ids
         }
         self._partitioned_sites: set[str] = set()
+
+    def site_secret_for(self, site_id: str) -> bytes:
+        return self._site_secrets[site_id]
 
     def partition_site(self, site_id: str) -> None:
         self._partitioned_sites.add(site_id)
@@ -155,7 +207,7 @@ class MultiSiteFederationHub:
                 delivered[sid] = False
                 continue
             env = InterSiteEnvelope.sign(
-                shared_secret=self._secret,
+                shared_secret=self._site_secrets[sid],
                 source_site="global-hub",
                 target_site=sid,
                 command="REVOKE_POLICY",

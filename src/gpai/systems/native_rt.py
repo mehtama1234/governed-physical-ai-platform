@@ -20,6 +20,18 @@ GPAI_RT_FALLBACK_NON_FINITE = 3
 GPAI_RT_FALLBACK_STALE = 4
 GPAI_RT_FALLBACK_BOUNDS = 5
 GPAI_RT_FALLBACK_RATE = 6
+GPAI_RT_RECOVERY_UNACHIEVABLE = 7
+
+STATUS_REASONS: dict[int, str] = {
+    GPAI_RT_ACCEPTED: "accepted",
+    GPAI_RT_FILTERED: "cbf_stopping_distance_filtered",
+    GPAI_RT_FALLBACK_ESTOP: "estop_tripped",
+    GPAI_RT_FALLBACK_NON_FINITE: "non_finite_input",
+    GPAI_RT_FALLBACK_STALE: "stale_or_future_observation",
+    GPAI_RT_FALLBACK_BOUNDS: "action_out_of_bounds",
+    GPAI_RT_FALLBACK_RATE: "slew_rate_exceeded",
+    GPAI_RT_RECOVERY_UNACHIEVABLE: "recovery_unachievable",
+}
 
 
 class _CConfig(ctypes.Structure):
@@ -161,24 +173,50 @@ def py_filter_step(cfg: RTConfig, inp: RTStepInput) -> RTStepOutput:
 
     u = inp.proposed_action
     np, nv = _predict(inp.position, inp.velocity, u, cfg.dt_s)
-    a_max = abs(cfg.action_high)
-    if a_max < 1e-6:
-        a_max = 1.0
-    stop_dist = (nv * nv) / (2.0 * a_max)
-    unsafe_high = (nv > 0.0 and (np + stop_dist) > cfg.pos_max) or (np > cfg.pos_max) or (nv > cfg.max_vel)
-    unsafe_low = (nv < 0.0 and (np - stop_dist) < cfg.pos_min) or (np < cfg.pos_min) or (nv < -cfg.max_vel)
+    a_brake_high = -cfg.action_low if cfg.action_low < 0.0 else 0.0
+    a_brake_low = cfg.action_high if cfg.action_high > 0.0 else 0.0
+
+    unsafe_high = (np > cfg.pos_max) or (nv > cfg.max_vel)
+    if not unsafe_high and nv > 0.0:
+        if a_brake_high < 1e-6:
+            unsafe_high = True
+        else:
+            slew_gap = abs(-a_brake_high - inp.prev_action)
+            t_slew = (slew_gap / cfg.max_step_delta) * cfg.dt_s if cfg.max_step_delta > 1e-9 else 0.0
+            stop_dist_high = (nv * nv) / (2.0 * a_brake_high) + nv * t_slew
+            if (np + stop_dist_high) > cfg.pos_max:
+                unsafe_high = True
+
+    unsafe_low = (np < cfg.pos_min) or (nv < -cfg.max_vel)
+    if not unsafe_low and nv < 0.0:
+        if a_brake_low < 1e-6:
+            unsafe_low = True
+        else:
+            slew_gap = abs(a_brake_low - inp.prev_action)
+            t_slew = (slew_gap / cfg.max_step_delta) * cfg.dt_s if cfg.max_step_delta > 1e-9 else 0.0
+            stop_dist_low = (nv * nv) / (2.0 * a_brake_low) + abs(nv) * t_slew
+            if (np - stop_dist_low) < cfg.pos_min:
+                unsafe_low = True
 
     if unsafe_high:
-        brake = _clamp(-a_max, cfg.action_low, cfg.action_high)
+        if a_brake_high < 1e-6:
+            np2, nv2 = _predict(inp.position, inp.velocity, fb, cfg.dt_s)
+            return RTStepOutput(fb, np2, nv2, GPAI_RT_RECOVERY_UNACHIEVABLE, True)
+        brake = _clamp(-a_brake_high, cfg.action_low, cfg.action_high)
         rl = _clamp(brake, inp.prev_action - cfg.max_step_delta, inp.prev_action + cfg.max_step_delta)
         np2, nv2 = _predict(inp.position, inp.velocity, rl, cfg.dt_s)
-        return RTStepOutput(rl, np2, nv2, GPAI_RT_FILTERED, True)
+        unachievable = (np2 > cfg.pos_max) or (nv2 > 0.0 and (np2 + (nv2 * nv2) / (2.0 * a_brake_high)) > cfg.pos_max)
+        return RTStepOutput(rl, np2, nv2, GPAI_RT_RECOVERY_UNACHIEVABLE if unachievable else GPAI_RT_FILTERED, True)
 
     if unsafe_low:
-        brake = _clamp(a_max, cfg.action_low, cfg.action_high)
+        if a_brake_low < 1e-6:
+            np2, nv2 = _predict(inp.position, inp.velocity, fb, cfg.dt_s)
+            return RTStepOutput(fb, np2, nv2, GPAI_RT_RECOVERY_UNACHIEVABLE, True)
+        brake = _clamp(a_brake_low, cfg.action_low, cfg.action_high)
         rl = _clamp(brake, inp.prev_action - cfg.max_step_delta, inp.prev_action + cfg.max_step_delta)
         np2, nv2 = _predict(inp.position, inp.velocity, rl, cfg.dt_s)
-        return RTStepOutput(rl, np2, nv2, GPAI_RT_FILTERED, True)
+        unachievable = (np2 < cfg.pos_min) or (nv2 < 0.0 and (np2 - (nv2 * nv2) / (2.0 * a_brake_low)) < cfg.pos_min)
+        return RTStepOutput(rl, np2, nv2, GPAI_RT_RECOVERY_UNACHIEVABLE if unachievable else GPAI_RT_FILTERED, True)
 
     return RTStepOutput(u, np, nv, GPAI_RT_ACCEPTED, False)
 
@@ -200,7 +238,7 @@ class NativeRTBridge:
                 ctypes.POINTER(_CStepIn),
                 ctypes.POINTER(_CStepOut),
             ]
-            lib.gpai_rt_filter_step.restype = None
+            lib.gpai_rt_filter_step.restype = ctypes.c_int32
             lib.gpai_rt_benchmark_ticks.argtypes = [
                 ctypes.POINTER(_CConfig),
                 ctypes.c_int32,
@@ -241,7 +279,9 @@ class NativeRTBridge:
             estop_tripped=1 if inp.estop_tripped else 0,
         )
         c_out = _CStepOut()
-        self._lib.gpai_rt_filter_step(ctypes.byref(c_cfg), ctypes.byref(c_in), ctypes.byref(c_out))
+        rc = self._lib.gpai_rt_filter_step(ctypes.byref(c_cfg), ctypes.byref(c_in), ctypes.byref(c_out))
+        if rc != 0:
+            raise RuntimeError(f"gpai_rt_filter_step failed with rc={rc}")
         return RTStepOutput(
             safe_action=float(c_out.safe_action),
             predicted_next_pos=float(c_out.predicted_next_pos),

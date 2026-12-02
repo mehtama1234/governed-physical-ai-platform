@@ -305,16 +305,22 @@ class Deterministic3DPhysicsEngine:
 
 
 class MuJoCoPhysicsAdapter:
-    """Optional MuJoCo backend adapter with deterministic fallback when `mujoco` is not installed."""
+    """Adapter exposing the MuJoCo-compatible backend interface.
+
+    Truthfully reports the engine actually executing physics steps: never claims
+    `mujoco-native` while delegating to `Deterministic3DPhysicsEngine`.
+    """
 
     def __init__(self, *, model: URDFModel | None = None) -> None:
         self.model = model or default_industrial_6dof_urdf()
         self.mujoco_available = importlib.util.find_spec("mujoco") is not None
+        self.native_mujoco_active = False
         self._fallback = Deterministic3DPhysicsEngine(model=self.model)
 
     @property
     def backend_name(self) -> str:
-        return "mujoco-native" if self.mujoco_available else "mujoco-fallback-deterministic-3d"
+        # Until a native mjModel/mjData solver is wired in, steps execute on Deterministic3DPhysicsEngine.
+        return "mujoco-fallback-deterministic-3d"
 
     def reset(
         self,

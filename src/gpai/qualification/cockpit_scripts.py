@@ -441,12 +441,40 @@ COCKPIT_JS = r"""
       });
       btnTamper.textContent = tampered ? "Restore Clean Ledger" : "Tamper 1 Byte in Block #2";
       mOut.textContent = tampered
-        ? "ALERT · 1-BYTE EDIT IN BLOCK #2 DETECTED IMMEDIATELY:\n  prev_hash mismatch propagates across blocks #2 -> #5\n  AuditLedger.verify() raises ValueError('ledger hash mismatch')\n  Promotion & physical execution remain BLOCKED (fail-closed)."
-        : "LEDGER INTEGRITY RESTORED:\n  All 254 SHA-256 hash-chained entries verified tamper-free.\n  O(log N) Merkle inclusion proof matches signed root.";
+        ? "[INTERACTIVE UI SIMULATION] 1-BYTE EDIT IN BLOCK #2 DETECTED:\n  prev_hash mismatch propagates across blocks #2 -> #5\n  AuditLedger.verify() raises ValueError('ledger hash mismatch')\n  Promotion & physical execution remain BLOCKED (fail-closed)."
+        : "[INTERACTIVE UI SIMULATION] LEDGER INTEGRITY RESTORED:\n  Click 'Verify Release Manifest (WebCrypto SHA-256)' to hash the real embedded release evidence in your browser.";
     });
   }
 
-  // 7. Searchable & Track-Filterable 23-Mission Benchmark Matrix
+  // 6b. Real Browser-Side WebCrypto SHA-256 Release Manifest Verification
+  var btnVerifyLive = document.getElementById("btnVerifyReleaseLive");
+  var manifestEl = document.getElementById("releaseManifestData");
+  if (btnVerifyLive && manifestEl && mOut) {
+    btnVerifyLive.addEventListener("click", function () {
+      try {
+        var parsed = JSON.parse(manifestEl.textContent || "{}");
+        var payload = parsed.canonical_payload || "";
+        var expected = parsed.expected_sha256 || "";
+        if (!window.crypto || !window.crypto.subtle) {
+          mOut.textContent = "WebCrypto subtle.digest unavailable in this context (requires HTTPS or localhost).\nExpected SHA-256: " + expected;
+          return;
+        }
+        var bytes = new TextEncoder().encode(payload);
+        window.crypto.subtle.digest("SHA-256", bytes).then(function (buf) {
+          var hex = Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+          var ok = (hex === expected);
+          mOut.textContent = (ok ? "VERIFIED LIVE IN BROWSER (WebCrypto SHA-256 MATCH):\n" : "MISMATCH DETECTED (WebCrypto SHA-256):\n")
+            + "  computed_sha256: " + hex + "\n"
+            + "  expected_sha256: " + expected + "\n"
+            + "  canonical_payload: " + payload;
+        });
+      } catch (err) {
+        mOut.textContent = "Verification error: " + String(err);
+      }
+    });
+  }
+
+  // 7. Searchable & Track-Filterable Mission Benchmark Matrix
   var benchSearch = document.getElementById("benchSearch");
   var benchFilterBtns = document.querySelectorAll("[data-bfilter]");
   var benchRows = document.querySelectorAll("#benchTableBody tr[data-cat]");

@@ -31,6 +31,8 @@ class ManipulatorSSMConfig:
     q_max: float = 3.14
     max_joint_vel: float = 1.5
     min_separation_m: float = 0.15
+    link_radius_m: float = 0.05
+    robot_stopping_time_s: float = 0.05
     cbf_alpha: float = 4.0
     dt_s: float = 0.05
 
@@ -50,8 +52,28 @@ def _dist3(a: tuple[float, float, float], b: tuple[float, float, float]) -> floa
     return math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2)
 
 
+def _point_to_segment_dist3(
+    p: tuple[float, float, float],
+    a: tuple[float, float, float],
+    b: tuple[float, float, float],
+) -> float:
+    """Exact minimum 3D Euclidean distance from point `p` to closed line segment `[a, b]`."""
+    abx, aby, abz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
+    apx, apy, apz = p[0] - a[0], p[1] - a[1], p[2] - a[2]
+    ab_len_sq = abx * abx + aby * aby + abz * abz
+    if ab_len_sq <= 1e-12:
+        return _dist3(p, a)
+    t = max(0.0, min(1.0, (apx * abx + apy * aby + apz * abz) / ab_len_sq))
+    closest = (a[0] + t * abx, a[1] + t * aby, a[2] + t * abz)
+    return _dist3(p, closest)
+
+
 class ManipulatorCBFFilter:
-    """Real-time 6-DOF ISO/TS 15066 Speed & Separation Monitoring CBF safety filter."""
+    """Real-time 6-DOF ISO/TS 15066 Speed & Separation Monitoring CBF safety filter.
+
+    Evaluates continuous capsule link-segment separation distances (not isolated joint
+    points) and includes both human reaction travel and robot stopping margin.
+    """
 
     def __init__(self, *, config: ManipulatorSSMConfig | None = None) -> None:
         from gpai.robotics import spatial_6dof_arm
@@ -63,9 +85,14 @@ class ManipulatorCBFFilter:
         from gpai.robotics import forward_kinematics
 
         fk = forward_kinematics(self.arm, q)
-        # Check links/joints 2..6 (skipping fixed floor base at origin)
-        pts = fk.joint_positions[2:]
-        return min(_dist3(pt, human_xyz) for pt in pts)
+        # Check continuous link segments across joints 1..6 (skipping fixed floor base)
+        pts = fk.joint_positions[1:]
+        best = float("inf")
+        for idx in range(len(pts) - 1):
+            d_seg = _point_to_segment_dist3(human_xyz, pts[idx], pts[idx + 1]) - self.config.link_radius_m
+            if d_seg < best:
+                best = d_seg
+        return best
 
     def filter_velocity(
         self,
@@ -73,12 +100,16 @@ class ManipulatorCBFFilter:
         q: tuple[float, ...],
         proposed_qdot: tuple[float, ...],
         human: HumanOperatorState,
+        dt_s: float | None = None,
     ) -> ManipulatorCBFResult:
         cfg = self.config
+        step_dt = cfg.dt_s if dt_s is None else float(dt_s)
         zero = (0.0,) * 6
 
         if len(q) != 6 or len(proposed_qdot) != 6:
             return ManipulatorCBFResult(proposed_qdot, zero, True, 0.0, cfg.min_separation_m, -1.0, "invalid_dof_dim")
+        if not math.isfinite(step_dt) or step_dt <= 0.0:
+            return ManipulatorCBFResult(proposed_qdot, zero, True, 0.0, cfg.min_separation_m, -1.0, "invalid_timestep")
         if not all(math.isfinite(x) for x in (*q, *proposed_qdot, *human.center_xyz, *human.velocity_xyz)):
             return ManipulatorCBFResult(proposed_qdot, zero, True, 0.0, cfg.min_separation_m, -1.0, "non_finite_input")
 
@@ -91,27 +122,38 @@ class ManipulatorCBFFilter:
             if v != proposed_qdot[i]:
                 intervened = True
                 reason = "joint_vel_clamped"
-            q_next = q[i] + v * cfg.dt_s
+            q_next = q[i] + v * step_dt
             if q_next < cfg.q_min or q_next > cfg.q_max:
                 v = 0.0
                 intervened = True
                 reason = "joint_limit_clamped"
             clamped.append(v)
 
-        # 2. ISO/TS 15066 Protective Separation Distance S_p
+        # 2. ISO/TS 15066 Protective Separation Distance S_p (human travel + conservative robot stop margin)
         v_human = math.sqrt(sum(c * c for c in human.velocity_xyz))
-        s_p = human.radius_m + cfg.min_separation_m + v_human * human.reaction_time_s
+        v_robot_est = 0.25 * math.sqrt(sum(v * v for v in clamped))
+        s_p = (
+            human.radius_m
+            + cfg.min_separation_m
+            + v_human * human.reaction_time_s
+            + v_robot_est * cfg.robot_stopping_time_s
+        )
         d_now = self._min_distance_to_human(q, human.center_xyz)
         h_now = d_now - s_p
 
-        # Predict human position at next tick
+        # Predict human position at midpoint and end of step_dt
+        h_mid_xyz = (
+            human.center_xyz[0] + human.velocity_xyz[0] * (0.5 * step_dt),
+            human.center_xyz[1] + human.velocity_xyz[1] * (0.5 * step_dt),
+            human.center_xyz[2] + human.velocity_xyz[2] * (0.5 * step_dt),
+        )
         h_next_xyz = (
-            human.center_xyz[0] + human.velocity_xyz[0] * cfg.dt_s,
-            human.center_xyz[1] + human.velocity_xyz[1] * cfg.dt_s,
-            human.center_xyz[2] + human.velocity_xyz[2] * cfg.dt_s,
+            human.center_xyz[0] + human.velocity_xyz[0] * step_dt,
+            human.center_xyz[1] + human.velocity_xyz[1] * step_dt,
+            human.center_xyz[2] + human.velocity_xyz[2] * step_dt,
         )
 
-        # 3. Numerical gradient of separation distance d(q) w.r.t. q
+        # 3. Numerical gradient of link-segment separation distance d(q) w.r.t. q
         eps = 1e-4
         grad = []
         for i in range(6):
@@ -119,24 +161,31 @@ class ManipulatorCBFFilter:
             qp[i] += eps
             grad.append((self._min_distance_to_human(tuple(qp), human.center_xyz) - d_now) / eps)
 
-        # 4. Barrier condition: grad . qdot + alpha * h_now >= 0
+        # 4. Barrier condition + swept midpoint/endpoint verification
         lhs = sum(grad[i] * clamped[i] for i in range(6)) + cfg.cbf_alpha * h_now
-        q_pred = tuple(q[i] + clamped[i] * cfg.dt_s for i in range(6))
+        q_mid = tuple(q[i] + clamped[i] * (0.5 * step_dt) for i in range(6))
+        q_pred = tuple(q[i] + clamped[i] * step_dt for i in range(6))
+        d_mid = self._min_distance_to_human(q_mid, h_mid_xyz)
         d_pred = self._min_distance_to_human(q_pred, h_next_xyz)
 
-        if lhs < 0.0 or d_pred < s_p:
+        if lhs < 0.0 or d_mid < s_p or d_pred < s_p:
             intervened = True
             grad_norm_sq = sum(g * g for g in grad)
             if h_now <= 0.0 or grad_norm_sq < 1e-10:
-                # Already at or inside protective boundary -> immediate safe stop or pure retreat
                 if grad_norm_sq >= 1e-10:
                     gn = math.sqrt(grad_norm_sq)
                     retreat = tuple(
                         max(-cfg.max_joint_vel, min(cfg.max_joint_vel, 0.5 * cfg.max_joint_vel * (g / gn)))
                         for g in grad
                     )
-                    q_ret = tuple(q[i] + retreat[i] * cfg.dt_s for i in range(6))
-                    if self._min_distance_to_human(q_ret, h_next_xyz) > d_now:
+                    q_ret = tuple(q[i] + retreat[i] * step_dt for i in range(6))
+                    q_ret_mid = tuple(q[i] + retreat[i] * (0.5 * step_dt) for i in range(6))
+                    within_limits = all(cfg.q_min <= q_ret[i] <= cfg.q_max for i in range(6))
+                    if (
+                        within_limits
+                        and self._min_distance_to_human(q_ret_mid, h_mid_xyz) >= d_now
+                        and self._min_distance_to_human(q_ret, h_next_xyz) > d_now
+                    ):
                         return ManipulatorCBFResult(
                             proposed_qdot, retreat, True, round(d_now, 4), round(s_p, 4), round(h_now, 4), "iso15066_cbf_retreat"
                         )
@@ -150,8 +199,12 @@ class ManipulatorCBFFilter:
                 max(-cfg.max_joint_vel, min(cfg.max_joint_vel, clamped[i] + lam * grad[i]))
                 for i in range(6)
             )
-            q_proj = tuple(q[i] + proj[i] * cfg.dt_s for i in range(6))
-            if self._min_distance_to_human(q_proj, h_next_xyz) < s_p:
+            q_proj_mid = tuple(q[i] + proj[i] * (0.5 * step_dt) for i in range(6))
+            q_proj = tuple(q[i] + proj[i] * step_dt for i in range(6))
+            if (
+                self._min_distance_to_human(q_proj_mid, h_mid_xyz) < s_p
+                or self._min_distance_to_human(q_proj, h_next_xyz) < s_p
+            ):
                 return ManipulatorCBFResult(
                     proposed_qdot, zero, True, round(d_now, 4), round(s_p, 4), round(h_now, 4), "iso15066_ssm_safe_stop"
                 )

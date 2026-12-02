@@ -1,12 +1,16 @@
 {
+  "admitted_domain_ratio": 0.85,
   "certified": true,
   "claim_boundary_physical_authorized": false,
   "escape_cells": 0,
-  "evidence_sha256": "c45471560a5ea683eb6d6ae3991e89718bee8a01a8e0322746540ea795075e3e",
+  "evidence_sha256": "ef54f7c644cc66fcbf754ca36ca497336a0d0e66436feb453b3e39c00c03763e",
   "max_verified_pos_abs": 1.49875,
   "max_verified_vel_abs": 1.9905,
+  "per_cell_witness_digest": "c2e43ad210634abd468ea8b9f81482c77d977f354481a6573f99cfb3ddfbd894",
+  "proposition_scope": "existential_one_step_constant_witness_on_wholly_admitted_cells_not_runtime_policy_closure",
   "safe_invariant_cells": 1360,
-  "schema": "gpai.formal_safety_certificate.v1",
+  "schema": "gpai.formal_safety_certificate.v2",
   "total_grid_cells": 1600,
+  "uncovered_boundary_cells": 240,
   "verified_forward_invariant_cells": 1360
 }

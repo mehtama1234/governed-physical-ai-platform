@@ -35,6 +35,7 @@ class HorizonShieldConfig:
     max_joint_vel_rad_s: float = 2.0
     min_human_clearance_m: float = 0.05
     allow_cbf_repair: bool = True
+    max_obs_age_ms: float = 100.0
 
 
 @dataclass(frozen=True)
@@ -48,6 +49,7 @@ class HorizonShieldVerdict:
     min_predicted_clearance_m: float
     predicted_unsafe_contacts: int
     reason: str
+    model_digest_sha256: str = ""
 
 
 class ActionChunkHorizonShield:
@@ -60,11 +62,30 @@ class ActionChunkHorizonShield:
         config: HorizonShieldConfig | None = None,
         cbf_config: ManipulatorSSMConfig | None = None,
     ) -> None:
+        from gpai.common import canonical_json_bytes, sha256_bytes
         from gpai.sim.urdf_loader import default_industrial_6dof_urdf
 
         self.model = model or default_industrial_6dof_urdf()
         self.config = config or HorizonShieldConfig()
         self.cbf = ManipulatorCBFFilter(config=cbf_config or ManipulatorSSMConfig())
+        self.model_digest_sha256 = sha256_bytes(
+            canonical_json_bytes(
+                {
+                    "name": self.model.name,
+                    "dof": self.model.dof,
+                    "joints": [
+                        {
+                            "name": j.name,
+                            "origin_xyz": list(j.origin_xyz),
+                            "lower": j.lower_limit,
+                            "upper": j.upper_limit,
+                            "vel_limit": j.velocity_limit_rad_s,
+                        }
+                        for j in self.model.actuated_joints
+                    ],
+                }
+            )
+        )
 
     def verify_chunk(
         self,
@@ -73,11 +94,12 @@ class ActionChunkHorizonShield:
         current_q: tuple[float, ...],
         human_pos: tuple[float, float, float],
         human_vel: tuple[float, float, float] = (0.0, 0.0, 0.0),
+        obs_age_ms: float = 0.0,
     ) -> HorizonShieldVerdict:
         cfg = self.config
         zero_step = tuple(0.0 for _ in range(cfg.dof))
 
-        # 1. Structural & finiteness fail-closed checks
+        # 1. Structural, observation-age & finiteness fail-closed checks
         horizon = len(chunk.steps_qdot)
         if horizon < cfg.min_horizon or horizon > cfg.max_horizon:
             return HorizonShieldVerdict(
@@ -90,6 +112,33 @@ class ActionChunkHorizonShield:
                 min_predicted_clearance_m=0.0,
                 predicted_unsafe_contacts=0,
                 reason="invalid_horizon_length",
+                model_digest_sha256=self.model_digest_sha256,
+            )
+        if not math.isfinite(obs_age_ms) or obs_age_ms < 0.0 or obs_age_ms > cfg.max_obs_age_ms:
+            return HorizonShieldVerdict(
+                chunk_id=chunk.chunk_id,
+                status="rejected_fail_closed",
+                safe_chunk=tuple(zero_step for _ in range(horizon)),
+                horizon_length=horizon,
+                first_violation_step=0,
+                repaired_steps=0,
+                min_predicted_clearance_m=0.0,
+                predicted_unsafe_contacts=0,
+                reason="stale_or_invalid_observation_age",
+                model_digest_sha256=self.model_digest_sha256,
+            )
+        if not math.isfinite(chunk.dt_s) or chunk.dt_s <= 0.0:
+            return HorizonShieldVerdict(
+                chunk_id=chunk.chunk_id,
+                status="rejected_fail_closed",
+                safe_chunk=tuple(zero_step for _ in range(horizon)),
+                horizon_length=horizon,
+                first_violation_step=0,
+                repaired_steps=0,
+                min_predicted_clearance_m=0.0,
+                predicted_unsafe_contacts=0,
+                reason="invalid_chunk_timestep",
+                model_digest_sha256=self.model_digest_sha256,
             )
         if len(current_q) != cfg.dof or not all(math.isfinite(x) for x in (*current_q, *human_pos, *human_vel)):
             return HorizonShieldVerdict(
@@ -102,6 +151,7 @@ class ActionChunkHorizonShield:
                 min_predicted_clearance_m=0.0,
                 predicted_unsafe_contacts=0,
                 reason="non_finite_state_or_dim_mismatch",
+                model_digest_sha256=self.model_digest_sha256,
             )
         for idx, step_v in enumerate(chunk.steps_qdot):
             if len(step_v) != cfg.dof or not all(
@@ -117,9 +167,10 @@ class ActionChunkHorizonShield:
                     min_predicted_clearance_m=0.0,
                     predicted_unsafe_contacts=0,
                     reason="non_finite_or_malformed_action_step",
+                    model_digest_sha256=self.model_digest_sha256,
                 )
 
-        # 2. Forward rollout over the full H-step chunk on 3D URDF physics
+        # 2. Forward rollout over the full H-step chunk on 3D URDF physics with synchronized clock
         from gpai.sim.physics3d import Deterministic3DPhysicsEngine
 
         sim = Deterministic3DPhysicsEngine(model=self.model)
@@ -131,16 +182,24 @@ class ActionChunkHorizonShield:
         unsafe_contacts = 0
 
         for k, raw_v in enumerate(chunk.steps_qdot):
+            t_k = k * chunk.dt_s
+            t_next = (k + 1) * chunk.dt_s
             h_k = (
-                human_pos[0] + human_vel[0] * (k * chunk.dt_s),
-                human_pos[1] + human_vel[1] * (k * chunk.dt_s),
-                human_pos[2] + human_vel[2] * (k * chunk.dt_s),
+                human_pos[0] + human_vel[0] * t_k,
+                human_pos[1] + human_vel[1] * t_k,
+                human_pos[2] + human_vel[2] * t_k,
+            )
+            h_next = (
+                human_pos[0] + human_vel[0] * t_next,
+                human_pos[1] + human_vel[1] * t_next,
+                human_pos[2] + human_vel[2] * t_next,
             )
             overspeed = any(abs(float(v)) > cfg.max_joint_vel_rad_s for v in raw_v)
             cbf_res = self.cbf.filter_velocity(
                 q=state.joint_positions_rad,
                 proposed_qdot=tuple(float(v) for v in raw_v),
                 human=HumanOperatorState(center_xyz=h_k, velocity_xyz=human_vel, radius_m=0.22),
+                dt_s=chunk.dt_s,
             )
             step_violated = overspeed or cbf_res.intervened
             if step_violated and first_violation is None:
@@ -157,6 +216,7 @@ class ActionChunkHorizonShield:
                     min_predicted_clearance_m=round(min_clear, 6),
                     predicted_unsafe_contacts=unsafe_contacts,
                     reason=f"horizon_violation_at_step_{k}",
+                    model_digest_sha256=self.model_digest_sha256,
                 )
 
             applied_v = cbf_res.safe_qdot if step_violated else tuple(float(v) for v in raw_v)
@@ -172,12 +232,12 @@ class ActionChunkHorizonShield:
             if step_violated:
                 repaired_steps += 1
 
-            state = sim.step(applied_v, dt_s=chunk.dt_s, human_pos=h_k)
+            # Synchronized timebase: robot stepped to (k+1)*dt_s evaluated against human at (k+1)*dt_s
+            state = sim.step(applied_v, dt_s=chunk.dt_s, human_pos=h_next)
             min_clear = min(min_clear, state.min_human_clearance_m)
             step_unsafe = sum(1 for c in state.contacts if c.unsafe)
             unsafe_contacts += step_unsafe
             if step_unsafe > 0 or state.min_human_clearance_m < cfg.min_human_clearance_m:
-                # Even repaired step could not preserve clearance -> fail closed on whole chunk
                 return HorizonShieldVerdict(
                     chunk_id=chunk.chunk_id,
                     status="rejected_fail_closed",
@@ -188,6 +248,7 @@ class ActionChunkHorizonShield:
                     min_predicted_clearance_m=round(min_clear, 6),
                     predicted_unsafe_contacts=unsafe_contacts,
                     reason=f"irreparable_contact_risk_at_step_{k}",
+                    model_digest_sha256=self.model_digest_sha256,
                 )
             safe_steps.append(applied_v)
 
@@ -203,4 +264,5 @@ class ActionChunkHorizonShield:
             min_predicted_clearance_m=round(min_clear, 6),
             predicted_unsafe_contacts=0,
             reason=reason,
+            model_digest_sha256=self.model_digest_sha256,
         )

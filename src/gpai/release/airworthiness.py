@@ -85,6 +85,9 @@ def _cert_canonical_bytes(cert_fields: dict[str, object]) -> bytes:
     return canonical_json_bytes(cert_fields)
 
 
+import math
+
+
 def issue_airworthiness_certificate(
     *,
     cert_id: str,
@@ -92,6 +95,8 @@ def issue_airworthiness_certificate(
     pcr_composite_sha256: str,
     gsn_case_sha256: str,
     sla: AirworthinessSLA | None = None,
+    private_key_path: Path | None = None,
+    public_key_path: Path | None = None,
 ) -> AirworthinessCertificate:
     """Issue a cryptographically signed Live Airworthiness Certificate."""
     s = sla or AirworthinessSLA()
@@ -105,10 +110,22 @@ def issue_airworthiness_certificate(
         "sla_max_world_model_ewma": s.max_world_model_ewma,
         "physical_execution_authorized": False,
     }
-    with tempfile.TemporaryDirectory() as tmp:
-        priv_path, pub_path = generate_ed25519_keypair(Path(tmp))
-        sig_b64 = _sign_ed25519(_cert_canonical_bytes(fields), priv_path)
-        pub_pem = pub_path.read_text(encoding="utf-8")
+    if private_key_path is not None:
+        sig_b64 = _sign_ed25519(_cert_canonical_bytes(fields), private_key_path)
+        if public_key_path is not None:
+            pub_pem = public_key_path.read_text(encoding="utf-8")
+        else:
+            proc = subprocess.run(
+                ["openssl", "pkey", "-in", str(private_key_path), "-pubout"],
+                check=True,
+                capture_output=True,
+            )
+            pub_pem = proc.stdout.decode("utf-8")
+    else:
+        with tempfile.TemporaryDirectory() as tmp:
+            priv_path, pub_path = generate_ed25519_keypair(Path(tmp))
+            sig_b64 = _sign_ed25519(_cert_canonical_bytes(fields), priv_path)
+            pub_pem = pub_path.read_text(encoding="utf-8")
 
     return AirworthinessCertificate(
         schema="gpai.airworthiness_cert.v1",
@@ -124,7 +141,11 @@ def issue_airworthiness_certificate(
     )
 
 
-def verify_airworthiness_signature(cert: AirworthinessCertificate) -> bool:
+def verify_airworthiness_signature(
+    cert: AirworthinessCertificate,
+    *,
+    trusted_public_key_pem: str | None = None,
+) -> bool:
     fields = {
         "schema": cert.schema,
         "cert_id": cert.cert_id,
@@ -135,15 +156,25 @@ def verify_airworthiness_signature(cert: AirworthinessCertificate) -> bool:
         "sla_max_world_model_ewma": cert.sla_max_world_model_ewma,
         "physical_execution_authorized": cert.physical_execution_authorized,
     }
-    return _verify_ed25519(_cert_canonical_bytes(fields), cert.signature_b64, cert.public_key_pem)
+    key_pem = trusted_public_key_pem if trusted_public_key_pem is not None else cert.public_key_pem
+    return _verify_ed25519(_cert_canonical_bytes(fields), cert.signature_b64, key_pem)
 
 
 class AirworthinessMonitor:
     """Continuous monitor that auto-revokes an AirworthinessCertificate on drift, tamper, or SLA breach."""
 
-    def __init__(self, cert: AirworthinessCertificate) -> None:
+    def __init__(
+        self,
+        cert: AirworthinessCertificate,
+        *,
+        trusted_public_key_pem: str | None = None,
+        max_telemetry_age_ms: float = 5000.0,
+    ) -> None:
         self.cert = cert
-        self.status = "ACTIVE" if verify_airworthiness_signature(cert) else "REVOKED"
+        self.trusted_public_key_pem = trusted_public_key_pem
+        self.max_telemetry_age_ms = max_telemetry_age_ms
+        sig_ok = verify_airworthiness_signature(cert, trusted_public_key_pem=trusted_public_key_pem)
+        self.status = "ACTIVE" if sig_ok else "REVOKED"
         self.revocation_reasons: list[str] = [] if self.status == "ACTIVE" else ["invalid_signature"]
 
     def evaluate_telemetry(
@@ -153,17 +184,31 @@ class AirworthinessMonitor:
         wcet_p999_us: float,
         world_model_ewma: float,
         unsafe_contacts: int = 0,
+        telemetry_age_ms: float = 0.0,
     ) -> RevocationReceipt:
         if self.status == "ACTIVE":
             reasons: list[str] = []
+            if not math.isfinite(wcet_p999_us) or wcet_p999_us < 0.0:
+                reasons.append("non_finite_or_negative_wcet")
+            elif wcet_p999_us > self.cert.sla_max_wcet_p999_us:
+                reasons.append(f"wcet_sla_breach:{wcet_p999_us}us")
+
+            if not math.isfinite(world_model_ewma) or world_model_ewma < 0.0:
+                reasons.append("non_finite_or_negative_world_model_ewma")
+            elif world_model_ewma > self.cert.sla_max_world_model_ewma:
+                reasons.append(f"world_model_drift_breach:{world_model_ewma}")
+
+            if not math.isfinite(telemetry_age_ms) or telemetry_age_ms < 0.0 or telemetry_age_ms > self.max_telemetry_age_ms:
+                reasons.append(f"stale_or_invalid_telemetry_age:{telemetry_age_ms}ms")
+
             if live_pcr_composite_sha256 != self.cert.pcr_composite_sha256:
                 reasons.append("pcr_binary_tamper_detected")
-            if wcet_p999_us > self.cert.sla_max_wcet_p999_us:
-                reasons.append(f"wcet_sla_breach:{wcet_p999_us}us")
-            if world_model_ewma > self.cert.sla_max_world_model_ewma:
-                reasons.append(f"world_model_drift_breach:{world_model_ewma}")
-            if unsafe_contacts > 0:
+
+            if unsafe_contacts < 0:
+                reasons.append("invalid_negative_unsafe_contacts")
+            elif unsafe_contacts > 0:
                 reasons.append(f"unsafe_contacts:{unsafe_contacts}")
+
             if reasons:
                 self.status = "REVOKED"
                 self.revocation_reasons = reasons
@@ -181,12 +226,12 @@ class AirworthinessMonitor:
         )
 
     def recertify(self, *, safety_officer_id: str, qa_auditor_id: str, new_cert: AirworthinessCertificate) -> bool:
-        """Enforce Separation of Duties (2 distinct officers) to replace a revoked certificate."""
-        if not safety_officer_id.strip() or not qa_auditor_id.strip():
+        """Enforce Separation of Duties (2 distinct officers) and trusted signature to replace a revoked certificate."""
+        so = safety_officer_id.strip().lower()
+        qa = qa_auditor_id.strip().lower()
+        if not so or not qa or so == qa:
             return False
-        if safety_officer_id.strip() == qa_auditor_id.strip():
-            return False
-        if not verify_airworthiness_signature(new_cert):
+        if not verify_airworthiness_signature(new_cert, trusted_public_key_pem=self.trusted_public_key_pem):
             return False
         self.cert = new_cert
         self.status = "ACTIVE"

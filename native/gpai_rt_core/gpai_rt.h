@@ -14,7 +14,8 @@ typedef enum {
     GPAI_RT_FALLBACK_NON_FINITE = 3,
     GPAI_RT_FALLBACK_STALE = 4,
     GPAI_RT_FALLBACK_BOUNDS = 5,
-    GPAI_RT_FALLBACK_RATE = 6
+    GPAI_RT_FALLBACK_RATE = 6,
+    GPAI_RT_RECOVERY_UNACHIEVABLE = 7
 } gpai_rt_status_t;
 
 typedef struct {
@@ -56,7 +57,7 @@ typedef struct {
     int32_t fail_closed_count;
 } gpai_rt_bench_t;
 
-void gpai_rt_filter_step(
+int32_t gpai_rt_filter_step(
     const gpai_rt_config_t *cfg,
     const gpai_rt_step_in_t *in,
     gpai_rt_step_out_t *out

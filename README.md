@@ -53,8 +53,9 @@ PYTHONPATH=src python3 -m gpai.cli compliance  # ISO 10218 / IEC 61508 / NIST AI
 PYTHONPATH=src python3 -m gpai.cli drills      # 4/4 executable operational incident drills
 PYTHONPATH=src python3 -m gpai.cli soak        # Continuous load soak (0 FD/thread leaks)
 PYTHONPATH=src python3 -m gpai.cli chaos       # Compound simultaneous fault storm (0 fail-opens)
-PYTHONPATH=src python3 -m gpai.cli benchmark   # 23-mission full-stack industrial benchmarks (A-W)
-PYTHONPATH=src python3 -m gpai.cli formal      # Symbolic interval-arithmetic formal reachability proof
+PYTHONPATH=src python3 -m gpai.cli benchmark   # 41-mission full-stack industrial benchmarks (A–AO)
+PYTHONPATH=src python3 -m gpai.cli diff-policy # Read-only incident bundle & offline policy-diff verifier
+PYTHONPATH=src python3 -m gpai.cli formal      # Directed-rounding interval-arithmetic formal reachability proof
 PYTHONPATH=src python3 -m gpai.cli nversion    # 100k-case 3-way differential fuzz (Python == C99 == Rust)
 PYTHONPATH=src python3 -m gpai.cli attest      # Public-key Ed25519 measured-boot PCR attestation
 PYTHONPATH=src python3 -m gpai.cli redteam     # Evolutionary adversarial red-team & regression synthesis
@@ -69,14 +70,14 @@ PYTHONPATH=src python3 -m gpai.cli serve --port 8080 # Live HTTP Control-Plane, 
 
 Artifacts produced:
 - `artifacts/release_readiness.json` — Live measured latency/jitter, fault-matrix verdict, offline RL selection, and SHA-256 ledger root.
-- `artifacts/benchmarks.json` — Signed 23-mission industrial benchmark evidence (`A–W`).
-- `artifacts/formal_certificate.json` — Signed interval-arithmetic forward-invariance formal safety certificate (`0` escape cells).
+- `artifacts/benchmarks.json` — Signed 41-mission industrial benchmark evidence (`A–AO`).
+- `artifacts/formal_certificate.json` — Signed outward-rounded interval-arithmetic existential invariance certificate (`0` escape cells on wholly admitted cells, with explicit uncovered boundary count and witness digest).
 - `artifacts/evolution_report.json` — Signed closed-loop self-improvement promotion & quarantine report.
 - `artifacts/leaderboard.json` — Non-compensatory third-party policy leaderboard (`examples/custom_policy_plugin.py`).
 - `artifacts/conformity_dossier.json` — Signed offline-verifiable Regulatory Conformity Dossier (ISO 10218-2, IEC 61508 advisory, NIST AI RMF, EU AI Act).
-- `artifacts/flight_recorder_blackbox.tar.gz` — Tamper-evident aviation-grade Black-Box archive bundling all evidence + SHA-256 manifest.
+- `artifacts/flight_recorder_blackbox.tar.gz` — Tamper-evident Flight-Recorder Black-Box archive bundling all evidence + SHA-256 manifest.
 - `artifacts/audit_ledger.jsonl` — Thread-safe, `fsync`ed, hash-chained evidence ledger.
-- `site/index.html` — Zero-CDN responsive Executive Cockpit with live SVG charts, 60 FPS Interactive HTML5 Canvas Digital Twin, 23-mission scorecard, Leaderboard, Conformity Dossier & Live Control-Plane / Fleet / SSE Operator Console.
+- `site/index.html` — Zero-CDN responsive Mission Control Cockpit with live SVG charts, 60 FPS Interactive Canvas Digital Twin, 41-mission scorecard, live WebCrypto SHA-256 release verifier, Conformity Dossier & Control-Plane Console.
 
 ---
 

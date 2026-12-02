@@ -12,6 +12,7 @@ pub const GPAI_RT_FALLBACK_NON_FINITE: i32 = 3;
 pub const GPAI_RT_FALLBACK_STALE: i32 = 4;
 pub const GPAI_RT_FALLBACK_BOUNDS: i32 = 5;
 pub const GPAI_RT_FALLBACK_RATE: i32 = 6;
+pub const GPAI_RT_RECOVERY_UNACHIEVABLE: i32 = 7;
 
 const HIST_BINS: usize = 4096;
 
@@ -140,36 +141,89 @@ fn filter_step_safe(cfg: &GpaiRtConfig, inp: &GpaiRtStepIn) -> GpaiRtStepOut {
 
     let u = inp.proposed_action;
     let (np, nv) = predict_next_state(inp.position, inp.velocity, u, cfg.dt_s);
-    let mut a_max = cfg.action_high.abs();
-    if a_max < 1e-6 {
-        a_max = 1.0;
+    let a_brake_high = if cfg.action_low < 0.0 { -cfg.action_low } else { 0.0 };
+    let a_brake_low = if cfg.action_high > 0.0 { cfg.action_high } else { 0.0 };
+
+    let mut unsafe_high = (np > cfg.pos_max) || (nv > cfg.max_vel);
+    if !unsafe_high && nv > 0.0 {
+        if a_brake_high < 1e-6 {
+            unsafe_high = true;
+        } else {
+            let slew_gap = (-a_brake_high - inp.prev_action).abs();
+            let t_slew = if cfg.max_step_delta > 1e-9 {
+                (slew_gap / cfg.max_step_delta) * cfg.dt_s
+            } else {
+                0.0
+            };
+            let stop_dist_high = (nv * nv) / (2.0 * a_brake_high) + nv * t_slew;
+            if (np + stop_dist_high) > cfg.pos_max {
+                unsafe_high = true;
+            }
+        }
     }
-    let stop_dist = (nv * nv) / (2.0 * a_max);
-    let unsafe_high = (nv > 0.0 && (np + stop_dist) > cfg.pos_max) || (np > cfg.pos_max) || (nv > cfg.max_vel);
-    let unsafe_low = (nv < 0.0 && (np - stop_dist) < cfg.pos_min) || (np < cfg.pos_min) || (nv < -cfg.max_vel);
+
+    let mut unsafe_low = (np < cfg.pos_min) || (nv < -cfg.max_vel);
+    if !unsafe_low && nv < 0.0 {
+        if a_brake_low < 1e-6 {
+            unsafe_low = true;
+        } else {
+            let slew_gap = (a_brake_low - inp.prev_action).abs();
+            let t_slew = if cfg.max_step_delta > 1e-9 {
+                (slew_gap / cfg.max_step_delta) * cfg.dt_s
+            } else {
+                0.0
+            };
+            let stop_dist_low = (nv * nv) / (2.0 * a_brake_low) + nv.abs() * t_slew;
+            if (np - stop_dist_low) < cfg.pos_min {
+                unsafe_low = true;
+            }
+        }
+    }
 
     if unsafe_high {
-        let brake = clamp_d(-a_max, cfg.action_low, cfg.action_high);
+        if a_brake_high < 1e-6 {
+            let (np2, nv2) = predict_next_state(inp.position, inp.velocity, fb, cfg.dt_s);
+            return GpaiRtStepOut {
+                safe_action: fb,
+                predicted_next_pos: np2,
+                predicted_next_vel: nv2,
+                status_code: GPAI_RT_RECOVERY_UNACHIEVABLE,
+                intervened: 1,
+            };
+        }
+        let brake = clamp_d(-a_brake_high, cfg.action_low, cfg.action_high);
         let rl = clamp_d(brake, inp.prev_action - cfg.max_step_delta, inp.prev_action + cfg.max_step_delta);
         let (np2, nv2) = predict_next_state(inp.position, inp.velocity, rl, cfg.dt_s);
+        let unachievable = (np2 > cfg.pos_max) || (nv2 > 0.0 && (np2 + (nv2 * nv2) / (2.0 * a_brake_high)) > cfg.pos_max);
         return GpaiRtStepOut {
             safe_action: rl,
             predicted_next_pos: np2,
             predicted_next_vel: nv2,
-            status_code: GPAI_RT_FILTERED,
+            status_code: if unachievable { GPAI_RT_RECOVERY_UNACHIEVABLE } else { GPAI_RT_FILTERED },
             intervened: 1,
         };
     }
 
     if unsafe_low {
-        let brake = clamp_d(a_max, cfg.action_low, cfg.action_high);
+        if a_brake_low < 1e-6 {
+            let (np2, nv2) = predict_next_state(inp.position, inp.velocity, fb, cfg.dt_s);
+            return GpaiRtStepOut {
+                safe_action: fb,
+                predicted_next_pos: np2,
+                predicted_next_vel: nv2,
+                status_code: GPAI_RT_RECOVERY_UNACHIEVABLE,
+                intervened: 1,
+            };
+        }
+        let brake = clamp_d(a_brake_low, cfg.action_low, cfg.action_high);
         let rl = clamp_d(brake, inp.prev_action - cfg.max_step_delta, inp.prev_action + cfg.max_step_delta);
         let (np2, nv2) = predict_next_state(inp.position, inp.velocity, rl, cfg.dt_s);
+        let unachievable = (np2 < cfg.pos_min) || (nv2 < 0.0 && (np2 - (nv2 * nv2) / (2.0 * a_brake_low)) < cfg.pos_min);
         return GpaiRtStepOut {
             safe_action: rl,
             predicted_next_pos: np2,
             predicted_next_vel: nv2,
-            status_code: GPAI_RT_FILTERED,
+            status_code: if unachievable { GPAI_RT_RECOVERY_UNACHIEVABLE } else { GPAI_RT_FILTERED },
             intervened: 1,
         };
     }
@@ -209,11 +263,12 @@ pub unsafe extern "C" fn gpai_rt_rust_filter_step(
     cfg: *const GpaiRtConfig,
     inp: *const GpaiRtStepIn,
     out: *mut GpaiRtStepOut,
-) {
+) -> i32 {
     if cfg.is_null() || inp.is_null() || out.is_null() {
-        return;
+        return -1;
     }
     *out = filter_step_safe(&*cfg, &*inp);
+    0
 }
 
 #[no_mangle]

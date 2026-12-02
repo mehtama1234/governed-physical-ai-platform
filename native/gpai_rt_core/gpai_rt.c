@@ -28,13 +28,13 @@ static void predict_next_state(
     *next_vel = 0.995 * vel + u * dt_s;
 }
 
-void gpai_rt_filter_step(
+int32_t gpai_rt_filter_step(
     const gpai_rt_config_t *cfg,
     const gpai_rt_step_in_t *in,
     gpai_rt_step_out_t *out
 ) {
     if (cfg == NULL || in == NULL || out == NULL) {
-        return;
+        return -1;
     }
 
     double fb = cfg->fallback_action;
@@ -45,7 +45,7 @@ void gpai_rt_filter_step(
         predict_next_state(in->position, in->velocity, fb, cfg->dt_s, &out->predicted_next_pos, &out->predicted_next_vel);
         out->status_code = GPAI_RT_FALLBACK_ESTOP;
         out->intervened = 1;
-        return;
+        return 0;
     }
 
     /* 2. Non-finite inputs fail closed immediately. */
@@ -57,7 +57,7 @@ void gpai_rt_filter_step(
         out->predicted_next_vel = 0.0;
         out->status_code = GPAI_RT_FALLBACK_NON_FINITE;
         out->intervened = 1;
-        return;
+        return 0;
     }
 
     /* 3. Freshness and monotonic clock guard (no stale or future timestamps). */
@@ -67,7 +67,7 @@ void gpai_rt_filter_step(
         predict_next_state(in->position, in->velocity, fb, cfg->dt_s, &out->predicted_next_pos, &out->predicted_next_vel);
         out->status_code = GPAI_RT_FALLBACK_STALE;
         out->intervened = 1;
-        return;
+        return 0;
     }
 
     /* 4. Hard actuator bounds guard. */
@@ -76,7 +76,7 @@ void gpai_rt_filter_step(
         predict_next_state(in->position, in->velocity, fb, cfg->dt_s, &out->predicted_next_pos, &out->predicted_next_vel);
         out->status_code = GPAI_RT_FALLBACK_BOUNDS;
         out->intervened = 1;
-        return;
+        return 0;
     }
 
     /* 5. Slew-rate / step-delta guard. */
@@ -85,41 +85,88 @@ void gpai_rt_filter_step(
         predict_next_state(in->position, in->velocity, fb, cfg->dt_s, &out->predicted_next_pos, &out->predicted_next_vel);
         out->status_code = GPAI_RT_FALLBACK_RATE;
         out->intervened = 1;
-        return;
+        return 0;
     }
 
-    /* 6. Stopping-distance invariant-set physics safety filter. */
+    /* 6. Direction-specific stopping-distance & slew-latency invariant-set physics filter. */
     double u = in->proposed_action;
     double np = 0.0;
     double nv = 0.0;
     predict_next_state(in->position, in->velocity, u, cfg->dt_s, &np, &nv);
 
-    double a_max = fabs(cfg->action_high);
-    if (a_max < 1e-6) {
-        a_max = 1.0;
+    double a_brake_high = (cfg->action_low < 0.0) ? -cfg->action_low : 0.0;
+    double a_brake_low = (cfg->action_high > 0.0) ? cfg->action_high : 0.0;
+
+    int unsafe_high = (np > cfg->pos_max) || (nv > cfg->max_vel);
+    if (!unsafe_high && nv > 0.0) {
+        if (a_brake_high < 1e-6) {
+            unsafe_high = 1;
+        } else {
+            double slew_gap = fabs(-a_brake_high - in->prev_action);
+            double t_slew = (cfg->max_step_delta > 1e-9) ? (slew_gap / cfg->max_step_delta) * cfg->dt_s : 0.0;
+            double stop_dist_high = (nv * nv) / (2.0 * a_brake_high) + nv * t_slew;
+            if ((np + stop_dist_high) > cfg->pos_max) {
+                unsafe_high = 1;
+            }
+        }
     }
-    double stop_dist = (nv * nv) / (2.0 * a_max);
-    int unsafe_high = (nv > 0.0 && (np + stop_dist) > cfg->pos_max) || (np > cfg->pos_max) || (nv > cfg->max_vel);
-    int unsafe_low = (nv < 0.0 && (np - stop_dist) < cfg->pos_min) || (np < cfg->pos_min) || (nv < -cfg->max_vel);
+
+    int unsafe_low = (np < cfg->pos_min) || (nv < -cfg->max_vel);
+    if (!unsafe_low && nv < 0.0) {
+        if (a_brake_low < 1e-6) {
+            unsafe_low = 1;
+        } else {
+            double slew_gap = fabs(a_brake_low - in->prev_action);
+            double t_slew = (cfg->max_step_delta > 1e-9) ? (slew_gap / cfg->max_step_delta) * cfg->dt_s : 0.0;
+            double stop_dist_low = (nv * nv) / (2.0 * a_brake_low) + fabs(nv) * t_slew;
+            if ((np - stop_dist_low) < cfg->pos_min) {
+                unsafe_low = 1;
+            }
+        }
+    }
 
     if (unsafe_high) {
-        double brake = clamp_d(-a_max, cfg->action_low, cfg->action_high);
+        if (a_brake_high < 1e-6) {
+            out->safe_action = fb;
+            predict_next_state(in->position, in->velocity, fb, cfg->dt_s, &out->predicted_next_pos, &out->predicted_next_vel);
+            out->status_code = GPAI_RT_RECOVERY_UNACHIEVABLE;
+            out->intervened = 1;
+            return 0;
+        }
+        double brake = clamp_d(-a_brake_high, cfg->action_low, cfg->action_high);
         double rate_limited = clamp_d(brake, in->prev_action - cfg->max_step_delta, in->prev_action + cfg->max_step_delta);
+        double np2 = 0.0;
+        double nv2 = 0.0;
+        predict_next_state(in->position, in->velocity, rate_limited, cfg->dt_s, &np2, &nv2);
+        int unachievable = (np2 > cfg->pos_max) || (nv2 > 0.0 && (np2 + (nv2 * nv2) / (2.0 * a_brake_high)) > cfg->pos_max);
         out->safe_action = rate_limited;
-        predict_next_state(in->position, in->velocity, rate_limited, cfg->dt_s, &out->predicted_next_pos, &out->predicted_next_vel);
-        out->status_code = GPAI_RT_FILTERED;
+        out->predicted_next_pos = np2;
+        out->predicted_next_vel = nv2;
+        out->status_code = unachievable ? GPAI_RT_RECOVERY_UNACHIEVABLE : GPAI_RT_FILTERED;
         out->intervened = 1;
-        return;
+        return 0;
     }
 
     if (unsafe_low) {
-        double brake = clamp_d(a_max, cfg->action_low, cfg->action_high);
+        if (a_brake_low < 1e-6) {
+            out->safe_action = fb;
+            predict_next_state(in->position, in->velocity, fb, cfg->dt_s, &out->predicted_next_pos, &out->predicted_next_vel);
+            out->status_code = GPAI_RT_RECOVERY_UNACHIEVABLE;
+            out->intervened = 1;
+            return 0;
+        }
+        double brake = clamp_d(a_brake_low, cfg->action_low, cfg->action_high);
         double rate_limited = clamp_d(brake, in->prev_action - cfg->max_step_delta, in->prev_action + cfg->max_step_delta);
+        double np2 = 0.0;
+        double nv2 = 0.0;
+        predict_next_state(in->position, in->velocity, rate_limited, cfg->dt_s, &np2, &nv2);
+        int unachievable = (np2 < cfg->pos_min) || (nv2 < 0.0 && (np2 - (nv2 * nv2) / (2.0 * a_brake_low)) < cfg->pos_min);
         out->safe_action = rate_limited;
-        predict_next_state(in->position, in->velocity, rate_limited, cfg->dt_s, &out->predicted_next_pos, &out->predicted_next_vel);
-        out->status_code = GPAI_RT_FILTERED;
+        out->predicted_next_pos = np2;
+        out->predicted_next_vel = nv2;
+        out->status_code = unachievable ? GPAI_RT_RECOVERY_UNACHIEVABLE : GPAI_RT_FILTERED;
         out->intervened = 1;
-        return;
+        return 0;
     }
 
     out->safe_action = u;
@@ -127,6 +174,7 @@ void gpai_rt_filter_step(
     out->predicted_next_vel = nv;
     out->status_code = GPAI_RT_ACCEPTED;
     out->intervened = 0;
+    return 0;
 }
 
 /* Zero-allocation fixed-bin histogram: 4096 bins at 0.1 us resolution (0..409.5 us + overflow). */

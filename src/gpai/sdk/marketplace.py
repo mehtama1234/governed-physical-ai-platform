@@ -78,6 +78,9 @@ def _skill_canonical_bytes(skill: dict[str, object]) -> bytes:
     return canonical_json_bytes(skill)
 
 
+import math
+
+
 def sign_skill_pack(
     *,
     skill_id: str,
@@ -88,6 +91,8 @@ def sign_skill_pack(
     wcet_p999_us: float,
     benchmark_score: float,
     payload_bytes: bytes,
+    private_key_path: Path | None = None,
+    public_key_path: Path | None = None,
 ) -> CertifiedSkillPack:
     art_sha = sha256_bytes(payload_bytes)
     fields = {
@@ -100,10 +105,22 @@ def sign_skill_pack(
         "benchmark_score": benchmark_score,
         "artifact_sha256": art_sha,
     }
-    with tempfile.TemporaryDirectory() as tmp:
-        priv_path, pub_path = generate_ed25519_keypair(Path(tmp))
-        sig_b64 = _sign_ed25519(_skill_canonical_bytes(fields), priv_path)
-        pub_pem = pub_path.read_text(encoding="utf-8")
+    if private_key_path is not None:
+        sig_b64 = _sign_ed25519(_skill_canonical_bytes(fields), private_key_path)
+        if public_key_path is not None:
+            pub_pem = public_key_path.read_text(encoding="utf-8")
+        else:
+            proc = subprocess.run(
+                ["openssl", "pkey", "-in", str(private_key_path), "-pubout"],
+                check=True,
+                capture_output=True,
+            )
+            pub_pem = proc.stdout.decode("utf-8")
+    else:
+        with tempfile.TemporaryDirectory() as tmp:
+            priv_path, pub_path = generate_ed25519_keypair(Path(tmp))
+            sig_b64 = _sign_ed25519(_skill_canonical_bytes(fields), priv_path)
+            pub_pem = pub_path.read_text(encoding="utf-8")
 
     return CertifiedSkillPack(
         skill_id=skill_id,
@@ -119,7 +136,11 @@ def sign_skill_pack(
     )
 
 
-def verify_skill_signature(pack: CertifiedSkillPack) -> bool:
+def verify_skill_signature(
+    pack: CertifiedSkillPack,
+    *,
+    trusted_public_key_pem: str | None = None,
+) -> bool:
     fields = {
         "skill_id": pack.skill_id,
         "version": pack.version,
@@ -130,14 +151,25 @@ def verify_skill_signature(pack: CertifiedSkillPack) -> bool:
         "benchmark_score": pack.benchmark_score,
         "artifact_sha256": pack.artifact_sha256,
     }
-    return _verify_ed25519(_skill_canonical_bytes(fields), pack.signature_b64, pack.public_key_pem)
+    key_pem = trusted_public_key_pem if trusted_public_key_pem is not None else pack.public_key_pem
+    return _verify_ed25519(_skill_canonical_bytes(fields), pack.signature_b64, key_pem)
 
 
 class CertifiedSkillMarketplace:
-    """Non-compensatory registry admitting only signed, formally safe skill packs."""
+    """Non-compensatory registry admitting only signed, formally safe skill packs.
 
-    def __init__(self, *, max_wcet_p999_us: float = 500.0) -> None:
+    When `trusted_public_keys_pem` is configured, only skill packs signed by one of
+    the pre-enrolled evaluator/authority public keys can be admitted.
+    """
+
+    def __init__(
+        self,
+        *,
+        max_wcet_p999_us: float = 500.0,
+        trusted_public_keys_pem: tuple[str, ...] = (),
+    ) -> None:
         self.max_wcet_p999_us = max_wcet_p999_us
+        self.trusted_public_keys_pem = trusted_public_keys_pem
         self._registry: dict[str, CertifiedSkillPack] = {}
         self._revoked: set[str] = set()
 
@@ -145,14 +177,27 @@ class CertifiedSkillMarketplace:
         reasons: list[str] = []
         if pack.skill_id in self._revoked:
             reasons.append("skill_globally_revoked")
-        if not verify_skill_signature(pack):
+
+        if self.trusted_public_keys_pem:
+            sig_ok = any(
+                verify_skill_signature(pack, trusted_public_key_pem=k)
+                for k in self.trusted_public_keys_pem
+            )
+            if not sig_ok:
+                reasons.append("untrusted_or_invalid_authority_signature")
+        elif not verify_skill_signature(pack):
             reasons.append("invalid_ed25519_signature")
+
         if pack.formal_escape_cells != 0:
             reasons.append(f"non_zero_formal_escapes:{pack.formal_escape_cells}")
         if pack.safety_violations != 0:
             reasons.append(f"non_zero_safety_violations:{pack.safety_violations}")
-        if pack.wcet_p999_us > self.max_wcet_p999_us:
+        if not math.isfinite(pack.wcet_p999_us) or pack.wcet_p999_us < 0.0:
+            reasons.append("invalid_non_finite_or_negative_wcet")
+        elif pack.wcet_p999_us > self.max_wcet_p999_us:
             reasons.append(f"wcet_budget_exceeded:{pack.wcet_p999_us}us")
+        if not math.isfinite(pack.benchmark_score):
+            reasons.append("invalid_non_finite_benchmark_score")
 
         admitted = len(reasons) == 0
         if admitted:

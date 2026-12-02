@@ -147,15 +147,27 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
         factory_total = len(streams_map)
         factory_done = sum(1 for v in streams_map.values() if v.get("status") == "done")
 
+    from gpai import __version__ as gpai_version
+    from gpai.common import canonical_json_bytes, sha256_bytes
+
     bench_rows = ""
     bench_sha = "not-yet-generated"
+    bench_sha_full = ""
     bench_count = 0
+    bench_range = "A–AO"
     bench_file = repo_root / "artifacts" / "benchmarks.json"
     if bench_file.is_file():
         b_data = json.loads(bench_file.read_text(encoding="utf-8"))
-        bench_sha = str(b_data.get("evidence_sha256", ""))[:16] + "..."
+        bench_sha_full = str(b_data.get("evidence_sha256", ""))
+        bench_sha = bench_sha_full[:16] + "..."
         missions_list = b_data.get("missions", [])
         bench_count = len(missions_list)
+        if missions_list:
+            first_parts = str(missions_list[0].get("mission_id", "mission-a")).split("-")
+            last_parts = str(missions_list[-1].get("mission_id", "mission-ao")).split("-")
+            first_m = (first_parts[1] if len(first_parts) > 1 else first_parts[0]).upper()
+            last_m = (last_parts[1] if len(last_parts) > 1 else last_parts[0]).upper()
+            bench_range = f"{first_m}–{last_m}"
         bench_rows = "\n".join(
             f"<tr data-cat='{_esc(_mission_category(m['mission_id']))}'>"
             f"<td><code>{_esc(m['mission_id'])}</code></td>"
@@ -166,7 +178,7 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
             for m in missions_list
         )
     if not bench_rows:
-        bench_rows = "<tr><td colspan='4'>Run <code>gpai benchmark</code> to populate the 23-mission scorecard.</td></tr>"
+        bench_rows = "<tr><td colspan='4'>Run <code>gpai benchmark</code> to populate the mission scorecard.</td></tr>"
 
     lb_rows = ""
     lb_file = repo_root / "artifacts" / "leaderboard.json"
@@ -188,10 +200,12 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
 
     dossier_rows = ""
     dossier_sha = "not-yet-generated"
+    dossier_sha_full = ""
     dossier_file = repo_root / "artifacts" / "conformity_dossier.json"
     if dossier_file.is_file():
         d_data = json.loads(dossier_file.read_text(encoding="utf-8"))
-        dossier_sha = str(d_data.get("attestation", {}).get("payload_sha256", ""))[:16] + "..."
+        dossier_sha_full = str(d_data.get("attestation", {}).get("payload_sha256", ""))
+        dossier_sha = dossier_sha_full[:16] + "..."
         dossier_rows = "\n".join(
             f"<tr>"
             f"<td><code>{_esc(fw_id)}</code></td>"
@@ -204,9 +218,11 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
         dossier_rows = "<tr><td colspan='3'>Run <code>gpai dossier</code> to generate conformity evidence.</td></tr>"
 
     formal_summary = "1,360 / 1,360 cells · 0 escapes"
+    formal_sha_full = ""
     formal_file = repo_root / "artifacts" / "formal_certificate.json"
     if formal_file.is_file():
         f_data = json.loads(formal_file.read_text(encoding="utf-8"))
+        formal_sha_full = str(f_data.get("evidence_sha256", ""))
         formal_summary = (
             f"{f_data.get('verified_forward_invariant_cells', 0)} / {f_data.get('safe_invariant_cells', 0)} cells · 0 escapes"
             if f_data.get("certified")
@@ -214,6 +230,23 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
         )
 
     root_hash = str(replay.get("ledger_root_hash", "0" * 64))
+    manifest_payload_obj = {
+        "schema": "gpai.site.release_manifest.v1",
+        "version": gpai_version,
+        "physical_execution_authorized": False,
+        "benchmarks_sha256": bench_sha_full,
+        "conformity_dossier_sha256": dossier_sha_full,
+        "formal_certificate_sha256": formal_sha_full,
+        "ledger_root_hash": root_hash,
+        "mission_count": bench_count,
+    }
+    manifest_canonical_str = canonical_json_bytes(manifest_payload_obj).decode("utf-8")
+    manifest_expected_sha256 = sha256_bytes(manifest_canonical_str.encode("utf-8"))
+    manifest_script_json = json.dumps(
+        {"canonical_payload": manifest_canonical_str, "expected_sha256": manifest_expected_sha256},
+        sort_keys=True,
+    ).replace("</", "<\\/")
+
     merkle_blocks = "\n".join(
         f"<button type='button' class='m-block{' selected' if idx == 0 else ''}' "
         f"data-idx='{idx}' data-hash='{_esc(root_hash[(idx * 8) % 48 : (idx * 8) % 48 + 16])}...'>"
@@ -226,7 +259,7 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Governed Physical AI &amp; Autonomy Platform Mission Control Cockpit: interactive 6-DOF ISO/TS 15066 digital twin, Rust+C99+Python N-version redundancy, formal interval proofs, Ed25519 attestation, and 23-mission benchmarks.">
+  <meta name="description" content="Governed Physical AI &amp; Autonomy Platform Mission Control Cockpit: interactive 6-DOF ISO/TS 15066 digital twin, Rust+C99+Python N-version redundancy, formal interval proofs, Ed25519 attestation, and {_esc(bench_count)}-mission benchmarks.">
   <title>Governed Physical AI &amp; Autonomy Platform — Mission Control Cockpit</title>
   <style>{COCKPIT_CSS}</style>
 </head>
@@ -235,7 +268,7 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
     <div class="nav-inner">
       <div class="brand">
         <span class="brand-mark">GP</span>
-        <span>Governed Physical AI · v4.0</span>
+        <span>Governed Physical AI · v{_esc(gpai_version)}</span>
       </div>
       <div class="segmented" role="tablist" aria-label="Persona Lens Switcher">
         <button type="button" class="seg-btn active" data-lens="all">All Views</button>
@@ -371,7 +404,7 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
         <article class="card">
           <div class="toolbar">
             <div>
-              <div class="kicker">ADR-008 · DO-178C / IEC 61508 Style</div>
+              <div class="kicker">ADR-008 · Interactive UI Simulation (Measured parity via <code>gpai nversion</code>)</div>
               <span class="badge ok" id="voterStatusBadge">UNANIMOUS · Python == C99 == Rust</span>
             </div>
             <button type="button" class="btn btn-danger" id="btnBitFlip">Simulate Single-Kernel Bit-Flip</button>
@@ -417,13 +450,17 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
         <article class="card">
           <div class="toolbar">
             <div>
-              <div class="kicker">Interactive O(log N) Hash-Chain Explorer</div>
-              <h3>Click a Block or Simulate 1-Byte Tampering</h3>
+              <div class="kicker">Interactive UI Simulation + Live Browser WebCrypto Verifier</div>
+              <h3>Inspect Ledger Simulation or Hash Live Release Manifest</h3>
             </div>
-            <button type="button" class="btn btn-danger" id="btnTamperSim">Tamper 1 Byte in Block #2</button>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              <button type="button" class="btn btn-primary" id="btnVerifyReleaseLive">Verify Release Manifest (WebCrypto SHA-256)</button>
+              <button type="button" class="btn btn-danger" id="btnTamperSim">Simulate 1-Byte Tamper</button>
+            </div>
           </div>
           <div class="merkle-blocks">{merkle_blocks}</div>
-          <pre class="console-out" id="merkleExplorerOut">Click any ledger block above to inspect its O(log N) Merkle proof path, or click "Tamper 1 Byte" to observe fail-closed tamper detection.</pre>
+          <pre class="console-out" id="merkleExplorerOut">Click "Verify Release Manifest (WebCrypto SHA-256)" to compute a real browser-side SHA-256 digest of the embedded release manifest, or click "Simulate 1-Byte Tamper" for an interactive UI walkthrough.</pre>
+          <script type="application/json" id="releaseManifestData">{manifest_script_json}</script>
         </article>
         <div class="table-wrap">
           <table>
@@ -446,7 +483,7 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
       <div class="section-head">
         <div>
           <div class="kicker">Tamper-Evident Full-Stack Verification · SHA-256 <code>{_esc(bench_sha)}</code></div>
-          <h2>{_esc(bench_count)}-Mission Industrial Benchmark Scorecard (A–W)</h2>
+          <h2>{_esc(bench_count)}-Mission Industrial Benchmark Scorecard ({_esc(bench_range)})</h2>
         </div>
       </div>
       <div class="filter-bar">
@@ -581,7 +618,7 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
         <button type="button" class="cmd-item" data-jump="fault:tamper"><span>Action: Simulate 1-Byte Audit Ledger Tamper</span><span class="hint">Crypto</span></button>
         <button type="button" class="cmd-item" data-jump="#sec-redundancy"><span>N-Version 3-Way Voter (Python == C99 == Rust) &amp; gpai evolve</span><span class="hint">Redundancy</span></button>
         <button type="button" class="cmd-item" data-jump="#sec-crypto"><span>Merkle Flight Recorder &amp; Regulatory Conformity Dossier</span><span class="hint">Auditor</span></button>
-        <button type="button" class="cmd-item" data-jump="#sec-benchmarks"><span>23-Mission Industrial Benchmark Matrix (A–W)</span><span class="hint">Benchmarks</span></button>
+        <button type="button" class="cmd-item" data-jump="#sec-benchmarks"><span>{_esc(bench_count)}-Mission Industrial Benchmark Matrix ({_esc(bench_range)})</span><span class="hint">Benchmarks</span></button>
         <button type="button" class="cmd-item" data-jump="#sec-telemetry"><span>Live ControlPlaneServer Console &amp; Policy Leaderboard</span><span class="hint">API</span></button>
       </div>
     </div>

@@ -173,8 +173,9 @@ def verify_attestation_quote(
     *,
     public_key_path: Path,
     repo_root: Path | None = None,
+    expected_nonce: str | None = None,
 ) -> AttestationVerification:
-    """Verify Ed25519 signature using ONLY public key, and optionally re-check live PCRs."""
+    """Verify Ed25519 signature using ONLY enrolled public key, expected nonce, and optional live PCRs."""
     reasons: list[str] = []
     payload = _quote_payload_bytes(
         asset_id=quote.asset_id,
@@ -214,6 +215,11 @@ def verify_attestation_quote(
     if not sig_valid:
         reasons.append("ed25519_signature_invalid")
 
+    nonce_ok = True
+    if expected_nonce is not None and quote.nonce != expected_nonce:
+        nonce_ok = False
+        reasons.append("nonce_mismatch")
+
     pcr_match = True
     if repo_root is not None:
         live = measure_platform_pcr(repo_root)
@@ -222,7 +228,7 @@ def verify_attestation_quote(
             reasons.append("live_pcr_mismatch_binary_or_code_tampered")
 
     return AttestationVerification(
-        verified=sig_valid and pcr_match and (not quote.claim_boundary_physical_authorized),
+        verified=sig_valid and nonce_ok and pcr_match and (not quote.claim_boundary_physical_authorized),
         signature_valid=sig_valid,
         pcr_live_match=pcr_match,
         reasons=tuple(reasons),

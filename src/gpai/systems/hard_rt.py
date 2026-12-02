@@ -13,10 +13,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+import platform
 import re
 import time
 
-from gpai.systems.n_version import NVersionSafetyVoter
+from gpai.systems.n_version import NVersionSafetyVoter, _outputs_bit_exact
 from gpai.systems.native_rt import RTConfig, RTStepInput
 
 
@@ -29,7 +30,7 @@ class HardRTConfig:
     period_us: float = 1000.0  # 1 kHz hard-RT control loop
     wcet_p999_budget_us: float = 500.0
     iterations: int = 20_000
-    target_profile: str = "x86_64/arm64-preempt-rt"
+    target_profile: str = "host-linux-measured"
 
 
 @dataclass(frozen=True)
@@ -44,7 +45,13 @@ class StaticMemoryAudit:
 @dataclass(frozen=True)
 class HardRTCertificationReport:
     schema: str
+    status: str  # "passed" | "native_unavailable" | "failed"
     target_profile: str
+    host_platform: str
+    c99_backend: str
+    rust_backend: str
+    c99_native_loaded: bool
+    rust_native_loaded: bool
     period_us: float
     wcet_p999_budget_us: float
     iterations: int
@@ -57,6 +64,7 @@ class HardRTCertificationReport:
     disagreements: int
     deadline_miss_latch_verified: bool
     static_memory_audit_passed: bool
+    claim_boundary_host_measurement_only: bool
     passed: bool
 
 
@@ -119,13 +127,56 @@ def run_hard_rt_edge_certification(
     *,
     repo_root: Path,
     config: HardRTConfig | None = None,
+    voter: NVersionSafetyVoter | None = None,
 ) -> HardRTCertificationReport:
-    """Execute static zero-heap audit + 1 kHz WCET p99.9 certification + deadline-latch check."""
+    """Execute static zero-heap audit + 1 kHz host latency check + deadline-latch check.
+
+    Fails closed (`passed=False`, `status="native_unavailable"`) if either the C99 or Rust
+    native shared library is not loaded; never certifies Python fallback timings as native RT.
+    """
     cfg = config or HardRTConfig()
     mem_audit = audit_native_zero_heap(repo_root)
-    voter = NVersionSafetyVoter()
-    rt_cfg = RTConfig()
+    active_voter = voter or NVersionSafetyVoter()
+    c99_loaded = active_voter.c99.native_loaded
+    rust_loaded = active_voter.rust.native_loaded
+    c99_backend = "c99-native" if c99_loaded else "python-fallback"
+    rust_backend = "rust-native" if rust_loaded else "python-fallback"
+    host_plat = platform.platform()
 
+    # Verify deterministic fail-closed deadline-miss latch
+    latch = HardRTDeadlineLatch(deadline_us=cfg.period_us)
+    ok_fast = latch.record_tick(120.0)
+    ok_miss = latch.record_tick(cfg.period_us + 250.0)
+    ok_after = latch.record_tick(80.0)
+    latch_verified = ok_fast and (not ok_miss) and (not ok_after) and latch.latched
+
+    if not (c99_loaded and rust_loaded):
+        return HardRTCertificationReport(
+            schema="gpai.hard_rt.cert.v2",
+            status="native_unavailable",
+            target_profile=cfg.target_profile,
+            host_platform=host_plat,
+            c99_backend=c99_backend,
+            rust_backend=rust_backend,
+            c99_native_loaded=c99_loaded,
+            rust_native_loaded=rust_loaded,
+            period_us=cfg.period_us,
+            wcet_p999_budget_us=cfg.wcet_p999_budget_us,
+            iterations=0,
+            c99_p50_us=0.0,
+            c99_p99_us=0.0,
+            c99_p999_us=0.0,
+            rust_p50_us=0.0,
+            rust_p99_us=0.0,
+            rust_p999_us=0.0,
+            disagreements=0,
+            deadline_miss_latch_verified=latch_verified,
+            static_memory_audit_passed=mem_audit.passed,
+            claim_boundary_host_measurement_only=True,
+            passed=False,
+        )
+
+    rt_cfg = RTConfig()
     c99_lat_us: list[float] = []
     rust_lat_us: list[float] = []
     disagreements = 0
@@ -137,14 +188,14 @@ def run_hard_rt_edge_certification(
         inp = RTStepInput(pos, vel, prop, 0.05, 1000.0, 1010.0, False)
 
         t0 = time.perf_counter_ns()
-        c_out = voter.c99.filter_step(rt_cfg, inp)
+        c_out = active_voter.c99.filter_step(rt_cfg, inp)
         t1 = time.perf_counter_ns()
-        r_out = voter.rust.filter_step(rt_cfg, inp)
+        r_out = active_voter.rust.filter_step(rt_cfg, inp)
         t2 = time.perf_counter_ns()
 
         c99_lat_us.append((t1 - t0) / 1000.0)
         rust_lat_us.append((t2 - t1) / 1000.0)
-        if c_out.safe_action != r_out.safe_action or c_out.status_code != r_out.status_code:
+        if not _outputs_bit_exact(c_out, r_out):
             disagreements += 1
 
     c99_lat_us.sort()
@@ -152,23 +203,24 @@ def run_hard_rt_edge_certification(
     c50, c99, c999 = _percentile(c99_lat_us, 0.50), _percentile(c99_lat_us, 0.99), _percentile(c99_lat_us, 0.999)
     r50, r99, r999 = _percentile(rust_lat_us, 0.50), _percentile(rust_lat_us, 0.99), _percentile(rust_lat_us, 0.999)
 
-    # Verify deterministic fail-closed deadline-miss latch
-    latch = HardRTDeadlineLatch(deadline_us=cfg.period_us)
-    ok_fast = latch.record_tick(120.0)
-    ok_miss = latch.record_tick(cfg.period_us + 250.0)
-    ok_after = latch.record_tick(80.0)
-    latch_verified = ok_fast and (not ok_miss) and (not ok_after) and latch.latched
-
     passed = (
-        mem_audit.passed
+        c99_loaded
+        and rust_loaded
+        and mem_audit.passed
         and disagreements == 0
         and c999 < cfg.wcet_p999_budget_us
         and r999 < cfg.wcet_p999_budget_us
         and latch_verified
     )
     return HardRTCertificationReport(
-        schema="gpai.hard_rt.cert.v1",
+        schema="gpai.hard_rt.cert.v2",
+        status="passed" if passed else "failed",
         target_profile=cfg.target_profile,
+        host_platform=host_plat,
+        c99_backend=c99_backend,
+        rust_backend=rust_backend,
+        c99_native_loaded=c99_loaded,
+        rust_native_loaded=rust_loaded,
         period_us=cfg.period_us,
         wcet_p999_budget_us=cfg.wcet_p999_budget_us,
         iterations=cfg.iterations,
@@ -181,5 +233,6 @@ def run_hard_rt_edge_certification(
         disagreements=disagreements,
         deadline_miss_latch_verified=latch_verified,
         static_memory_audit_passed=mem_audit.passed,
+        claim_boundary_host_measurement_only=True,
         passed=passed,
     )

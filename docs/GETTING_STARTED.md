@@ -15,15 +15,22 @@ gpai doctor
 
 ---
 
-## 1. Robotics / ML / VLA Engineer — *"Wrap My AI Policy in 60 Seconds"*
+## 1. Robotics / ML / VLA Engineer — *"Diff Policy Regressions in CI (Zero Actuator Authority)"*
 
-Wrap any untrusted Python AI policy (PyTorch, ONNX, VLA, or RL) in a fail-closed safety cage in 5 lines:
+Start read-only without giving `gpai` any actuator control: replay two policies on a hash-chained incident bundle and pinpoint the **exact first divergent tick, inputs, safety-gate reason, and consequence**:
+
+```bash
+gpai diff-policy --candidate-mode identical    # exit 0 (no regression)
+gpai diff-policy --candidate-mode aggressive   # exit 1 (pinpoints first divergent tick)
+```
+
+Or wrap any untrusted Python AI policy (PyTorch, ONNX, VLA, or RL) in a fail-closed safety cage with explicit timestamped observations:
 
 ```python
 from gpai import shield_policy
 
 safe_ai = shield_policy(my_ai_policy, embodiment="arm_6dof", max_action=1.5)
-decision = safe_ai(q, human_xyz=(0.85, 0.30, 0.55))
+decision = safe_ai(q, human_xyz=(0.85, 0.30, 0.55), obs_time_ms=1000.0, now_ms=1010.0, sensor_valid=True)
 print(decision.safe_action, decision.intervened, decision.reason)
 ```
 

@@ -100,6 +100,26 @@ class PROFIsafeDevice:
         self._last_ts_ms = None
         return True
 
+    def poll_watchdog(self, *, now_ms: float) -> PROFIsafeVerdict:
+        """Check whether link silence has exceeded the watchdog timeout even with no incoming frames."""
+        if self.fv_activated:
+            return PROFIsafeVerdict(
+                accepted=False,
+                fv_activated=True,
+                applied_torque_milli=0,
+                reason=f"passivated_latched:{self.latch_reason}",
+            )
+        if not (isinstance(now_ms, (int, float)) and now_ms == now_ms):
+            return self._passivate("non_finite_watchdog_clock")
+        if self._last_ts_ms is not None and (now_ms - self._last_ts_ms) > self.watchdog_timeout_ms:
+            return self._passivate("watchdog_silence_timeout_exceeded")
+        return PROFIsafeVerdict(
+            accepted=True,
+            fv_activated=False,
+            applied_torque_milli=0,
+            reason="watchdog_ok",
+        )
+
     def receive(self, frame: PROFIsafeFrame, *, now_ms: float) -> PROFIsafeVerdict:
         if self.fv_activated:
             return PROFIsafeVerdict(
@@ -118,9 +138,13 @@ class PROFIsafeDevice:
         if frame.estop_active:
             return self._passivate("hardware_estop_active")
 
-        age_ms = max(0.0, now_ms - frame.timestamp_ms)
+        age_ms = now_ms - frame.timestamp_ms
+        if age_ms != age_ms or age_ms < 0.0:
+            return self._passivate("future_or_non_finite_timestamp")
         if age_ms > self.watchdog_timeout_ms:
             return self._passivate("watchdog_timeout_exceeded")
+        if self._last_ts_ms is not None and (now_ms - self._last_ts_ms) > self.watchdog_timeout_ms:
+            return self._passivate("watchdog_silence_timeout_exceeded")
 
         if self._last_mon_num is not None:
             expected_next = 1 if self._last_mon_num >= 255 else self._last_mon_num + 1
@@ -133,7 +157,7 @@ class PROFIsafeDevice:
             return self._passivate("torque_envelope_exceeded")
 
         self._last_mon_num = frame.monitoring_number
-        self._last_ts_ms = frame.timestamp_ms
+        self._last_ts_ms = now_ms
         return PROFIsafeVerdict(
             accepted=True,
             fv_activated=False,

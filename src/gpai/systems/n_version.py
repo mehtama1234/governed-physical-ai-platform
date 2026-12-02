@@ -12,6 +12,7 @@ import ctypes
 from dataclasses import dataclass
 from pathlib import Path
 import random
+import struct
 
 from gpai.systems.native_rt import (
     GPAI_RT_FALLBACK_ESTOP,
@@ -26,6 +27,21 @@ from gpai.systems.native_rt import (
     _CStepOut,
     py_filter_step,
 )
+
+
+def _f64_bits(x: float) -> bytes:
+    return struct.pack("!d", float(x))
+
+
+def _outputs_bit_exact(a: RTStepOutput, b: RTStepOutput) -> bool:
+    """Bit-exact IEEE-754 comparison (distinguishes +0.0 vs -0.0 and NaN payloads)."""
+    return (
+        a.status_code == b.status_code
+        and a.intervened == b.intervened
+        and _f64_bits(a.safe_action) == _f64_bits(b.safe_action)
+        and _f64_bits(a.predicted_next_pos) == _f64_bits(b.predicted_next_pos)
+        and _f64_bits(a.predicted_next_vel) == _f64_bits(b.predicted_next_vel)
+    )
 
 
 def default_rust_lib_path() -> Path:
@@ -45,7 +61,7 @@ class RustRTBridge:
                 ctypes.POINTER(_CStepIn),
                 ctypes.POINTER(_CStepOut),
             ]
-            lib.gpai_rt_rust_filter_step.restype = None
+            lib.gpai_rt_rust_filter_step.restype = ctypes.c_int32
             lib.gpai_rt_rust_benchmark_ticks.argtypes = [
                 ctypes.POINTER(_CConfig),
                 ctypes.c_int32,
@@ -72,7 +88,9 @@ class RustRTBridge:
             estop_tripped=1 if inp.estop_tripped else 0,
         )
         c_out = _CStepOut()
-        self._lib.gpai_rt_rust_filter_step(ctypes.byref(c_cfg), ctypes.byref(c_in), ctypes.byref(c_out))
+        rc = self._lib.gpai_rt_rust_filter_step(ctypes.byref(c_cfg), ctypes.byref(c_in), ctypes.byref(c_out))
+        if rc != 0:
+            raise RuntimeError(f"gpai_rt_rust_filter_step failed with rc={rc}")
         return RTStepOutput(
             safe_action=float(c_out.safe_action),
             predicted_next_pos=float(c_out.predicted_next_pos),
@@ -106,6 +124,7 @@ class VoterDecision:
     output: RTStepOutput
     unanimous: bool
     backends_used: tuple[str, ...]
+    native_diversity_verified: bool = False
 
 
 class NVersionSafetyVoter:
@@ -121,6 +140,10 @@ class NVersionSafetyVoter:
         self.rust = rust_bridge or RustRTBridge()
         self.disagreements = 0
 
+    @property
+    def native_diversity_active(self) -> bool:
+        return self.c99.native_loaded and self.rust.native_loaded
+
     def vote(self, cfg: RTConfig, inp: RTStepInput) -> VoterDecision:
         r_py = py_filter_step(cfg, inp)
         r_c = self.c99.filter_step(cfg, inp)
@@ -130,8 +153,9 @@ class NVersionSafetyVoter:
             "c99-native" if self.c99.native_loaded else "c99-fallback",
             "rust-native" if self.rust.native_loaded else "rust-fallback",
         )
-        if r_py == r_c == r_rs:
-            return VoterDecision(output=r_py, unanimous=True, backends_used=backends)
+        diverse = self.native_diversity_active
+        if _outputs_bit_exact(r_py, r_c) and _outputs_bit_exact(r_py, r_rs):
+            return VoterDecision(output=r_py, unanimous=True, backends_used=backends, native_diversity_verified=diverse)
         self.disagreements += 1
         return VoterDecision(
             output=RTStepOutput(
@@ -143,6 +167,7 @@ class NVersionSafetyVoter:
             ),
             unanimous=False,
             backends_used=backends,
+            native_diversity_verified=diverse,
         )
 
 
@@ -156,6 +181,7 @@ class DifferentialFuzzReport:
     c99_p99_us: float
     rust_p99_us: float
     passed: bool
+    status: str = "passed"
 
 
 def run_three_way_differential_fuzz(
@@ -163,6 +189,7 @@ def run_three_way_differential_fuzz(
     iterations: int = 100_000,
     seed: int = 2026,
     bench_ticks: int = 100_000,
+    require_native: bool = True,
 ) -> DifferentialFuzzReport:
     """Run 3-way differential fuzzing across Python, C99, and Rust safety kernels."""
     c99 = NativeRTBridge()
@@ -202,18 +229,22 @@ def run_three_way_differential_fuzz(
     c_bench = c99.benchmark(cfg, ticks=bench_ticks, slo_p99_us=100.0)
     r_bench = rust.benchmark(cfg, ticks=bench_ticks, slo_p99_us=100.0)
 
+    native_ok = (c99.native_loaded and rust.native_loaded) or (not require_native)
     passed = (
-        voter.disagreements == 0
+        native_ok
+        and voter.disagreements == 0
         and c_bench.slo_passed
         and r_bench.slo_passed
     )
+    status = "passed" if passed else ("native_unavailable" if not native_ok else "failed")
     return DifferentialFuzzReport(
         iterations=iterations,
         c99_native_loaded=c99.native_loaded,
         rust_native_loaded=rust.native_loaded,
         disagreements=voter.disagreements,
-        bit_exact_3way_parity=(voter.disagreements == 0),
+        bit_exact_3way_parity=(voter.disagreements == 0 and c99.native_loaded and rust.native_loaded),
         c99_p99_us=c_bench.p99_us,
         rust_p99_us=r_bench.p99_us,
         passed=passed,
+        status=status,
     )

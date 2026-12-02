@@ -43,6 +43,7 @@ class TPM2QuoteVerification:
     nonce_fresh_match: bool
     pcr_composite_match: bool
     reasons: tuple[str, ...]
+    trusted_root_verified: bool = False
 
 
 class TPM2PCRBank:
@@ -126,8 +127,14 @@ def generate_tpm2_quote(
     *,
     repo_root: Path,
     nonce_hex: str | None = None,
+    private_key_path: Path | None = None,
+    public_key_path: Path | None = None,
 ) -> TPM2Quote:
-    """Produce a nonce-bound Ed25519-signed TPM2_Quote over PCR0..PCR7."""
+    """Produce a nonce-bound Ed25519-signed TPM2_Quote over PCR0..PCR7.
+
+    Pass `private_key_path` (+ optional `public_key_path`) to sign with a pre-enrolled
+    device Attestation Key (AK) instead of an ephemeral test key.
+    """
     nonce = nonce_hex or secrets.token_hex(16)
     bank = measure_platform_pcr_bank(repo_root)
     snap = bank.snapshot()
@@ -141,10 +148,22 @@ def generate_tpm2_quote(
             "pcr_composite_sha256": comp,
         }
     )
-    with tempfile.TemporaryDirectory() as tmp:
-        priv_path, pub_path = generate_ed25519_keypair(Path(tmp))
-        sig_b64 = _sign_ed25519(quote_body, priv_path)
-        pub_pem = pub_path.read_text(encoding="utf-8")
+    if private_key_path is not None:
+        sig_b64 = _sign_ed25519(quote_body, private_key_path)
+        if public_key_path is not None:
+            pub_pem = public_key_path.read_text(encoding="utf-8")
+        else:
+            proc = subprocess.run(
+                ["openssl", "pkey", "-in", str(private_key_path), "-pubout"],
+                check=True,
+                capture_output=True,
+            )
+            pub_pem = proc.stdout.decode("utf-8")
+    else:
+        with tempfile.TemporaryDirectory() as tmp:
+            priv_path, pub_path = generate_ed25519_keypair(Path(tmp))
+            sig_b64 = _sign_ed25519(quote_body, priv_path)
+            pub_pem = pub_path.read_text(encoding="utf-8")
 
     return TPM2Quote(
         schema="gpai.tpm2.quote.v1",
@@ -162,8 +181,13 @@ def verify_tpm2_quote(
     quote: TPM2Quote,
     expected_nonce_hex: str,
     repo_root: Path,
+    trusted_public_key_pem: str | None = None,
 ) -> TPM2QuoteVerification:
-    """Verify Ed25519 signature, anti-replay qualifying nonce, and live PCR composite digest."""
+    """Verify Ed25519 signature, anti-replay qualifying nonce, and live PCR composite digest.
+
+    When `trusted_public_key_pem` is supplied, verification ignores `quote.public_key_pem`
+    and verifies strictly against the pre-enrolled external root of trust.
+    """
     reasons: list[str] = []
 
     quote_body = canonical_json_bytes(
@@ -174,7 +198,8 @@ def verify_tpm2_quote(
             "pcr_composite_sha256": quote.pcr_composite_sha256,
         }
     )
-    sig_ok = _verify_ed25519(quote_body, quote.signature_b64, quote.public_key_pem)
+    verify_key_pem = trusted_public_key_pem if trusted_public_key_pem is not None else quote.public_key_pem
+    sig_ok = _verify_ed25519(quote_body, quote.signature_b64, verify_key_pem)
     if not sig_ok:
         reasons.append("invalid_ed25519_quote_signature")
 
@@ -195,4 +220,5 @@ def verify_tpm2_quote(
         nonce_fresh_match=nonce_ok,
         pcr_composite_match=pcr_ok,
         reasons=tuple(reasons),
+        trusted_root_verified=(trusted_public_key_pem is not None and sig_ok),
     )

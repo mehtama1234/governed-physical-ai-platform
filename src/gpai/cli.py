@@ -498,7 +498,7 @@ def _cmd_ecosystem(args: argparse.Namespace) -> int:
 def _cmd_init(args: argparse.Namespace) -> int:
     from gpai.easy import scaffold_project
 
-    created = scaffold_project(args.target_dir, project_name=args.name, embodiment=args.embodiment)
+    created = scaffold_project(args.target_dir, project_name=args.name, embodiment=args.embodiment, force=args.force)
     print(
         json.dumps(
             {
@@ -511,6 +511,57 @@ def _cmd_init(args: argparse.Namespace) -> int:
         )
     )
     return 0
+
+
+def _cmd_diff_policy(args: argparse.Namespace) -> int:
+    from gpai.release.policy_diff import (
+        OperatingEnvelopeContract,
+        TraceTick,
+        diff_policies_on_bundle,
+        export_incident_bundle,
+    )
+
+    bundle_path: Path | None = args.bundle
+    tmp_dir_ctx = None
+    if bundle_path is None:
+        tmp_dir_ctx = tempfile.TemporaryDirectory()
+        bundle_path = Path(tmp_dir_ctx.name) / "demo_incident_bundle.tar.gz"
+        env = OperatingEnvelopeContract(workcell_id="ci-demo-workcell")
+        ticks = [
+            TraceTick(
+                step_index=k,
+                obs_time_ms=1000.0 + k * 50.0,
+                now_ms=1010.0 + k * 50.0,
+                position=-0.5 + 0.08 * k,
+                velocity=0.2,
+                target_position=0.5,
+                prev_action=0.1,
+            )
+            for k in range(20)
+        ]
+        export_incident_bundle(ticks=ticks, envelope=env, output_path=bundle_path)
+
+    def _baseline(pos: float, vel: float, target: float) -> float:
+        return max(-1.8, min(1.8, 1.2 * (target - pos) - 0.8 * vel))
+
+    def _candidate(pos: float, vel: float, target: float) -> float:
+        if args.candidate_mode == "aggressive":
+            return 9.5 if pos > 0.2 else 1.2 * (target - pos) - 0.8 * vel
+        return max(-1.8, min(1.8, 1.2 * (target - pos) - 0.8 * vel))
+
+    pub_pem = args.trusted_pubkey.read_text(encoding="utf-8") if args.trusted_pubkey else None
+    rep = diff_policies_on_bundle(
+        bundle_path=bundle_path,
+        baseline_policy=_baseline,
+        candidate_policy=_candidate,
+        baseline_name="baseline-safe-pd",
+        candidate_name=f"candidate-{args.candidate_mode}",
+        trusted_public_key_pem=pub_pem,
+    )
+    if tmp_dir_ctx is not None:
+        tmp_dir_ctx.cleanup()
+    print(json.dumps(asdict(rep), indent=2))
+    return 1 if rep.regression_detected else 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -559,7 +610,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_chaos.add_argument("--seed", type=int, default=42)
     p_chaos.set_defaults(func=_cmd_chaos)
 
-    p_bench = sub.add_parser("benchmark", help="Run 23-mission full-stack industrial benchmark suite")
+    p_bench = sub.add_parser("benchmark", help="Run full-stack industrial benchmark suite")
     p_bench.add_argument("--root", type=Path, default=_repo_root())
     p_bench.add_argument("--output", type=Path, default=Path("artifacts/benchmarks.json"))
     p_bench.set_defaults(func=_cmd_benchmark)
@@ -657,7 +708,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_init.add_argument("target_dir", type=Path, help="Directory to create the starter workcell in")
     p_init.add_argument("--name", type=str, default=None, help="Optional project name")
     p_init.add_argument("--embodiment", choices=("arm_6dof", "conveyor_1d"), default="arm_6dof")
+    p_init.add_argument("--force", action="store_true", help="Overwrite existing files if present")
     p_init.set_defaults(func=_cmd_init)
+
+    p_diff = sub.add_parser("diff-policy", help="Read-only offline policy-diff regression verifier on an incident bundle (v12.0.0)")
+    p_diff.add_argument("--bundle", type=Path, default=None, help="Path to .tar.gz incident bundle (uses synthetic demo bundle if omitted)")
+    p_diff.add_argument("--candidate-mode", choices=("identical", "aggressive"), default="identical")
+    p_diff.add_argument("--trusted-pubkey", type=Path, default=None, help="Optional external Ed25519 public key PEM to verify bundle signature")
+    p_diff.set_defaults(func=_cmd_diff_policy)
 
     return parser
 

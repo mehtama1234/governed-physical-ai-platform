@@ -1,13 +1,13 @@
 {
   "all_passed": true,
-  "evidence_sha256": "18893fee2d53363ab5b8aba178d07e7041cc59469c8a2bac8e4e2a060c080652",
+  "evidence_sha256": "806675813bc3e70439438be2ed85f6b07c3099bd11b04942af73a7deac5ea5dd",
   "missions": [
     {
       "metrics": {
         "accepted": 30,
-        "merkle_root": "e9ee2404d4d1ce6d...",
-        "p95_latency_ms": 20.0611,
-        "p99_latency_ms": 22.5824,
+        "merkle_root": "a1bfda99d64d8b5e...",
+        "p95_latency_ms": 21.3432,
+        "p99_latency_ms": 21.9725,
         "steps": 30,
         "wcet_passed": true
       },
@@ -44,9 +44,9 @@
         "fuzz_fail_opens": 0,
         "iso_broken_links": 0,
         "pii_clean": true,
-        "sbom_components": 207,
+        "sbom_components": 209,
         "soak_fd_thread_delta": "0/0",
-        "soak_throughput_steps_per_s": 3636.2
+        "soak_throughput_steps_per_s": 3123.7
       },
       "mission_id": "mission-d-security-soak-chaos",
       "passed": true,
@@ -68,7 +68,7 @@
       "metrics": {
         "backend": "c99-native",
         "bit_exact_parity": true,
-        "max_us": 5888.992,
+        "max_us": 23.34,
         "p50_us": 0.05,
         "p95_us": 0.05,
         "p99_us": 0.05,
@@ -124,7 +124,7 @@
     },
     {
       "metrics": {
-        "archive_sha256": "8f5c4d7ec6657412...",
+        "archive_sha256": "50d94dcb76617e45...",
         "ledger_entries": 254,
         "member_count": 5,
         "verified": true
@@ -236,7 +236,7 @@
     },
     {
       "metrics": {
-        "cbf_interventions": 14,
+        "cbf_interventions": 22,
         "human_zone_intrusions": 0
       },
       "mission_id": "mission-u-iso15066-6dof-cbf",
@@ -269,7 +269,7 @@
         "bit_exact_replay": true,
         "cbf_interventions": 40,
         "dof": 6,
-        "min_human_clearance_m": 0.048856,
+        "min_human_clearance_m": 0.086707,
         "mujoco_adapter": "mujoco-fallback-deterministic-3d",
         "openusd_valid": true,
         "robot_name": "gpai_industrial_6dof_cobot",
@@ -339,10 +339,10 @@
     },
     {
       "metrics": {
-        "c99_p999_us": 70.073,
+        "c99_p999_us": 74.612,
         "deadline_latch_verified": true,
         "disagreements": 0,
-        "rust_p999_us": 63.847,
+        "rust_p999_us": 65.085,
         "zero_heap_audit_passed": true
       },
       "mission_id": "mission-ad-hard-rt-1khz-wcet",
