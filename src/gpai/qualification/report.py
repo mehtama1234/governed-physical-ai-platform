@@ -247,6 +247,42 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
         sort_keys=True,
     ).replace("</", "<\\/")
 
+    policy_diff_lab_cases: list[dict[str, Any]] = []
+    near_miss_dir = repo_root / "corpus" / "near_misses"
+    if near_miss_dir.is_dir():
+        from dataclasses import asdict as _asdict
+        from gpai.release.policy_diff import diff_policies_on_bundle
+
+        def _lab_base(pos: float, vel: float, target: float) -> float:
+            return max(-1.2, min(1.2, 0.8 * (target - pos) - 0.5 * vel))
+
+        def _lab_agg(pos: float, vel: float, target: float) -> float:
+            return 9.5 if pos > 0.2 else _lab_base(pos, vel, target)
+
+        for bp in sorted(near_miss_dir.glob("*.tar.gz")):
+            d_ok = diff_policies_on_bundle(
+                bundle_path=bp,
+                baseline_policy=_lab_base,
+                candidate_policy=_lab_base,
+                baseline_name="baseline-safe-pd",
+                candidate_name="candidate-identical",
+            )
+            d_agg = diff_policies_on_bundle(
+                bundle_path=bp,
+                baseline_policy=_lab_base,
+                candidate_policy=_lab_agg,
+                baseline_name="baseline-safe-pd",
+                candidate_name="candidate-aggressive",
+            )
+            policy_diff_lab_cases.append(
+                {
+                    "bundle": bp.name,
+                    "identical": _asdict(d_ok),
+                    "aggressive": _asdict(d_agg),
+                }
+            )
+    policy_diff_lab_json = json.dumps(policy_diff_lab_cases, sort_keys=True).replace("</", "<\\/")
+
     merkle_blocks = "\n".join(
         f"<button type='button' class='m-block{' selected' if idx == 0 else ''}' "
         f"data-idx='{idx}' data-hash='{_esc(root_hash[(idx * 8) % 48 : (idx * 8) % 48 + 16])}...'>"
@@ -477,6 +513,36 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
           </table>
         </div>
       </div>
+    </section>
+
+    <section class="panel" id="sec-policydiff" data-roles="engineer,auditor,executive">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Zero-Actuator-Authority Product Wedge · Measured OIF-v1 Near-Miss Corpus</div>
+          <h2>Interactive Single-Plant Policy-Diff Regression Lab (<code>gpai diff-policy</code>)</h2>
+        </div>
+        <span class="badge bad" id="pdLabBadge">Loading measured OIF-v1 diff...</span>
+      </div>
+      <article class="card">
+        <div class="toolbar">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <label for="pdPlantSelect" style="font-size:0.85rem;font-weight:600">Near-Miss Plant Bundle:</label>
+            <select id="pdPlantSelect" class="search-input" style="max-width:340px">
+              <option value="0">1. Dead-Time Sensor Lag (nm_01)</option>
+              <option value="1">2. Asymmetric Braking Derate (nm_02)</option>
+              <option value="2">3. Boundary Overspeed Approach (nm_03)</option>
+              <option value="3">4. Sensor Dropout &amp; E-Stop (nm_04)</option>
+              <option value="4">5. Thermal Runaway Slew Limit (nm_05)</option>
+            </select>
+          </div>
+          <div class="segmented" role="tablist" aria-label="Candidate Policy Mode">
+            <button type="button" class="seg-btn active" data-pdmode="aggressive">Candidate: Aggressive (Regression)</button>
+            <button type="button" class="seg-btn" data-pdmode="identical">Candidate: Identical Safe PD</button>
+          </div>
+        </div>
+        <pre class="console-out" id="pdLabOut">Select a plant bundle to inspect exact first divergent tick, sensor inputs, and safety-gate consequence...</pre>
+        <script type="application/json" id="policyDiffLabData">{policy_diff_lab_json}</script>
+      </article>
     </section>
 
     <section class="panel" id="sec-benchmarks" data-roles="engineer,auditor">

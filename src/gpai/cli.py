@@ -607,6 +607,34 @@ def _cmd_regression_suite(args: argparse.Namespace) -> int:
     return 0 if rep.passed else 1
 
 
+def _cmd_ingest(args: argparse.Namespace) -> int:
+    from gpai.release.trace_ingest import ingest_csv_to_oif, ingest_ndjson_to_oif
+
+    src: Path = args.input
+    if args.format == "csv" or (args.format == "auto" and src.suffix.lower() == ".csv"):
+        meta = ingest_csv_to_oif(csv_path=src, output_path=args.output, private_key_path=args.sign_key)
+    else:
+        meta = ingest_ndjson_to_oif(ndjson_path=src, output_path=args.output, private_key_path=args.sign_key)
+    print(json.dumps(meta, indent=2))
+    return 0
+
+
+def _cmd_plants_bench(args: argparse.Namespace) -> int:
+    from gpai.sim.industrial_plants import run_multi_industry_plant_benchmark
+
+    rep = run_multi_industry_plant_benchmark(steps=args.steps)
+    print(json.dumps(asdict(rep), indent=2))
+    return 0 if rep.passed else 1
+
+
+def _cmd_self_audit(args: argparse.Namespace) -> int:
+    from gpai.release.self_audit import run_adversarial_self_audit
+
+    rep = run_adversarial_self_audit(args.root)
+    print(json.dumps(asdict(rep), indent=2))
+    return 0 if rep.all_passed else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gpai",
@@ -768,6 +796,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_reg.add_argument("--corpus-dir", type=Path, default=_repo_root() / "corpus" / "near_misses")
     p_reg.add_argument("--candidate-mode", choices=("identical", "aggressive"), default="identical")
     p_reg.set_defaults(func=_cmd_regression_suite)
+
+    p_ing = sub.add_parser("ingest", help="Convert CSV / NDJSON / ROS 2 bag JSON telemetry into a verified OIF-v1 bundle (v14.0.0)")
+    p_ing.add_argument("input", type=Path, help="Input CSV or NDJSON/ROS2-bag-JSON telemetry file")
+    p_ing.add_argument("-o", "--output", type=Path, required=True, help="Output OIF-v1 .tar.gz bundle path")
+    p_ing.add_argument("--format", choices=("auto", "csv", "ndjson"), default="auto")
+    p_ing.add_argument("--sign-key", type=Path, default=None, help="Optional Ed25519 private key PEM to sign MANIFEST.sha256.json")
+    p_ing.set_defaults(func=_cmd_ingest)
+
+    p_plants = sub.add_parser("plants-bench", help="Run Multi-Industry Nonlinear Plant Suite (CSTR Reactor, Grid Battery, Quadrotor, v14.0.0)")
+    p_plants.add_argument("--steps", type=int, default=40)
+    p_plants.set_defaults(func=_cmd_plants_bench)
+
+    p_sa = sub.add_parser("self-audit", help="Run 8-point automated adversarial self-audit including Go==Python OIF-v1 conformance (v14.0.0)")
+    p_sa.add_argument("--root", type=Path, default=_repo_root())
+    p_sa.set_defaults(func=_cmd_self_audit)
 
     return parser
 

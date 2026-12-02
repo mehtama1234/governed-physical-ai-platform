@@ -1,0 +1,59 @@
+name: "GPAI Policy-Regression & Envelope Gate"
+description: "Read-only CI gate that runs gpai regression-suite + envelope-diff + independent Go OIF-v1 verification and writes a PR Job Summary."
+
+inputs:
+  corpus-dir:
+    description: "Directory of OIF-v1 .tar.gz near-miss incident bundles"
+    required: false
+    default: "corpus/near_misses"
+  candidate-mode:
+    description: "Candidate policy mode (identical | aggressive)"
+    required: false
+    default: "identical"
+  envelope-scenario:
+    description: "Operating envelope diff scenario to report"
+    required: false
+    default: "braking_derate"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Build independent Go OIF-v1 verifier
+      shell: bash
+      run: make -C native/gpai_oif_verifier
+
+    - name: Verify all corpus bundles with independent Go OIF-v1 binary
+      shell: bash
+      run: |
+        for f in "${{ inputs.corpus-dir }}"/*.tar.gz; do
+          ./native/gpai_oif_verifier/gpai-oif-verify "$f" > /dev/null
+        done
+
+    - name: Run Policy-Diff Regression Suite & Emit PR Summary
+      shell: bash
+      run: |
+        set +e
+        PYTHONPATH=src python3 -m gpai.cli regression-suite \
+          --corpus-dir "${{ inputs.corpus-dir }}" \
+          --candidate-mode "${{ inputs.candidate-mode }}" > /tmp/gpai_reg.json
+        REG_RC=$?
+        PYTHONPATH=src python3 -m gpai.cli envelope-diff \
+          --scenario "${{ inputs.envelope-scenario }}" > /tmp/gpai_env.json
+        set -e
+
+        python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+        import json
+        reg = json.load(open("/tmp/gpai_reg.json"))
+        env = json.load(open("/tmp/gpai_env.json"))
+        print("## GPAI Policy-Regression & Operating Envelope Gate\n")
+        print(f"- **Regression Suite Passed:** `{reg['passed']}` ({reg['bundles_verified']}/{reg['bundles_evaluated']} bundles verified, `{reg['bundles_with_regression']}` regressions, `{reg['pii_leaks_detected']}` PII leaks)")
+        print(f"- **Physical Execution Authorized:** `{reg['physical_execution_authorized']}`\n")
+        print("| Bundle | Verified | Divergent Ticks | Regression | First Divergence |")
+        print("|---|---|---|---|---|")
+        for b in reg["per_bundle"]:
+            print(f"| `{b['bundle']}` | `{b['verified']}` | {b['divergent_ticks']} | `{b['regression_detected']}` | `{b['first_divergence_consequence'] or 'none'}` |")
+        print(f"\n### Operating Envelope Change (`{', '.join(env['changed_fields']) or 'none'}`)")
+        print(f"- **Invalidated Claims:** `{', '.join(env['invalidated_claims']) or 'none'}`")
+        print(f"- **Required Re-Verification:** `{', '.join(env['required_reverification_commands']) or 'none'}`")
+        PY
+        exit $REG_RC

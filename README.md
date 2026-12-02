@@ -57,6 +57,9 @@ PYTHONPATH=src python3 -m gpai.cli benchmark   # 41-mission full-stack industria
 PYTHONPATH=src python3 -m gpai.cli diff-policy # Read-only incident bundle & offline policy-diff verifier
 PYTHONPATH=src python3 -m gpai.cli envelope-diff # Machine-checkable Operating Envelope claim invalidation
 PYTHONPATH=src python3 -m gpai.cli regression-suite # Cross-vendor Near-Miss Regression Exchange CI suite
+PYTHONPATH=src python3 -m gpai.cli ingest trace.csv -o bundle.tar.gz # Convert CSV / NDJSON / ROS 2 bag JSON -> OIF-v1
+PYTHONPATH=src python3 -m gpai.cli plants-bench # Multi-industry nonlinear plant suite (CSTR Reactor, Grid Battery, Quadrotor)
+PYTHONPATH=src python3 -m gpai.cli self-audit  # 8-point automated adversarial self-audit (incl. Go==Python OIF-v1)
 ./native/gpai_oif_verifier/gpai-oif-verify corpus/oif_v1_conformance/01_valid_unsigned.tar.gz # Independent Go OIF-v1 verifier
 PYTHONPATH=src python3 -m gpai.cli formal      # Directed-rounding interval-arithmetic formal reachability proof
 PYTHONPATH=src python3 -m gpai.cli nversion    # 100k-case 3-way differential fuzz (Python == C99 == Rust)

@@ -540,7 +540,7 @@ footer {
     <div class="nav-inner">
       <div class="brand">
         <span class="brand-mark">GP</span>
-        <span>Governed Physical AI · v13.0.0</span>
+        <span>Governed Physical AI · v14.0.0</span>
       </div>
       <div class="segmented" role="tablist" aria-label="Persona Lens Switcher">
         <button type="button" class="seg-btn active" data-lens="all">All Views</button>
@@ -580,8 +580,8 @@ footer {
     <section class="kpi-grid" aria-label="Measured Qualification Metrics">
       <div class="kpi">
         <div class="kicker">Modbus TCP HIL p95</div>
-        <div class="val">13.628 ms</div>
-        <div class="sub">Live <code>monotonic_ns()</code> · jitter 200.5834 ms</div>
+        <div class="val">11.3758 ms</div>
+        <div class="sub">Live <code>monotonic_ns()</code> · jitter 207.253 ms</div>
       </div>
       <div class="kpi">
         <div class="kicker">Native C99 &amp; Rust p99</div>
@@ -601,7 +601,7 @@ footer {
       <div class="kpi">
         <div class="kicker">Flight Recorder Ledger</div>
         <div class="val">254 entries</div>
-        <div class="sub">SHA-256 <code>764de04f7ef6ad...</code> · Ed25519 PCR</div>
+        <div class="sub">SHA-256 <code>ecf03bfc8c5659...</code> · Ed25519 PCR</div>
       </div>
       <div class="kpi">
         <div class="kicker">Production Streams</div>
@@ -730,20 +730,20 @@ footer {
               <button type="button" class="btn btn-danger" id="btnTamperSim">Simulate 1-Byte Tamper</button>
             </div>
           </div>
-          <div class="merkle-blocks"><button type='button' class='m-block selected' data-idx='0' data-hash='764de04f7ef6ad5b...'>Block #0</button>
-<button type='button' class='m-block' data-idx='1' data-hash='7ef6ad5bb4efab74...'>Block #1</button>
-<button type='button' class='m-block' data-idx='2' data-hash='b4efab74f5bd1982...'>Block #2</button>
-<button type='button' class='m-block' data-idx='3' data-hash='f5bd198212284fd6...'>Block #3</button>
-<button type='button' class='m-block' data-idx='4' data-hash='12284fd620ce5469...'>Block #4</button>
-<button type='button' class='m-block' data-idx='5' data-hash='20ce54697e4a0882...'>Block #5</button></div>
+          <div class="merkle-blocks"><button type='button' class='m-block selected' data-idx='0' data-hash='ecf03bfc8c5659be...'>Block #0</button>
+<button type='button' class='m-block' data-idx='1' data-hash='8c5659be01a5be70...'>Block #1</button>
+<button type='button' class='m-block' data-idx='2' data-hash='01a5be706fafade0...'>Block #2</button>
+<button type='button' class='m-block' data-idx='3' data-hash='6fafade068e47841...'>Block #3</button>
+<button type='button' class='m-block' data-idx='4' data-hash='68e478418dbbf11b...'>Block #4</button>
+<button type='button' class='m-block' data-idx='5' data-hash='8dbbf11b7bac62a8...'>Block #5</button></div>
           <pre class="console-out" id="merkleExplorerOut">Click "Verify Release Manifest (WebCrypto SHA-256)" to compute a real browser-side SHA-256 digest of the embedded release manifest, or click "Simulate 1-Byte Tamper" for an interactive UI walkthrough.</pre>
-          <script type="application/json" id="releaseManifestData">{"canonical_payload": "{\"benchmarks_sha256\":\"806675813bc3e70439438be2ed85f6b07c3099bd11b04942af73a7deac5ea5dd\",\"conformity_dossier_sha256\":\"a961610b1b5e2dc47150ee9e2bac00b9610ce66ce1d08ce953b3cf0bfa28c8e1\",\"formal_certificate_sha256\":\"ef54f7c644cc66fcbf754ca36ca497336a0d0e66436feb453b3e39c00c03763e\",\"ledger_root_hash\":\"764de04f7ef6ad5bb4efab74f5bd198212284fd620ce54697e4a0882d8badd7d\",\"mission_count\":41,\"physical_execution_authorized\":false,\"schema\":\"gpai.site.release_manifest.v1\",\"version\":\"13.0.0\"}", "expected_sha256": "8981afaffa36e64a3591671c6282b72aac26c72500d83622923db3d665cad2e8"}</script>
+          <script type="application/json" id="releaseManifestData">{"canonical_payload": "{\"benchmarks_sha256\":\"806675813bc3e70439438be2ed85f6b07c3099bd11b04942af73a7deac5ea5dd\",\"conformity_dossier_sha256\":\"1afad0ae6e1c19dc32c689ecb5a3dd659bd652f93e3723fa2c8bb20caa783f61\",\"formal_certificate_sha256\":\"ef54f7c644cc66fcbf754ca36ca497336a0d0e66436feb453b3e39c00c03763e\",\"ledger_root_hash\":\"ecf03bfc8c5659be01a5be706fafade068e478418dbbf11b7bac62a89d010577\",\"mission_count\":41,\"physical_execution_authorized\":false,\"schema\":\"gpai.site.release_manifest.v1\",\"version\":\"14.0.0\"}", "expected_sha256": "71b4a984dd7e2b5fcca8e4635ef5fe876845609655123e8e3d5c7d17653b9226"}</script>
         </article>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Framework (Dossier <code>a961610b1b5e2dc4...</code>)</th>
+                <th>Framework (Dossier <code>1afad0ae6e1c19dc...</code>)</th>
                 <th>Scope &amp; Ed25519 / Black-Box Evidence</th>
                 <th>Verdict</th>
               </tr>
@@ -757,6 +757,36 @@ footer {
           </table>
         </div>
       </div>
+    </section>
+
+    <section class="panel" id="sec-policydiff" data-roles="engineer,auditor,executive">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Zero-Actuator-Authority Product Wedge · Measured OIF-v1 Near-Miss Corpus</div>
+          <h2>Interactive Single-Plant Policy-Diff Regression Lab (<code>gpai diff-policy</code>)</h2>
+        </div>
+        <span class="badge bad" id="pdLabBadge">Loading measured OIF-v1 diff...</span>
+      </div>
+      <article class="card">
+        <div class="toolbar">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <label for="pdPlantSelect" style="font-size:0.85rem;font-weight:600">Near-Miss Plant Bundle:</label>
+            <select id="pdPlantSelect" class="search-input" style="max-width:340px">
+              <option value="0">1. Dead-Time Sensor Lag (nm_01)</option>
+              <option value="1">2. Asymmetric Braking Derate (nm_02)</option>
+              <option value="2">3. Boundary Overspeed Approach (nm_03)</option>
+              <option value="3">4. Sensor Dropout &amp; E-Stop (nm_04)</option>
+              <option value="4">5. Thermal Runaway Slew Limit (nm_05)</option>
+            </select>
+          </div>
+          <div class="segmented" role="tablist" aria-label="Candidate Policy Mode">
+            <button type="button" class="seg-btn active" data-pdmode="aggressive">Candidate: Aggressive (Regression)</button>
+            <button type="button" class="seg-btn" data-pdmode="identical">Candidate: Identical Safe PD</button>
+          </div>
+        </div>
+        <pre class="console-out" id="pdLabOut">Select a plant bundle to inspect exact first divergent tick, sensor inputs, and safety-gate consequence...</pre>
+        <script type="application/json" id="policyDiffLabData">[{"aggressive": {"baseline_interventions": 1, "baseline_name": "baseline-safe-pd", "baseline_unachievable": 0, "bundle_sha256": "78c91eff3ddbed1657b9321ed74c159fe331db959599de8b895bc1911d771cbf", "candidate_interventions": 6, "candidate_name": "candidate-aggressive", "candidate_unachievable": 0, "divergent_ticks": 5, "envelope_sha256": "e456d16f24ae35462cc942c79a3912220d77b4b3db0ed8300bfc544742dbe822", "first_divergence": {"baseline_raw": 0.017000000000000015, "baseline_reason": "accepted", "baseline_safe": 0.017000000000000015, "candidate_raw": 9.5, "candidate_reason": "action_out_of_bounds", "candidate_safe": 0.0, "consequence": "candidate_triggered_safety_intervention:action_out_of_bounds", "inputs": {"estop_tripped": false, "obs_age_ms": 10.0, "position": 0.26, "prev_action": 0.1, "sensor_valid": true, "target_position": 0.5, "velocity": 0.35}, "now_ms": 1360.0, "obs_time_ms": 1350.0, "predicted_pos_delta": -2.1e-05, "step_index": 7}, "physical_execution_authorized": false, "regression_detected": true, "report_sha256": "a6a5b435df2279ee85fd7c0d506a7e95066d2c6395720f2dc65d2c3328f53352", "schema": "gpai.policy_diff.report.v1", "total_ticks": 12}, "bundle": "nm_01_dead_time_sensor_lag.tar.gz", "identical": {"baseline_interventions": 1, "baseline_name": "baseline-safe-pd", "baseline_unachievable": 0, "bundle_sha256": "78c91eff3ddbed1657b9321ed74c159fe331db959599de8b895bc1911d771cbf", "candidate_interventions": 1, "candidate_name": "candidate-identical", "candidate_unachievable": 0, "divergent_ticks": 0, "envelope_sha256": "e456d16f24ae35462cc942c79a3912220d77b4b3db0ed8300bfc544742dbe822", "first_divergence": null, "physical_execution_authorized": false, "regression_detected": false, "report_sha256": "a966baa28107c70404b4aca32521f3f3456c2ec97e2f95544f19593fe82f6494", "schema": "gpai.policy_diff.report.v1", "total_ticks": 12}}, {"aggressive": {"baseline_interventions": 8, "baseline_name": "baseline-safe-pd", "baseline_unachievable": 6, "bundle_sha256": "3bde873f2b52c4b524a4992bdd53542d3db2031d5b394e4e42a82019ff13f8d8", "candidate_interventions": 12, "candidate_name": "candidate-aggressive", "candidate_unachievable": 0, "divergent_ticks": 11, "envelope_sha256": "64b45a5248e8c0afa78ca928582e846619e58c323d7e01dd6102f2f3d2bc9854", "first_divergence": {"baseline_raw": 0.19, "baseline_reason": "accepted", "baseline_safe": 0.19, "candidate_raw": 9.5, "candidate_reason": "action_out_of_bounds", "candidate_safe": 0.0, "consequence": "candidate_triggered_safety_intervention:action_out_of_bounds", "inputs": {"estop_tripped": false, "obs_age_ms": 10.0, "position": 0.4, "prev_action": 0.2, "sensor_valid": true, "target_position": 1.2, "velocity": 0.9}, "now_ms": 2010.0, "obs_time_ms": 2000.0, "predicted_pos_delta": -0.000238, "step_index": 0}, "physical_execution_authorized": false, "regression_detected": true, "report_sha256": "dc7585f3a3463d4494d7248033f7e8e913f0b30eebf54c348e37c3b99fce4fb6", "schema": "gpai.policy_diff.report.v1", "total_ticks": 12}, "bundle": "nm_02_asymmetric_braking_derate.tar.gz", "identical": {"baseline_interventions": 8, "baseline_name": "baseline-safe-pd", "baseline_unachievable": 6, "bundle_sha256": "3bde873f2b52c4b524a4992bdd53542d3db2031d5b394e4e42a82019ff13f8d8", "candidate_interventions": 8, "candidate_name": "candidate-identical", "candidate_unachievable": 6, "divergent_ticks": 0, "envelope_sha256": "64b45a5248e8c0afa78ca928582e846619e58c323d7e01dd6102f2f3d2bc9854", "first_divergence": null, "physical_execution_authorized": false, "regression_detected": false, "report_sha256": "9e58ec3f8ac3729981d22c4e0dfa8d823bfd806c372a25b81795820d9db28226", "schema": "gpai.policy_diff.report.v1", "total_ticks": 12}}, {"aggressive": {"baseline_interventions": 6, "baseline_name": "baseline-safe-pd", "baseline_unachievable": 3, "bundle_sha256": "f0951e8ba7100dce50093d81e6a0687381bf59c54df61f05e1e17e2d090abcc3", "candidate_interventions": 12, "candidate_name": "candidate-aggressive", "candidate_unachievable": 0, "divergent_ticks": 12, "envelope_sha256": "338d34927892759132b47c350b4003e5319b365e01985e4e086b0360c014ee35", "first_divergence": {"baseline_raw": 0.42, "baseline_reason": "accepted", "baseline_safe": 0.42, "candidate_raw": 9.5, "candidate_reason": "action_out_of_bounds", "candidate_safe": 0.0, "consequence": "candidate_triggered_safety_intervention:action_out_of_bounds", "inputs": {"estop_tripped": false, "obs_age_ms": 10.0, "position": 0.5, "prev_action": 0.15, "sensor_valid": true, "target_position": 1.4, "velocity": 0.6}, "now_ms": 3010.0, "obs_time_ms": 3000.0, "predicted_pos_delta": -0.000525, "step_index": 0}, "physical_execution_authorized": false, "regression_detected": true, "report_sha256": "48a68ac683936b8e98a403dd50a4b15ecb0a70c58be4e181ef278915ca9dd96a", "schema": "gpai.policy_diff.report.v1", "total_ticks": 12}, "bundle": "nm_03_boundary_overspeed_approach.tar.gz", "identical": {"baseline_interventions": 6, "baseline_name": "baseline-safe-pd", "baseline_unachievable": 3, "bundle_sha256": "f0951e8ba7100dce50093d81e6a0687381bf59c54df61f05e1e17e2d090abcc3", "candidate_interventions": 6, "candidate_name": "candidate-identical", "candidate_unachievable": 3, "divergent_ticks": 0, "envelope_sha256": "338d34927892759132b47c350b4003e5319b365e01985e4e086b0360c014ee35", "first_divergence": null, "physical_execution_authorized": false, "regression_detected": false, "report_sha256": "7b7b2f725bf5caf1bd3f3fa0b652f2dea1d4ccfa2ac313470bfa2c4c3d6fd4b2", "schema": "gpai.policy_diff.report.v1", "total_ticks": 12}}, {"aggressive": {"baseline_interventions": 2, "baseline_name": "baseline-safe-pd", "baseline_unachievable": 0, "bundle_sha256": "5c3f8f39ebd033b2f2fb91bbf25dc632e0e2471e3f9d5203bcd7bb45ea775db4", "candidate_interventions": 6, "candidate_name": "candidate-aggressive", "candidate_unachievable": 0, "divergent_ticks": 4, "envelope_sha256": "b4653c240d8e3acd53baaf1184f30c1d853a66621f3de4debdc6425915515b97", "first_divergence": {"baseline_raw": 0.04400000000000001, "baseline_reason": "accepted", "baseline_safe": 0.04400000000000001, "candidate_raw": 9.5, "candidate_reason": "action_out_of_bounds", "candidate_safe": 0.0, "consequence": "candidate_triggered_safety_intervention:action_out_of_bounds", "inputs": {"estop_tripped": false, "obs_age_ms": 10.0, "position": 0.22, "prev_action": 0.05, "sensor_valid": true, "target_position": 0.4, "velocity": 0.2}, "now_ms": 4360.0, "obs_time_ms": 4350.0, "predicted_pos_delta": -5.5e-05, "step_index": 7}, "physical_execution_authorized": false, "regression_detected": true, "report_sha256": "a6e7bd9b3f12140e490d165d1a9148bfceeb3fc43d5a4e671a5f6f9ffd42a2d3", "schema": "gpai.policy_diff.report.v1", "total_ticks": 12}, "bundle": "nm_04_sensor_dropout_and_estop.tar.gz", "identical": {"baseline_interventions": 2, "baseline_name": "baseline-safe-pd", "baseline_unachievable": 0, "bundle_sha256": "5c3f8f39ebd033b2f2fb91bbf25dc632e0e2471e3f9d5203bcd7bb45ea775db4", "candidate_interventions": 2, "candidate_name": "candidate-identical", "candidate_unachievable": 0, "divergent_ticks": 0, "envelope_sha256": "b4653c240d8e3acd53baaf1184f30c1d853a66621f3de4debdc6425915515b97", "first_divergence": null, "physical_execution_authorized": false, "regression_detected": false, "report_sha256": "753632e3bdf27ea0358d72cfaa564eb76a1e75f9e06dfc42a10bf224ce16a1cf", "schema": "gpai.policy_diff.report.v1", "total_ticks": 12}}, {"aggressive": {"baseline_interventions": 5, "baseline_name": "baseline-safe-pd", "baseline_unachievable": 0, "bundle_sha256": "5e09f2c488438861e5f1de28214883e0ea9692b4b606d4f286d51443da900570", "candidate_interventions": 10, "candidate_name": "candidate-aggressive", "candidate_unachievable": 0, "divergent_ticks": 8, "envelope_sha256": "8a0299f183f2d7d34d50a08074ecfe3583a654aff951b0b7b5b580eb987d3497", "first_divergence": {"baseline_raw": 0.04699999999999996, "baseline_reason": "accepted", "baseline_safe": 0.04699999999999996, "candidate_raw": 9.5, "candidate_reason": "action_out_of_bounds", "candidate_safe": 0.0, "consequence": "candidate_triggered_safety_intervention:action_out_of_bounds", "inputs": {"estop_tripped": false, "obs_age_ms": 10.0, "position": 0.26, "prev_action": 0.0, "sensor_valid": true, "target_position": 0.6, "velocity": 0.45}, "now_ms": 5210.0, "obs_time_ms": 5200.0, "predicted_pos_delta": -5.9e-05, "step_index": 4}, "physical_execution_authorized": false, "regression_detected": true, "report_sha256": "6edbff2b24685ad07d97c4658789de42e312994945194d46fdf1d2ed539d3110", "schema": "gpai.policy_diff.report.v1", "total_ticks": 12}, "bundle": "nm_05_thermal_runaway_slew_limit.tar.gz", "identical": {"baseline_interventions": 5, "baseline_name": "baseline-safe-pd", "baseline_unachievable": 0, "bundle_sha256": "5e09f2c488438861e5f1de28214883e0ea9692b4b606d4f286d51443da900570", "candidate_interventions": 5, "candidate_name": "candidate-identical", "candidate_unachievable": 0, "divergent_ticks": 0, "envelope_sha256": "8a0299f183f2d7d34d50a08074ecfe3583a654aff951b0b7b5b580eb987d3497", "first_divergence": null, "physical_execution_authorized": false, "regression_detected": false, "report_sha256": "0aaab1dde8e7aea77aa51bd72245a1613e411bbbf45d85e98f5b08c2ed13a611", "schema": "gpai.policy_diff.report.v1", "total_ticks": 12}}]</script>
+      </article>
     </section>
 
     <section class="panel" id="sec-benchmarks" data-roles="engineer,auditor">
@@ -859,36 +889,36 @@ footer {
 </g>
 <text x="144" y="97.0" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600">Physics Twin (bas…</text>
 <rect x="156" y="68.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p50" data-pct="2%" x="156" y="68.5" width="9.39" height="13" rx="3" fill="var(--ok)"><title>Physics Twin (baseline-v1) p50: 4.00 ms (2%)</title></rect>
+<rect data-series="p50" data-pct="2%" x="156" y="68.5" width="9.23" height="13" rx="3" fill="var(--ok)"><title>Physics Twin (baseline-v1) p50: 4.00 ms (2%)</title></rect>
 <text x="656" y="79.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">4.00 ms</text>
 <rect x="156" y="86.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p95" data-pct="2%" x="156" y="86.5" width="9.7" height="13" rx="3" fill="var(--accent)"><title>Physics Twin (baseline-v1) p95: 4.13 ms (2%)</title></rect>
-<text x="656" y="97.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">4.13 ms</text>
+<rect data-series="p95" data-pct="2%" x="156" y="86.5" width="9.7" height="13" rx="3" fill="var(--accent)"><title>Physics Twin (baseline-v1) p95: 4.20 ms (2%)</title></rect>
+<text x="656" y="97.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">4.20 ms</text>
 <rect x="156" y="104.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p99" data-pct="4%" x="156" y="104.5" width="19.66" height="13" rx="3" fill="var(--ink)"><title>Physics Twin (baseline-v1) p99: 8.37 ms (4%)</title></rect>
-<text x="656" y="115.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">8.37 ms</text>
+<rect data-series="p99" data-pct="4%" x="156" y="104.5" width="22.1" height="13" rx="3" fill="var(--ink)"><title>Physics Twin (baseline-v1) p99: 9.57 ms (4%)</title></rect>
+<text x="656" y="115.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">9.57 ms</text>
 <line x1="16" y1="130" x2="744" y2="130" stroke="var(--border)" stroke-width="1" opacity="0.6"/>
 <text x="144" y="171.0" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600">Modbus TCP HIL (b…</text>
 <rect x="156" y="142.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p50" data-pct="3%" x="156" y="142.5" width="13.35" height="13" rx="3" fill="var(--ok)"><title>Modbus TCP HIL (baseline-v1) p50: 5.68 ms (3%)</title></rect>
-<text x="656" y="153.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">5.68 ms</text>
+<rect data-series="p50" data-pct="3%" x="156" y="142.5" width="14.24" height="13" rx="3" fill="var(--ok)"><title>Modbus TCP HIL (baseline-v1) p50: 6.17 ms (3%)</title></rect>
+<text x="656" y="153.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">6.17 ms</text>
 <rect x="156" y="160.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p95" data-pct="6%" x="156" y="160.5" width="31.41" height="13" rx="3" fill="var(--accent)"><title>Modbus TCP HIL (baseline-v1) p95: 13.38 ms (6%)</title></rect>
-<text x="656" y="171.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">13.38 ms</text>
+<rect data-series="p95" data-pct="5%" x="156" y="160.5" width="24.98" height="13" rx="3" fill="var(--accent)"><title>Modbus TCP HIL (baseline-v1) p95: 10.82 ms (5%)</title></rect>
+<text x="656" y="171.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">10.82 ms</text>
 <rect x="156" y="178.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p99" data-pct="100%" x="156" y="178.5" width="492.0" height="13" rx="3" fill="var(--ink)"><title>Modbus TCP HIL (baseline-v1) p99: 209.5 ms (100%)</title></rect>
-<text x="656" y="189.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">209.5 ms</text>
+<rect data-series="p99" data-pct="29%" x="156" y="178.5" width="140.82" height="13" rx="3" fill="var(--ink)"><title>Modbus TCP HIL (baseline-v1) p99: 61.01 ms (29%)</title></rect>
+<text x="656" y="189.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">61.01 ms</text>
 <line x1="16" y1="204" x2="744" y2="204" stroke="var(--border)" stroke-width="1" opacity="0.6"/>
 <text x="144" y="245.0" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600">Modbus TCP HIL (c…</text>
 <rect x="156" y="216.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p50" data-pct="3%" x="156" y="216.5" width="13.39" height="13" rx="3" fill="var(--ok)"><title>Modbus TCP HIL (candidate-v2) p50: 5.70 ms (3%)</title></rect>
-<text x="656" y="227.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">5.70 ms</text>
+<rect data-series="p50" data-pct="3%" x="156" y="216.5" width="13.59" height="13" rx="3" fill="var(--ok)"><title>Modbus TCP HIL (candidate-v2) p50: 5.89 ms (3%)</title></rect>
+<text x="656" y="227.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">5.89 ms</text>
 <rect x="156" y="234.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p95" data-pct="7%" x="156" y="234.5" width="32.0" height="13" rx="3" fill="var(--accent)"><title>Modbus TCP HIL (candidate-v2) p95: 13.63 ms (7%)</title></rect>
-<text x="656" y="245.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">13.63 ms</text>
+<rect data-series="p95" data-pct="5%" x="156" y="234.5" width="26.26" height="13" rx="3" fill="var(--accent)"><title>Modbus TCP HIL (candidate-v2) p95: 11.38 ms (5%)</title></rect>
+<text x="656" y="245.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">11.38 ms</text>
 <rect x="156" y="252.5" width="492" height="13" rx="3" fill="var(--border)" opacity="0.25"/>
-<rect data-series="p99" data-pct="98%" x="156" y="252.5" width="484.38" height="13" rx="3" fill="var(--ink)"><title>Modbus TCP HIL (candidate-v2) p99: 206.3 ms (98%)</title></rect>
-<text x="656" y="263.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">206.3 ms</text>
+<rect data-series="p99" data-pct="100%" x="156" y="252.5" width="492.0" height="13" rx="3" fill="var(--ink)"><title>Modbus TCP HIL (candidate-v2) p99: 213.1 ms (100%)</title></rect>
+<text x="656" y="263.0" fill="var(--ink)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">213.1 ms</text>
 </svg></article>
         <article class="card" style="overflow-x:auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Phase Portrait · Stopping-Distance Invariant Set" style="max-width:100%;height:auto;display:block;font-family:ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;">
 <title>Phase Portrait · Stopping-Distance Invariant Set</title>
@@ -1584,6 +1614,51 @@ footer {
         mOut.textContent = "Verification error: " + String(err);
       }
     });
+  }
+
+  // 6c. Interactive Single-Plant Policy-Diff Lab (Measured OIF-v1 Near-Miss Corpus)
+  var pdDataEl = document.getElementById("policyDiffLabData");
+  var pdSelect = document.getElementById("pdPlantSelect");
+  var pdModeBtns = document.querySelectorAll("[data-pdmode]");
+  var pdOut = document.getElementById("pdLabOut");
+  var pdBadge = document.getElementById("pdLabBadge");
+  if (pdDataEl && pdSelect && pdOut) {
+    var pdCases = [];
+    try { pdCases = JSON.parse(pdDataEl.textContent || "[]"); } catch (_e) { pdCases = []; }
+    var pdMode = "aggressive";
+    function renderPdLab() {
+      var idx = Number(pdSelect.value || 0);
+      var item = pdCases[idx];
+      if (!item) return;
+      var rep = item[pdMode] || item.aggressive;
+      if (pdBadge) {
+        pdBadge.className = "badge " + (rep.regression_detected ? "bad" : "ok");
+        pdBadge.textContent = rep.regression_detected
+          ? "REGRESSION DETECTED · FIRST DIVERGENCE AT TICK #" + (rep.first_divergence ? rep.first_divergence.step_index : "?")
+          : "0 REGRESSIONS · PARITY VERIFIED (" + rep.total_ticks + " TICKS)";
+      }
+      pdOut.textContent = JSON.stringify({
+        bundle: item.bundle,
+        baseline: rep.baseline_name,
+        candidate: rep.candidate_name,
+        total_ticks: rep.total_ticks,
+        divergent_ticks: rep.divergent_ticks,
+        baseline_interventions: rep.baseline_interventions,
+        candidate_interventions: rep.candidate_interventions,
+        regression_detected: rep.regression_detected,
+        first_divergence: rep.first_divergence,
+        physical_execution_authorized: rep.physical_execution_authorized
+      }, null, 2);
+    }
+    pdSelect.addEventListener("change", renderPdLab);
+    pdModeBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        pdMode = btn.getAttribute("data-pdmode") || "aggressive";
+        pdModeBtns.forEach(function (b) { b.classList.toggle("active", b === btn); });
+        renderPdLab();
+      });
+    });
+    renderPdLab();
   }
 
   // 7. Searchable & Track-Filterable Mission Benchmark Matrix

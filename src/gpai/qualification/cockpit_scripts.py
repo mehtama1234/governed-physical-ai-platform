@@ -474,6 +474,51 @@ COCKPIT_JS = r"""
     });
   }
 
+  // 6c. Interactive Single-Plant Policy-Diff Lab (Measured OIF-v1 Near-Miss Corpus)
+  var pdDataEl = document.getElementById("policyDiffLabData");
+  var pdSelect = document.getElementById("pdPlantSelect");
+  var pdModeBtns = document.querySelectorAll("[data-pdmode]");
+  var pdOut = document.getElementById("pdLabOut");
+  var pdBadge = document.getElementById("pdLabBadge");
+  if (pdDataEl && pdSelect && pdOut) {
+    var pdCases = [];
+    try { pdCases = JSON.parse(pdDataEl.textContent || "[]"); } catch (_e) { pdCases = []; }
+    var pdMode = "aggressive";
+    function renderPdLab() {
+      var idx = Number(pdSelect.value || 0);
+      var item = pdCases[idx];
+      if (!item) return;
+      var rep = item[pdMode] || item.aggressive;
+      if (pdBadge) {
+        pdBadge.className = "badge " + (rep.regression_detected ? "bad" : "ok");
+        pdBadge.textContent = rep.regression_detected
+          ? "REGRESSION DETECTED · FIRST DIVERGENCE AT TICK #" + (rep.first_divergence ? rep.first_divergence.step_index : "?")
+          : "0 REGRESSIONS · PARITY VERIFIED (" + rep.total_ticks + " TICKS)";
+      }
+      pdOut.textContent = JSON.stringify({
+        bundle: item.bundle,
+        baseline: rep.baseline_name,
+        candidate: rep.candidate_name,
+        total_ticks: rep.total_ticks,
+        divergent_ticks: rep.divergent_ticks,
+        baseline_interventions: rep.baseline_interventions,
+        candidate_interventions: rep.candidate_interventions,
+        regression_detected: rep.regression_detected,
+        first_divergence: rep.first_divergence,
+        physical_execution_authorized: rep.physical_execution_authorized
+      }, null, 2);
+    }
+    pdSelect.addEventListener("change", renderPdLab);
+    pdModeBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        pdMode = btn.getAttribute("data-pdmode") || "aggressive";
+        pdModeBtns.forEach(function (b) { b.classList.toggle("active", b === btn); });
+        renderPdLab();
+      });
+    });
+    renderPdLab();
+  }
+
   // 7. Searchable & Track-Filterable Mission Benchmark Matrix
   var benchSearch = document.getElementById("benchSearch");
   var benchFilterBtns = document.querySelectorAll("[data-bfilter]");

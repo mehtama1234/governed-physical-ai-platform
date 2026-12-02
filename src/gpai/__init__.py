@@ -17,6 +17,9 @@ from gpai.release.policy_diff import (
     export_incident_bundle,
     verify_incident_bundle,
 )
+from gpai.release.self_audit import SelfAuditReport, run_adversarial_self_audit
+from gpai.release.trace_ingest import ingest_csv_to_oif, ingest_ndjson_to_oif
+from gpai.sim.industrial_plants import run_multi_industry_plant_benchmark
 
 __all__ = [
     "EnvelopeChangeReport",
@@ -25,6 +28,7 @@ __all__ = [
     "PolicyDivergence",
     "RegressionSuiteReport",
     "SanitizationResult",
+    "SelfAuditReport",
     "ShieldedDecision",
     "ShieldedPolicy",
     "TraceTick",
@@ -32,10 +36,14 @@ __all__ = [
     "diff_policies_on_bundle",
     "evaluate_envelope_change",
     "export_incident_bundle",
+    "ingest_csv_to_oif",
+    "ingest_ndjson_to_oif",
+    "run_adversarial_self_audit",
+    "run_multi_industry_plant_benchmark",
     "run_near_miss_regression_suite",
     "sanitize_incident_bundle",
     "scaffold_project",
     "shield_policy",
     "verify_incident_bundle",
 ]
-__version__ = "13.0.0"
+__version__ = "14.0.0"
