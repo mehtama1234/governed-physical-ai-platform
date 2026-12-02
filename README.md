@@ -82,6 +82,8 @@ Artifacts produced:
 
 ## Architecture Documentation
 
+- [Live Mission Control Cockpit (GitHub Pages)](https://mehtama1234.github.io/governed-physical-ai-platform/)
+- [Product & Platform Vision: `v4.0 → v10.0` Long-Term Roadmap](docs/ROADMAP_V5_V10.md)
 - [Platform Vision & Four-Horizon Roadmap](docs/VISION.md)
 - [v4.0.0 Technical Specification (Ed25519 Attestation, ISO/TS 15066 6-DOF CBF, Red-Team & Self-Improvement)](docs/SPEC_V4_0.md)
 - [v3.0.0 Technical Specification (Rust N-Version, Formal Prover, Zero-Trust OT Mesh & Canvas Twin)](docs/SPEC_V3_0.md)
