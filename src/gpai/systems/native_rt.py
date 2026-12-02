@@ -230,6 +230,7 @@ class NativeRTBridge:
 
     def __init__(self, *, lib_path: Path | None = None, force_python: bool = False) -> None:
         self._lib = None
+        self._abi_verified = False
         self.lib_path = lib_path or default_native_lib_path()
         if not force_python and self.lib_path.is_file():
             lib = ctypes.CDLL(str(self.lib_path))
@@ -245,11 +246,29 @@ class NativeRTBridge:
                 ctypes.POINTER(_CBenchOut),
             ]
             lib.gpai_rt_benchmark_ticks.restype = ctypes.c_int32
+            if hasattr(lib, "gpai_rt_abi_sizes"):
+                lib.gpai_rt_abi_sizes.argtypes = [ctypes.POINTER(ctypes.c_int32)]
+                lib.gpai_rt_abi_sizes.restype = None
+                sizes = (ctypes.c_int32 * 4)()
+                lib.gpai_rt_abi_sizes(sizes)
+                expected = (
+                    ctypes.sizeof(_CConfig),
+                    ctypes.sizeof(_CStepIn),
+                    ctypes.sizeof(_CStepOut),
+                    ctypes.sizeof(_CBenchOut),
+                )
+                if tuple(int(s) for s in sizes) != expected:
+                    raise RuntimeError(f"C99 ABI struct size mismatch: got {tuple(sizes)}, expected {expected}")
+                self._abi_verified = True
             self._lib = lib
 
     @property
     def native_loaded(self) -> bool:
         return self._lib is not None
+
+    @property
+    def abi_verified(self) -> bool:
+        return self._abi_verified
 
     @staticmethod
     def _to_c_cfg(cfg: RTConfig) -> _CConfig:

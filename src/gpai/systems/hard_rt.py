@@ -40,6 +40,8 @@ class StaticMemoryAudit:
     c99_findings: tuple[str, ...]
     rust_findings: tuple[str, ...]
     passed: bool
+    c99_binary_symbols_checked: bool = False
+    c99_binary_symbols_clean: bool = True
 
 
 @dataclass(frozen=True)
@@ -68,10 +70,33 @@ class HardRTCertificationReport:
     passed: bool
 
 
+def _inspect_c99_binary_heap_symbols(so_path: Path) -> tuple[bool, list[str]]:
+    """Inspect compiled ELF undefined symbols via `nm -u` for forbidden dynamic heap imports."""
+    import shutil
+    import subprocess
+
+    if not so_path.is_file() or shutil.which("nm") is None:
+        return False, []
+    proc = subprocess.run(["nm", "-u", str(so_path)], capture_output=True, text=True, check=False)
+    if proc.returncode != 0:
+        return False, []
+    bad: list[str] = []
+    forbidden = {"malloc", "calloc", "realloc", "free"}
+    for ln in proc.stdout.splitlines():
+        parts = ln.strip().split()
+        if not parts:
+            continue
+        sym = parts[-1].split("@")[0]
+        if sym in forbidden:
+            bad.append(f"libgpai_rt.so:undefined_symbol:{sym}")
+    return True, bad
+
+
 def audit_native_zero_heap(repo_root: Path) -> StaticMemoryAudit:
-    """Statically inspect C99 and Rust safety kernel sources for forbidden dynamic heap calls."""
+    """Statically inspect C99/Rust sources AND compiled C99 ELF symbols for forbidden heap calls."""
     c_path = repo_root / "native" / "gpai_rt_core" / "gpai_rt.c"
     r_path = repo_root / "native" / "gpai_rt_rust" / "src" / "lib.rs"
+    c_so = repo_root / "native" / "gpai_rt_core" / "libgpai_rt.so"
 
     c_findings: list[str] = []
     if c_path.is_file():
@@ -80,6 +105,9 @@ def audit_native_zero_heap(repo_root: Path) -> StaticMemoryAudit:
                 c_findings.append(f"gpai_rt.c:{i}:{line.strip()}")
     else:
         c_findings.append("missing:gpai_rt.c")
+
+    bin_checked, bin_findings = _inspect_c99_binary_heap_symbols(c_so)
+    c_findings.extend(bin_findings)
 
     r_findings: list[str] = []
     if r_path.is_file():
@@ -97,6 +125,8 @@ def audit_native_zero_heap(repo_root: Path) -> StaticMemoryAudit:
         c99_findings=tuple(c_findings),
         rust_findings=tuple(r_findings),
         passed=(c_ok and r_ok),
+        c99_binary_symbols_checked=bin_checked,
+        c99_binary_symbols_clean=(len(bin_findings) == 0),
     )
 
 

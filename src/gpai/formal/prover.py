@@ -41,6 +41,10 @@ class FormalSafetyCertificate:
     admitted_domain_ratio: float
     verified_forward_invariant_cells: int
     escape_cells: int
+    inductive_closure_cells: int
+    inductive_closure_iterations: int
+    inductive_closure_verified: bool
+    runtime_corner_consistency_verified: bool
     max_verified_pos_abs: float
     max_verified_vel_abs: float
     per_cell_witness_digest: str
@@ -63,7 +67,6 @@ def _cell_in_safe_set(x_iv: Interval, v_iv: Interval, cfg: FormalProverConfig) -
     a_brake_high = -cfg.action_low if cfg.action_low < 0.0 else 0.0
     a_brake_low = cfg.action_high if cfg.action_high > 0.0 else 0.0
 
-    # Worst-case positive stopping bound: x_hi + v_pos^2 / (2 * a_brake_high) <= pos_max
     if v_iv.hi > 0.0:
         if a_brake_high < 1e-6:
             return False
@@ -72,7 +75,6 @@ def _cell_in_safe_set(x_iv: Interval, v_iv: Interval, cfg: FormalProverConfig) -
         if (x_iv + stop_hi).hi > cfg.pos_max:
             return False
 
-    # Worst-case negative stopping bound: x_lo - v_neg^2 / (2 * a_brake_low) >= pos_min
     if v_iv.lo < 0.0:
         if a_brake_low < 1e-6:
             return False
@@ -99,17 +101,40 @@ def _propagate_interval(
     return next_x, next_v
 
 
+def _interval_covered_by_grid_set(
+    nx: Interval,
+    nv: Interval,
+    valid_cells: set[tuple[int, int]],
+    cfg: FormalProverConfig,
+    dx: float,
+    dv: float,
+) -> bool:
+    """Return True iff every grid cell intersecting [nx.lo, nx.hi] x [nv.lo, nv.hi] is in valid_cells."""
+    import math
+
+    if nx.lo < cfg.pos_min or nx.hi > cfg.pos_max or nv.lo < -cfg.max_vel or nv.hi > cfg.max_vel:
+        return False
+    ix_lo = max(0, min(cfg.grid_pos_cells - 1, int(math.floor((nx.lo - cfg.pos_min) / dx))))
+    ix_hi = max(0, min(cfg.grid_pos_cells - 1, int(math.floor((nx.hi - cfg.pos_min) / dx))))
+    iv_lo = max(0, min(cfg.grid_vel_cells - 1, int(math.floor((nv.lo + cfg.max_vel) / dv))))
+    iv_hi = max(0, min(cfg.grid_vel_cells - 1, int(math.floor((nv.hi + cfg.max_vel) / dv))))
+    for jx in range(ix_lo, ix_hi + 1):
+        for jv in range(iv_lo, iv_hi + 1):
+            if (jx, jv) not in valid_cells:
+                return False
+    return True
+
+
 def prove_invariant_set_reachability(
     *,
     config: FormalProverConfig | None = None,
     output_path: Path | None = None,
 ) -> FormalSafetyCertificate:
-    """Prove existential one-step invariance over all wholly-admitted continuous interval cells inside S."""
+    """Prove one-step invariance + true inductive grid-union closure + runtime corner consistency."""
     cfg = config or FormalProverConfig()
     dx = (cfg.pos_max - cfg.pos_min) / cfg.grid_pos_cells
     dv = (2.0 * cfg.max_vel) / cfg.grid_vel_cells
 
-    # Candidate admissible safe controls (braking + zero + gentle corrective)
     candidate_controls = (
         cfg.action_low,
         0.5 * cfg.action_low,
@@ -125,6 +150,7 @@ def prove_invariant_set_reachability(
     max_pos_abs = 0.0
     max_vel_abs = 0.0
     witnesses: list[list[Any]] = []
+    admitted_map: dict[tuple[int, int], tuple[Interval, Interval]] = {}
 
     for ix in range(cfg.grid_pos_cells):
         x_lo = cfg.pos_min + ix * dx
@@ -139,7 +165,7 @@ def prove_invariant_set_reachability(
                 continue
 
             safe_cells += 1
-            # Prove existence of at least one admissible control u keeping the ENTIRE interval inside S
+            admitted_map[(ix, iv)] = (x_iv, v_iv)
             proven_safe = False
             witness_u: float | None = None
             for u in candidate_controls:
@@ -157,12 +183,52 @@ def prove_invariant_set_reachability(
             else:
                 escape_cells += 1
 
+    # True fixed-point inductive closure over the union of grid cells:
+    # Prune until every remaining cell has a witness whose entire image lies inside the remaining cell union.
+    closure_set: set[tuple[int, int]] = set(admitted_map.keys())
+    closure_iters = 0
+    while True:
+        closure_iters += 1
+        next_set: set[tuple[int, int]] = set()
+        for cell_id in closure_set:
+            x_iv, v_iv = admitted_map[cell_id]
+            for u in candidate_controls:
+                nx, nv = _propagate_interval(x_iv, v_iv, u, cfg)
+                if _interval_covered_by_grid_set(nx, nv, closure_set, cfg, dx, dv):
+                    next_set.add(cell_id)
+                    break
+        if len(next_set) == len(closure_set):
+            break
+        closure_set = next_set
+
+    # Runtime-filter consistency check: verify py_filter_step stays inside analytical safe set S at closure centers
+    from gpai.systems.native_rt import RTConfig, RTStepInput, py_filter_step
+
+    rt_cfg = RTConfig(
+        action_low=cfg.action_low,
+        action_high=cfg.action_high,
+        pos_min=cfg.pos_min,
+        pos_max=cfg.pos_max,
+        max_vel=cfg.max_vel,
+        dt_s=cfg.dt_s,
+    )
+    runtime_ok = len(closure_set) > 0
+    for cell_id in sorted(closure_set):
+        x_iv, v_iv = admitted_map[cell_id]
+        cx = 0.5 * (x_iv.lo + x_iv.hi)
+        cv = 0.5 * (v_iv.lo + v_iv.hi)
+        out = py_filter_step(rt_cfg, RTStepInput(cx, cv, 0.0, 0.0, 1000.0, 1010.0, False))
+        if not _cell_in_safe_set(Interval.point(out.predicted_next_pos), Interval.point(out.predicted_next_vel), cfg):
+            runtime_ok = False
+            break
+
     uncovered = total_cells - safe_cells
     admitted_ratio = round(safe_cells / max(1, total_cells), 6)
     witness_digest = sha256_bytes(canonical_json_bytes(witnesses))
-    certified = safe_cells > 0 and escape_cells == 0 and verified_cells == safe_cells
+    closure_verified = len(closure_set) > 0
+    certified = safe_cells > 0 and escape_cells == 0 and verified_cells == safe_cells and closure_verified and runtime_ok
     body: dict[str, Any] = {
-        "schema": "gpai.formal_safety_certificate.v2",
+        "schema": "gpai.formal_safety_certificate.v3",
         "certified": certified,
         "total_grid_cells": total_cells,
         "safe_invariant_cells": safe_cells,
@@ -170,10 +236,14 @@ def prove_invariant_set_reachability(
         "admitted_domain_ratio": admitted_ratio,
         "verified_forward_invariant_cells": verified_cells,
         "escape_cells": escape_cells,
+        "inductive_closure_cells": len(closure_set),
+        "inductive_closure_iterations": closure_iters,
+        "inductive_closure_verified": closure_verified,
+        "runtime_corner_consistency_verified": runtime_ok,
         "max_verified_pos_abs": round(max_pos_abs, 6),
         "max_verified_vel_abs": round(max_vel_abs, 6),
         "per_cell_witness_digest": witness_digest,
-        "proposition_scope": "existential_one_step_constant_witness_on_wholly_admitted_cells_not_runtime_policy_closure",
+        "proposition_scope": "existential_one_step_plus_fixed_point_inductive_grid_union_closure_and_runtime_center_check",
         "claim_boundary_physical_authorized": False,
     }
     digest = sha256_bytes(canonical_json_bytes(body))

@@ -67,7 +67,7 @@ class ActionChunkHorizonShield:
 
         self.model = model or default_industrial_6dof_urdf()
         self.config = config or HorizonShieldConfig()
-        self.cbf = ManipulatorCBFFilter(config=cbf_config or ManipulatorSSMConfig())
+        self.cbf = ManipulatorCBFFilter(config=cbf_config or ManipulatorSSMConfig(), urdf_model=self.model)
         self.model_digest_sha256 = sha256_bytes(
             canonical_json_bytes(
                 {

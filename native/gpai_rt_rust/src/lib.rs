@@ -338,3 +338,14 @@ pub unsafe extern "C" fn gpai_rt_rust_benchmark_ticks(
     };
     0
 }
+
+#[no_mangle]
+pub unsafe extern "C" fn gpai_rt_rust_abi_sizes(out4: *mut i32) {
+    if out4.is_null() {
+        return;
+    }
+    *out4.add(0) = std::mem::size_of::<GpaiRtConfig>() as i32;
+    *out4.add(1) = std::mem::size_of::<GpaiRtStepIn>() as i32;
+    *out4.add(2) = std::mem::size_of::<GpaiRtStepOut>() as i32;
+    *out4.add(3) = std::mem::size_of::<GpaiRtBench>() as i32;
+}

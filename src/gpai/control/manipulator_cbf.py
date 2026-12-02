@@ -73,20 +73,36 @@ class ManipulatorCBFFilter:
 
     Evaluates continuous capsule link-segment separation distances (not isolated joint
     points) and includes both human reaction travel and robot stopping margin.
+    When `urdf_model` is provided, uses the exact same URDF kinematics as the 3D simulator.
     """
 
-    def __init__(self, *, config: ManipulatorSSMConfig | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        config: ManipulatorSSMConfig | None = None,
+        urdf_model: object | None = None,
+    ) -> None:
         from gpai.robotics import spatial_6dof_arm
 
         self.config = config or ManipulatorSSMConfig()
+        self.urdf_model = urdf_model
         self.arm = spatial_6dof_arm()
 
-    def _min_distance_to_human(self, q: tuple[float, ...], human_xyz: tuple[float, float, float]) -> float:
-        from gpai.robotics import forward_kinematics
+    @property
+    def uses_urdf_kinematics(self) -> bool:
+        return self.urdf_model is not None
 
-        fk = forward_kinematics(self.arm, q)
-        # Check continuous link segments across joints 1..6 (skipping fixed floor base)
-        pts = fk.joint_positions[1:]
+    def _min_distance_to_human(self, q: tuple[float, ...], human_xyz: tuple[float, float, float]) -> float:
+        if self.urdf_model is not None:
+            from gpai.sim.physics3d import _urdf_forward_kinematics_3d
+
+            pts = _urdf_forward_kinematics_3d(self.urdf_model, q)[1:]  # type: ignore[arg-type]
+        else:
+            from gpai.robotics import forward_kinematics
+
+            fk = forward_kinematics(self.arm, q)
+            # Check continuous link segments across joints 1..6 (skipping fixed floor base)
+            pts = fk.joint_positions[1:]
         best = float("inf")
         for idx in range(len(pts) - 1):
             d_seg = _point_to_segment_dist3(human_xyz, pts[idx], pts[idx + 1]) - self.config.link_radius_m

@@ -69,6 +69,8 @@ int32_t gpai_rt_benchmark_ticks(
     gpai_rt_bench_t *out
 );
 
+void gpai_rt_abi_sizes(int32_t *out4);
+
 #ifdef __cplusplus
 }
 #endif

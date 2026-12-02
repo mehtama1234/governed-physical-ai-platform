@@ -279,3 +279,13 @@ int32_t gpai_rt_benchmark_ticks(
     out->fail_closed_count = fail_closed;
     return 0;
 }
+
+void gpai_rt_abi_sizes(int32_t *out4) {
+    if (out4 == NULL) {
+        return;
+    }
+    out4[0] = (int32_t)sizeof(gpai_rt_config_t);
+    out4[1] = (int32_t)sizeof(gpai_rt_step_in_t);
+    out4[2] = (int32_t)sizeof(gpai_rt_step_out_t);
+    out4[3] = (int32_t)sizeof(gpai_rt_bench_t);
+}

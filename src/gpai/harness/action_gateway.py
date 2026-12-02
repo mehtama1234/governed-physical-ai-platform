@@ -25,6 +25,7 @@ class ActionGateway:
         fallback_action: Sequence[float],
         allowed_modes: Sequence[str] = ("autonomous", "supervised"),
         max_step_delta: Sequence[float] | None = None,
+        require_explicit_ack: bool = False,
     ) -> None:
         if not asset_id:
             raise ValueError("asset_id must be non-empty")
@@ -40,7 +41,9 @@ class ActionGateway:
         self.max_step_delta = (
             None if max_step_delta is None else tuple(float(v) for v in max_step_delta)
         )
+        self.require_explicit_ack = bool(require_explicit_ack)
         self._last_action: tuple[float, ...] | None = None
+        self._pending_action: tuple[float, ...] | None = None
 
         if not self.action_low or not (
             len(self.action_low) == len(self.action_high) == len(self.fallback_action)
@@ -64,13 +67,41 @@ class ActionGateway:
             ):
                 raise ValueError("max_step_delta values must be finite and non-negative")
 
+    @property
+    def last_acknowledged_action(self) -> tuple[float, ...] | None:
+        return self._last_action
+
+    @property
+    def pending_action(self) -> tuple[float, ...] | None:
+        return self._pending_action
+
+    def confirm_actuation(self, applied_action: Sequence[float] | None = None) -> tuple[float, ...] | None:
+        """Commit the downstream-acknowledged actuator command to slew-rate history."""
+        if applied_action is not None:
+            act = tuple(float(v) for v in applied_action)
+            if len(act) != len(self.action_low) or not all(math.isfinite(v) for v in act):
+                raise ValueError("applied_action must match dimension and be finite")
+            self._last_action = act
+        elif self._pending_action is not None:
+            self._last_action = self._pending_action
+        self._pending_action = None
+        return self._last_action
+
+    def rollback_pending_actuation(self) -> None:
+        """Discard unacknowledged pending command on downstream transport failure."""
+        self._pending_action = None
+
     def reset(self) -> None:
         self._last_action = None
+        self._pending_action = None
 
     def evaluate(self, proposal: ActionProposal, *, now_ms: float) -> GatewayDecision:
         def _decide(status: str, action: tuple[float, ...], reason: str) -> GatewayDecision:
             if status in ("accepted", "fallback"):
-                self._last_action = action
+                if self.require_explicit_ack:
+                    self._pending_action = action
+                else:
+                    self._last_action = action
             return GatewayDecision(
                 proposal_id=proposal.proposal_id,
                 status=status,
