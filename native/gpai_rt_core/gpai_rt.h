@@ -71,6 +71,57 @@ int32_t gpai_rt_benchmark_ticks(
 
 void gpai_rt_abi_sizes(int32_t *out4);
 
+typedef struct {
+    double accel_low;
+    double accel_high;
+    double steer_low;
+    double steer_high;
+    double max_accel_delta;
+    double max_steer_delta;
+    double y_min;
+    double y_max;
+    double x_max;
+    double v_max;
+    double wheelbase_m;
+    double dt_s;
+    double freshness_limit_ms;
+    double fallback_accel;
+    double fallback_steer;
+} gpai_rt_bicycle2d_config_t;
+
+typedef struct {
+    double x;
+    double y;
+    double yaw;
+    double v;
+    double proposed_accel;
+    double proposed_steer;
+    double prev_accel;
+    double prev_steer;
+    double obs_time_ms;
+    double now_ms;
+    int32_t estop_tripped;
+} gpai_rt_bicycle2d_in_t;
+
+typedef struct {
+    double safe_accel;
+    double safe_steer;
+    double predicted_next_x;
+    double predicted_next_y;
+    double predicted_next_yaw;
+    double predicted_next_v;
+    int32_t status_code;
+    int32_t intervened;
+} gpai_rt_bicycle2d_out_t;
+
+int32_t gpai_rt_bicycle2d_step(
+    const gpai_rt_bicycle2d_config_t *cfg,
+    const gpai_rt_bicycle2d_in_t *in,
+    gpai_rt_bicycle2d_out_t *out
+);
+
+void gpai_rt_bicycle2d_abi_sizes(int32_t *out3);
+
 #ifdef __cplusplus
 }
 #endif

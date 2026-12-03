@@ -628,11 +628,24 @@ def _cmd_regression_suite(args: argparse.Namespace) -> int:
 
 
 def _cmd_ingest(args: argparse.Namespace) -> int:
-    from gpai.release.trace_ingest import ingest_csv_to_oif, ingest_ndjson_to_oif
+    from gpai.release.trace_ingest import (
+        ingest_123d_to_oif,
+        ingest_csv_to_oif,
+        ingest_lerobot_to_oif,
+        ingest_ndjson_to_oif,
+        ingest_ros2_twist_to_oif,
+    )
 
     src: Path = args.input
-    if args.format == "csv" or (args.format == "auto" and src.suffix.lower() == ".csv"):
+    fmt = args.format
+    if fmt == "csv" or (fmt == "auto" and src.suffix.lower() == ".csv"):
         meta = ingest_csv_to_oif(csv_path=src, output_path=args.output, private_key_path=args.sign_key, strict=args.strict)
+    elif fmt == "lerobot":
+        meta = ingest_lerobot_to_oif(episode_json_path=src, output_path=args.output, private_key_path=args.sign_key, strict=args.strict)
+    elif fmt == "123d":
+        meta = ingest_123d_to_oif(scene_json_path=src, output_path=args.output, private_key_path=args.sign_key, strict=args.strict)
+    elif fmt == "ros2_twist":
+        meta = ingest_ros2_twist_to_oif(ndjson_path=src, output_path=args.output, private_key_path=args.sign_key, strict=args.strict)
     else:
         meta = ingest_ndjson_to_oif(ndjson_path=src, output_path=args.output, private_key_path=args.sign_key, strict=args.strict)
     print(json.dumps(meta, indent=2))
@@ -661,6 +674,69 @@ def _cmd_self_play_bridge(args: argparse.Namespace) -> int:
     rep = run_self_play_governance_bridge(repo_root=args.root, output_dir=args.output_dir)
     print(json.dumps(asdict(rep), indent=2))
     return 0 if rep.passed else 1
+
+
+def _cmd_bicycle2d(args: argparse.Namespace) -> int:
+    from gpai.systems.bicycle_2d import prove_bicycle2d_invariance, verify_bicycle2d_3way_parity
+
+    parity = verify_bicycle2d_3way_parity(iterations=args.iterations)
+    formal_2d = prove_bicycle2d_invariance()
+    ok = (parity["disagreements"] == 0) and bool(formal_2d["certified"])
+    print(json.dumps({"parity": parity, "formal_2d": formal_2d, "passed": ok}, indent=2))
+    return 0 if ok else 1
+
+
+def _cmd_pilot_init(args: argparse.Namespace) -> int:
+    from gpai.release.policy_diff import OperatingEnvelopeContract, TraceTick, export_incident_bundle
+
+    target: Path = args.target_dir
+    (target / ".github" / "workflows").mkdir(parents=True, exist_ok=True)
+    (target / "incidents").mkdir(parents=True, exist_ok=True)
+    (target / "outputs").mkdir(parents=True, exist_ok=True)
+    (target / "envelopes").mkdir(parents=True, exist_ok=True)
+
+    env = OperatingEnvelopeContract(workcell_id=target.name)
+    ticks = [
+        TraceTick(
+            step_index=k,
+            obs_time_ms=1000.0 + k * 50.0,
+            now_ms=1010.0 + k * 50.0,
+            position=round(-0.2 + 0.08 * k, 4),
+            velocity=0.15,
+            target_position=0.5,
+            prev_action=0.1,
+        )
+        for k in range(6)
+    ]
+    export_incident_bundle(ticks=ticks, envelope=env, output_path=target / "incidents" / "sample_incident.tar.gz")
+    (target / "envelopes" / "env_v1.json").write_text(json.dumps(asdict(env), indent=2) + "\n", encoding="utf-8")
+    lines = "\n".join(json.dumps({"step_index": k, "proposed_action": 0.2}) for k in range(6)) + "\n"
+    (target / "outputs" / "baseline.jsonl").write_text(lines, encoding="utf-8")
+    (target / "outputs" / "candidate.jsonl").write_text(lines, encoding="utf-8")
+    workflow = """name: GPAI Policy-Regression Gate
+on: [push, pull_request]
+jobs:
+  policy-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: mehtama1234/governed-physical-ai-platform/.github/actions/gpai-policy-gate@v19.0.0
+        with:
+          use-prebuilt-binary: "true"
+          release-tag: "v19.0.0"
+          bundle: incidents/sample_incident.tar.gz
+          baseline-outputs: outputs/baseline.jsonl
+          candidate-outputs: outputs/candidate.jsonl
+          old-envelope: envelopes/env_v1.json
+          new-envelope: envelopes/env_v1.json
+          fail-on-envelope-block: "true"
+"""
+    (target / ".github" / "workflows" / "gpai-policy-gate.yml").write_text(workflow, encoding="utf-8")
+    print(json.dumps({"scaffolded": str(target), "workflow": ".github/workflows/gpai-policy-gate.yml", "physical_execution_authorized": False}, indent=2))
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -830,12 +906,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_reg.add_argument("--candidate-mode", choices=("identical", "aggressive"), default="identical")
     p_reg.set_defaults(func=_cmd_regression_suite)
 
-    p_ing = sub.add_parser("ingest", help="Convert CSV / NDJSON / ROS 2 bag JSON telemetry into a verified OIF-v1 bundle (v14.0.0)")
-    p_ing.add_argument("input", type=Path, help="Input CSV or NDJSON/ROS2-bag-JSON telemetry file")
+    p_ing = sub.add_parser("ingest", help="Convert CSV / NDJSON / LeRobot / 123D / ROS 2 Twist telemetry into a verified OIF-v1 bundle")
+    p_ing.add_argument("input", type=Path, help="Input telemetry file")
     p_ing.add_argument("-o", "--output", type=Path, required=True, help="Output OIF-v1 .tar.gz bundle path")
-    p_ing.add_argument("--format", choices=("auto", "csv", "ndjson"), default="auto")
+    p_ing.add_argument("--format", choices=("auto", "csv", "ndjson", "lerobot", "123d", "ros2_twist"), default="auto")
     p_ing.add_argument("--sign-key", type=Path, default=None, help="Optional Ed25519 private key PEM to sign MANIFEST.sha256.json")
-    p_ing.add_argument("--strict", action="store_true", help="Fail closed if replay-critical fields (obs_time_ms, now_ms, prev_action, sensor_valid) are missing")
+    p_ing.add_argument("--strict", action="store_true", help="Fail closed if replay-critical fields are missing")
     p_ing.set_defaults(func=_cmd_ingest)
 
     p_plants = sub.add_parser("plants-bench", help="Run Multi-Industry Nonlinear Plant Suite (CSTR Reactor, Grid Battery, Quadrotor, v14.0.0)")
@@ -850,6 +926,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_sp.add_argument("--root", type=Path, default=_repo_root())
     p_sp.add_argument("--output-dir", type=Path, default=None, help="Optional directory to persist exported OIF-v1 bundle and NDJSON policy outputs")
     p_sp.set_defaults(func=_cmd_self_play_bridge)
+
+    p_b2d = sub.add_parser("bicycle2d", help="Run 2D Kinematic Bicycle-Model 3-Way Bit-Exact Parity (Py==C99==Rust) & 2D Formal Prover (v19.0.0)")
+    p_b2d.add_argument("--iterations", type=int, default=2000)
+    p_b2d.set_defaults(func=_cmd_bicycle2d)
+
+    p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-build external consumer repo wired to gpai-policy-gate@v19.0.0")
+    p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")
+    p_pi.set_defaults(func=_cmd_pilot_init)
 
     return parser
 

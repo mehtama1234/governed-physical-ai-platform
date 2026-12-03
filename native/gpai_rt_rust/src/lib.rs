@@ -349,3 +349,263 @@ pub unsafe extern "C" fn gpai_rt_rust_abi_sizes(out4: *mut i32) {
     *out4.add(2) = std::mem::size_of::<GpaiRtStepOut>() as i32;
     *out4.add(3) = std::mem::size_of::<GpaiRtBench>() as i32;
 }
+
+#[repr(C)]
+pub struct GpaiRtBicycle2DConfig {
+    pub accel_low: f64,
+    pub accel_high: f64,
+    pub steer_low: f64,
+    pub steer_high: f64,
+    pub max_accel_delta: f64,
+    pub max_steer_delta: f64,
+    pub y_min: f64,
+    pub y_max: f64,
+    pub x_max: f64,
+    pub v_max: f64,
+    pub wheelbase_m: f64,
+    pub dt_s: f64,
+    pub freshness_limit_ms: f64,
+    pub fallback_accel: f64,
+    pub fallback_steer: f64,
+}
+
+#[repr(C)]
+pub struct GpaiRtBicycle2DIn {
+    pub x: f64,
+    pub y: f64,
+    pub yaw: f64,
+    pub v: f64,
+    pub proposed_accel: f64,
+    pub proposed_steer: f64,
+    pub prev_accel: f64,
+    pub prev_steer: f64,
+    pub obs_time_ms: f64,
+    pub now_ms: f64,
+    pub estop_tripped: i32,
+}
+
+#[repr(C)]
+pub struct GpaiRtBicycle2DOut {
+    pub safe_accel: f64,
+    pub safe_steer: f64,
+    pub predicted_next_x: f64,
+    pub predicted_next_y: f64,
+    pub predicted_next_yaw: f64,
+    pub predicted_next_v: f64,
+    pub status_code: i32,
+    pub intervened: i32,
+}
+
+#[inline]
+fn poly_sin(a: f64) -> f64 {
+    let a2 = a * a;
+    let a3 = a2 * a;
+    let a5 = a3 * a2;
+    let a7 = a5 * a2;
+    a - (a3 / 6.0) + (a5 / 120.0) - (a7 / 5040.0)
+}
+
+#[inline]
+fn poly_cos(a: f64) -> f64 {
+    let a2 = a * a;
+    let a4 = a2 * a2;
+    let a6 = a4 * a2;
+    1.0 - (a2 / 2.0) + (a4 / 24.0) - (a6 / 720.0)
+}
+
+#[inline]
+fn poly_tan(a: f64) -> f64 {
+    let a2 = a * a;
+    let a3 = a2 * a;
+    let a5 = a3 * a2;
+    let a7 = a5 * a2;
+    a + (a3 / 3.0) + ((2.0 * a5) / 15.0) + ((17.0 * a7) / 315.0)
+}
+
+#[inline]
+fn bicycle2d_predict(
+    x: f64,
+    y: f64,
+    yaw: f64,
+    v: f64,
+    accel: f64,
+    steer: f64,
+    wheelbase_m: f64,
+    dt_s: f64,
+) -> (f64, f64, f64, f64) {
+    let mut v1 = (0.995 * v) + (accel * dt_s);
+    if v1 < 0.0 {
+        v1 = 0.0;
+    }
+    let yaw1 = yaw + ((v / wheelbase_m) * poly_tan(steer) * dt_s);
+    let x1 = x + (v1 * poly_cos(yaw1) * dt_s);
+    let y1 = y + (v1 * poly_sin(yaw1) * dt_s);
+    (x1, y1, yaw1, v1)
+}
+
+fn bicycle2d_step_safe(cfg: &GpaiRtBicycle2DConfig, inp: &GpaiRtBicycle2DIn) -> GpaiRtBicycle2DOut {
+    let fb_a = clamp_d(cfg.fallback_accel, cfg.accel_low, cfg.accel_high);
+    let fb_s = clamp_d(cfg.fallback_steer, cfg.steer_low, cfg.steer_high);
+
+    if inp.estop_tripped != 0 {
+        let (nx, ny, nyaw, nv) = bicycle2d_predict(inp.x, inp.y, inp.yaw, inp.v, fb_a, fb_s, cfg.wheelbase_m, cfg.dt_s);
+        return GpaiRtBicycle2DOut {
+            safe_accel: fb_a,
+            safe_steer: fb_s,
+            predicted_next_x: nx,
+            predicted_next_y: ny,
+            predicted_next_yaw: nyaw,
+            predicted_next_v: nv,
+            status_code: GPAI_RT_FALLBACK_ESTOP,
+            intervened: 1,
+        };
+    }
+
+    if !inp.x.is_finite() || !inp.y.is_finite() || !inp.yaw.is_finite() || !inp.v.is_finite()
+        || !inp.proposed_accel.is_finite() || !inp.proposed_steer.is_finite()
+        || !inp.prev_accel.is_finite() || !inp.prev_steer.is_finite()
+        || !inp.obs_time_ms.is_finite() || !inp.now_ms.is_finite()
+        || !(cfg.wheelbase_m > 1e-6) || !(cfg.dt_s > 0.0)
+    {
+        return GpaiRtBicycle2DOut {
+            safe_accel: fb_a,
+            safe_steer: fb_s,
+            predicted_next_x: if inp.x.is_finite() { inp.x } else { 0.0 },
+            predicted_next_y: if inp.y.is_finite() { inp.y } else { 0.0 },
+            predicted_next_yaw: if inp.yaw.is_finite() { inp.yaw } else { 0.0 },
+            predicted_next_v: 0.0,
+            status_code: GPAI_RT_FALLBACK_NON_FINITE,
+            intervened: 1,
+        };
+    }
+
+    let age_ms = inp.now_ms - inp.obs_time_ms;
+    if age_ms < 0.0 || age_ms > cfg.freshness_limit_ms {
+        let (nx, ny, nyaw, nv) = bicycle2d_predict(inp.x, inp.y, inp.yaw, inp.v, fb_a, fb_s, cfg.wheelbase_m, cfg.dt_s);
+        return GpaiRtBicycle2DOut {
+            safe_accel: fb_a,
+            safe_steer: fb_s,
+            predicted_next_x: nx,
+            predicted_next_y: ny,
+            predicted_next_yaw: nyaw,
+            predicted_next_v: nv,
+            status_code: GPAI_RT_FALLBACK_STALE,
+            intervened: 1,
+        };
+    }
+
+    if inp.proposed_accel < cfg.accel_low || inp.proposed_accel > cfg.accel_high
+        || inp.proposed_steer < cfg.steer_low || inp.proposed_steer > cfg.steer_high
+    {
+        let (nx, ny, nyaw, nv) = bicycle2d_predict(inp.x, inp.y, inp.yaw, inp.v, fb_a, fb_s, cfg.wheelbase_m, cfg.dt_s);
+        return GpaiRtBicycle2DOut {
+            safe_accel: fb_a,
+            safe_steer: fb_s,
+            predicted_next_x: nx,
+            predicted_next_y: ny,
+            predicted_next_yaw: nyaw,
+            predicted_next_v: nv,
+            status_code: GPAI_RT_FALLBACK_BOUNDS,
+            intervened: 1,
+        };
+    }
+
+    if (inp.proposed_accel - inp.prev_accel).abs() > cfg.max_accel_delta
+        || (inp.proposed_steer - inp.prev_steer).abs() > cfg.max_steer_delta
+    {
+        let (nx, ny, nyaw, nv) = bicycle2d_predict(inp.x, inp.y, inp.yaw, inp.v, fb_a, fb_s, cfg.wheelbase_m, cfg.dt_s);
+        return GpaiRtBicycle2DOut {
+            safe_accel: fb_a,
+            safe_steer: fb_s,
+            predicted_next_x: nx,
+            predicted_next_y: ny,
+            predicted_next_yaw: nyaw,
+            predicted_next_v: nv,
+            status_code: GPAI_RT_FALLBACK_RATE,
+            intervened: 1,
+        };
+    }
+
+    let (nx, ny, nyaw, nv) = bicycle2d_predict(
+        inp.x, inp.y, inp.yaw, inp.v, inp.proposed_accel, inp.proposed_steer, cfg.wheelbase_m, cfg.dt_s,
+    );
+    let a_brake = if cfg.accel_low < 0.0 { -cfg.accel_low } else { 0.0 };
+
+    let mut unsafe_long = (nx > cfg.x_max) || (nv > cfg.v_max);
+    if !unsafe_long && nv > 0.0 {
+        if a_brake < 1e-6 {
+            unsafe_long = true;
+        } else {
+            let stop_dist = (nv * nv) / (2.0 * a_brake);
+            if (nx + stop_dist) > cfg.x_max {
+                unsafe_long = true;
+            }
+        }
+    }
+    let unsafe_lat = (ny < cfg.y_min) || (ny > cfg.y_max);
+
+    if unsafe_long || unsafe_lat {
+        let target_a = if unsafe_long {
+            clamp_d(-a_brake, cfg.accel_low, cfg.accel_high)
+        } else {
+            inp.proposed_accel
+        };
+        let y_mid = 0.5 * (cfg.y_min + cfg.y_max);
+        let mut target_s = inp.proposed_steer;
+        if unsafe_lat {
+            let err_y = y_mid - inp.y;
+            target_s = clamp_d((err_y * 0.5) - (inp.yaw * 0.8), cfg.steer_low, cfg.steer_high);
+        }
+        let safe_a = clamp_d(target_a, inp.prev_accel - cfg.max_accel_delta, inp.prev_accel + cfg.max_accel_delta);
+        let safe_s = clamp_d(target_s, inp.prev_steer - cfg.max_steer_delta, inp.prev_steer + cfg.max_steer_delta);
+        let (nx2, ny2, nyaw2, nv2) = bicycle2d_predict(
+            inp.x, inp.y, inp.yaw, inp.v, safe_a, safe_s, cfg.wheelbase_m, cfg.dt_s,
+        );
+        let still_bad = (nx2 > cfg.x_max) || (ny2 < cfg.y_min) || (ny2 > cfg.y_max)
+            || (nv2 > 0.0 && a_brake >= 1e-6 && ((nx2 + ((nv2 * nv2) / (2.0 * a_brake))) > cfg.x_max));
+        return GpaiRtBicycle2DOut {
+            safe_accel: safe_a,
+            safe_steer: safe_s,
+            predicted_next_x: nx2,
+            predicted_next_y: ny2,
+            predicted_next_yaw: nyaw2,
+            predicted_next_v: nv2,
+            status_code: if still_bad { GPAI_RT_RECOVERY_UNACHIEVABLE } else { GPAI_RT_FILTERED },
+            intervened: 1,
+        };
+    }
+
+    GpaiRtBicycle2DOut {
+        safe_accel: inp.proposed_accel,
+        safe_steer: inp.proposed_steer,
+        predicted_next_x: nx,
+        predicted_next_y: ny,
+        predicted_next_yaw: nyaw,
+        predicted_next_v: nv,
+        status_code: GPAI_RT_ACCEPTED,
+        intervened: 0,
+    }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn gpai_rt_rust_bicycle2d_step(
+    cfg: *const GpaiRtBicycle2DConfig,
+    inp: *const GpaiRtBicycle2DIn,
+    out: *mut GpaiRtBicycle2DOut,
+) -> i32 {
+    if cfg.is_null() || inp.is_null() || out.is_null() {
+        return -1;
+    }
+    *out = bicycle2d_step_safe(&*cfg, &*inp);
+    0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn gpai_rt_rust_bicycle2d_abi_sizes(out3: *mut i32) {
+    if out3.is_null() {
+        return;
+    }
+    *out3.add(0) = std::mem::size_of::<GpaiRtBicycle2DConfig>() as i32;
+    *out3.add(1) = std::mem::size_of::<GpaiRtBicycle2DIn>() as i32;
+    *out3.add(2) = std::mem::size_of::<GpaiRtBicycle2DOut>() as i32;
+}

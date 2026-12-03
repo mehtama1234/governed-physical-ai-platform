@@ -1,8 +1,8 @@
 {
   "attestation": {
     "algorithm": "HMAC-SHA256-canonical-json",
-    "hmac_sha256": "75a327ed63569095d1dc9a74f66fda37ca1a29d89dfac37a59ef8b708cfd134b",
-    "payload_sha256": "971e4ed8e5f8bd6e9ae07ca1fc4d412d3116b0fa5927776861f6be3a68b15f10"
+    "hmac_sha256": "0015d0de00d6e8bd060f172f12c26721bd4ce03e484afef7b2e0d2717fdf69de",
+    "payload_sha256": "2d01aaccf54d49c4a9c6dc9d60872232c83cd6340cacb69762c2e591665a7aed"
   },
   "claim_boundary": {
     "physical_execution_authorized": false,
@@ -10,15 +10,15 @@
     "verified_rung": "L1-loopback-hil-and-native-rt"
   },
   "evidence_digests": {
-    "audit_ledger_sha256": "129ea65b064beddf9734de00d9d326d56041bee836a02ad6c079e5ef1f65f822",
+    "audit_ledger_sha256": "9e6b0427e685c879a2f950281397603b379b4ed57ed479d6ecd51d383628c55e",
     "benchmarks_sha256": "4a2bbc361860cc8b3b23f7d85f867f0beb29a1a6b88f622746f80a4633130dab",
-    "release_readiness_sha256": "f360d0c7a2761c5fde43949545343e380510a7aa7fbd8185e5bf954044708fe8"
+    "release_readiness_sha256": "4e3389aed060bc160221a263dc7983dbb425607a01d54f63cbbd84d6df89b003"
   },
   "flight_recorder": {
     "entry_count": 254,
     "ledger_present": true,
-    "merkle_root": "390fb381760d62e44dffb06794edd766f19c4d8463c26c4901e04beb2b635680",
-    "sample_leaf_hash": "35b68f380dac1d8996e2df4d01ac6e2b1d1c2d2b297f9d430ad3599755a907ca",
+    "merkle_root": "743b8657e343c7df550031a28e1cb8b6bec31ae4150bcc758e4d73e55e2eaefb",
+    "sample_leaf_hash": "c0a6b60908e22f9e71262e87e449eb7b94984a436b2be40aa191ba6816cf44d6",
     "sample_leaf_index": 0,
     "sample_proof_depth": 8,
     "sample_proof_verified": true
@@ -31,7 +31,7 @@
     "pii_clean": true,
     "qualification_passed": true,
     "sbom_compliant": true,
-    "sbom_components": 215
+    "sbom_components": 217
   },
   "regulatory_frameworks": {
     "EU_AI_ACT_HIGH_RISK": {

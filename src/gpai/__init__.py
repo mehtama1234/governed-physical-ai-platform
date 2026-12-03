@@ -19,11 +19,29 @@ from gpai.release.policy_diff import (
     verify_incident_bundle,
 )
 from gpai.release.self_audit import SelfAuditReport, run_adversarial_self_audit
-from gpai.release.trace_ingest import ingest_csv_to_oif, ingest_ndjson_to_oif
+from gpai.release.trace_ingest import (
+    ingest_123d_to_oif,
+    ingest_csv_to_oif,
+    ingest_lerobot_to_oif,
+    ingest_ndjson_to_oif,
+    ingest_ros2_twist_to_oif,
+)
 from gpai.sim.industrial_plants import run_multi_industry_plant_benchmark
 from gpai.sim.self_play_bridge import SelfPlayBridgeReport, run_self_play_governance_bridge
+from gpai.systems.bicycle_2d import (
+    Bicycle2DConfig,
+    Bicycle2DInput,
+    Bicycle2DNVersionVoter,
+    Bicycle2DOutput,
+    prove_bicycle2d_invariance,
+    verify_bicycle2d_3way_parity,
+)
 
 __all__ = [
+    "Bicycle2DConfig",
+    "Bicycle2DInput",
+    "Bicycle2DNVersionVoter",
+    "Bicycle2DOutput",
     "EnvelopeChangeReport",
     "OperatingEnvelopeContract",
     "PolicyDiffReport",
@@ -40,8 +58,12 @@ __all__ = [
     "diff_precomputed_outputs_on_bundle",
     "evaluate_envelope_change",
     "export_incident_bundle",
+    "ingest_123d_to_oif",
     "ingest_csv_to_oif",
+    "ingest_lerobot_to_oif",
     "ingest_ndjson_to_oif",
+    "ingest_ros2_twist_to_oif",
+    "prove_bicycle2d_invariance",
     "run_adversarial_self_audit",
     "run_multi_industry_plant_benchmark",
     "run_near_miss_regression_suite",
@@ -49,6 +71,7 @@ __all__ = [
     "sanitize_incident_bundle",
     "scaffold_project",
     "shield_policy",
+    "verify_bicycle2d_3way_parity",
     "verify_incident_bundle",
 ]
-__version__ = "18.0.0"
+__version__ = "19.0.0"

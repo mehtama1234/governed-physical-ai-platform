@@ -726,7 +726,7 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
   </div>
 
   <footer>
-    Generated directly from measured <code>artifacts/release_readiness.json</code>, <code>artifacts/benchmarks.json</code>, <code>artifacts/formal_certificate.json</code> &amp; <code>artifacts/conformity_dossier.json</code> · Zero CDN dependencies · MIT License
+    Generated directly from measured <code>artifacts/release_readiness.json</code>, <code>artifacts/benchmarks.json</code>, <code>artifacts/formal_certificate.json</code> &amp; <code>artifacts/conformity_dossier.json</code> · Zero CDN dependencies · <a href="./inspector.html" style="color:#38bdf8">Open Offline OIF-v1 Browser Inspector &rarr;</a> · MIT License
   </footer>
   <script>{COCKPIT_JS}</script>
 </body>
@@ -734,4 +734,7 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
 """
     out_path = site_dir / "index.html"
     out_path.write_text(doc, encoding="utf-8")
+    from gpai.qualification.oif_inspector import write_oif_inspector_html
+
+    write_oif_inspector_html(site_dir / "inspector.html")
     return out_path

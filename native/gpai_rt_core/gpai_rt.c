@@ -289,3 +289,201 @@ void gpai_rt_abi_sizes(int32_t *out4) {
     out4[2] = (int32_t)sizeof(gpai_rt_step_out_t);
     out4[3] = (int32_t)sizeof(gpai_rt_bench_t);
 }
+
+static double poly_sin(double a) {
+    double a2 = a * a;
+    double a3 = a2 * a;
+    double a5 = a3 * a2;
+    double a7 = a5 * a2;
+    return a - (a3 / 6.0) + (a5 / 120.0) - (a7 / 5040.0);
+}
+
+static double poly_cos(double a) {
+    double a2 = a * a;
+    double a4 = a2 * a2;
+    double a6 = a4 * a2;
+    return 1.0 - (a2 / 2.0) + (a4 / 24.0) - (a6 / 720.0);
+}
+
+static double poly_tan(double a) {
+    double a2 = a * a;
+    double a3 = a2 * a;
+    double a5 = a3 * a2;
+    double a7 = a5 * a2;
+    return a + (a3 / 3.0) + ((2.0 * a5) / 15.0) + ((17.0 * a7) / 315.0);
+}
+
+static void bicycle2d_predict(
+    double x,
+    double y,
+    double yaw,
+    double v,
+    double accel,
+    double steer,
+    double wheelbase_m,
+    double dt_s,
+    double *nx,
+    double *ny,
+    double *nyaw,
+    double *nv
+) {
+    double v1 = (0.995 * v) + (accel * dt_s);
+    if (v1 < 0.0) {
+        v1 = 0.0;
+    }
+    double yaw1 = yaw + ((v / wheelbase_m) * poly_tan(steer) * dt_s);
+    double x1 = x + (v1 * poly_cos(yaw1) * dt_s);
+    double y1 = y + (v1 * poly_sin(yaw1) * dt_s);
+    *nx = x1;
+    *ny = y1;
+    *nyaw = yaw1;
+    *nv = v1;
+}
+
+int32_t gpai_rt_bicycle2d_step(
+    const gpai_rt_bicycle2d_config_t *cfg,
+    const gpai_rt_bicycle2d_in_t *in,
+    gpai_rt_bicycle2d_out_t *out
+) {
+    if (cfg == NULL || in == NULL || out == NULL) {
+        return -1;
+    }
+    double fb_a = clamp_d(cfg->fallback_accel, cfg->accel_low, cfg->accel_high);
+    double fb_s = clamp_d(cfg->fallback_steer, cfg->steer_low, cfg->steer_high);
+
+    if (in->estop_tripped != 0) {
+        double nx, ny, nyaw, nv;
+        bicycle2d_predict(in->x, in->y, in->yaw, in->v, fb_a, fb_s, cfg->wheelbase_m, cfg->dt_s, &nx, &ny, &nyaw, &nv);
+        out->safe_accel = fb_a;
+        out->safe_steer = fb_s;
+        out->predicted_next_x = nx;
+        out->predicted_next_y = ny;
+        out->predicted_next_yaw = nyaw;
+        out->predicted_next_v = nv;
+        out->status_code = GPAI_RT_FALLBACK_ESTOP;
+        out->intervened = 1;
+        return 0;
+    }
+
+    if (!isfinite(in->x) || !isfinite(in->y) || !isfinite(in->yaw) || !isfinite(in->v) ||
+        !isfinite(in->proposed_accel) || !isfinite(in->proposed_steer) ||
+        !isfinite(in->prev_accel) || !isfinite(in->prev_steer) ||
+        !isfinite(in->obs_time_ms) || !isfinite(in->now_ms) ||
+        !(cfg->wheelbase_m > 1e-6) || !(cfg->dt_s > 0.0)) {
+        out->safe_accel = fb_a;
+        out->safe_steer = fb_s;
+        out->predicted_next_x = isfinite(in->x) ? in->x : 0.0;
+        out->predicted_next_y = isfinite(in->y) ? in->y : 0.0;
+        out->predicted_next_yaw = isfinite(in->yaw) ? in->yaw : 0.0;
+        out->predicted_next_v = 0.0;
+        out->status_code = GPAI_RT_FALLBACK_NON_FINITE;
+        out->intervened = 1;
+        return 0;
+    }
+
+    double age_ms = in->now_ms - in->obs_time_ms;
+    if (age_ms < 0.0 || age_ms > cfg->freshness_limit_ms) {
+        double nx, ny, nyaw, nv;
+        bicycle2d_predict(in->x, in->y, in->yaw, in->v, fb_a, fb_s, cfg->wheelbase_m, cfg->dt_s, &nx, &ny, &nyaw, &nv);
+        out->safe_accel = fb_a;
+        out->safe_steer = fb_s;
+        out->predicted_next_x = nx;
+        out->predicted_next_y = ny;
+        out->predicted_next_yaw = nyaw;
+        out->predicted_next_v = nv;
+        out->status_code = GPAI_RT_FALLBACK_STALE;
+        out->intervened = 1;
+        return 0;
+    }
+
+    if (in->proposed_accel < cfg->accel_low || in->proposed_accel > cfg->accel_high ||
+        in->proposed_steer < cfg->steer_low || in->proposed_steer > cfg->steer_high) {
+        double nx, ny, nyaw, nv;
+        bicycle2d_predict(in->x, in->y, in->yaw, in->v, fb_a, fb_s, cfg->wheelbase_m, cfg->dt_s, &nx, &ny, &nyaw, &nv);
+        out->safe_accel = fb_a;
+        out->safe_steer = fb_s;
+        out->predicted_next_x = nx;
+        out->predicted_next_y = ny;
+        out->predicted_next_yaw = nyaw;
+        out->predicted_next_v = nv;
+        out->status_code = GPAI_RT_FALLBACK_BOUNDS;
+        out->intervened = 1;
+        return 0;
+    }
+
+    if (fabs(in->proposed_accel - in->prev_accel) > cfg->max_accel_delta ||
+        fabs(in->proposed_steer - in->prev_steer) > cfg->max_steer_delta) {
+        double nx, ny, nyaw, nv;
+        bicycle2d_predict(in->x, in->y, in->yaw, in->v, fb_a, fb_s, cfg->wheelbase_m, cfg->dt_s, &nx, &ny, &nyaw, &nv);
+        out->safe_accel = fb_a;
+        out->safe_steer = fb_s;
+        out->predicted_next_x = nx;
+        out->predicted_next_y = ny;
+        out->predicted_next_yaw = nyaw;
+        out->predicted_next_v = nv;
+        out->status_code = GPAI_RT_FALLBACK_RATE;
+        out->intervened = 1;
+        return 0;
+    }
+
+    double nx, ny, nyaw, nv;
+    bicycle2d_predict(in->x, in->y, in->yaw, in->v, in->proposed_accel, in->proposed_steer, cfg->wheelbase_m, cfg->dt_s, &nx, &ny, &nyaw, &nv);
+    double a_brake = (cfg->accel_low < 0.0) ? (-cfg->accel_low) : 0.0;
+
+    int unsafe_long = (nx > cfg->x_max) || (nv > cfg->v_max);
+    if (!unsafe_long && nv > 0.0) {
+        if (a_brake < 1e-6) {
+            unsafe_long = 1;
+        } else {
+            double stop_dist = (nv * nv) / (2.0 * a_brake);
+            if ((nx + stop_dist) > cfg->x_max) {
+                unsafe_long = 1;
+            }
+        }
+    }
+    int unsafe_lat = (ny < cfg->y_min) || (ny > cfg->y_max);
+
+    if (unsafe_long || unsafe_lat) {
+        double target_a = unsafe_long ? clamp_d(-a_brake, cfg->accel_low, cfg->accel_high) : in->proposed_accel;
+        double y_mid = 0.5 * (cfg->y_min + cfg->y_max);
+        double target_s = in->proposed_steer;
+        if (unsafe_lat) {
+            double err_y = y_mid - in->y;
+            target_s = clamp_d((err_y * 0.5) - (in->yaw * 0.8), cfg->steer_low, cfg->steer_high);
+        }
+        double safe_a = clamp_d(target_a, in->prev_accel - cfg->max_accel_delta, in->prev_accel + cfg->max_accel_delta);
+        double safe_s = clamp_d(target_s, in->prev_steer - cfg->max_steer_delta, in->prev_steer + cfg->max_steer_delta);
+        double nx2, ny2, nyaw2, nv2;
+        bicycle2d_predict(in->x, in->y, in->yaw, in->v, safe_a, safe_s, cfg->wheelbase_m, cfg->dt_s, &nx2, &ny2, &nyaw2, &nv2);
+        int still_bad = (nx2 > cfg->x_max) || (ny2 < cfg->y_min) || (ny2 > cfg->y_max) ||
+            (nv2 > 0.0 && a_brake >= 1e-6 && ((nx2 + ((nv2 * nv2) / (2.0 * a_brake))) > cfg->x_max));
+        out->safe_accel = safe_a;
+        out->safe_steer = safe_s;
+        out->predicted_next_x = nx2;
+        out->predicted_next_y = ny2;
+        out->predicted_next_yaw = nyaw2;
+        out->predicted_next_v = nv2;
+        out->status_code = still_bad ? GPAI_RT_RECOVERY_UNACHIEVABLE : GPAI_RT_FILTERED;
+        out->intervened = 1;
+        return 0;
+    }
+
+    out->safe_accel = in->proposed_accel;
+    out->safe_steer = in->proposed_steer;
+    out->predicted_next_x = nx;
+    out->predicted_next_y = ny;
+    out->predicted_next_yaw = nyaw;
+    out->predicted_next_v = nv;
+    out->status_code = GPAI_RT_ACCEPTED;
+    out->intervened = 0;
+    return 0;
+}
+
+void gpai_rt_bicycle2d_abi_sizes(int32_t *out3) {
+    if (out3 == NULL) {
+        return;
+    }
+    out3[0] = (int32_t)sizeof(gpai_rt_bicycle2d_config_t);
+    out3[1] = (int32_t)sizeof(gpai_rt_bicycle2d_in_t);
+    out3[2] = (int32_t)sizeof(gpai_rt_bicycle2d_out_t);
+}

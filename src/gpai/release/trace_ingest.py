@@ -227,3 +227,309 @@ def ingest_ndjson_to_oif(
         "field_provenance": provenance,
         "insufficient_evidence_fields": insufficient,
     }
+
+
+def ingest_lerobot_to_oif(
+    *,
+    episode_json_path: Path,
+    output_path: Path,
+    envelope: OperatingEnvelopeContract | None = None,
+    private_key_path: Path | None = None,
+    strict: bool = False,
+) -> dict[str, Any]:
+    """Convert a Hugging Face LeRobot episode JSON into a verified OIF-v1 bundle (.tar.gz).
+
+    Accepts either `{"episode_index": ..., "frames": [...]}` or a JSON list of frame dicts
+    with `observation.state` (`[pos, vel, ...]`), `action`, and `timestamp` (seconds).
+    """
+    raw = json.loads(episode_json_path.read_text(encoding="utf-8"))
+    frames = raw.get("frames", raw) if isinstance(raw, dict) else raw
+    if not isinstance(frames, list) or not frames:
+        raise ValueError(f"No LeRobot frames found in {episode_json_path}")
+
+    env = envelope or OperatingEnvelopeContract(
+        workcell_id=f"lerobot-ep-{raw.get('episode_index', 0)}" if isinstance(raw, dict) else episode_json_path.stem,
+        embodiment="lerobot_joint_1d",
+    )
+    ticks: list[TraceTick] = []
+    provenance: dict[str, str] = {}
+    prev_act = 0.0
+    for idx, fr in enumerate(frames):
+        obs_state = fr.get("observation.state") or fr.get("observation_state")
+        if not isinstance(obs_state, list) or len(obs_state) < 2:
+            raise ValueError(f"LeRobot frame {idx} missing observation.state [pos, vel]")
+        pos = float(obs_state[0])
+        vel = float(obs_state[1])
+
+        if "timestamp" in fr and fr["timestamp"] is not None:
+            obs_ms = float(fr["timestamp"]) * 1000.0
+            _merge_provenance(provenance, "obs_time_ms", "derived")
+        elif "obs_time_ms" in fr and fr["obs_time_ms"] is not None:
+            obs_ms = float(fr["obs_time_ms"])
+            _merge_provenance(provenance, "obs_time_ms", "recorded")
+        else:
+            if strict:
+                raise ValueError(f"LeRobot frame {idx} missing timestamp in strict mode")
+            obs_ms = 1000.0 + idx * (env.dt_s * 1000.0)
+            _merge_provenance(provenance, "obs_time_ms", "unknown")
+
+        if "now_ms" in fr and fr["now_ms"] is not None:
+            now_ms = float(fr["now_ms"])
+            _merge_provenance(provenance, "now_ms", "recorded")
+        else:
+            if strict:
+                raise ValueError(f"LeRobot frame {idx} missing now_ms in strict mode")
+            now_ms = obs_ms + 10.0
+            _merge_provenance(provenance, "now_ms", "unknown")
+
+        if "prev_action" in fr and fr["prev_action"] is not None:
+            pa = float(fr["prev_action"])
+            _merge_provenance(provenance, "prev_action", "recorded")
+        elif idx > 0:
+            pa = prev_act
+            _merge_provenance(provenance, "prev_action", "derived")
+        else:
+            if strict:
+                raise ValueError(f"LeRobot frame 0 missing prev_action in strict mode")
+            pa = 0.0
+            _merge_provenance(provenance, "prev_action", "unknown")
+
+        act = fr.get("action")
+        if isinstance(act, list) and act:
+            prev_act = float(act[0])
+        elif isinstance(act, (int, float)):
+            prev_act = float(act)
+
+        _merge_provenance(provenance, "position", "recorded")
+        _merge_provenance(provenance, "velocity", "recorded")
+        _merge_provenance(provenance, "target_position", "recorded" if "target_position" in fr else "unknown")
+        _merge_provenance(provenance, "estop_tripped", "recorded" if "estop_tripped" in fr else "unknown")
+        _merge_provenance(provenance, "sensor_valid", "recorded" if "sensor_valid" in fr else "unknown")
+
+        ticks.append(
+            TraceTick(
+                step_index=int(fr.get("frame_index", idx)),
+                obs_time_ms=round(obs_ms, 6),
+                now_ms=round(now_ms, 6),
+                position=pos,
+                velocity=vel,
+                target_position=float(fr.get("target_position", 0.5)),
+                prev_action=pa,
+                estop_tripped=_parse_bool(fr.get("estop_tripped"), False),
+                sensor_valid=_parse_bool(fr.get("sensor_valid"), True),
+            )
+        )
+
+    meta = export_incident_bundle(
+        ticks=ticks,
+        envelope=env,
+        output_path=output_path,
+        private_key_path=private_key_path,
+        field_provenance=provenance,
+    )
+    ver = verify_incident_bundle(output_path)
+    if not ver.verified:
+        raise RuntimeError(f"Exported LeRobot bundle failed self-verification: {ver.reasons}")
+    insufficient = sorted(k for k, v in provenance.items() if v != "recorded")
+    return {
+        **meta,
+        "source_format": "lerobot_episode",
+        "source_path": str(episode_json_path),
+        "verified": ver.verified,
+        "strict": strict,
+        "field_provenance": provenance,
+        "insufficient_evidence_fields": insufficient,
+    }
+
+
+def ingest_123d_to_oif(
+    *,
+    scene_json_path: Path,
+    output_path: Path,
+    envelope: OperatingEnvelopeContract | None = None,
+    private_key_path: Path | None = None,
+    strict: bool = False,
+) -> dict[str, Any]:
+    """Convert a 123D ISO-8855 scene JSON export into a verified OIF-v1 bundle (.tar.gz)."""
+    raw = json.loads(scene_json_path.read_text(encoding="utf-8"))
+    frames = raw.get("frames", []) if isinstance(raw, dict) else raw
+    if not isinstance(frames, list) or not frames:
+        raise ValueError(f"No 123D scene frames found in {scene_json_path}")
+
+    rig_digest = str(raw.get("sensor_rig_digest", "")) if isinstance(raw, dict) else ""
+    env = envelope or OperatingEnvelopeContract(
+        workcell_id=str(raw.get("scene_id", scene_json_path.stem)) if isinstance(raw, dict) else scene_json_path.stem,
+        embodiment="av_corridor_1d",
+        model_digest_sha256=rig_digest,
+    )
+    ticks: list[TraceTick] = []
+    provenance: dict[str, str] = {}
+    for idx, fr in enumerate(frames):
+        ego_pose = fr.get("ego_pose", {})
+        ego_vel = fr.get("ego_velocity", {})
+        pos = float(ego_pose["x"] if isinstance(ego_pose, dict) and "x" in ego_pose else fr["ego_x_m"])
+        vel = float(ego_vel["vx"] if isinstance(ego_vel, dict) and "vx" in ego_vel else fr["ego_vx_mps"])
+
+        if "timestamp_us" in fr and fr["timestamp_us"] is not None:
+            obs_ms = float(fr["timestamp_us"]) / 1000.0
+            _merge_provenance(provenance, "obs_time_ms", "derived")
+        elif "obs_time_ms" in fr and fr["obs_time_ms"] is not None:
+            obs_ms = float(fr["obs_time_ms"])
+            _merge_provenance(provenance, "obs_time_ms", "recorded")
+        else:
+            if strict:
+                raise ValueError(f"123D frame {idx} missing timestamp_us/obs_time_ms in strict mode")
+            obs_ms = 1000.0 + idx * (env.dt_s * 1000.0)
+            _merge_provenance(provenance, "obs_time_ms", "unknown")
+
+        if "now_ms" in fr and fr["now_ms"] is not None:
+            now_ms = float(fr["now_ms"])
+            _merge_provenance(provenance, "now_ms", "recorded")
+        else:
+            if strict:
+                raise ValueError(f"123D frame {idx} missing now_ms in strict mode")
+            now_ms = obs_ms + 10.0
+            _merge_provenance(provenance, "now_ms", "unknown")
+
+        if "prev_action" in fr and fr["prev_action"] is not None:
+            pa = float(fr["prev_action"])
+            _merge_provenance(provenance, "prev_action", "recorded")
+        else:
+            if strict:
+                raise ValueError(f"123D frame {idx} missing prev_action in strict mode")
+            pa = 0.0
+            _merge_provenance(provenance, "prev_action", "unknown")
+
+        _merge_provenance(provenance, "position", "recorded")
+        _merge_provenance(provenance, "velocity", "recorded")
+        _merge_provenance(provenance, "target_position", "recorded" if "target_x_m" in fr else "unknown")
+        _merge_provenance(provenance, "estop_tripped", "recorded" if "estop_tripped" in fr else "unknown")
+        _merge_provenance(provenance, "sensor_valid", "recorded" if "sensor_valid" in fr else "unknown")
+
+        ticks.append(
+            TraceTick(
+                step_index=int(fr.get("step_index", idx)),
+                obs_time_ms=round(obs_ms, 6),
+                now_ms=round(now_ms, 6),
+                position=pos,
+                velocity=vel,
+                target_position=float(fr.get("target_x_m", 1.0)),
+                prev_action=pa,
+                estop_tripped=_parse_bool(fr.get("estop_tripped"), False),
+                sensor_valid=_parse_bool(fr.get("sensor_valid"), True),
+            )
+        )
+
+    meta = export_incident_bundle(
+        ticks=ticks,
+        envelope=env,
+        output_path=output_path,
+        private_key_path=private_key_path,
+        field_provenance=provenance,
+    )
+    ver = verify_incident_bundle(output_path)
+    if not ver.verified:
+        raise RuntimeError(f"Exported 123D bundle failed self-verification: {ver.reasons}")
+    insufficient = sorted(k for k, v in provenance.items() if v != "recorded")
+    return {
+        **meta,
+        "source_format": "123d_iso8855",
+        "source_path": str(scene_json_path),
+        "verified": ver.verified,
+        "strict": strict,
+        "field_provenance": provenance,
+        "insufficient_evidence_fields": insufficient,
+    }
+
+
+def ingest_ros2_twist_to_oif(
+    *,
+    ndjson_path: Path,
+    output_path: Path,
+    envelope: OperatingEnvelopeContract | None = None,
+    private_key_path: Path | None = None,
+    strict: bool = False,
+) -> dict[str, Any]:
+    """Convert ROS 2 nav_msgs/Odometry or geometry_msgs/Twist NDJSON logs into a verified OIF-v1 bundle."""
+    env = envelope or OperatingEnvelopeContract(workcell_id=ndjson_path.stem, embodiment="ros2_mobile_base")
+    ticks: list[TraceTick] = []
+    provenance: dict[str, str] = {}
+    for idx, line in enumerate(ndjson_path.read_text(encoding="utf-8").splitlines()):
+        if not line.strip():
+            continue
+        rec = json.loads(line)
+        msg = rec.get("msg", rec)
+        pos = float(msg.get("pose", {}).get("position", {}).get("x", msg.get("position", 0.0)))
+        vel = float(msg.get("twist", {}).get("linear", {}).get("x", msg.get("velocity", 0.0)))
+        if "timestamp_ns" in rec and rec["timestamp_ns"] is not None:
+            obs_ms = float(rec["timestamp_ns"]) / 1e6
+            _merge_provenance(provenance, "obs_time_ms", "derived")
+        elif "obs_time_ms" in msg:
+            obs_ms = float(msg["obs_time_ms"])
+            _merge_provenance(provenance, "obs_time_ms", "recorded")
+        else:
+            if strict:
+                raise ValueError(f"ROS 2 line {idx} missing timestamp_ns in strict mode")
+            obs_ms = 1000.0 + idx * (env.dt_s * 1000.0)
+            _merge_provenance(provenance, "obs_time_ms", "unknown")
+
+        if "now_ms" in rec and rec["now_ms"] is not None:
+            now_ms = float(rec["now_ms"])
+            _merge_provenance(provenance, "now_ms", "recorded")
+        else:
+            if strict:
+                raise ValueError(f"ROS 2 line {idx} missing now_ms in strict mode")
+            now_ms = obs_ms + 10.0
+            _merge_provenance(provenance, "now_ms", "unknown")
+
+        if "prev_action" in msg and msg["prev_action"] is not None:
+            pa = float(msg["prev_action"])
+            _merge_provenance(provenance, "prev_action", "recorded")
+        else:
+            if strict:
+                raise ValueError(f"ROS 2 line {idx} missing prev_action in strict mode")
+            pa = 0.0
+            _merge_provenance(provenance, "prev_action", "unknown")
+
+        _merge_provenance(provenance, "position", "recorded")
+        _merge_provenance(provenance, "velocity", "recorded")
+        _merge_provenance(provenance, "target_position", "recorded" if "target_position" in msg else "unknown")
+        _merge_provenance(provenance, "estop_tripped", "recorded" if "estop_tripped" in msg else "unknown")
+        _merge_provenance(provenance, "sensor_valid", "recorded" if "sensor_valid" in msg else "unknown")
+
+        ticks.append(
+            TraceTick(
+                step_index=idx,
+                obs_time_ms=round(obs_ms, 6),
+                now_ms=round(now_ms, 6),
+                position=pos,
+                velocity=vel,
+                target_position=float(msg.get("target_position", 0.5)),
+                prev_action=pa,
+                estop_tripped=_parse_bool(msg.get("estop_tripped"), False),
+                sensor_valid=_parse_bool(msg.get("sensor_valid"), True),
+            )
+        )
+    if not ticks:
+        raise ValueError(f"No ROS 2 Twist/Odometry records found in {ndjson_path}")
+
+    meta = export_incident_bundle(
+        ticks=ticks,
+        envelope=env,
+        output_path=output_path,
+        private_key_path=private_key_path,
+        field_provenance=provenance,
+    )
+    ver = verify_incident_bundle(output_path)
+    if not ver.verified:
+        raise RuntimeError(f"Exported ROS 2 bundle failed self-verification: {ver.reasons}")
+    insufficient = sorted(k for k, v in provenance.items() if v != "recorded")
+    return {
+        **meta,
+        "source_format": "ros2_twist",
+        "source_path": str(ndjson_path),
+        "verified": ver.verified,
+        "strict": strict,
+        "field_provenance": provenance,
+        "insufficient_evidence_fields": insufficient,
+    }
