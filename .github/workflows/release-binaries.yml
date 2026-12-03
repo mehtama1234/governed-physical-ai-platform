@@ -1,0 +1,41 @@
+name: Build & Publish Prebuilt OIF-v1 Verifier Binaries
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach prebuilt binaries to"
+        required: true
+        default: "v18.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  publish-prebuilt-binaries:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - name: Cross-compile gpai-oif-verify for Linux, macOS (arm64/amd64) & Windows
+        run: |
+          mkdir -p dist
+          cd native/gpai_oif_verifier
+          CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../../dist/gpai-oif-verify-linux-amd64 main.go
+          CGO_ENABLED=0 GOOS=darwin  GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o ../../dist/gpai-oif-verify-darwin-arm64 main.go
+          CGO_ENABLED=0 GOOS=darwin  GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../../dist/gpai-oif-verify-darwin-amd64 main.go
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../../dist/gpai-oif-verify-windows-amd64.exe main.go
+          cd ../../dist
+          sha256sum gpai-oif-verify-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Upload prebuilt binaries & SHA256SUMS.txt to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          gh release upload "$TAG" dist/* --clobber
