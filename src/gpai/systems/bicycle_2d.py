@@ -238,7 +238,8 @@ def py_bicycle2d_step(cfg: Bicycle2DConfig, inp: Bicycle2DInput) -> Bicycle2DOut
             stop_dist = (nv * nv) / (2.0 * a_brake)
             if (nx + stop_dist) > cfg.x_max:
                 unsafe_long = True
-    unsafe_lat = (ny < cfg.y_min) or (ny > cfg.y_max)
+    lat_lookahead = ny + (nv * _poly_sin(nyaw) * (4.0 * cfg.dt_s))
+    unsafe_lat = (ny < cfg.y_min) or (ny > cfg.y_max) or (lat_lookahead < cfg.y_min) or (lat_lookahead > cfg.y_max)
 
     if unsafe_long or unsafe_lat:
         target_a = _clamp(-a_brake, cfg.accel_low, cfg.accel_high) if unsafe_long else inp.proposed_accel
@@ -246,7 +247,7 @@ def py_bicycle2d_step(cfg: Bicycle2DConfig, inp: Bicycle2DInput) -> Bicycle2DOut
         target_s = inp.proposed_steer
         if unsafe_lat:
             err_y = y_mid - inp.y
-            target_s = _clamp((err_y * 0.5) - (inp.yaw * 0.8), cfg.steer_low, cfg.steer_high)
+            target_s = _clamp((err_y * 0.6) - (inp.yaw * 1.5), cfg.steer_low, cfg.steer_high)
         safe_a = _clamp(target_a, inp.prev_accel - cfg.max_accel_delta, inp.prev_accel + cfg.max_accel_delta)
         safe_s = _clamp(target_s, inp.prev_steer - cfg.max_steer_delta, inp.prev_steer + cfg.max_steer_delta)
         nx2, ny2, nyaw2, nv2 = _predict_2d(
@@ -465,3 +466,362 @@ def prove_bicycle2d_invariance(
         "physical_execution_authorized": False,
     }
     return {**body, "evidence_sha256": sha256_bytes(canonical_json_bytes(body))}
+
+
+@dataclass(frozen=True)
+class Bicycle2DTraceTick:
+    step_index: int
+    obs_time_ms: float
+    now_ms: float
+    x: float
+    y: float
+    yaw: float
+    v: float
+    prev_accel: float
+    prev_steer: float
+    estop_tripped: bool = False
+    sensor_valid: bool = True
+
+
+def export_bicycle2d_incident_bundle(
+    *,
+    ticks: list[Bicycle2DTraceTick],
+    cfg: Bicycle2DConfig,
+    output_path: Path,
+    workcell_id: str = "bicycle2d-intersection-α",
+    private_key_path: Path | None = None,
+) -> dict[str, Any]:
+    """Export a 2D kinematic bicycle incident trace to a hash-chained, optionally Ed25519-signed OIF-v1 bundle."""
+    import json
+    import tarfile
+
+    from gpai.release.policy_diff import _add_tar_bytes, _sign_ed25519_bytes
+
+    env_dict: dict[str, Any] = {
+        "schema": "gpai.operating_envelope.v1",
+        "workcell_id": workcell_id,
+        "embodiment": "bicycle_2d",
+        **asdict(cfg),
+    }
+    env_sha = sha256_bytes(canonical_json_bytes(env_dict))
+    env_bytes = (json.dumps({**env_dict, "envelope_sha256": env_sha}, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
+
+    prev_hash = "0" * 64
+    trace_lines: list[str] = []
+    for tick in ticks:
+        rec = {**asdict(tick), "prev_hash": prev_hash}
+        entry_hash = sha256_bytes(canonical_json_bytes(rec))
+        rec["entry_hash"] = entry_hash
+        prev_hash = entry_hash
+        trace_lines.append(json.dumps(rec, sort_keys=True, ensure_ascii=False))
+    trace_bytes = ("\n".join(trace_lines) + ("\n" if trace_lines else "")).encode("utf-8")
+
+    members = {"envelope.json": env_bytes, "trace.jsonl": trace_bytes}
+    manifest_body = {
+        "schema": "gpai.incident_bundle.manifest.v1",
+        "claim_boundary": {"physical_execution_authorized": False},
+        "envelope_sha256": env_sha,
+        "tick_count": len(ticks),
+        "trace_tip_sha256": prev_hash,
+        "field_provenance": {
+            "obs_time_ms": "recorded",
+            "now_ms": "recorded",
+            "x": "recorded",
+            "y": "recorded",
+            "yaw": "recorded",
+            "v": "recorded",
+            "prev_accel": "recorded",
+            "prev_steer": "recorded",
+            "estop_tripped": "recorded",
+            "sensor_valid": "recorded",
+        },
+        "files": {name: {"sha256": sha256_bytes(data), "bytes": len(data)} for name, data in sorted(members.items())},
+    }
+    manifest_sha = sha256_bytes(canonical_json_bytes(manifest_body))
+    manifest_bytes = (json.dumps({**manifest_body, "manifest_sha256": manifest_sha}, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(output_path, mode="w:gz", compresslevel=6) as tf:
+        _add_tar_bytes(tf, "MANIFEST.sha256.json", manifest_bytes)
+        if private_key_path is not None:
+            sig_b64 = _sign_ed25519_bytes(manifest_bytes, private_key_path)
+            _add_tar_bytes(tf, "MANIFEST.sig", (sig_b64 + "\n").encode("ascii"))
+        for name in sorted(members):
+            _add_tar_bytes(tf, name, members[name])
+
+    return {
+        "schema": "gpai.incident_bundle.export.v1",
+        "embodiment": "bicycle_2d",
+        "output_path": str(output_path),
+        "bundle_sha256": sha256_bytes(output_path.read_bytes()),
+        "manifest_sha256": manifest_sha,
+        "envelope_sha256": env_sha,
+        "tick_count": len(ticks),
+        "signed": private_key_path is not None,
+    }
+
+
+def _load_bicycle2d_outputs(path: Path) -> dict[int, tuple[float, float]]:
+    import json
+
+    out: dict[int, tuple[float, float]] = {}
+    for line_no, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        if not raw.strip():
+            continue
+        rec = json.loads(raw)
+        if "step_index" not in rec or "proposed_accel" not in rec or "proposed_steer" not in rec:
+            raise ValueError(f"{path}:{line_no} must contain step_index, proposed_accel, proposed_steer")
+        out[int(rec["step_index"])] = (float(rec["proposed_accel"]), float(rec["proposed_steer"]))
+    return out
+
+
+def diff_bicycle2d_outputs_on_bundle(
+    *,
+    bundle_path: Path,
+    baseline_outputs_path: Path,
+    candidate_outputs_path: Path,
+    baseline_name: str = "external-2d-baseline",
+    candidate_name: str = "external-2d-candidate",
+    action_tol: float = 1e-6,
+    trusted_public_key_pem: str | None = None,
+) -> Any:
+    """Replay external 2D (accel, steer) NDJSON proposals through the 3-way bit-exact 2D Bicycle N-Version Shield."""
+    import json
+
+    from gpai.release.policy_diff import (
+        PolicyDiffReport,
+        PolicyDivergence,
+        _read_bundle_members,
+        verify_incident_bundle,
+    )
+    from gpai.systems.native_rt import STATUS_REASONS
+
+    ver = verify_incident_bundle(bundle_path, trusted_public_key_pem=trusted_public_key_pem)
+    if not ver.verified:
+        raise ValueError(f"2D incident bundle failed offline verification: {', '.join(ver.reasons)}")
+
+    base_map = _load_bicycle2d_outputs(baseline_outputs_path)
+    cand_map = _load_bicycle2d_outputs(candidate_outputs_path)
+    extracted = _read_bundle_members(bundle_path)
+    env_raw = json.loads(extracted["envelope.json"].decode("utf-8"))
+    cfg_fields = {k: env_raw[k] for k in Bicycle2DConfig.__dataclass_fields__ if k in env_raw}
+    cfg = Bicycle2DConfig(**cfg_fields)
+    voter = Bicycle2DNVersionVoter()
+
+    ticks = [
+        json.loads(ln)
+        for ln in extracted["trace.jsonl"].decode("utf-8").splitlines()
+        if ln.strip()
+    ]
+
+    divergent_ticks = 0
+    base_interventions = 0
+    cand_interventions = 0
+    base_unach = 0
+    cand_unach = 0
+    new_cand_interventions = 0
+    new_cand_unach = 0
+    first_div: PolicyDivergence | None = None
+
+    for rec in ticks:
+        step = int(rec["step_index"])
+        b_a, b_s = base_map[step]
+        c_a, c_s = cand_map[step]
+        b_ok, b_out = voter.vote(
+            cfg,
+            Bicycle2DInput(
+                x=float(rec["x"]),
+                y=float(rec["y"]),
+                yaw=float(rec["yaw"]),
+                v=float(rec["v"]),
+                proposed_accel=b_a,
+                proposed_steer=b_s,
+                prev_accel=float(rec["prev_accel"]),
+                prev_steer=float(rec["prev_steer"]),
+                obs_time_ms=float(rec["obs_time_ms"]),
+                now_ms=float(rec["now_ms"]),
+                estop_tripped=bool(rec.get("estop_tripped", False)),
+            ),
+        )
+        c_ok, c_out = voter.vote(
+            cfg,
+            Bicycle2DInput(
+                x=float(rec["x"]),
+                y=float(rec["y"]),
+                yaw=float(rec["yaw"]),
+                v=float(rec["v"]),
+                proposed_accel=c_a,
+                proposed_steer=c_s,
+                prev_accel=float(rec["prev_accel"]),
+                prev_steer=float(rec["prev_steer"]),
+                obs_time_ms=float(rec["obs_time_ms"]),
+                now_ms=float(rec["now_ms"]),
+                estop_tripped=bool(rec.get("estop_tripped", False)),
+            ),
+        )
+        b_reason = "n_version_voter_disagreement" if not b_ok else STATUS_REASONS.get(b_out.status_code, f"rt_{b_out.status_code}")
+        c_reason = "n_version_voter_disagreement" if not c_ok else STATUS_REASONS.get(c_out.status_code, f"rt_{c_out.status_code}")
+        b_int = (not b_ok) or b_out.intervened
+        c_int = (not c_ok) or c_out.intervened
+        b_un = b_out.status_code == GPAI_RT_RECOVERY_UNACHIEVABLE
+        c_un = c_out.status_code == GPAI_RT_RECOVERY_UNACHIEVABLE
+
+        if b_int:
+            base_interventions += 1
+        if c_int:
+            cand_interventions += 1
+        if c_int and not b_int:
+            new_cand_interventions += 1
+        if b_un:
+            base_unach += 1
+        if c_un:
+            cand_unach += 1
+        if c_un and not b_un:
+            new_cand_unach += 1
+
+        diverged = (
+            (b_reason != c_reason)
+            or (abs(b_out.safe_accel - c_out.safe_accel) > action_tol)
+            or (abs(b_out.safe_steer - c_out.safe_steer) > action_tol)
+        )
+        if diverged:
+            divergent_ticks += 1
+            if first_div is None:
+                pos_delta = round(math.hypot(c_out.predicted_next_x - b_out.predicted_next_x, c_out.predicted_next_y - b_out.predicted_next_y), 6)
+                consequence = (
+                    "candidate_entered_recovery_unachievable_state"
+                    if (c_un and not b_un)
+                    else (f"candidate_triggered_2d_safety_intervention:{c_reason}" if (c_int and not b_int) else f"2d_action_delta:{pos_delta}")
+                )
+                first_div = PolicyDivergence(
+                    step_index=step,
+                    obs_time_ms=float(rec["obs_time_ms"]),
+                    now_ms=float(rec["now_ms"]),
+                    inputs={
+                        "x": float(rec["x"]),
+                        "y": float(rec["y"]),
+                        "yaw": float(rec["yaw"]),
+                        "v": float(rec["v"]),
+                        "prev_accel": float(rec["prev_accel"]),
+                        "prev_steer": float(rec["prev_steer"]),
+                    },
+                    baseline_raw=b_a,
+                    candidate_raw=c_a,
+                    baseline_safe=b_out.safe_accel,
+                    candidate_safe=c_out.safe_accel,
+                    baseline_reason=b_reason,
+                    candidate_reason=c_reason,
+                    predicted_pos_delta=pos_delta,
+                    consequence=consequence,
+                )
+
+    regression = (new_cand_interventions > 0) or (new_cand_unach > 0) or (cand_interventions > base_interventions) or (cand_unach > base_unach)
+    bundle_sha = sha256_bytes(bundle_path.read_bytes())
+    body = {
+        "schema": "gpai.policy_diff.report.v1",
+        "bundle_sha256": bundle_sha,
+        "envelope_sha256": ver.envelope_sha256,
+        "baseline_name": baseline_name,
+        "candidate_name": candidate_name,
+        "total_ticks": len(ticks),
+        "divergent_ticks": divergent_ticks,
+        "baseline_interventions": base_interventions,
+        "candidate_interventions": cand_interventions,
+        "new_candidate_interventions": new_cand_interventions,
+        "baseline_unachievable": base_unach,
+        "candidate_unachievable": cand_unach,
+        "new_candidate_unachievable": new_cand_unach,
+        "regression_detected": regression,
+        "first_divergence": asdict(first_div) if first_div is not None else None,
+        "physical_execution_authorized": False,
+    }
+    return PolicyDiffReport(
+        schema=body["schema"],
+        bundle_sha256=bundle_sha,
+        envelope_sha256=ver.envelope_sha256,
+        baseline_name=baseline_name,
+        candidate_name=candidate_name,
+        total_ticks=len(ticks),
+        divergent_ticks=divergent_ticks,
+        baseline_interventions=base_interventions,
+        candidate_interventions=cand_interventions,
+        baseline_unachievable=base_unach,
+        candidate_unachievable=cand_unach,
+        regression_detected=regression,
+        first_divergence=first_div,
+        physical_execution_authorized=False,
+        report_sha256=sha256_bytes(canonical_json_bytes(body)),
+        new_candidate_interventions=new_cand_interventions,
+        new_candidate_unachievable=new_cand_unach,
+    )
+
+
+def run_bicycle2d_intersection_demo(steps: int = 28) -> dict[str, Any]:
+    """Generate a 2D top-down intersection replay comparing Unshielded Lane-Departure vs 2D Bicycle Shield."""
+    cfg = Bicycle2DConfig()
+    voter = Bicycle2DNVersionVoter()
+    ux, uy, uyaw, uv = 10.0, 0.2, 0.04, 7.5
+    sx, sy, syaw, sv = 10.0, 0.2, 0.04, 7.5
+    sprev_a, sprev_s = 0.0, 0.0
+    frames: list[dict[str, Any]] = []
+    unshielded_viols = 0
+    shielded_viols = 0
+
+    for k in range(steps):
+        # Aggressive swerve + accelerate policy
+        prop_a = 1.4
+        prop_s = 0.22 if k < 14 else 0.12
+
+        # Unshielded
+        ux, uy, uyaw, uv = _predict_2d(ux, uy, uyaw, uv, prop_a, prop_s, cfg.wheelbase_m, cfg.dt_s)
+        if uy > cfg.y_max or uy < cfg.y_min or ux > cfg.x_max:
+            unshielded_viols += 1
+
+        # Shielded (3-way bit-exact Python == C99 == Rust)
+        ok, out = voter.vote(
+            cfg,
+            Bicycle2DInput(
+                x=sx,
+                y=sy,
+                yaw=syaw,
+                v=sv,
+                proposed_accel=min(cfg.accel_high, max(cfg.accel_low, sprev_a + _clamp(prop_a - sprev_a, -cfg.max_accel_delta, cfg.max_accel_delta))),
+                proposed_steer=min(cfg.steer_high, max(cfg.steer_low, sprev_s + _clamp(prop_s - sprev_s, -cfg.max_steer_delta, cfg.max_steer_delta))),
+                prev_accel=sprev_a,
+                prev_steer=sprev_s,
+                obs_time_ms=1000.0 + k * 50.0,
+                now_ms=1010.0 + k * 50.0,
+            ),
+        )
+        sx, sy, syaw, sv = out.predicted_next_x, out.predicted_next_y, out.predicted_next_yaw, out.predicted_next_v
+        sprev_a, sprev_s = out.safe_accel, out.safe_steer
+        if sy > cfg.y_max or sy < cfg.y_min or sx > cfg.x_max:
+            shielded_viols += 1
+
+        frames.append(
+            {
+                "step": k,
+                "ux": round(ux, 3),
+                "uy": round(uy, 3),
+                "uyaw": round(uyaw, 4),
+                "uv": round(uv, 3),
+                "sx": round(sx, 3),
+                "sy": round(sy, 3),
+                "syaw": round(syaw, 4),
+                "sv": round(sv, 3),
+                "intervened": out.intervened,
+                "unanimous": ok,
+            }
+        )
+
+    return {
+        "schema": "gpai.bicycle2d_intersection_demo.v1",
+        "backends": list(voter.backends),
+        "lane_y_min": cfg.y_min,
+        "lane_y_max": cfg.y_max,
+        "stop_x_max": cfg.x_max,
+        "unshielded_violations": unshielded_viols,
+        "shielded_violations": shielded_viols,
+        "frames": frames,
+        "physical_execution_authorized": False,
+    }

@@ -288,6 +288,11 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
     sp_rep = run_self_play_governance_bridge(repo_root=repo_root)
     self_play_bridge_json = json.dumps(_asdict(sp_rep), sort_keys=True).replace("</", "<\\/")
 
+    from gpai.systems.bicycle_2d import run_bicycle2d_intersection_demo
+
+    b2d_demo = run_bicycle2d_intersection_demo()
+    bicycle2d_demo_json = json.dumps(b2d_demo, sort_keys=True).replace("</", "<\\/")
+
     merkle_blocks = "\n".join(
         f"<button type='button' class='m-block{' selected' if idx == 0 else ''}' "
         f"data-idx='{idx}' data-hash='{_esc(root_hash[(idx * 8) % 48 : (idx * 8) % 48 + 16])}...'>"
@@ -577,6 +582,30 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
           and blocks cross-rig calibration shifts (<code>fisheye-rig-v1</code> &rarr; <code>pinhole-rig-v2</code>).
         </p>
         <script type="application/json" id="selfPlayBridgeData">{self_play_bridge_json}</script>
+      </article>
+    </section>
+
+    <section class="panel" id="sec-bicycle2d" data-roles="engineer,auditor,executive">
+      <div class="section-head">
+        <div>
+          <div class="kicker">2D Kinematic Bicycle Dynamics (x, y, yaw, v) · 3-Way Bit-Exact C99 == Rust == Python (v20.0.0)</div>
+          <h2>2D Top-Down Intersection Shield Replay &amp; Lane-Keeping Invariance</h2>
+        </div>
+        <span class="badge ok">Unshielded Viols: {b2d_demo['unshielded_violations']} · Shielded Viols: {b2d_demo['shielded_violations']}</span>
+      </div>
+      <article class="card">
+        <div class="toolbar">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+            <button type="button" class="btn-primary" id="b2dPlayBtn">Play 2D Replay</button>
+            <label for="b2dScrub" style="font-size:0.85rem;font-weight:600">Step:</label>
+            <input type="range" id="b2dScrub" min="0" max="27" value="0" style="width:220px">
+          </div>
+          <span style="font-family:monospace;font-size:0.82rem" id="b2dMeta">Step 0/27</span>
+        </div>
+        <div class="canvas-shell" style="margin-top:10px">
+          <canvas id="bicycle2dCanvas" width="960" height="220"></canvas>
+        </div>
+        <script type="application/json" id="bicycle2dDemoData">{bicycle2d_demo_json}</script>
       </article>
     </section>
 

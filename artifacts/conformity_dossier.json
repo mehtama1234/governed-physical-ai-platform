@@ -1,8 +1,8 @@
 {
   "attestation": {
     "algorithm": "HMAC-SHA256-canonical-json",
-    "hmac_sha256": "0015d0de00d6e8bd060f172f12c26721bd4ce03e484afef7b2e0d2717fdf69de",
-    "payload_sha256": "2d01aaccf54d49c4a9c6dc9d60872232c83cd6340cacb69762c2e591665a7aed"
+    "hmac_sha256": "eda112b1351a11b2e03a062c48c6017e2c709792451fdc8e618df58a6eac9b60",
+    "payload_sha256": "f0209554a33fb964a7c4c12cae1e541826914c7531963cdd88c09862bfb8551a"
   },
   "claim_boundary": {
     "physical_execution_authorized": false,
@@ -10,15 +10,15 @@
     "verified_rung": "L1-loopback-hil-and-native-rt"
   },
   "evidence_digests": {
-    "audit_ledger_sha256": "9e6b0427e685c879a2f950281397603b379b4ed57ed479d6ecd51d383628c55e",
+    "audit_ledger_sha256": "a2f466149f5843d1e85d083516fff83d1bc58ce9536d8074cf6d93acb2ebc2f2",
     "benchmarks_sha256": "4a2bbc361860cc8b3b23f7d85f867f0beb29a1a6b88f622746f80a4633130dab",
-    "release_readiness_sha256": "4e3389aed060bc160221a263dc7983dbb425607a01d54f63cbbd84d6df89b003"
+    "release_readiness_sha256": "1836316c59d74c2c5bb389bb6e933fe35681ff885885abe1a929e9406260855d"
   },
   "flight_recorder": {
     "entry_count": 254,
     "ledger_present": true,
-    "merkle_root": "743b8657e343c7df550031a28e1cb8b6bec31ae4150bcc758e4d73e55e2eaefb",
-    "sample_leaf_hash": "c0a6b60908e22f9e71262e87e449eb7b94984a436b2be40aa191ba6816cf44d6",
+    "merkle_root": "492ee718f54e32bab28ad2e6c0117df574de81f990518a167264197409afebc9",
+    "sample_leaf_hash": "fbd33db7be5563eb3e866dc4c92101ac53a2a39171dd5d587e3b34c6af19a38b",
     "sample_leaf_index": 0,
     "sample_proof_depth": 8,
     "sample_proof_verified": true

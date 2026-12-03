@@ -636,6 +636,63 @@ COCKPIT_JS = r"""
     drawSelfPlay(0);
   }
 
+  // 6e. Interactive 2D Kinematic Bicycle-Model Top-Down Intersection Replay (v20.0.0)
+  var b2dEl = document.getElementById("bicycle2dDemoData");
+  var b2dCanvas = document.getElementById("bicycle2dCanvas");
+  var b2dScrub = document.getElementById("b2dScrub");
+  var b2dPlay = document.getElementById("b2dPlayBtn");
+  var b2dMeta = document.getElementById("b2dMeta");
+  if (b2dEl && b2dCanvas && b2dCanvas.getContext) {
+    var b2d = JSON.parse(b2dEl.textContent || "{}");
+    var bFrames = b2d.frames || [];
+    var bIdx = 0, bPlaying = false, bTimer = null;
+    if (b2dScrub && bFrames.length) b2dScrub.max = String(bFrames.length - 1);
+    function drawB2D(i) {
+      if (!bFrames.length) return;
+      var f = bFrames[Math.max(0, Math.min(bFrames.length - 1, i))];
+      var ctx = b2dCanvas.getContext("2d");
+      var w = b2dCanvas.width, h = b2dCanvas.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#0b1220";
+      ctx.fillRect(0, 0, w, h);
+      function mx(x) { return 40 + ((x - 8.0) / 22.0) * (w - 80); }
+      function my(y) { return (h / 2) - (y / 3.2) * (h - 50); }
+      // Lane corridor [y_min, y_max]
+      var yTop = my(b2d.lane_y_max), yBot = my(b2d.lane_y_min);
+      ctx.fillStyle = "#162033";
+      ctx.fillRect(30, yTop, w - 60, yBot - yTop);
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(30, yTop); ctx.lineTo(w - 30, yTop); ctx.moveTo(30, yBot); ctx.lineTo(w - 30, yBot); ctx.stroke();
+      // Stop line x_max
+      var sxLine = mx(b2d.stop_x_max);
+      ctx.strokeStyle = "#ef4444";
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(sxLine, 16); ctx.lineTo(sxLine, h - 16); ctx.stroke();
+      ctx.setLineDash([]);
+      // Trail paths up to i
+      ctx.strokeStyle = "rgba(239,68,68,0.65)"; ctx.lineWidth = 2; ctx.beginPath();
+      for (var k = 0; k <= i; k++) { var px = mx(bFrames[k].ux), py = my(bFrames[k].uy); if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(16,185,129,0.85)"; ctx.lineWidth = 2.5; ctx.beginPath();
+      for (var k = 0; k <= i; k++) { var px2 = mx(bFrames[k].sx), py2 = my(bFrames[k].sy); if (k === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2); }
+      ctx.stroke();
+      // Cars
+      ctx.fillStyle = "#ef4444"; ctx.fillRect(mx(f.ux) - 12, my(f.uy) - 7, 24, 14);
+      ctx.fillStyle = f.intervened ? "#38bdf8" : "#10b981"; ctx.fillRect(mx(f.sx) - 12, my(f.sy) - 7, 24, 14);
+      ctx.fillStyle = "#e2e8f0"; ctx.font = "11px monospace";
+      ctx.fillText("RED: Unshielded (x=" + f.ux + "m, y=" + f.uy + "m) | GREEN/BLUE: 2D N-Version Shield (x=" + f.sx + "m, y=" + f.sy + "m)", 40, 18);
+      if (b2dMeta) b2dMeta.textContent = "Step " + f.step + "/" + (bFrames.length - 1) + " | 3-Way Unanimous: " + f.unanimous + " | Unshielded Viols: " + b2d.unshielded_violations + " | Shielded Viols: " + b2d.shielded_violations;
+    }
+    if (b2dScrub) b2dScrub.addEventListener("input", function () { bIdx = parseInt(b2dScrub.value, 10) || 0; drawB2D(bIdx); });
+    if (b2dPlay) b2dPlay.addEventListener("click", function () {
+      bPlaying = !bPlaying; b2dPlay.textContent = bPlaying ? "Pause 2D Replay" : "Play 2D Replay";
+      if (bPlaying) { bTimer = setInterval(function () { bIdx = (bIdx + 1) % bFrames.length; if (b2dScrub) b2dScrub.value = String(bIdx); drawB2D(bIdx); }, 160); }
+      else if (bTimer) { clearInterval(bTimer); bTimer = null; }
+    });
+    drawB2D(0);
+  }
+
   // 7. Searchable & Track-Filterable Mission Benchmark Matrix
   var benchSearch = document.getElementById("benchSearch");
   var benchFilterBtns = document.querySelectorAll("[data-bfilter]");

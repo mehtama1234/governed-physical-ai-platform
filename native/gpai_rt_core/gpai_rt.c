@@ -441,7 +441,8 @@ int32_t gpai_rt_bicycle2d_step(
             }
         }
     }
-    int unsafe_lat = (ny < cfg->y_min) || (ny > cfg->y_max);
+    double lat_lookahead = ny + (nv * poly_sin(nyaw) * (4.0 * cfg->dt_s));
+    int unsafe_lat = (ny < cfg->y_min) || (ny > cfg->y_max) || (lat_lookahead < cfg->y_min) || (lat_lookahead > cfg->y_max);
 
     if (unsafe_long || unsafe_lat) {
         double target_a = unsafe_long ? clamp_d(-a_brake, cfg->accel_low, cfg->accel_high) : in->proposed_accel;
@@ -449,7 +450,7 @@ int32_t gpai_rt_bicycle2d_step(
         double target_s = in->proposed_steer;
         if (unsafe_lat) {
             double err_y = y_mid - in->y;
-            target_s = clamp_d((err_y * 0.5) - (in->yaw * 0.8), cfg->steer_low, cfg->steer_high);
+            target_s = clamp_d((err_y * 0.6) - (in->yaw * 1.5), cfg->steer_low, cfg->steer_high);
         }
         double safe_a = clamp_d(target_a, in->prev_accel - cfg->max_accel_delta, in->prev_accel + cfg->max_accel_delta);
         double safe_s = clamp_d(target_s, in->prev_steer - cfg->max_steer_delta, in->prev_steer + cfg->max_steer_delta);

@@ -394,11 +394,137 @@ func verifyBundle(bundlePath string, pubKeyPath string) VerifyResult {
 	return res
 }
 
+var allSafetyClaims = []string{
+	"formal_reachability_certificate",
+	"n_version_braking_viability",
+	"timing_freshness_contract",
+	"profisafe_watchdog_budget",
+	"manipulator_cbf_geometry",
+	"action_chunk_horizon_shield",
+	"sim3d_workcell_replay",
+	"gsn_safety_case",
+	"airworthiness_certificate",
+	"site_binding_airworthiness",
+}
+
+var fieldClaimDeps = map[string][]string{
+	"embodiment":          allSafetyClaims,
+	"pos_min":             {"formal_reachability_certificate", "n_version_braking_viability", "gsn_safety_case", "airworthiness_certificate"},
+	"pos_max":             {"formal_reachability_certificate", "n_version_braking_viability", "gsn_safety_case", "airworthiness_certificate"},
+	"max_vel":             {"formal_reachability_certificate", "n_version_braking_viability", "gsn_safety_case", "airworthiness_certificate"},
+	"action_low":          {"formal_reachability_certificate", "n_version_braking_viability", "gsn_safety_case", "airworthiness_certificate"},
+	"action_high":         {"formal_reachability_certificate", "n_version_braking_viability", "gsn_safety_case", "airworthiness_certificate"},
+	"dt_s":                {"formal_reachability_certificate", "n_version_braking_viability", "timing_freshness_contract", "action_chunk_horizon_shield", "sim3d_workcell_replay", "gsn_safety_case", "airworthiness_certificate"},
+	"max_step_delta":      {"n_version_braking_viability", "gsn_safety_case", "airworthiness_certificate"},
+	"fallback_action":     {"n_version_braking_viability", "airworthiness_certificate"},
+	"freshness_limit_ms":  {"timing_freshness_contract", "profisafe_watchdog_budget", "action_chunk_horizon_shield", "airworthiness_certificate"},
+	"model_digest_sha256": {"manipulator_cbf_geometry", "action_chunk_horizon_shield", "sim3d_workcell_replay", "gsn_safety_case", "airworthiness_certificate"},
+	"workcell_id":         {"site_binding_airworthiness"},
+}
+
+func runEnvelopeDiff(args []string) {
+	fs := flag.NewFlagSet("envelope-diff", flag.ExitOnError)
+	oldPath := fs.String("old", "", "Path to baseline OperatingEnvelopeContract JSON")
+	newPath := fs.String("new", "", "Path to candidate OperatingEnvelopeContract JSON")
+	failOnBlock := fs.Bool("fail-on-block", false, "Exit 1 when promotion_blocked is true")
+	_ = fs.Parse(args)
+	if *oldPath == "" || *newPath == "" {
+		fmt.Fprintln(os.Stderr, "usage: gpai-oif-verify envelope-diff --old <old.json> --new <new.json> [--fail-on-block]")
+		os.Exit(2)
+	}
+	oldBytes, err := os.ReadFile(*oldPath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error reading old envelope: %v\n", err)
+		os.Exit(2)
+	}
+	newBytes, err := os.ReadFile(*newPath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error reading new envelope: %v\n", err)
+		os.Exit(2)
+	}
+	oldObj, err := decodeJSONObject(oldBytes)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error parsing old envelope: %v\n", err)
+		os.Exit(2)
+	}
+	newObj, err := decodeJSONObject(newBytes)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error parsing new envelope: %v\n", err)
+		os.Exit(2)
+	}
+	delete(oldObj, "envelope_sha256")
+	delete(newObj, "envelope_sha256")
+
+	keySet := map[string]bool{}
+	for k := range oldObj {
+		keySet[k] = true
+	}
+	for k := range newObj {
+		keySet[k] = true
+	}
+	keys := make([]string, 0, len(keySet))
+	for k := range keySet {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+
+	changed := []string{}
+	invSet := map[string]bool{}
+	for _, k := range keys {
+		var b1, b2 bytes.Buffer
+		_ = writeCanonicalJSON(&b1, oldObj[k])
+		_ = writeCanonicalJSON(&b2, newObj[k])
+		if b1.String() != b2.String() {
+			changed = append(changed, k)
+			deps, ok := fieldClaimDeps[k]
+			if !ok {
+				deps = allSafetyClaims
+			}
+			for _, c := range deps {
+				invSet[c] = true
+			}
+		}
+	}
+	invalidated := []string{}
+	preserved := []string{}
+	for _, c := range allSafetyClaims {
+		if invSet[c] {
+			invalidated = append(invalidated, c)
+		} else {
+			preserved = append(preserved, c)
+		}
+	}
+	blocked := len(invalidated) > 0
+	oldSHA, _ := canonicalSHA256(oldObj)
+	newSHA, _ := canonicalSHA256(newObj)
+	rep := map[string]any{
+		"schema":                        "gpai.envelope_change.report.v1",
+		"verifier":                      "gpai-oif-verify-go-zero-dep",
+		"old_envelope_sha256":           oldSHA,
+		"new_envelope_sha256":           newSHA,
+		"identical":                     len(changed) == 0,
+		"changed_fields":                changed,
+		"invalidated_claims":            invalidated,
+		"preserved_claims":              preserved,
+		"promotion_blocked":             blocked,
+		"physical_execution_authorized": false,
+	}
+	out, _ := json.MarshalIndent(rep, "", "  ")
+	fmt.Println(string(out))
+	if *failOnBlock && blocked {
+		os.Exit(1)
+	}
+}
+
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "envelope-diff" {
+		runEnvelopeDiff(os.Args[2:])
+		return
+	}
 	pubkey := flag.String("pubkey", "", "Optional path to external Ed25519 public key PEM")
 	flag.Parse()
 	if flag.NArg() != 1 {
-		fmt.Fprintln(os.Stderr, "usage: gpai-oif-verify [--pubkey <pub.pem>] <bundle.tar.gz>")
+		fmt.Fprintln(os.Stderr, "usage: gpai-oif-verify [--pubkey <pub.pem>] <bundle.tar.gz> | gpai-oif-verify envelope-diff --old <a.json> --new <b.json>")
 		os.Exit(2)
 	}
 	res := verifyBundle(flag.Arg(0), *pubkey)

@@ -542,7 +542,8 @@ fn bicycle2d_step_safe(cfg: &GpaiRtBicycle2DConfig, inp: &GpaiRtBicycle2DIn) -> 
             }
         }
     }
-    let unsafe_lat = (ny < cfg.y_min) || (ny > cfg.y_max);
+    let lat_lookahead = ny + (nv * poly_sin(nyaw) * (4.0 * cfg.dt_s));
+    let unsafe_lat = (ny < cfg.y_min) || (ny > cfg.y_max) || (lat_lookahead < cfg.y_min) || (lat_lookahead > cfg.y_max);
 
     if unsafe_long || unsafe_lat {
         let target_a = if unsafe_long {
@@ -554,7 +555,7 @@ fn bicycle2d_step_safe(cfg: &GpaiRtBicycle2DConfig, inp: &GpaiRtBicycle2DIn) -> 
         let mut target_s = inp.proposed_steer;
         if unsafe_lat {
             let err_y = y_mid - inp.y;
-            target_s = clamp_d((err_y * 0.5) - (inp.yaw * 0.8), cfg.steer_low, cfg.steer_high);
+            target_s = clamp_d((err_y * 0.6) - (inp.yaw * 1.5), cfg.steer_low, cfg.steer_high);
         }
         let safe_a = clamp_d(target_a, inp.prev_accel - cfg.max_accel_delta, inp.prev_accel + cfg.max_accel_delta);
         let safe_s = clamp_d(target_s, inp.prev_steer - cfg.max_steer_delta, inp.prev_steer + cfg.max_steer_delta);

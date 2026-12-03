@@ -36,19 +36,25 @@
 <main>
   <div id="dropzone" class="dropzone">
     <p style="margin:0 0 8px;font-size:1.05rem;font-weight:600">Drop any OIF-v1 <code>.tar.gz</code> incident bundle here (or click to select)</p>
-    <p style="margin:0;font-size:0.85rem;color:var(--muted)">Verifies MANIFEST.sha256.json, envelope digest, member hashes, claim_boundary, tick_count, and trace hash chain entirely offline.</p>
+    <p style="margin:0;font-size:0.85rem;color:var(--muted)">Verifies MANIFEST.sha256.json, envelope digest, member hashes, claim_boundary, tick_count, trace hash chain, and optional Ed25519 MANIFEST.sig entirely offline.</p>
     <input id="fileInput" type="file" accept=".gz,.tar.gz" style="display:none">
+  </div>
+
+  <div class="card">
+    <label for="pemInput" style="font-size:0.85rem;font-weight:600;display:block;margin-bottom:6px">Optional External Ed25519 Trust Root (<code>trusted_root.pub.pem</code>) for Signature &amp; Signer-Trust Verification:</label>
+    <textarea id="pemInput" rows="3" placeholder="-----BEGIN PUBLIC KEY-----&#10;...&#10;-----END PUBLIC KEY-----" style="width:100%;background:#070d18;color:#e2e8f0;border:1px solid #233554;border-radius:8px;padding:8px;font-family:monospace;font-size:0.8rem"></textarea>
   </div>
 
   <div class="grid" id="kpis" style="display:none">
     <div class="kpi"><div class="lbl">Overall Verdict</div><div class="val" id="kVerified">-</div></div>
     <div class="kpi"><div class="lbl">Archive Integrity</div><div class="val" id="kArchive">-</div></div>
     <div class="kpi"><div class="lbl">Format Validity</div><div class="val" id="kFormat">-</div></div>
+    <div class="kpi"><div class="lbl">Signer Trust</div><div class="val" id="kTrust">-</div></div>
     <div class="kpi"><div class="lbl">Tick Count</div><div class="val" id="kTicks">-</div></div>
   </div>
 
   <div class="card" id="plotCard" style="display:none">
-    <h3 style="margin:0 0 10px">Recorded Trajectory (Position &amp; Velocity)</h3>
+    <h3 style="margin:0 0 10px">Recorded Trajectory (Position / Longitudinal X)</h3>
     <canvas id="traceCanvas" width="960" height="220"></canvas>
   </div>
 
@@ -84,6 +90,19 @@
     var buf = await crypto.subtle.digest("SHA-256", bytes);
     return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
   }
+  function b64ToBytes(b64) {
+    var bin = atob(b64.replace(/\s+/g, ""));
+    var u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return u8;
+  }
+  async function verifyEd25519WebCrypto(manifestBytes, sigB64, pemText) {
+    var cleanPem = pemText.replace(/-----BEGIN PUBLIC KEY-----/g, "").replace(/-----END PUBLIC KEY-----/g, "").replace(/\s+/g, "");
+    var spki = b64ToBytes(cleanPem);
+    var sig = b64ToBytes(sigB64);
+    var key = await crypto.subtle.importKey("spki", spki, { name: "Ed25519" }, false, ["verify"]);
+    return await crypto.subtle.verify({ name: "Ed25519" }, key, sig, manifestBytes);
+  }
   async function gunzip(arrayBuffer) {
     var ds = new DecompressionStream("gzip");
     var stream = new Response(arrayBuffer).body.pipeThrough(ds);
@@ -115,21 +134,22 @@
     ctx.fillStyle = "#070d18";
     ctx.fillRect(0, 0, w, h);
     if (!ticks.length) return;
-    var minP = Math.min.apply(null, ticks.map(function (t) { return t.position; }));
-    var maxP = Math.max.apply(null, ticks.map(function (t) { return t.position; }));
+    var vals = ticks.map(function (t) { return (typeof t.position === "number") ? t.position : (typeof t.x === "number" ? t.x : 0); });
+    var minP = Math.min.apply(null, vals);
+    var maxP = Math.max.apply(null, vals);
     if (maxP - minP < 1e-6) { minP -= 1; maxP += 1; }
     ctx.strokeStyle = "#38bdf8";
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ticks.forEach(function (t, i) {
-      var px = 40 + (i / Math.max(1, ticks.length - 1)) * (w - 80);
-      var py = h - 30 - ((t.position - minP) / (maxP - minP)) * (h - 60);
+    vals.forEach(function (v, i) {
+      var px = 40 + (i / Math.max(1, vals.length - 1)) * (w - 80);
+      var py = h - 30 - ((v - minP) / (maxP - minP)) * (h - 60);
       if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     });
     ctx.stroke();
     ctx.fillStyle = "#94a3b8";
     ctx.font = "12px monospace";
-    ctx.fillText("Position range: [" + minP.toFixed(3) + ", " + maxP.toFixed(3) + "] across " + ticks.length + " ticks", 40, 20);
+    ctx.fillText("Position/X range: [" + minP.toFixed(3) + ", " + maxP.toFixed(3) + "] across " + ticks.length + " ticks", 40, 20);
   }
   async function inspectFile(file) {
     var dec = new TextDecoder("utf-8");
@@ -174,7 +194,27 @@
       if (traceOk && ticks.length !== manifest.tick_count) { traceOk = false; reasons.push("tick_count_mismatch"); }
       if (traceOk && prev !== manifest.trace_tip_sha256) { traceOk = false; reasons.push("trace_tip_sha256_mismatch"); }
     } else { traceOk = false; }
-    var verified = formatOk && archiveOk && traceOk;
+
+    var pemText = (document.getElementById("pemInput").value || "").trim();
+    var sigChecked = pemText.length > 0;
+    var sigValid = false;
+    var signerTrust = "unchecked";
+    if (sigChecked) {
+      if (!members["MANIFEST.sig"]) {
+        signerTrust = "untrusted_or_invalid";
+        reasons.push("missing_manifest_signature");
+      } else {
+        try {
+          sigValid = await verifyEd25519WebCrypto(members["MANIFEST.sha256.json"], dec.decode(members["MANIFEST.sig"]), pemText);
+          signerTrust = sigValid ? "trusted_root" : "untrusted_or_invalid";
+          if (!sigValid) reasons.push("invalid_ed25519_manifest_signature");
+        } catch (err) {
+          signerTrust = "untrusted_or_invalid";
+          reasons.push("ed25519_webcrypto_error:" + err.message);
+        }
+      }
+    }
+    var verified = formatOk && archiveOk && traceOk && (!sigChecked || sigValid);
     document.getElementById("kpis").style.display = "grid";
     document.getElementById("plotCard").style.display = "block";
     document.getElementById("detailCard").style.display = "block";
@@ -182,6 +222,7 @@
     setK("kVerified", verified ? "VERIFIED" : "REJECTED", verified);
     setK("kArchive", String(archiveOk && traceOk), archiveOk && traceOk);
     setK("kFormat", String(formatOk), formatOk);
+    setK("kTrust", signerTrust, signerTrust === "trusted_root" || signerTrust === "unchecked");
     document.getElementById("kTicks").textContent = String(ticks.length);
     drawTrace(ticks);
     document.getElementById("reportOut").textContent = JSON.stringify({
@@ -189,6 +230,9 @@
       verified: verified,
       archive_integrity: archiveOk && traceOk,
       format_validity: formatOk,
+      signature_checked: sigChecked,
+      signature_validity: sigValid,
+      signer_trust: signerTrust,
       tick_count: ticks.length,
       envelope_sha256: manifest.envelope_sha256 || "",
       field_provenance: manifest.field_provenance || "not_embedded",

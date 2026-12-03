@@ -648,15 +648,28 @@ def diff_precomputed_outputs_on_bundle(
     base vs PR controller proposals against a recorded incident bundle without wrapping
     their controller as a Python callable. Missing step_index entries fail closed.
     """
-    base_map = _load_precomputed_outputs(baseline_outputs_path)
-    cand_map = _load_precomputed_outputs(candidate_outputs_path)
-
-    # Verify bundle first to extract ordered ticks
+    # Verify bundle first to extract ordered ticks (and auto-dispatch 2D bicycle bundles)
     ver = verify_incident_bundle(bundle_path, trusted_public_key_pem=trusted_public_key_pem)
     if not ver.verified:
         raise ValueError(f"Incident bundle failed offline verification: {', '.join(ver.reasons)}")
 
     extracted = _read_bundle_members(bundle_path)
+    env_raw = json.loads(extracted["envelope.json"].decode("utf-8"))
+    if env_raw.get("embodiment") == "bicycle_2d":
+        from gpai.systems.bicycle_2d import diff_bicycle2d_outputs_on_bundle
+
+        return diff_bicycle2d_outputs_on_bundle(
+            bundle_path=bundle_path,
+            baseline_outputs_path=baseline_outputs_path,
+            candidate_outputs_path=candidate_outputs_path,
+            baseline_name=baseline_name,
+            candidate_name=candidate_name,
+            action_tol=action_tol,
+            trusted_public_key_pem=trusted_public_key_pem,
+        )
+
+    base_map = _load_precomputed_outputs(baseline_outputs_path)
+    cand_map = _load_precomputed_outputs(candidate_outputs_path)
     step_order = [
         int(json.loads(ln)["step_index"])
         for ln in extracted["trace.jsonl"].decode("utf-8").splitlines()
