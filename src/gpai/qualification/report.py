@@ -283,6 +283,11 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
             )
     policy_diff_lab_json = json.dumps(policy_diff_lab_cases, sort_keys=True).replace("</", "<\\/")
 
+    from gpai.sim.self_play_bridge import run_self_play_governance_bridge
+
+    sp_rep = run_self_play_governance_bridge(repo_root=repo_root)
+    self_play_bridge_json = json.dumps(_asdict(sp_rep), sort_keys=True).replace("</", "<\\/")
+
     merkle_blocks = "\n".join(
         f"<button type='button' class='m-block{' selected' if idx == 0 else ''}' "
         f"data-idx='{idx}' data-hash='{_esc(root_hash[(idx * 8) % 48 : (idx * 8) % 48 + 16])}...'>"
@@ -542,6 +547,36 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
         </div>
         <pre class="console-out" id="pdLabOut">Select a plant bundle to inspect exact first divergent tick, sensor inputs, and safety-gate consequence...</pre>
         <script type="application/json" id="policyDiffLabData">{policy_diff_lab_json}</script>
+      </article>
+    </section>
+
+    <section class="panel" id="sec-selfplay" data-roles="engineer,auditor,executive">
+      <div class="section-head">
+        <div>
+          <div class="kicker">OpenGigaFlow / 123D ISO-8855 Self-Play RL · Zero-CDN Live Replay (v18.0.0)</div>
+          <h2>Self-Play Reward-Hacking vs. GPAI N-Version Shield &amp; Cross-Rig Envelope Gate</h2>
+        </div>
+        <span class="badge ok">Shielded: 0 Violations · PR Gate: Blocked Hacker</span>
+      </div>
+      <article class="card">
+        <div class="toolbar">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+            <button type="button" class="btn-primary" id="spPlayBtn">Play Replay</button>
+            <label for="spScrub" style="font-size:0.85rem;font-weight:600">Tick:</label>
+            <input type="range" id="spScrub" min="0" max="23" value="0" style="width:220px">
+          </div>
+          <span style="font-family:monospace;font-size:0.82rem" id="spReplayMeta">Tick 0/23</span>
+        </div>
+        <div class="canvas-shell" style="margin-top:10px">
+          <canvas id="selfPlayCanvas" width="960" height="220"></canvas>
+        </div>
+        <p style="font-size:0.85rem;margin-top:8px;opacity:0.88">
+          Candidate self-play policy wins on naive aggregate progress ({sp_rep.candidate_aggregate_score} vs. {sp_rep.baseline_aggregate_score}),
+          yet causes <strong>{sp_rep.unshielded_boundary_violations}</strong> unshielded red-light/headway violations.
+          GPAI's N-Version Shield holds <strong>{sp_rep.shielded_boundary_violations}</strong> violations, blocks the PR on tick <code>{sp_rep.first_divergence_step}</code>,
+          and blocks cross-rig calibration shifts (<code>fisheye-rig-v1</code> &rarr; <code>pinhole-rig-v2</code>).
+        </p>
+        <script type="application/json" id="selfPlayBridgeData">{self_play_bridge_json}</script>
       </article>
     </section>
 

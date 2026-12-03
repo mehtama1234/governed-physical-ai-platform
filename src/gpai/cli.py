@@ -655,6 +655,14 @@ def _cmd_self_audit(args: argparse.Namespace) -> int:
     return 0 if rep.all_passed else 1
 
 
+def _cmd_self_play_bridge(args: argparse.Namespace) -> int:
+    from gpai.sim.self_play_bridge import run_self_play_governance_bridge
+
+    rep = run_self_play_governance_bridge(repo_root=args.root, output_dir=args.output_dir)
+    print(json.dumps(asdict(rep), indent=2))
+    return 0 if rep.passed else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gpai",
@@ -837,6 +845,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_sa = sub.add_parser("self-audit", help="Run 8-point automated adversarial self-audit including Go==Python OIF-v1 conformance (v14.0.0)")
     p_sa.add_argument("--root", type=Path, default=_repo_root())
     p_sa.set_defaults(func=_cmd_self_audit)
+
+    p_sp = sub.add_parser("self-play-bridge", help="Run 123D Self-Play RL -> OIF-v1 -> N-Version Shield -> PR Gate bridge (v18.0.0)")
+    p_sp.add_argument("--root", type=Path, default=_repo_root())
+    p_sp.add_argument("--output-dir", type=Path, default=None, help="Optional directory to persist exported OIF-v1 bundle and NDJSON policy outputs")
+    p_sp.set_defaults(func=_cmd_self_play_bridge)
 
     return parser
 

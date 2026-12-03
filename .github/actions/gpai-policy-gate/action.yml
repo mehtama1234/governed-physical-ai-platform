@@ -42,15 +42,50 @@ inputs:
     description: "Exit non-zero if envelope diff reports promotion_blocked=true"
     required: false
     default: "false"
+  use-prebuilt-binary:
+    description: "Download prebuilt gpai-oif-verify binary from GitHub Release (zero-build, no Go toolchain needed)"
+    required: false
+    default: "false"
+  release-tag:
+    description: "Release tag to fetch prebuilt gpai-oif-verify binary from when use-prebuilt-binary is true"
+    required: false
+    default: "v18.0.0"
 
 runs:
   using: "composite"
   steps:
-    - name: Build independent Go OIF-v1 verifier from action repo
+    - name: Resolve independent Go OIF-v1 verifier (prebuilt or local build)
       shell: bash
       run: |
         GPAI_ROOT="$(cd "${{ github.action_path }}/../../.." && pwd)"
-        make -C "${GPAI_ROOT}/native/gpai_oif_verifier"
+        GO_BIN="${GPAI_ROOT}/native/gpai_oif_verifier/gpai-oif-verify"
+        if [ "${{ inputs.use-prebuilt-binary }}" = "true" ]; then
+          OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          ARCH="$(uname -m)"
+          case "$ARCH" in
+            x86_64|amd64) ARCH="amd64" ;;
+            arm64|aarch64) ARCH="arm64" ;;
+          esac
+          EXT=""
+          case "$OS" in
+            mingw*|msys*|cygwin*) OS="windows"; EXT=".exe" ;;
+          esac
+          ASSET="gpai-oif-verify-${OS}-${ARCH}${EXT}"
+          BASE_URL="https://github.com/mehtama1234/governed-physical-ai-platform/releases/download/${{ inputs.release-tag }}"
+          echo "Downloading prebuilt ${ASSET} from ${BASE_URL}..."
+          curl -fsSL "${BASE_URL}/${ASSET}" -o "${GO_BIN}${EXT}"
+          curl -fsSL "${BASE_URL}/SHA256SUMS.txt" -o /tmp/gpai_sha256sums.txt
+          EXPECTED_SHA="$(grep "  ${ASSET}$" /tmp/gpai_sha256sums.txt | awk '{print $1}')"
+          ACTUAL_SHA="$(sha256sum "${GO_BIN}${EXT}" | awk '{print $1}')"
+          if [ -z "$EXPECTED_SHA" ] || [ "$EXPECTED_SHA" != "$ACTUAL_SHA" ]; then
+            echo "ERROR: SHA-256 verification failed for ${ASSET} (expected=${EXPECTED_SHA}, actual=${ACTUAL_SHA})"
+            exit 1
+          fi
+          chmod +x "${GO_BIN}${EXT}"
+          echo "Verified prebuilt ${ASSET} SHA-256: ${ACTUAL_SHA}"
+        else
+          make -C "${GPAI_ROOT}/native/gpai_oif_verifier"
+        fi
 
     - name: Verify OIF-v1 bundle(s) with independent Go binary
       shell: bash

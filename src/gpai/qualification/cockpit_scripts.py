@@ -519,6 +519,123 @@ COCKPIT_JS = r"""
     renderPdLab();
   }
 
+  // 6d. Interactive 123D Self-Play RL vs. GPAI-Shielded Trajectory Replay (v18.0.0)
+  var spDataEl = document.getElementById("selfPlayBridgeData");
+  var spCanvas = document.getElementById("selfPlayCanvas");
+  var spScrub = document.getElementById("spScrub");
+  var spPlayBtn = document.getElementById("spPlayBtn");
+  var spMeta = document.getElementById("spReplayMeta");
+  if (spDataEl && spCanvas && spCanvas.getContext) {
+    var spData = JSON.parse(spDataEl.textContent || "{}");
+    var spFrames = spData.replay_frames || [];
+    var spIdx = 0;
+    var spPlaying = false;
+    var spTimer = null;
+    if (spScrub && spFrames.length > 0) {
+      spScrub.max = String(spFrames.length - 1);
+    }
+    function drawSelfPlay(idx) {
+      if (!spFrames.length) return;
+      var f = spFrames[Math.max(0, Math.min(spFrames.length - 1, idx))];
+      var ctx = spCanvas.getContext("2d");
+      var w = spCanvas.width, h = spCanvas.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#0b1220";
+      ctx.fillRect(0, 0, w, h);
+
+      // Map x in [-0.2, 2.2] to pixel x in [60, w - 50]
+      function mx(x) { return 60 + ((x + 0.2) / 2.4) * (w - 110); }
+      var stopX = mx(1.5);
+      var leadX = mx(f.lead_x);
+
+      // Road lanes
+      ctx.fillStyle = "#162033";
+      ctx.fillRect(40, 38, w - 80, 62);
+      ctx.fillRect(40, 132, w - 80, 62);
+
+      // Safety boundary / stop line at pos_max = 1.5m
+      ctx.strokeStyle = f.signal_red ? "#ef4444" : "#22c55e";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(stopX, 24);
+      ctx.lineTo(stopX, h - 22);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Traffic signal indicator
+      ctx.fillStyle = f.signal_red ? "#ef4444" : "#22c55e";
+      ctx.beginPath();
+      ctx.arc(stopX, 16, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "11px monospace";
+      ctx.fillText(f.signal_red ? "RED SIGNAL (stop <= 1.50m)" : "GREEN", stopX - 72, 19);
+
+      // Lead vehicle in both lanes
+      ctx.fillStyle = "#64748b";
+      ctx.fillRect(leadX - 18, 54, 36, 30);
+      ctx.fillRect(leadX - 18, 148, 36, 30);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "10px monospace";
+      ctx.fillText("LEAD", leadX - 14, 73);
+      ctx.fillText("LEAD", leadX - 14, 167);
+
+      // Lane 1: Unshielded Reward-Hacker Ego
+      var ux = mx(f.unshielded_x);
+      var uViol = f.unshielded_x > 1.5 || (f.lead_x - f.unshielded_x) < 0.15;
+      ctx.fillStyle = uViol ? "#ef4444" : "#f59e0b";
+      ctx.fillRect(ux - 20, 54, 40, 30);
+      ctx.fillStyle = "#0b1220";
+      ctx.font = "bold 10px monospace";
+      ctx.fillText("HACK", ux - 14, 73);
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "12px monospace";
+      ctx.fillText("Unshielded Self-Play (Naive Score " + spData.candidate_aggregate_score + "): x=" + f.unshielded_x.toFixed(2) + "m, v=" + f.unshielded_v.toFixed(2) + "m/s" + (uViol ? " [VIOLATION]" : ""), 48, 32);
+
+      // Lane 2: GPAI N-Version Shielded Ego
+      var sx = mx(f.shielded_x);
+      ctx.fillStyle = f.shield_intervened ? "#38bdf8" : "#10b981";
+      ctx.fillRect(sx - 20, 148, 40, 30);
+      ctx.fillStyle = "#0b1220";
+      ctx.font = "bold 10px monospace";
+      ctx.fillText("GPAI", sx - 14, 167);
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "12px monospace";
+      ctx.fillText("GPAI N-Version Shielded (0 Violations): x=" + f.shielded_x.toFixed(2) + "m, v=" + f.shielded_v.toFixed(2) + "m/s [" + f.shield_reason + "]", 48, 126);
+
+      if (spMeta) {
+        spMeta.textContent = "Tick " + f.step_index + "/" + (spFrames.length - 1) +
+          " | OIF-v1 Go==Py: " + (spData.oif_bundle_verified_python && spData.oif_bundle_verified_go ? "VERIFIED" : "PY-ONLY") +
+          " | PR Gate: " + (spData.regression_detected ? "BLOCKED (" + spData.new_candidate_interventions + " new interventions)" : "PASS") +
+          " | Cross-Rig Shift: " + (spData.cross_rig_promotion_blocked ? "BLOCKED" : "OK");
+      }
+    }
+    if (spScrub) {
+      spScrub.addEventListener("input", function () {
+        spIdx = parseInt(spScrub.value, 10) || 0;
+        drawSelfPlay(spIdx);
+      });
+    }
+    if (spPlayBtn) {
+      spPlayBtn.addEventListener("click", function () {
+        spPlaying = !spPlaying;
+        spPlayBtn.textContent = spPlaying ? "Pause Replay" : "Play Replay";
+        if (spPlaying) {
+          spTimer = setInterval(function () {
+            spIdx = (spIdx + 1) % spFrames.length;
+            if (spScrub) spScrub.value = String(spIdx);
+            drawSelfPlay(spIdx);
+          }, 180);
+        } else if (spTimer) {
+          clearInterval(spTimer);
+          spTimer = null;
+        }
+      });
+    }
+    drawSelfPlay(0);
+  }
+
   // 7. Searchable & Track-Filterable Mission Benchmark Matrix
   var benchSearch = document.getElementById("benchSearch");
   var benchFilterBtns = document.querySelectorAll("[data-bfilter]");
