@@ -521,10 +521,14 @@ func main() {
 		runEnvelopeDiff(os.Args[2:])
 		return
 	}
+	if len(os.Args) > 1 && os.Args[1] == "diff-policy" {
+		runDiffPolicy(os.Args[2:])
+		return
+	}
 	pubkey := flag.String("pubkey", "", "Optional path to external Ed25519 public key PEM")
 	flag.Parse()
 	if flag.NArg() != 1 {
-		fmt.Fprintln(os.Stderr, "usage: gpai-oif-verify [--pubkey <pub.pem>] <bundle.tar.gz> | gpai-oif-verify envelope-diff --old <a.json> --new <b.json>")
+		fmt.Fprintln(os.Stderr, "usage: gpai-oif-verify [--pubkey <pub.pem>] <bundle.tar.gz> | diff-policy ... | envelope-diff ...")
 		os.Exit(2)
 	}
 	res := verifyBundle(flag.Arg(0), *pubkey)

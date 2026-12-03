@@ -78,9 +78,9 @@ jobs:
         run: |
           cd native/gpai_oif_verifier
           if [[ "$RUNNER_OS" == "Windows" ]]; then
-            go build -o gpai-oif-verify.exe main.go
+            go build -o gpai-oif-verify.exe .
           else
-            go build -o gpai-oif-verify main.go
+            go build -o gpai-oif-verify .
           fi
 
       - name: Run Cross-Platform OIF-v1 Conformance & Adversarial Self-Audit

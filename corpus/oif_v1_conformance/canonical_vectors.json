@@ -1,0 +1,75 @@
+{
+  "schema_version": "oif-v1.1-canonical-vectors",
+  "spec_reference": "RFC 8785 JCS (UTF-8, lexicographic keys, ES2015 Number serialization)",
+  "vectors": [
+    {
+      "id": "unicode_utf8_unsorted_keys",
+      "input": {
+        "z_label": "café-line-α",
+        "a_id": "site-Ω",
+        "nested": {
+          "b": 2,
+          "a": 1
+        }
+      },
+      "expected_canonical_utf8": "{\"a_id\":\"site-Ω\",\"nested\":{\"a\":1,\"b\":2},\"z_label\":\"café-line-α\"}",
+      "expected_sha256": "ac1d57b82993f1c0b5ed8489fc59704e394f635d429a29222315fc6383d787fc"
+    },
+    {
+      "id": "rfc8785_negative_zero_and_whole_floats",
+      "input": {
+        "neg_zero": -0.0,
+        "whole_float": 1.0,
+        "sci_whole": 100.0,
+        "int_val": 100
+      },
+      "expected_canonical_utf8": "{\"int_val\":100,\"neg_zero\":0,\"sci_whole\":100,\"whole_float\":1}",
+      "expected_sha256": "bc058c85337f501f9a24cc3401048f30d5f1630dff3ed289106a0924aa83b526"
+    },
+    {
+      "id": "rfc8785_small_and_large_exponents",
+      "input": {
+        "small_fixed": 1.5e-05,
+        "tiny_exp": 1e-07,
+        "huge_exp": 1.5e+21
+      },
+      "expected_canonical_utf8": "{\"huge_exp\":1.5e+21,\"small_fixed\":0.000015,\"tiny_exp\":1e-07}",
+      "expected_sha256": "9cccaed01efaeb29375acb7a2c249abce5c949ad732a1c64822c551ee8971046"
+    },
+    {
+      "id": "oif_v1_claim_boundary_excerpt",
+      "input": {
+        "physical_execution_authorized": false,
+        "schema_version": "oif-v1.1",
+        "workcell_id": "café-2d-α"
+      },
+      "expected_canonical_utf8": "{\"physical_execution_authorized\":false,\"schema_version\":\"oif-v1.1\",\"workcell_id\":\"café-2d-α\"}",
+      "expected_sha256": "bfb56fa6664bc0754fecba9d4f27ea0c5b3c6331d61d8edabd668df216c5f2c9"
+    },
+    {
+      "id": "nested_arrays_booleans_and_null",
+      "input": {
+        "items": [
+          null,
+          true,
+          false,
+          -0.0,
+          3.141592653589793
+        ],
+        "empty_obj": {},
+        "empty_arr": []
+      },
+      "expected_canonical_utf8": "{\"empty_arr\":[],\"empty_obj\":{},\"items\":[null,true,false,0,3.141592653589793]}",
+      "expected_sha256": "6e7d1aad246ec64b21b87106387153777ba4816429cd8fb879aa5c86d953fc2f"
+    },
+    {
+      "id": "escaped_control_and_quote_chars",
+      "input": {
+        "note": "line1\nline2\t\"quoted\"\\slash",
+        "seq": 0
+      },
+      "expected_canonical_utf8": "{\"note\":\"line1\\nline2\\t\\\"quoted\\\"\\\\slash\",\"seq\":0}",
+      "expected_sha256": "b70ad61ac11f40552a8923c6242f15af96e58a36d3575218b0bbdd2ce5b572d0"
+    }
+  ]
+}
