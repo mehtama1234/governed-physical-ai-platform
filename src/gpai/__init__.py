@@ -108,4 +108,4 @@ __all__ = [
     "verify_bicycle2d_3way_parity",
     "verify_incident_bundle",
 ]
-__version__ = "24.0.0"
+__version__ = "25.0.0"

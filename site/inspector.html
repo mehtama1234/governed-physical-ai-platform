@@ -40,6 +40,11 @@
     <input id="fileInput" type="file" accept=".gz,.tar.gz" style="display:none">
   </div>
 
+  <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <button id="loadSampleBtn" type="button" style="background:#0ea5e9;color:#08101c;border:none;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:0.9rem">Load Built-In Signed 2D Sample (1-Click WebCrypto Ed25519 Verify)</button>
+    <span style="font-size:0.82rem;color:var(--muted)">No file needed — verifies an embedded Ed25519-signed 2D Bicycle OIF-v1 bundle 100% offline.</span>
+  </div>
+
   <div class="card">
     <label for="pemInput" style="font-size:0.85rem;font-weight:600;display:block;margin-bottom:6px">Optional External Ed25519 Trust Root (<code>trusted_root.pub.pem</code>) for Signature &amp; Signer-Trust Verification:</label>
     <textarea id="pemInput" rows="3" placeholder="-----BEGIN PUBLIC KEY-----&#10;...&#10;-----END PUBLIC KEY-----" style="width:100%;background:#070d18;color:#e2e8f0;border:1px solid #233554;border-radius:8px;padding:8px;font-family:monospace;font-size:0.8rem"></textarea>
@@ -54,7 +59,7 @@
   </div>
 
   <div class="card" id="plotCard" style="display:none">
-    <h3 style="margin:0 0 10px">Recorded Trajectory (Position / Longitudinal X)</h3>
+    <h3 id="plotTitle" style="margin:0 0 10px">Recorded Trajectory</h3>
     <canvas id="traceCanvas" width="960" height="220"></canvas>
   </div>
 
@@ -134,7 +139,38 @@
     ctx.fillStyle = "#070d18";
     ctx.fillRect(0, 0, w, h);
     if (!ticks.length) return;
-    var vals = ticks.map(function (t) { return (typeof t.position === "number") ? t.position : (typeof t.x === "number" ? t.x : 0); });
+    var is2D = (typeof ticks[0].x === "number") && (typeof ticks[0].y === "number");
+    var titleEl = document.getElementById("plotTitle");
+    if (is2D) {
+      if (titleEl) titleEl.textContent = "Recorded 2D Planar Trajectory (Top-Down X-Y)";
+      var xs = ticks.map(function (t) { return t.x; });
+      var ys = ticks.map(function (t) { return t.y; });
+      var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
+      var minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
+      if (maxX - minX < 1e-6) { minX -= 1; maxX += 1; }
+      if (maxY - minY < 1e-6) { minY -= 1; maxY += 1; }
+      var mapX = function (x) { return 48 + ((x - minX) / (maxX - minX)) * (w - 96); };
+      var mapY = function (y) { return h - 32 - ((y - minY) / (maxY - minY)) * (h - 64); };
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ticks.forEach(function (t, i) {
+        var px = mapX(t.x), py = mapY(t.y);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      ctx.fillStyle = "#10b981";
+      ctx.beginPath(); ctx.arc(mapX(ticks[0].x), mapY(ticks[0].y), 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f59e0b";
+      var last = ticks[ticks.length - 1];
+      ctx.beginPath(); ctx.arc(mapX(last.x), mapY(last.y), 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "12px monospace";
+      ctx.fillText("2D X:[" + minX.toFixed(2) + "," + maxX.toFixed(2) + "] Y:[" + minY.toFixed(2) + "," + maxY.toFixed(2) + "] (" + ticks.length + " ticks · green=start, amber=end)", 48, 20);
+      return;
+    }
+    if (titleEl) titleEl.textContent = "Recorded 1D Trajectory (Position vs Step)";
+    var vals = ticks.map(function (t) { return (typeof t.position === "number") ? t.position : 0; });
     var minP = Math.min.apply(null, vals);
     var maxP = Math.max.apply(null, vals);
     if (maxP - minP < 1e-6) { minP -= 1; maxP += 1; }
@@ -149,13 +185,13 @@
     ctx.stroke();
     ctx.fillStyle = "#94a3b8";
     ctx.font = "12px monospace";
-    ctx.fillText("Position/X range: [" + minP.toFixed(3) + ", " + maxP.toFixed(3) + "] across " + ticks.length + " ticks", 40, 20);
+    ctx.fillText("Position range: [" + minP.toFixed(3) + ", " + maxP.toFixed(3) + "] across " + ticks.length + " ticks", 40, 20);
   }
-  async function inspectFile(file) {
+  async function inspectBytes(name, arrayBuffer) {
     var dec = new TextDecoder("utf-8");
     var enc = new TextEncoder();
     var reasons = [];
-    var tarBytes = await gunzip(await file.arrayBuffer());
+    var tarBytes = await gunzip(arrayBuffer);
     var members = parseTar(tarBytes);
     if (!members["MANIFEST.sha256.json"]) throw new Error("Missing MANIFEST.sha256.json");
     var manifest = JSON.parse(dec.decode(members["MANIFEST.sha256.json"]));
@@ -226,7 +262,7 @@
     document.getElementById("kTicks").textContent = String(ticks.length);
     drawTrace(ticks);
     document.getElementById("reportOut").textContent = JSON.stringify({
-      file: file.name,
+      file: name,
       verified: verified,
       archive_integrity: archiveOk && traceOk,
       format_validity: formatOk,
@@ -240,8 +276,14 @@
       reasons: reasons
     }, null, 2);
   }
+  async function inspectFile(file) {
+    return await inspectBytes(file.name, await file.arrayBuffer());
+  }
+  var EMBEDDED_SAMPLE_B64 = "H4sICO0REmsA/3NhbXBsZV8yZC50YXIA7VrbchvHEfWzvkLFV1PQXHounSo/yIlcji+RK0rKlbygZnp6SEggwAJAioxLH5UfyTelFzcCxNragiClnNp+IIGZxWzv2TPd5yzw44u//Pmbl6//NphfJuP84M18OvnixKEkPMDyv8Tj/zpYu3m9GteSif3iqTp1Im1xM1+kmZz+4jqNfuu4D83/TuOXJ0+fntE4ja6GeXozKWl2f/aHp82ojF9f3s9HlMZDvmO6WYymk2G6WVxOZ6N/cZHDahrPWQ59f96swpNbHk+vebiiksyfRa/I1uAwYqGic7YlaaxOeWMtVzDF5cBgnMlG7joFoAipWiRrbGZ1tly4jnhchtez6S1P0oT4IUGeL6bXw8VsdH29TOhsxjSdFXl9vjpgMn03vJq3zUzzfLgYXfGvTF/P+HaYiHj8q7PzBfOsbXbOk/l0NrxN41FrUrdtg3dtg/etg+nd3vD2BtTRmOc74Kzvx3JPb4dlIt8vlsc56843Yw/3LHnIaBNmyyUbq30kcjGhtbF6mzLk7EvQVicVfTYx62AyRpuU96R8OFsu+X6d7GKWaJXBuC0FWQdbcrDClizMicoTQ6LsgyIOSNFRchR0wlKqVqzykiu6qhoLu1BciBloncMWmas0GVUhyw41LWqfQwrsfQAdUDsAtI6iddEHHxVwirlggcDOeqZsPUbFKStnoKypOadLvkrNek19GIwmNCo8WQyzbKUxDzbnHdzq1fGLEb0dkmy0hXzGqNVYA5Fw8XonO42BAFNQFtCX4kpElOv2hmqs2SBycDZFkKvPqSbyqLlIgq6iIVbx7Mn7J532/4/b+j+6+FQ15gP1XwmXHtV/bR309f9zxOtZvbGvvizT726//v4iv/JvJ3/8py0Wf1jYl2/ePi+3z+/0P76d3ac/5dlfv/3m+/Dqmsf68ruffnr7evr1q9EPP395B9+PL37++/PL2cswfwPXL1589VU39vXxv469JvGJzvEh/adMeKz/tAv9/v8csdR/S50zvBxdXErvsYNVW1oNjqeN2HgG68EiLVTeq4FyK813ladFVNSyn53lEd3TmIdmpVU+oSJM43FO0ko3Cu2ZWSe4ndmoM7WZmPH8csLz+XA8uhotVrJPq830VbpbLTYsPF40HV0P3HZmudh2Rg1MW/OXC52lxWhyMdxuqk3bX31+DbBaL7waXAO8Gbwdyvmas7t1Yu8umeWK5iJUG8kwCKvR6eytJDserhTmGnhTno0mC57NmRqx/uw//16d/m69qNkser85yyC4zcCo0YjPmpGu2qGP33/s6PNPdo7frv9S6uGx/9fe+L7+f474RYr0YnY/vEzzpjadeV+MqxC1OI6oxV1VI8YDPRWxdilVjACEujB5sUeYY7Y6l2iYLRvMUp8PXfnyMcH5jhnX0vOlEj024VKNV8N75lsN9GZok6T6yDg7f2Th5bTm/MC4L2Y3Tdpy0PVwNCncVMwmvca/e6nXK9Nulinfr1vNxp5L1vr9k8fo6hAUGF2CsehNRFAI3hKlrCNyohiwKJeoivuUN4RYGHIqyrpQPWNHdH07uq4buqegwJHo6hZ0vdvCq8UY7iKsvD/E2GiNlHz2xJm8AuucabDzIijYMBox94Exk9Fci2fx09HmQIVqJes7Mli3M1h3ZPApiHAkxuYAYzuwW4gb5b0DsULvDiFGJ/falUaxWZtEu2UuNRYKVLOLOasYi4nGJBHyucZqdM1oSgJ0RiURgt0gbqex7kjjU/DgSIhtC8T4QGMr+2gX46haMCbJrejmCZj1Al9iRUpgr9abbHNlZTI2+w4NQSQHpURNRo5qBHZKphvGpp3GpiONT0GEIzGGA4xh4B8gDnEPYofQVo09WpcqgOy2WLUCoYiF5ApXDIGT0pxKMrJZk7KeatKk5I5UoGyD5o4Qt9PYdKTxKXhwJMTuAGI3MA80BrMHsYVwCLHXoXhAaR0qstS8UmrzjBaaS3DSZRKBKpF1dTZrn0C2JMlHUOygqEKGbhDbdhbbzsX443lwJMS+BWJ8QBgi7kKsQmwpFCa56GRzYfVOShcJztaj7DFQjFEFwzk5p5MJQSgj16SIvGzShGKUSXeEuJ3FtqumOAEPjoQ4HEAsr3ZYDCZuMRYbrjS2iwptpUVjNi7FCMGS0hEsxeSVc0TSzUUyZUwuuJy1klZSpPj5wNVr37FUQDuPoSOPT8GEI0GOByCHgXnAWKHZwxhcC5FDLpKa0sUlA1TkGnytoqhkmzmQcgm+AKSMHEFHa6AqR/JHjqfiHdWOGLcTGbqrio8mwpEYYwvGcUdVOKX3QPbY4kAYml6dPMtVOI4iKoFAxHsFl7LITV/QCbBVyxWiaR7E1sKJg7BHGy6uG8iunciuI5FPwYRjHcihwYuDB5CNdIo9kGNsAbmw1YGDcllkpaQJmIP21aUixc2YxjKxkUZiRJhGo7KSm6EdFwvCFVU6WhDXzmTXkcmnYMKxIB/6PBzoHZ8XdNhFWSvdoi2qF80jAlZsqCHnLHnfdMgYXPQlil/ytekd1hJXNsVU8qLFwINsRrChY0327VT2Hal8Cioci/Kh08NB3IIsgtLtgxzxEGRIALoi1yxmFUTzpGyxyJaTiklaurZ0JxcCais10YuHzQqDCH95Y1n6eEeQ26nsO1L5FEw4FuRDryeEgQ2Xl80uPiJzmxexSraULzoDOPDZgS7JGrJMReyrtjGTVVknkZsknryILpL9WaTjgEFRpN1wDu1kDh3JfAoyHIvzod/TepnhGmbtAu7DbFseXIiKhxTQRyoOoxjRZGwmeWMYAVEajmxIqs1jLEQxsBAoU5DSJ5A7bzui3M7m0JHNp6DCsSgfWj69/I5oC7NxYV/KYRvOJNXLCjtSdZJdZh8CUHKYDKJSzicxVtYZ42QjYvLSfjyjsVVx8MVQx9Ic29kcuz68OAEZjsX50PdpM4AHmC0ovwdz0C3FOWhglbD5jZaVPyo2P8USq5pdDc6GDIkLKKqhklR3VSRt5TUZ0tJnxOp2hLmdzrHrA4wTcOFYmA+9n7bNV9dbnEGZveKsoE00K2Bvg3Rt76mAq5CUVPXGZtkSLIr2F5CSD1IUkwAuBTEQOrknVtxCcB1FM7bTGbuK5hOQ4VicD+2f4Bx2YLa4V5yVsabledzH/uitG8ztdMaOdD4FF46F+dABahjYXToD7j2TU6D77/L76KOPPvroo48++uijjz766KOPPvroo48++uijjz766KOPPvroo48+/q/jv208UzUAUAAA";
+  var EMBEDDED_SAMPLE_PEM = "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAgrbZEbJOUYqFqrpT+JF/fp3kHjXvXagalv2b0tnnKa8=\n-----END PUBLIC KEY-----\n";
   var dz = document.getElementById("dropzone");
   var fi = document.getElementById("fileInput");
+  var sampleBtn = document.getElementById("loadSampleBtn");
   dz.addEventListener("click", function () { fi.click(); });
   fi.addEventListener("change", function () { if (fi.files[0]) inspectFile(fi.files[0]).catch(function (e) { alert(e.message); }); });
   dz.addEventListener("dragover", function (e) { e.preventDefault(); dz.classList.add("over"); });
@@ -250,6 +292,13 @@
     e.preventDefault(); dz.classList.remove("over");
     if (e.dataTransfer.files[0]) inspectFile(e.dataTransfer.files[0]).catch(function (err) { alert(err.message); });
   });
+  if (sampleBtn) {
+    sampleBtn.addEventListener("click", function () {
+      document.getElementById("pemInput").value = EMBEDDED_SAMPLE_PEM;
+      var bytes = b64ToBytes(EMBEDDED_SAMPLE_B64);
+      inspectBytes("embedded_signed_2d_bicycle_sample.tar.gz", bytes.buffer).catch(function (err) { alert(err.message); });
+    });
+  }
 })();
 </script>
 </body>

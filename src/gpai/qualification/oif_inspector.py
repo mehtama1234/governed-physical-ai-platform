@@ -53,6 +53,11 @@ INSPECTOR_HTML = """<!DOCTYPE html>
     <input id="fileInput" type="file" accept=".gz,.tar.gz" style="display:none">
   </div>
 
+  <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <button id="loadSampleBtn" type="button" style="background:#0ea5e9;color:#08101c;border:none;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:0.9rem">Load Built-In Signed 2D Sample (1-Click WebCrypto Ed25519 Verify)</button>
+    <span style="font-size:0.82rem;color:var(--muted)">No file needed — verifies an embedded Ed25519-signed 2D Bicycle OIF-v1 bundle 100% offline.</span>
+  </div>
+
   <div class="card">
     <label for="pemInput" style="font-size:0.85rem;font-weight:600;display:block;margin-bottom:6px">Optional External Ed25519 Trust Root (<code>trusted_root.pub.pem</code>) for Signature &amp; Signer-Trust Verification:</label>
     <textarea id="pemInput" rows="3" placeholder="-----BEGIN PUBLIC KEY-----&#10;...&#10;-----END PUBLIC KEY-----" style="width:100%;background:#070d18;color:#e2e8f0;border:1px solid #233554;border-radius:8px;padding:8px;font-family:monospace;font-size:0.8rem"></textarea>
@@ -67,7 +72,7 @@ INSPECTOR_HTML = """<!DOCTYPE html>
   </div>
 
   <div class="card" id="plotCard" style="display:none">
-    <h3 style="margin:0 0 10px">Recorded Trajectory (Position / Longitudinal X)</h3>
+    <h3 id="plotTitle" style="margin:0 0 10px">Recorded Trajectory</h3>
     <canvas id="traceCanvas" width="960" height="220"></canvas>
   </div>
 
@@ -147,7 +152,38 @@ INSPECTOR_HTML = """<!DOCTYPE html>
     ctx.fillStyle = "#070d18";
     ctx.fillRect(0, 0, w, h);
     if (!ticks.length) return;
-    var vals = ticks.map(function (t) { return (typeof t.position === "number") ? t.position : (typeof t.x === "number" ? t.x : 0); });
+    var is2D = (typeof ticks[0].x === "number") && (typeof ticks[0].y === "number");
+    var titleEl = document.getElementById("plotTitle");
+    if (is2D) {
+      if (titleEl) titleEl.textContent = "Recorded 2D Planar Trajectory (Top-Down X-Y)";
+      var xs = ticks.map(function (t) { return t.x; });
+      var ys = ticks.map(function (t) { return t.y; });
+      var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
+      var minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
+      if (maxX - minX < 1e-6) { minX -= 1; maxX += 1; }
+      if (maxY - minY < 1e-6) { minY -= 1; maxY += 1; }
+      var mapX = function (x) { return 48 + ((x - minX) / (maxX - minX)) * (w - 96); };
+      var mapY = function (y) { return h - 32 - ((y - minY) / (maxY - minY)) * (h - 64); };
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ticks.forEach(function (t, i) {
+        var px = mapX(t.x), py = mapY(t.y);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      ctx.fillStyle = "#10b981";
+      ctx.beginPath(); ctx.arc(mapX(ticks[0].x), mapY(ticks[0].y), 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f59e0b";
+      var last = ticks[ticks.length - 1];
+      ctx.beginPath(); ctx.arc(mapX(last.x), mapY(last.y), 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "12px monospace";
+      ctx.fillText("2D X:[" + minX.toFixed(2) + "," + maxX.toFixed(2) + "] Y:[" + minY.toFixed(2) + "," + maxY.toFixed(2) + "] (" + ticks.length + " ticks · green=start, amber=end)", 48, 20);
+      return;
+    }
+    if (titleEl) titleEl.textContent = "Recorded 1D Trajectory (Position vs Step)";
+    var vals = ticks.map(function (t) { return (typeof t.position === "number") ? t.position : 0; });
     var minP = Math.min.apply(null, vals);
     var maxP = Math.max.apply(null, vals);
     if (maxP - minP < 1e-6) { minP -= 1; maxP += 1; }
@@ -162,13 +198,13 @@ INSPECTOR_HTML = """<!DOCTYPE html>
     ctx.stroke();
     ctx.fillStyle = "#94a3b8";
     ctx.font = "12px monospace";
-    ctx.fillText("Position/X range: [" + minP.toFixed(3) + ", " + maxP.toFixed(3) + "] across " + ticks.length + " ticks", 40, 20);
+    ctx.fillText("Position range: [" + minP.toFixed(3) + ", " + maxP.toFixed(3) + "] across " + ticks.length + " ticks", 40, 20);
   }
-  async function inspectFile(file) {
+  async function inspectBytes(name, arrayBuffer) {
     var dec = new TextDecoder("utf-8");
     var enc = new TextEncoder();
     var reasons = [];
-    var tarBytes = await gunzip(await file.arrayBuffer());
+    var tarBytes = await gunzip(arrayBuffer);
     var members = parseTar(tarBytes);
     if (!members["MANIFEST.sha256.json"]) throw new Error("Missing MANIFEST.sha256.json");
     var manifest = JSON.parse(dec.decode(members["MANIFEST.sha256.json"]));
@@ -239,7 +275,7 @@ INSPECTOR_HTML = """<!DOCTYPE html>
     document.getElementById("kTicks").textContent = String(ticks.length);
     drawTrace(ticks);
     document.getElementById("reportOut").textContent = JSON.stringify({
-      file: file.name,
+      file: name,
       verified: verified,
       archive_integrity: archiveOk && traceOk,
       format_validity: formatOk,
@@ -253,8 +289,14 @@ INSPECTOR_HTML = """<!DOCTYPE html>
       reasons: reasons
     }, null, 2);
   }
+  async function inspectFile(file) {
+    return await inspectBytes(file.name, await file.arrayBuffer());
+  }
+  var EMBEDDED_SAMPLE_B64 = "__EMBEDDED_SAMPLE_B64__";
+  var EMBEDDED_SAMPLE_PEM = __EMBEDDED_SAMPLE_PEM__;
   var dz = document.getElementById("dropzone");
   var fi = document.getElementById("fileInput");
+  var sampleBtn = document.getElementById("loadSampleBtn");
   dz.addEventListener("click", function () { fi.click(); });
   fi.addEventListener("change", function () { if (fi.files[0]) inspectFile(fi.files[0]).catch(function (e) { alert(e.message); }); });
   dz.addEventListener("dragover", function (e) { e.preventDefault(); dz.classList.add("over"); });
@@ -263,6 +305,13 @@ INSPECTOR_HTML = """<!DOCTYPE html>
     e.preventDefault(); dz.classList.remove("over");
     if (e.dataTransfer.files[0]) inspectFile(e.dataTransfer.files[0]).catch(function (err) { alert(err.message); });
   });
+  if (sampleBtn) {
+    sampleBtn.addEventListener("click", function () {
+      document.getElementById("pemInput").value = EMBEDDED_SAMPLE_PEM;
+      var bytes = b64ToBytes(EMBEDDED_SAMPLE_B64);
+      inspectBytes("embedded_signed_2d_bicycle_sample.tar.gz", bytes.buffer).catch(function (err) { alert(err.message); });
+    });
+  }
 })();
 </script>
 </body>
@@ -270,8 +319,49 @@ INSPECTOR_HTML = """<!DOCTYPE html>
 """
 
 
+def _build_embedded_signed_2d_sample() -> tuple[str, str]:
+    """Generate a compact Ed25519-signed 2D Bicycle OIF-v1 bundle + public key PEM for 1-click offline demo."""
+    import base64
+    import math
+    import tempfile
+
+    from gpai.attestation.measured_boot import generate_ed25519_keypair
+    from gpai.systems.bicycle_2d import (
+        Bicycle2DConfig,
+        Bicycle2DTraceTick,
+        export_bicycle2d_incident_bundle,
+    )
+
+    with tempfile.TemporaryDirectory() as tmp:
+        p = Path(tmp)
+        priv, pub = generate_ed25519_keypair(p / "inspector_demo_root")
+        ticks = [
+            Bicycle2DTraceTick(
+                step_index=k,
+                obs_time_ms=1000.0 + k * 50.0,
+                now_ms=1010.0 + k * 50.0,
+                x=round(2.0 + k * 0.65, 4),
+                y=round(0.45 * math.sin(k * 0.25), 4),
+                yaw=round(0.11 * math.cos(k * 0.25), 4),
+                v=6.5,
+                prev_accel=0.1,
+                prev_steer=0.02,
+            )
+            for k in range(20)
+        ]
+        b = p / "sample_2d.tar.gz"
+        export_bicycle2d_incident_bundle(ticks=ticks, cfg=Bicycle2DConfig(), output_path=b, private_key_path=priv)
+        return base64.b64encode(b.read_bytes()).decode("ascii"), pub.read_text(encoding="utf-8")
+
+
 def write_oif_inspector_html(output_path: Path) -> Path:
-    """Write the standalone zero-CDN browser OIF-v1 forensic inspector HTML."""
+    """Write the standalone zero-CDN browser OIF-v1 forensic inspector HTML with 1-click signed 2D sample."""
+    import json
+
+    b64_bundle, pub_pem = _build_embedded_signed_2d_sample()
+    html = INSPECTOR_HTML.replace("__EMBEDDED_SAMPLE_B64__", b64_bundle).replace(
+        "__EMBEDDED_SAMPLE_PEM__", json.dumps(pub_pem)
+    )
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(INSPECTOR_HTML, encoding="utf-8")
+    output_path.write_text(html, encoding="utf-8")
     return output_path

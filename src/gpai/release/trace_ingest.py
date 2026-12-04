@@ -537,23 +537,48 @@ def ingest_ros2_twist_to_oif(
 
 
 def _read_opengigaflow_bin_ego(bin_path: Path, max_frames: int = 80) -> dict[str, Any]:
-    """Pure-Python struct reader for OpenGigaflow/nuPlan .bin scenario files (zero deps)."""
+    """Pure-Python struct reader for OpenGigaflow/nuPlan .bin scenario files (zero deps, fail-closed)."""
     import struct
 
     cols_order = ("x", "y", "z", "h", "vx", "vy", "len", "wid", "hgt")
     with bin_path.open("rb") as f:
-        num_agents, _num_roads, _num_traffic, _num_objects = struct.unpack("<iiii", f.read(16))
+        hdr = f.read(16)
+        if len(hdr) < 16:
+            raise ValueError(f"Truncated OpenGigaflow .bin header in {bin_path}")
+        num_agents, _num_roads, _num_traffic, _num_objects = struct.unpack("<iiii", hdr)
+        if num_agents <= 0 or num_agents > 100_000:
+            raise ValueError(f"Invalid agent count {num_agents} in OpenGigaflow .bin: {bin_path}")
         chosen = None
         for _ in range(num_agents):
-            agent_id, _agent_type = struct.unpack("<ii", f.read(8))
-            (t_len,) = struct.unpack("<i", f.read(4))
-            cols = {k: struct.unpack(f"<{t_len}f", f.read(4 * t_len)) if t_len else () for k in cols_order}
-            valid = struct.unpack(f"<{t_len}i", f.read(4 * t_len)) if t_len else ()
-            (route_n,) = struct.unpack("<i", f.read(4))
+            a_hdr = f.read(12)
+            if len(a_hdr) < 12:
+                raise ValueError(f"Truncated agent record in OpenGigaflow .bin: {bin_path}")
+            agent_id, _agent_type, t_len = struct.unpack("<iii", a_hdr)
+            if t_len < 0 or t_len > 1_000_000:
+                raise ValueError(f"Invalid trajectory length {t_len} in OpenGigaflow .bin: {bin_path}")
+            cols: dict[str, tuple[float, ...]] = {}
+            for k in cols_order:
+                buf = f.read(4 * t_len)
+                if len(buf) < 4 * t_len:
+                    raise ValueError(f"Truncated column {k!r} in OpenGigaflow .bin: {bin_path}")
+                cols[k] = struct.unpack(f"<{t_len}f", buf) if t_len else ()
+            v_buf = f.read(4 * t_len)
+            if len(v_buf) < 4 * t_len:
+                raise ValueError(f"Truncated valid mask in OpenGigaflow .bin: {bin_path}")
+            valid = struct.unpack(f"<{t_len}i", v_buf) if t_len else ()
+            r_hdr = f.read(4)
+            if len(r_hdr) < 4:
+                raise ValueError(f"Truncated route header in OpenGigaflow .bin: {bin_path}")
+            (route_n,) = struct.unpack("<i", r_hdr)
+            if route_n < 0 or route_n > 1_000_000:
+                raise ValueError(f"Invalid route length {route_n} in OpenGigaflow .bin: {bin_path}")
             if route_n:
-                f.read(4 * route_n)
-            f.read(4 + 12)  # route_gt_len + goal(3f)
-            (mark_as_expert,) = struct.unpack("<i", f.read(4))
+                if len(f.read(4 * route_n)) < 4 * route_n:
+                    raise ValueError(f"Truncated route list in OpenGigaflow .bin: {bin_path}")
+            tail = f.read(20)  # route_gt_len(i) + goal(3f) + mark_as_expert(i)
+            if len(tail) < 20:
+                raise ValueError(f"Truncated agent footer in OpenGigaflow .bin: {bin_path}")
+            mark_as_expert = struct.unpack("<i", tail[16:20])[0]
             valid_count = sum(1 for v in valid if v)
             if chosen is None or (mark_as_expert and valid_count > 10):
                 chosen = (agent_id, cols, valid, bool(mark_as_expert))
@@ -574,6 +599,8 @@ def _read_opengigaflow_bin_ego(bin_path: Path, max_frames: int = 80) -> dict[str
             continue
         x, y, h = float(cols["x"][idx]), float(cols["y"][idx]), float(cols["h"][idx])
         vx, vy = float(cols["vx"][idx]), float(cols["vy"][idx])
+        if not all(math.isfinite(val) for val in (x, y, h, vx, vy)):
+            raise ValueError(f"Non-finite state value at frame {idx} in {bin_path}")
         speed = math.hypot(vx, vy)
         if origin_x is None:
             origin_x, origin_y = x, y
@@ -787,7 +814,10 @@ def ingest_raceline_csv_to_oif(
         parts = [p.strip() for p in line.split(";")]
         if len(parts) < 7:
             continue
-        rows.append(tuple(float(parts[i]) for i in range(7)))  # type: ignore[arg-type]
+        vals = tuple(float(parts[i]) for i in range(7))
+        if not all(math.isfinite(v) for v in vals):
+            raise ValueError(f"Non-finite raceline value in {csv_path}: {line!r}")
+        rows.append(vals)  # type: ignore[arg-type]
         if len(rows) >= max_rows:
             break
     if not rows:

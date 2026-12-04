@@ -2,6 +2,13 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [25.0.0] — 2026-12-03
+
+### Final Production Polish, 1-Click Offline 2D Inspector & Fail-Closed Parser Hardening
+- **1-Click Built-In Signed 2D Sample & Top-Down Trajectory Canvas (`src/gpai/qualification/oif_inspector.py`):** Upgraded `site/inspector.html` with an embedded Ed25519-signed 2D OIF-v1 bundle + public key PEM so any visitor can verify WebCrypto Ed25519 + RFC-8785 hashes and inspect a top-down 2D Canvas trajectory in 1 click, 100% offline with zero CDN tags.
+- **Fail-Closed Binary & CSV Parser Hardening (`src/gpai/release/trace_ingest.py`):** Hardened `_read_opengigaflow_bin_ego` and `ingest_raceline_csv_to_oif` against truncated binary headers, negative/oversized agent/trajectory counts, and non-finite (`NaN`/`Inf`) telemetry values.
+- **Live Public Demo PR (`mehtama1234/gpai-external-pilot-demo`):** Demonstrates the 8-second Zero-Python Go CI Gate blocking a regressed real Motional nuPlan PR and posting the live forensic diff review comment.
+
 ## [24.0.0] — 2026-12-03
 
 ### Real Public Dataset Validation & Zero-Friction Distribution
