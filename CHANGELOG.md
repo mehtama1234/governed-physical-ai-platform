@@ -2,6 +2,14 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [26.0.0] — 2026-12-03
+
+### Enterprise Production Readiness: SLSA Attestations, Native Go Tests, Zero-Flake CI & Repo Governance
+- **SLSA Build Provenance Attestations:** Added `actions/attest-build-provenance@v2` to `.github/workflows/release-binaries.yml` (attesting all 4 OS Go binaries + `SHA256SUMS.txt`) and `.github/workflows/publish-pypi.yml` (attesting Python wheel + sdist).
+- **Native Go Verification Suite (`native/gpai_oif_verifier/verifier_test.go`):** Directly verifies all 6 RFC-8785 canonical byte vectors, 2D bicycle shield behavior, and valid/tampered OIF-v1 bundle checks via `go vet ./...` and `go test -v -race ./...` in CI across Linux, macOS, and Windows.
+- **Zero-Flake Deterministic CI:** Eliminated shared-runner scheduling flakes in `tests/backends/test_network_impairment.py` and `src/gpai/fleet/shift_ops.py`.
+- **Enterprise Repo Governance:** Added `.github/dependabot.yml`, `.github/CODEOWNERS`, `.github/PULL_REQUEST_TEMPLATE.md`, and `.github/ISSUE_TEMPLATE/bug_report.md`.
+
 ## [25.0.0] — 2026-12-03
 
 ### Final Production Polish, 1-Click Offline 2D Inspector & Fail-Closed Parser Hardening

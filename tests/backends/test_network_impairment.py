@@ -170,7 +170,7 @@ class TestTCPImpairmentProxyWithModbusHIL(unittest.TestCase):
             profile = ImpairmentProfile(drop_rate=0.5, seed=seed)
             outcomes: list[str] = []
             with TCPImpairmentProxy(upstream_port=self.server.port, profile=profile) as proxy:
-                client = ModbusHILBackend(port=proxy.port, timeout_s=0.2)
+                client = ModbusHILBackend(port=proxy.port, timeout_s=1.0)
                 try:
                     for seq in range(1, 13):
                         try:

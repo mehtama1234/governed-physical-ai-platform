@@ -1,0 +1,9 @@
+# Default owners for Governed Physical AI Platform
+* @mehtama1234
+
+# Safety-critical native kernels, OIF verifier, and CI gates
+/native/ @mehtama1234
+/.github/actions/ @mehtama1234
+/.github/workflows/ @mehtama1234
+/src/gpai/release/ @mehtama1234
+/src/gpai/systems/ @mehtama1234

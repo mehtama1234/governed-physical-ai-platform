@@ -13,6 +13,7 @@ on:
 permissions:
   contents: read
   id-token: write
+  attestations: write
 
 jobs:
   build-dist:
@@ -43,6 +44,10 @@ jobs:
               assert not reqs, f"Unexpected runtime dependencies in wheel: {reqs}"
           print("Wheel verified: 0 runtime deps, py.typed present!")
           PY
+      - name: Generate SLSA Build Provenance Attestations for Wheel & Sdist
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "dist/*"
       - uses: actions/upload-artifact@v4
         with:
           name: python-package-distributions

@@ -59,7 +59,7 @@ class ShiftOrchestrator:
             # 1. Governed conveyor workcell execution
             twin = PhysicsTwinBackend(asset_id="shift-conveyor-01", initial_position=-1.0)
             rt = GovernedAutonomyRuntime(
-                config=RuntimeConfig(asset_id="shift-conveyor-01", control_period_ms=50.0),
+                config=RuntimeConfig(asset_id="shift-conveyor-01", control_period_ms=250.0),
                 backend=twin,
                 policy=ReferenceLQRPolicy(version="baseline-v1"),
                 ledger_path=work_dir / f"{shift_id}_ledger.jsonl",

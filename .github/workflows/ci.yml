@@ -73,13 +73,16 @@ jobs:
       - name: Install package and pytest
         run: python -m pip install --upgrade pip && pip install -e ".[dev]"
 
-      - name: Build independent Go OIF-v1 verifier natively for ${{ matrix.os }}
+      - name: Build & test independent Go OIF-v1 verifier natively for ${{ matrix.os }}
         shell: bash
         run: |
           cd native/gpai_oif_verifier
+          go vet ./...
           if [[ "$RUNNER_OS" == "Windows" ]]; then
+            go test -v ./...
             go build -o gpai-oif-verify.exe .
           else
+            go test -v -race ./...
             go build -o gpai-oif-verify .
           fi
 
