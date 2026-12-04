@@ -4,12 +4,43 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "governed-physical-ai-platform"
-version = "21.0.0"
-description = "End-to-end Governed Physical AI & Autonomy Platform: Policy/RL, Physics-Informed Surrogate + Safe MPC/Reachability, Non-Compensatory Safety Harness, Hash-Chained Audit Ledger, and Measured Modbus TCP HIL Qualification."
+version = "22.0.0"
+description = "Production SDK, zero-Python single-binary CI gate, and Open Incident Format (OIF-v1) verification platform for Governed Physical AI & Autonomy."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.11"
+authors = [{ name = "Governed Physical AI Contributors" }]
+keywords = [
+    "robotics",
+    "physical-ai",
+    "safety-shield",
+    "formal-verification",
+    "open-incident-format",
+    "oif-v1",
+    "policy-diff",
+    "autonomy",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Quality Assurance",
+    "Typing :: Typed",
+]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/mehtama1234/governed-physical-ai-platform"
+Documentation = "https://github.com/mehtama1234/governed-physical-ai-platform/blob/main/docs/README.md"
+Repository = "https://github.com/mehtama1234/governed-physical-ai-platform"
+Cockpit = "https://mehtama1234.github.io/governed-physical-ai-platform/"
+Inspector = "https://mehtama1234.github.io/governed-physical-ai-platform/inspector.html"
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
@@ -20,6 +51,9 @@ gpai-qualify = "gpai.qualification.runner:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+gpai = ["py.typed"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

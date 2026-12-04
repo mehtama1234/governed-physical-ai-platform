@@ -26,6 +26,13 @@ from gpai.release.trace_ingest import (
     ingest_ndjson_to_oif,
     ingest_ros2_twist_to_oif,
 )
+from gpai.sdk.client import (
+    BundleVerificationError,
+    EnvelopeBlockedError,
+    GPAIClient,
+    GPAIError,
+    PolicyRegressionError,
+)
 from gpai.sim.industrial_plants import run_multi_industry_plant_benchmark
 from gpai.sim.self_play_bridge import SelfPlayBridgeReport, run_self_play_governance_bridge
 from gpai.systems.bicycle_2d import (
@@ -33,6 +40,8 @@ from gpai.systems.bicycle_2d import (
     Bicycle2DInput,
     Bicycle2DNVersionVoter,
     Bicycle2DOutput,
+    Bicycle2DTraceTick,
+    export_bicycle2d_incident_bundle,
     prove_bicycle2d_invariance,
     verify_bicycle2d_3way_parity,
 )
@@ -42,10 +51,16 @@ __all__ = [
     "Bicycle2DInput",
     "Bicycle2DNVersionVoter",
     "Bicycle2DOutput",
+    "Bicycle2DTraceTick",
+    "BundleVerificationError",
+    "EnvelopeBlockedError",
     "EnvelopeChangeReport",
+    "GPAIClient",
+    "GPAIError",
     "OperatingEnvelopeContract",
     "PolicyDiffReport",
     "PolicyDivergence",
+    "PolicyRegressionError",
     "RegressionSuiteReport",
     "SanitizationResult",
     "SelfAuditReport",
@@ -57,6 +72,7 @@ __all__ = [
     "diff_policies_on_bundle",
     "diff_precomputed_outputs_on_bundle",
     "evaluate_envelope_change",
+    "export_bicycle2d_incident_bundle",
     "export_incident_bundle",
     "ingest_123d_to_oif",
     "ingest_csv_to_oif",
@@ -74,4 +90,4 @@ __all__ = [
     "verify_bicycle2d_3way_parity",
     "verify_incident_bundle",
 ]
-__version__ = "21.0.0"
+__version__ = "22.0.0"

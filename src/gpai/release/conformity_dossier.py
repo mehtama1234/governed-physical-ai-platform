@@ -116,7 +116,7 @@ def generate_conformity_dossier(
         "EU_AI_ACT_HIGH_RISK": {
             "scope": "Articles 9-15 Risk Management, Record-Keeping, Transparency, Robustness & Oversight",
             "passed": readiness_ok and benchmarks_ok and merkle_ok and pii_clean and (not physical_auth),
-            "evidence_refs": ["artifacts/audit_ledger.jsonl", "docs/SPEC_V2.md"],
+            "evidence_refs": ["artifacts/audit_ledger.jsonl", "docs/specs/SPEC_V2.md"],
         },
     }
 

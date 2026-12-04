@@ -300,7 +300,15 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
     from gpai.release import run_preflight_doctor_dict
 
     rep = run_preflight_doctor_dict(repo_root=args.root)
-    print(json.dumps(rep, indent=2))
+    if getattr(args, "format", "json") == "summary":
+        status = "HEALTHY" if rep["healthy"] else "UNHEALTHY"
+        print(f"GPAI Doctor: {status} ({rep['passed_count']}/{rep['total_count']} checks passed)")
+        for chk in rep["checks"]:
+            mark = "PASS" if chk["passed"] else "FAIL"
+            print(f"  [{mark}] {chk['check_id']}: {chk['detail']}")
+        print(f"  physical_execution_authorized={rep['physical_execution_authorized']}")
+    else:
+        print(json.dumps(rep, indent=2))
     return 0 if rep["healthy"] else 1
 
 
@@ -572,7 +580,23 @@ def _cmd_diff_policy(args: argparse.Namespace) -> int:
         )
     if tmp_dir_ctx is not None:
         tmp_dir_ctx.cleanup()
-    print(json.dumps(asdict(rep), indent=2))
+    if getattr(args, "format", "json") == "summary":
+        verdict = "BLOCKED (REGRESSION)" if rep.regression_detected else "PASS"
+        print(f"GPAI Policy Diff: {verdict}")
+        print(f"  baseline={rep.baseline_name} vs candidate={rep.candidate_name}")
+        print(
+            f"  ticks={rep.total_ticks} divergent={rep.divergent_ticks} "
+            f"new_interventions={rep.new_candidate_interventions} "
+            f"new_unachievable={rep.new_candidate_unachievable}"
+        )
+        if rep.first_divergence is not None:
+            print(
+                f"  first_divergence=step {rep.first_divergence.step_index} "
+                f"({rep.first_divergence.consequence})"
+            )
+        print(f"  physical_execution_authorized={rep.physical_execution_authorized}")
+    else:
+        print(json.dumps(asdict(rep), indent=2))
     return 1 if rep.regression_detected else 0
 
 
@@ -601,7 +625,14 @@ def _cmd_envelope_diff(args: argparse.Namespace) -> int:
             updated = replace(base, workcell_id="cell-beta")
 
     rep = evaluate_envelope_change(base, updated)
-    print(json.dumps(asdict(rep), indent=2))
+    if getattr(args, "format", "json") == "summary":
+        verdict = "BLOCKED" if rep.promotion_blocked else "PASS"
+        print(f"GPAI Envelope Diff: {verdict}")
+        print(f"  changed_fields={', '.join(rep.changed_fields) or 'none'}")
+        print(f"  invalidated_claims={', '.join(rep.invalidated_claims) or 'none'}")
+        print(f"  physical_execution_authorized={rep.physical_execution_authorized}")
+    else:
+        print(json.dumps(asdict(rep), indent=2))
     return 1 if (args.fail_on_block and rep.promotion_blocked) else 0
 
 
@@ -664,7 +695,15 @@ def _cmd_self_audit(args: argparse.Namespace) -> int:
     from gpai.release.self_audit import run_adversarial_self_audit
 
     rep = run_adversarial_self_audit(args.root)
-    print(json.dumps(asdict(rep), indent=2))
+    if getattr(args, "format", "json") == "summary":
+        status = "PASS" if rep.all_passed else "FAIL"
+        print(f"GPAI Self-Audit: {status} ({rep.passed_count}/{rep.total_count} checks passed)")
+        for chk in rep.checks:
+            mark = "PASS" if chk.passed else "FAIL"
+            print(f"  [{mark}] {chk.check_id}: {chk.detail}")
+        print(f"  physical_execution_authorized={rep.physical_execution_authorized}")
+    else:
+        print(json.dumps(asdict(rep), indent=2))
     return 0 if rep.all_passed else 1
 
 
@@ -713,20 +752,19 @@ def _cmd_pilot_init(args: argparse.Namespace) -> int:
     lines = "\n".join(json.dumps({"step_index": k, "proposed_action": 0.2}) for k in range(6)) + "\n"
     (target / "outputs" / "baseline.jsonl").write_text(lines, encoding="utf-8")
     (target / "outputs" / "candidate.jsonl").write_text(lines, encoding="utf-8")
-    workflow = """name: GPAI Policy-Regression Gate
+    workflow = f"""name: GPAI Policy-Regression Gate (Zero-Python Single-Binary)
 on: [push, pull_request]
 jobs:
   policy-gate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - uses: mehtama1234/governed-physical-ai-platform/.github/actions/gpai-policy-gate@v19.0.0
+      - uses: mehtama1234/governed-physical-ai-platform/.github/actions/gpai-policy-gate@v{__version__}
         with:
           use-prebuilt-binary: "true"
-          release-tag: "v19.0.0"
+          zero-python: "true"
+          comment-on-pr: "true"
+          release-tag: "v{__version__}"
           bundle: incidents/sample_incident.tar.gz
           baseline-outputs: outputs/baseline.jsonl
           candidate-outputs: outputs/candidate.jsonl
@@ -739,11 +777,144 @@ jobs:
     return 0
 
 
+def _cmd_version(args: argparse.Namespace) -> int:
+    from gpai.sdk.client import GPAIClient
+
+    caps = GPAIClient.native_capabilities(repo_root=args.root)
+    if args.json:
+        print(json.dumps(caps, indent=2))
+    else:
+        print(
+            f"gpai {caps['gpai_version']} (Python {caps['python_version']}) "
+            f"[c99={'yes' if caps['c99_native_present'] else 'no'}, "
+            f"rust={'yes' if caps['rust_native_present'] else 'no'}, "
+            f"go_oif={'yes' if caps['go_oif_verifier_present'] else 'no'}]"
+        )
+    return 0
+
+
+_CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init")),
+    ("2D, 3D & Sim Bridges", ("bicycle2d", "self-play-bridge", "plants-bench", "sim3d", "sandbox")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "nversion", "attest", "security", "sbom", "compliance")),
+    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "soak", "chaos", "drills", "dossier", "blackbox", "shift", "serve")),
+    ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
+)
+
+
+def _cmd_completion(args: argparse.Namespace) -> int:
+    parser = build_parser()
+    sub_action = next(a for a in parser._actions if isinstance(a, argparse._SubParsersAction))
+    cmds = " ".join(sorted(sub_action.choices.keys()))
+    if args.shell == "bash":
+        print(
+            f"""# Bash completion for gpai (v{__version__})
+# Usage: eval "$(gpai completion bash)"
+_gpai_complete() {{
+  local cur="${{COMP_WORDS[COMP_CWORD]}}"
+  if [ "$COMP_CWORD" -eq 1 ]; then
+    COMPREPLY=( $(compgen -W "{cmds} --version --help" -- "$cur") )
+  fi
+}}
+complete -F _gpai_complete gpai"""
+        )
+    else:
+        print(
+            f"""# Zsh completion for gpai (v{__version__})
+# Usage: eval "$(gpai completion zsh)"
+_gpai() {{
+  local -a commands
+  commands=({cmds})
+  _describe 'gpai command' commands
+}}
+compdef _gpai gpai"""
+        )
+    return 0
+
+
+def generate_cli_reference_markdown() -> str:
+    """Auto-generate deterministic Markdown CLI reference directly from the live argparse tree."""
+    parser = build_parser()
+    sub_action = next(a for a in parser._actions if isinstance(a, argparse._SubParsersAction))
+    choices: dict[str, argparse.ArgumentParser] = dict(sub_action.choices)
+    help_map = {a.dest: (a.help or "") for a in sub_action._choices_actions}
+
+    lines = [
+        "# GPAI CLI Reference",
+        "",
+        f"> Auto-generated directly from `gpai.cli.build_parser()` (version `{__version__}`). "
+        "Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.",
+        "",
+        "Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m gpai <command> [options]`.",
+        "",
+        "## Global Flags",
+        "",
+        "- `-V`, `--version` — Print installed GPAI version and exit.",
+        "- `-h`, `--help` — Show grouped command overview.",
+        "",
+    ]
+
+    covered: set[str] = set()
+    for group_name, cmd_names in _CLI_GROUPS:
+        lines.append(f"## {group_name}")
+        lines.append("")
+        lines.append("| Command | Description | Key Options |")
+        lines.append("|---|---|---|")
+        for name in cmd_names:
+            if name not in choices:
+                continue
+            covered.add(name)
+            subp = choices[name]
+            opts: list[str] = []
+            for act in subp._actions:
+                if act.dest == "help":
+                    continue
+                if act.option_strings:
+                    opts.append(f"`{'/'.join(act.option_strings)}`")
+                else:
+                    opts.append(f"`<{act.dest}>`")
+            desc = help_map.get(name, "").replace("|", "\\|")
+            opt_str = ", ".join(opts) if opts else "*(none)*"
+            lines.append(f"| `gpai {name}` | {desc} | {opt_str} |")
+        lines.append("")
+
+    remaining = sorted(set(choices.keys()) - covered)
+    if remaining:
+        lines.append("## Other Commands")
+        lines.append("")
+        for name in remaining:
+            lines.append(f"- `gpai {name}` — {help_map.get(name, '')}")
+        lines.append("")
+
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def _cmd_docs_gen(args: argparse.Namespace) -> int:
+    md = generate_cli_reference_markdown()
+    if args.output is not None:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(md, encoding="utf-8")
+        print(json.dumps({"written": str(args.output), "bytes": len(md.encode("utf-8")), "version": __version__}, indent=2))
+    else:
+        print(md, end="")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
+    epilog_lines = ["Command Categories:"]
+    for group_name, cmds in _CLI_GROUPS:
+        epilog_lines.append(f"  {group_name}:")
+        epilog_lines.append(f"    {', '.join(cmds)}")
+    epilog_lines.append("")
+    epilog_lines.append("Run 'gpai <command> --help' for full options on any command.")
+
     parser = argparse.ArgumentParser(
         prog="gpai",
-        description="Governed Physical AI & Autonomy Platform CLI",
+        description=f"Governed Physical AI & Autonomy Platform CLI (v{__version__})",
+        epilog="\n".join(epilog_lines),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
+    parser.add_argument("-V", "--version", action="version", version=f"gpai {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_info = sub.add_parser("info", help="Print platform metadata and stream inventory")
@@ -821,6 +992,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_doc = sub.add_parser("doctor", help="Run pre-flight systems diagnostics across facades, native parity & evidence")
     p_doc.add_argument("--root", type=Path, default=_repo_root())
+    p_doc.add_argument("--format", choices=("json", "summary"), default="json")
     p_doc.set_defaults(func=_cmd_doctor)
 
     p_form = sub.add_parser("formal", help="Run Interval-Arithmetic Formal Reachability Prover & emit certificate")
@@ -886,22 +1058,24 @@ def build_parser() -> argparse.ArgumentParser:
     p_init.add_argument("--force", action="store_true", help="Overwrite existing files if present")
     p_init.set_defaults(func=_cmd_init)
 
-    p_diff = sub.add_parser("diff-policy", help="Read-only offline policy-diff regression verifier on an incident bundle (v12.0.0)")
+    p_diff = sub.add_parser("diff-policy", help="Read-only offline 1D/2D policy-diff regression verifier on an OIF-v1 bundle")
     p_diff.add_argument("--bundle", type=Path, default=None, help="Path to .tar.gz incident bundle (uses synthetic demo bundle if omitted)")
     p_diff.add_argument("--candidate-mode", choices=("identical", "aggressive"), default="identical")
-    p_diff.add_argument("--baseline-outputs", type=Path, default=None, help="Optional NDJSON file of external baseline policy proposals ({step_index, proposed_action})")
-    p_diff.add_argument("--candidate-outputs", type=Path, default=None, help="Optional NDJSON file of external candidate policy proposals ({step_index, proposed_action})")
+    p_diff.add_argument("--baseline-outputs", type=Path, default=None, help="Optional NDJSON file of external baseline policy proposals")
+    p_diff.add_argument("--candidate-outputs", type=Path, default=None, help="Optional NDJSON file of external candidate policy proposals")
     p_diff.add_argument("--trusted-pubkey", type=Path, default=None, help="Optional external Ed25519 public key PEM to verify bundle signature")
+    p_diff.add_argument("--format", choices=("json", "summary"), default="json")
     p_diff.set_defaults(func=_cmd_diff_policy)
 
-    p_env = sub.add_parser("envelope-diff", help="Machine-checkable Operating Envelope claim invalidation check (North Star 2)")
+    p_env = sub.add_parser("envelope-diff", help="Machine-checkable Operating Envelope claim invalidation check")
     p_env.add_argument("--scenario", choices=("urdf_change", "braking_derate", "latency_increase", "metadata_only"), default="braking_derate")
     p_env.add_argument("--old-envelope", type=Path, default=None, help="Optional baseline OperatingEnvelopeContract JSON file")
     p_env.add_argument("--new-envelope", type=Path, default=None, help="Optional candidate OperatingEnvelopeContract JSON file")
     p_env.add_argument("--fail-on-block", action="store_true", help="Exit with code 1 when promotion_blocked is True")
+    p_env.add_argument("--format", choices=("json", "summary"), default="json")
     p_env.set_defaults(func=_cmd_envelope_diff)
 
-    p_reg = sub.add_parser("regression-suite", help="Run Cross-Vendor Near-Miss Regression Exchange suite in CI (North Star 3)")
+    p_reg = sub.add_parser("regression-suite", help="Run Cross-Vendor Near-Miss Regression Exchange suite in CI")
     p_reg.add_argument("--corpus-dir", type=Path, default=_repo_root() / "corpus" / "near_misses")
     p_reg.add_argument("--candidate-mode", choices=("identical", "aggressive"), default="identical")
     p_reg.set_defaults(func=_cmd_regression_suite)
@@ -914,26 +1088,40 @@ def build_parser() -> argparse.ArgumentParser:
     p_ing.add_argument("--strict", action="store_true", help="Fail closed if replay-critical fields are missing")
     p_ing.set_defaults(func=_cmd_ingest)
 
-    p_plants = sub.add_parser("plants-bench", help="Run Multi-Industry Nonlinear Plant Suite (CSTR Reactor, Grid Battery, Quadrotor, v14.0.0)")
+    p_plants = sub.add_parser("plants-bench", help="Run Multi-Industry Nonlinear Plant Suite (CSTR Reactor, Grid Battery, Quadrotor)")
     p_plants.add_argument("--steps", type=int, default=40)
     p_plants.set_defaults(func=_cmd_plants_bench)
 
-    p_sa = sub.add_parser("self-audit", help="Run 8-point automated adversarial self-audit including Go==Python OIF-v1 conformance (v14.0.0)")
+    p_sa = sub.add_parser("self-audit", help="Run 8-point automated adversarial self-audit including Go==Python OIF-v1 conformance")
     p_sa.add_argument("--root", type=Path, default=_repo_root())
+    p_sa.add_argument("--format", choices=("json", "summary"), default="json")
     p_sa.set_defaults(func=_cmd_self_audit)
 
-    p_sp = sub.add_parser("self-play-bridge", help="Run 123D Self-Play RL -> OIF-v1 -> N-Version Shield -> PR Gate bridge (v18.0.0)")
+    p_sp = sub.add_parser("self-play-bridge", help="Run 123D Self-Play RL -> OIF-v1 -> N-Version Shield -> PR Gate bridge")
     p_sp.add_argument("--root", type=Path, default=_repo_root())
     p_sp.add_argument("--output-dir", type=Path, default=None, help="Optional directory to persist exported OIF-v1 bundle and NDJSON policy outputs")
     p_sp.set_defaults(func=_cmd_self_play_bridge)
 
-    p_b2d = sub.add_parser("bicycle2d", help="Run 2D Kinematic Bicycle-Model 3-Way Bit-Exact Parity (Py==C99==Rust) & 2D Formal Prover (v19.0.0)")
+    p_b2d = sub.add_parser("bicycle2d", help="Run 2D Kinematic Bicycle-Model 3-Way Bit-Exact Parity (Py==C99==Rust) & 2D Formal Prover")
     p_b2d.add_argument("--iterations", type=int, default=2000)
     p_b2d.set_defaults(func=_cmd_bicycle2d)
 
-    p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-build external consumer repo wired to gpai-policy-gate@v19.0.0")
+    p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")
     p_pi.set_defaults(func=_cmd_pilot_init)
+
+    p_ver_cmd = sub.add_parser("version", help="Print GPAI version, Python runtime, and native C99/Rust/Go capabilities")
+    p_ver_cmd.add_argument("--json", action="store_true", help="Emit JSON output")
+    p_ver_cmd.add_argument("--root", type=Path, default=_repo_root())
+    p_ver_cmd.set_defaults(func=_cmd_version)
+
+    p_cpl = sub.add_parser("completion", help="Emit shell completion script for bash or zsh")
+    p_cpl.add_argument("shell", choices=("bash", "zsh"), help="Target shell")
+    p_cpl.set_defaults(func=_cmd_completion)
+
+    p_dg = sub.add_parser("docs-gen", help="Generate deterministic docs/CLI_REFERENCE.md from the live CLI parser")
+    p_dg.add_argument("--output", type=Path, default=None, help="Write Markdown to path instead of stdout")
+    p_dg.set_defaults(func=_cmd_docs_gen)
 
     return parser
 

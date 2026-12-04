@@ -2,6 +2,46 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [22.0.0] — 2026-12-03
+
+### Production Python SDK, Ergonomic CLI & Flagship Repo Organization
+- **Unified Production SDK (`gpai.sdk.client.GPAIClient`):** 5-line typed facade covering `ingest`, `export_1d_bundle`, `export_2d_bundle`, `verify_bundle`, `diff_policy`, `diff_envelope`, `shield_1d`, `shield_2d`, and `native_capabilities`, with typed exceptions (`GPAIError`, `BundleVerificationError`, `PolicyRegressionError`, `EnvelopeBlockedError`).
+- **Production CLI Upgrades (`src/gpai/cli.py`, `src/gpai/__main__.py`):** Added `python3 -m gpai`, `--version`/`-V`, grouped command categories in `--help`, `--format json|summary` on `diff-policy`, `envelope-diff`, `doctor`, and `self-audit`, `gpai version --json`, `gpai completion bash|zsh`, and `gpai docs-gen`.
+- **Whole-Repo Documentation & Hygiene:** Modernized `README.md`, archived historical milestone specs (`SPEC_V2..V10`, `ROADMAP_V5_V10`) into `docs/specs/`, created `docs/README.md`, `docs/SDK_GUIDE.md`, `docs/CLI_REFERENCE.md` (auto-generated, drift-tested), `docs/CI_ACTION_GUIDE.md`, `docs/REPO_LAYOUT.md`, `CONTRIBUTING.md`, `SECURITY.md`, and runnable SDK examples `examples/05_oif_v1_policy_gate.py` & `examples/06_bicycle_2d_sdk_and_ci.py`.
+
+## [21.0.0] — 2026-12-03
+
+### 100% Zero-Python Single-Binary Go CI Gate, Cross-Portfolio Wiring & Re-Audit Brief
+- Ported full 1D & 2D `diff-policy` into `native/gpai_oif_verifier/diff_policy.go` (`gpai-oif-verify diff-policy`).
+- Added `zero-python: "true"` and `comment-on-pr: "true"` to `.github/actions/gpai-policy-gate/action.yml` (proven in 8s on `gpai-external-pilot-demo` with zero Python and zero Go).
+- Added formal RFC-8785 canonical byte vectors (`corpus/oif_v1_conformance/canonical_vectors.json`) and `docs/REAUDIT_BRIEF_V21.md`.
+- Wired verified OIF-v1 policy-gate bridges into `physical-ai-lab` and `robot-autonomy-lab`.
+
+## [20.0.0] — 2026-12-03
+
+### 2D Bicycle OIF-v1 Policy-Diff, Predictive Lateral Lookahead & WebCrypto Ed25519 Inspector
+- Added 2D Bicycle OIF-v1 bundle export & auto-dispatched 2D policy-diff, 4-step predictive lateral lookahead (0 shielded violations), top-down 2D Canvas replay (`#sec-bicycle2d`), WebCrypto Ed25519 trust-root verification in `site/inspector.html`, and zero-Python Go `envelope-diff`.
+
+## [19.0.0] — 2026-12-03
+
+### 2D Kinematic Bicycle-Model 3-Way Shield, Offline Browser Inspector & LeRobot/ROS 2 Ingestors
+- Added 2D Kinematic Bicycle-Model 3-way bit-exact shield (`Python == C99 == Rust`, 0/2,000 disagreements, 0-ULP polynomial trig) + 2D interval reachability prover, zero-install offline browser inspector (`site/inspector.html`), LeRobot/123D/ROS 2 Twist ingestors, and `gpai pilot-init`.
+
+## [18.0.0] — 2026-12-03
+
+### 123D Self-Play RL Governance Bridge & Prebuilt 4-OS Release Binaries
+- Added 123D Self-Play RL → OIF-v1 → N-Version Shield → PR Gate bridge (`gpai self-play-bridge`), live cockpit Canvas replay (`#sec-selfplay`), `.github/workflows/release-binaries.yml` publishing 4-OS binaries + `SHA256SUMS.txt`, and `rl-first-principles` policy-gate bridge.
+
+## [16.0.0 – 17.0.0] — 2026-12-02
+
+### RFC-8785 Numeric Canonicalization, 12-Case Go==Python Parity & External Pilot Demo
+- Bit-exact RFC-8785 JCS UTF-8 & numeric canonicalization across Python and Go, 12-case conformance corpus with 4-dimension parity, persisted `field_provenance`, 3-part `PolicyDivergence`, mandatory C99/Rust ABI handshakes, and live `gpai-external-pilot-demo`.
+
+## [12.0.0 – 15.0.0] — 2026-12-02
+
+### OIF-v1 Standard, Independent Go Verifier, Adversarial Self-Audit & Cross-Platform CI
+- Launched Open Incident Format (OIF-v1), independent Go verifier (`native/gpai_oif_verifier`), `gpai-policy-gate` composite GitHub Action, 8-point adversarial self-audit (`gpai self-audit`), multi-industry nonlinear plants (`gpai plants-bench`), and Linux/macOS/Windows CI matrix.
+
 ## [10.1.0] — 2026-12-01
 
 ### Developer Experience (DX) & Adoption Pack

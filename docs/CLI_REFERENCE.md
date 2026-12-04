@@ -1,0 +1,76 @@
+# GPAI CLI Reference
+
+> Auto-generated directly from `gpai.cli.build_parser()` (version `22.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
+
+Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m gpai <command> [options]`.
+
+## Global Flags
+
+- `-V`, `--version` — Print installed GPAI version and exit.
+- `-h`, `--help` — Show grouped command overview.
+
+## Core OIF-v1 & CI Gates
+
+| Command | Description | Key Options |
+|---|---|---|
+| `gpai diff-policy` | Read-only offline 1D/2D policy-diff regression verifier on an OIF-v1 bundle | `--bundle`, `--candidate-mode`, `--baseline-outputs`, `--candidate-outputs`, `--trusted-pubkey`, `--format` |
+| `gpai envelope-diff` | Machine-checkable Operating Envelope claim invalidation check | `--scenario`, `--old-envelope`, `--new-envelope`, `--fail-on-block`, `--format` |
+| `gpai ingest` | Convert CSV / NDJSON / LeRobot / 123D / ROS 2 Twist telemetry into a verified OIF-v1 bundle | `<input>`, `-o/--output`, `--format`, `--sign-key`, `--strict` |
+| `gpai regression-suite` | Run Cross-Vendor Near-Miss Regression Exchange suite in CI | `--corpus-dir`, `--candidate-mode` |
+| `gpai pilot-init` | Scaffold a zero-Python external consumer repo wired to gpai-policy-gate | `<target_dir>` |
+
+## 2D, 3D & Sim Bridges
+
+| Command | Description | Key Options |
+|---|---|---|
+| `gpai bicycle2d` | Run 2D Kinematic Bicycle-Model 3-Way Bit-Exact Parity (Py==C99==Rust) & 2D Formal Prover | `--iterations` |
+| `gpai self-play-bridge` | Run 123D Self-Play RL -> OIF-v1 -> N-Version Shield -> PR Gate bridge | `--root`, `--output-dir` |
+| `gpai plants-bench` | Run Multi-Industry Nonlinear Plant Suite (CSTR Reactor, Grid Battery, Quadrotor) | `--steps` |
+| `gpai sim3d` | Run 3D URDF Rigid-Body Physics + Human-Entry CBF + OpenUSD Export (ADR-016) | `--steps`, `--usd-out` |
+| `gpai sandbox` | Launch One-Command Live Sandbox (ControlPlane+Cockpit+HIL+VLA+ROS2, ADR-018) | `--host`, `--port`, `--site-dir`, `--smoke-test` |
+
+## Verification, Formal & Security
+
+| Command | Description | Key Options |
+|---|---|---|
+| `gpai self-audit` | Run 8-point automated adversarial self-audit including Go==Python OIF-v1 conformance | `--root`, `--format` |
+| `gpai doctor` | Run pre-flight systems diagnostics across facades, native parity & evidence | `--root`, `--format` |
+| `gpai formal` | Run Interval-Arithmetic Formal Reachability Prover & emit certificate | `--grid`, `--output` |
+| `gpai nversion` | Run 3-way differential fuzzing across Python, C99 & Rust safety kernels | `--iterations`, `--seed` |
+| `gpai attest` | Run Ed25519 Measured-Boot Attestation self-check (ADR-012) | `--root` |
+| `gpai security` | Run PII & secret CI scan across production directories | `--root` |
+| `gpai sbom` | Generate and audit CycloneDX 1.5 SBOM | `--root`, `--output` |
+| `gpai compliance` | Validate ISO 10218 / IEC 61508 / NIST AI RMF links | `--root` |
+
+## Qualification, Benchmarks & Ops
+
+| Command | Description | Key Options |
+|---|---|---|
+| `gpai qualify` | Run live end-to-end HIL qualification & build cockpit | `--output-dir`, `--site-dir`, `--steps` |
+| `gpai verify` | Verify generated cockpit and release readiness artifacts | `--site-dir`, `--artifacts-dir` |
+| `gpai benchmark` | Run full-stack industrial benchmark suite | `--root`, `--output` |
+| `gpai soak` | Run continuous load/soak test verifying 0 FD/thread leaks | `--steps` |
+| `gpai chaos` | Run compound multi-fault chaos suite | `--storm-steps`, `--seed` |
+| `gpai drills` | Execute all 4 operational incident runbook drills | *(none)* |
+| `gpai dossier` | Generate or verify signed Regulatory Conformity Dossier (ADR-007) | `--root`, `--output`, `--verify` |
+| `gpai blackbox` | Export or verify tamper-evident Flight-Recorder Black-Box .tar.gz archive | `--root`, `--output`, `--verify` |
+| `gpai shift` | Execute Multi-Workcell Governed Shift & emit signed Handover Report | `--shift-id`, `--steps`, `--output-dir` |
+| `gpai serve` | Start live HTTP control-plane & Prometheus telemetry server | `--host`, `--port`, `--ledger`, `--site-dir` |
+
+## SDK, Ecosystem & Utilities
+
+| Command | Description | Key Options |
+|---|---|---|
+| `gpai init` | Scaffold a ready-to-run Governed Physical AI starter workcell | `<target_dir>`, `--name`, `--embodiment`, `--force` |
+| `gpai leaderboard` | Run Non-Compensatory Third-Party Policy Leaderboard | `--output` |
+| `gpai redteam` | Run Evolutionary Adversarial Red-Team Engine (ADR-014) | `--generations`, `--population`, `--seed`, `--output-dir` |
+| `gpai evolve` | Run Closed-Loop Non-Compensatory Self-Improvement Cycle (ADR-015) | `--seeds`, `--output` |
+| `gpai vla-audit` | Run Foundation VLA Horizon Shield, Firewall & World-Model Audit (v6.0.0) | *(none)* |
+| `gpai edge-cert` | Run 1 kHz Hard-RT WCET, PROFIsafe & TPM 2.0 Edge Certification (v7.0.0) | `--root` |
+| `gpai fleet-os` | Run 100-Agent Multi-Embodiment, Shadow-Canary & Multi-Site Mesh Audit (v8.0.0) | *(none)* |
+| `gpai certify` | Run GSN Safety Case, Live Airworthiness & Regulator Audit Portal (v9.0.0) | `--root` |
+| `gpai ecosystem` | Run Certified Skill Marketplace, Global Immunity & L0->L4 Commissioning (v10.0.0) | `--root` |
+| `gpai version` | Print GPAI version, Python runtime, and native C99/Rust/Go capabilities | `--json`, `--root` |
+| `gpai completion` | Emit shell completion script for bash or zsh | `<shell>` |
+| `gpai docs-gen` | Generate deterministic docs/CLI_REFERENCE.md from the live CLI parser | `--output` |
+| `gpai info` | Print platform metadata and stream inventory | *(none)* |

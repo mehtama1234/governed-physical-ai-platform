@@ -1,124 +1,144 @@
-# Governed Physical AI & Autonomy Platform
+# Governed Physical AI & Autonomy Platform (`gpai`)
 
-An industrial-grade, end-to-end reference platform unifying **Reinforcement Learning & Policy Selection**, **Physics-Informed Surrogates & Safe MPC/Reachability Control**, a **Non-Compensatory Safety Harness**, **Hash-Chained Audit Ledgers**, and a **Threaded Modbus TCP Hardware-in-the-Loop (HIL) Qualification Bench**.
+**Production Python SDK, 100% Zero-Python Single-Binary Go CI Gate, and Open Incident Format (OIF-v1) verification platform for robotics and physical AI.**
 
-> **Explicit Claim Boundary:** All qualification runs verify software contracts, deterministic physics-twin dynamics, localhost Modbus TCP HIL loopback, and tamper-evident offline replay. `physical_execution_authorized` remains `false` by design—this platform complements, and never replaces, a certified hardware Safety PLC.
+[![Version](https://img.shields.io/badge/release-v22.0.0-blue)](https://github.com/mehtama1234/governed-physical-ai-platform/releases/tag/v22.0.0)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
+[![Runtime Deps](https://img.shields.io/badge/runtime%20deps-0-brightgreen)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+> **Explicit Safety Claim Boundary:** All qualification runs, offline policy diffs, formal reachability certificates, and HIL bench runs verify software contracts, deterministic physics-twin dynamics, and tamper-evident offline replay. `physical_execution_authorized` remains `false` by design — GPAI complements, and never replaces, a certified hardware Safety PLC.
+
+- **Live Mission Control Cockpit:** [mehtama1234.github.io/governed-physical-ai-platform/](https://mehtama1234.github.io/governed-physical-ai-platform/)
+- **Offline Browser Forensic Inspector:** [mehtama1234.github.io/governed-physical-ai-platform/inspector.html](https://mehtama1234.github.io/governed-physical-ai-platform/inspector.html)
+- **Live External Pilot Demo (7/7 Green CI):** [mehtama1234/gpai-external-pilot-demo](https://github.com/mehtama1234/gpai-external-pilot-demo)
+- **Full Documentation Hub:** [docs/README.md](docs/README.md)
+
+---
+
+## 30-Second Quickstart
+
+### 1. Drop-In Zero-Python GitHub Actions PR Gate (8 seconds, no Python, no Go)
+
+```yaml
+- uses: mehtama1234/governed-physical-ai-platform/.github/actions/gpai-policy-gate@v22.0.0
+  with:
+    use-prebuilt-binary: "true"
+    zero-python: "true"
+    comment-on-pr: "true"
+    release-tag: "v22.0.0"
+    bundle: incidents/bicycle2d_intersection.tar.gz
+    baseline-outputs: outputs/baseline.jsonl
+    candidate-outputs: outputs/candidate.jsonl
+    trusted-pubkey: incidents/trusted_root.pub.pem
+    old-envelope: envelopes/env_v1.json
+    new-envelope: envelopes/env_v1.json
+    fail-on-envelope-block: "true"
+```
+
+Or scaffold a complete consumer repo in one command:
+
+```bash
+pip install -e .
+gpai pilot-init ./my-robot-ci-pilot
+```
+
+### 2. Production Python SDK (5 Lines, Zero Runtime Dependencies)
+
+```python
+from gpai import GPAIClient, OperatingEnvelopeContract
+
+client = GPAIClient(trusted_pubkey="incidents/trusted_root.pub.pem")
+client.verify_bundle("incidents/workcell_incident.tar.gz", raise_on_failure=True)
+report = client.diff_policy(
+    "incidents/workcell_incident.tar.gz",
+    "outputs/baseline.jsonl",
+    "outputs/candidate.jsonl",
+    raise_on_regression=True,
+)
+client.diff_envelope(
+    OperatingEnvelopeContract(action_low=-2.0),
+    OperatingEnvelopeContract(action_low=-2.0),
+    raise_on_block=True,
+)
+```
+
+### 3. Production CLI (`gpai` / `python3 -m gpai`)
+
+```bash
+gpai --version                                     # gpai 22.0.0
+gpai version --json                                # Version + C99/Rust/Go native status
+gpai doctor --format summary                       # 8/8 pre-flight systems diagnostics
+gpai self-audit --format summary                   # 8/8 adversarial audit + 12/12 Go==Python OIF parity
+gpai bicycle2d                                     # 2D Bicycle 3-way bit-exact parity (Py==C99==Rust) + 2D prover
+gpai ingest trace.csv -o incident.tar.gz --strict  # CSV / NDJSON / LeRobot / 123D / ROS 2 Twist -> OIF-v1
+gpai diff-policy --format summary                  # Offline 1D/2D policy-regression gate
+gpai envelope-diff --fail-on-block --format summary # Machine-checkable operating envelope diff
+gpai completion bash                               # Shell completion (bash | zsh)
+```
+
+See [docs/CLI_REFERENCE.md](docs/CLI_REFERENCE.md) for every command and flag.
+
+---
+
+## Core Capabilities
+
+| Pillar | What It Proves / Enforces | Implementation |
+|---|---|---|
+| **Open Incident Format (OIF-v1.1)** | RFC-8785 JCS UTF-8 canonicalization, SHA-256 manifest, Ed25519 trust roots, 12-case Go==Python conformance corpus + canonical byte vectors | [`docs/OPEN_INCIDENT_FORMAT_V1.md`](docs/OPEN_INCIDENT_FORMAT_V1.md), [`corpus/oif_v1_conformance/`](corpus/oif_v1_conformance/) |
+| **100% Zero-Python Single-Binary CI Gate** | Prebuilt `linux/darwin/windows` Go binary (`gpai-oif-verify`) runs OIF-v1 verify + 1D/2D `diff-policy` + `envelope-diff` with zero Python/Go installs | [`native/gpai_oif_verifier/`](native/gpai_oif_verifier/), [`.github/actions/gpai-policy-gate/action.yml`](.github/actions/gpai-policy-gate/action.yml) |
+| **3-Way Bit-Exact N-Version Shields (1D & 2D)** | Zero-heap C99, Rust, and Python safety filters with 0-ULP polynomial trig and 0/2,000 2D & 0/100,000 1D disagreements | [`native/gpai_rt_core/`](native/gpai_rt_core/), [`native/gpai_rt_rust/`](native/gpai_rt_rust/), [`src/gpai/systems/bicycle_2d.py`](src/gpai/systems/bicycle_2d.py) |
+| **Formal Interval-Arithmetic Reachability** | Outward-rounded interval invariance certificates for 1D & 2D kinematics | [`src/gpai/formal/`](src/gpai/formal/), [`src/gpai/systems/bicycle_2d.py`](src/gpai/systems/bicycle_2d.py) |
+| **Telemetry Ingestors** | Native converters for CSV, NDJSON, LeRobot episodes, 123D Self-Play scenes, and ROS 2 Twist traces with persisted `field_provenance` | [`src/gpai/release/trace_ingest.py`](src/gpai/release/trace_ingest.py), [`src/gpai/sim/self_play_bridge.py`](src/gpai/sim/self_play_bridge.py) |
+| **Zero-CDN Cockpit & Browser Inspector** | Offline Mission Control Cockpit (`site/index.html`) + WebCrypto Ed25519 Forensic Inspector (`site/inspector.html`) | [`src/gpai/qualification/`](src/gpai/qualification/) |
+| **Independent Re-Audit Readiness** | 580+ automated tests, 8/8 adversarial self-audit, 0 PII/secret leaks, CycloneDX 1.5 SBOM, and `v15.0.1 → v21+` closure brief | [`docs/REAUDIT_BRIEF_V21.md`](docs/REAUDIT_BRIEF_V21.md) |
 
 ---
 
 ## 5-Layer Architecture
 
 ```text
-  [1] POLICY & LEARNING ENGINE       (src/gpai/policy/)
-      Reference LQR + Candidate Policies + Empirical-Mean Offline RL + Real Latency Profiler
+  [1] POLICY & LEARNING ENGINE       (src/gpai/policy/, src/gpai/sim/)
+      Reference LQR + Candidate Policies + Offline RL + 123D Self-Play Bridge
                                          │
                                          ▼
-  [2] PHYSICS & CONTROL LAYER        (src/gpai/control/)
-      Physics-Informed Discrete Surrogate + Backward-Reachable Invariant-Set Safety Filter
+  [2] PHYSICS & CONTROL LAYER        (src/gpai/control/, src/gpai/formal/, native/)
+      Physics-Informed Surrogate + 1D/2D N-Version Shields (Py==C99==Rust==Go) + Interval Prover
                                          │
                                          ▼
-  [3] NON-COMPENSATORY HARNESS       (src/gpai/harness/)
-      Fail-Closed ActionGateway + Mandatory Asset ToolAuthorizer + Thread-Safe AuditLedger
-      + Fail-Closed PromotionGate / Canary Rollback / Irreversible KillSwitch
+  [3] NON-COMPENSATORY HARNESS       (src/gpai/harness/, src/gpai/release/)
+      Fail-Closed ActionGateway + OIF-v1 Policy-Diff + Operating Envelope Diff + AuditLedger
                                          │
                                          ▼
-  [4] SWAPPABLE EXECUTION BACKENDS   (src/gpai/backends/)
-      Headless PhysicsTwinBackend + Hardened Threaded Modbus TCP HIL Server & Client
+  [4] SWAPPABLE EXECUTION BACKENDS   (src/gpai/backends/, src/gpai/robotics/)
+      Headless PhysicsTwinBackend + Modbus TCP HIL Bench + ROS 2 / LeRobot / 123D Ingestors
                                          │
                                          ▼
-  [5] MEASURED QUALIFICATION & UI    (src/gpai/qualification/)
-      8-Fault Fail-Closed Matrix + Offline Model-Free Replay + Executive Cockpit (site/)
+  [5] MEASURED QUALIFICATION & UI    (src/gpai/qualification/, site/)
+      8-Fault Matrix + Zero-CDN Mission Control Cockpit + WebCrypto Offline OIF-v1 Inspector
 ```
 
 ---
 
-## One-Command Quickstart
+## Documentation
 
-Requires **Python 3.11+** (zero required third-party runtime dependencies):
-
-```bash
-# Run full test suite (485+ tests), live Modbus TCP HIL qualification, PII/SBOM/ISO gates,
-# 56/56 factory verification, and Executive Cockpit verification
-make check
-```
-
-Unified production CLI (`python3 -m gpai.cli` or `gpai` after `pip install -e .`):
-
-```bash
-PYTHONPATH=src python3 -m gpai.cli info        # Platform domains & 56/56 stream inventory
-PYTHONPATH=src python3 -m gpai.cli qualify     # Live HIL + 8-fault matrix + build site/index.html
-PYTHONPATH=src python3 -m gpai.cli security    # PII & secret CI gate (0 leaks)
-PYTHONPATH=src python3 -m gpai.cli sbom        # Deterministic CycloneDX 1.5 SBOM audit
-PYTHONPATH=src python3 -m gpai.cli compliance  # ISO 10218 / IEC 61508 / NIST AI RMF links
-PYTHONPATH=src python3 -m gpai.cli drills      # 4/4 executable operational incident drills
-PYTHONPATH=src python3 -m gpai.cli soak        # Continuous load soak (0 FD/thread leaks)
-PYTHONPATH=src python3 -m gpai.cli chaos       # Compound simultaneous fault storm (0 fail-opens)
-PYTHONPATH=src python3 -m gpai.cli benchmark   # 41-mission full-stack industrial benchmarks (A–AO)
-PYTHONPATH=src python3 -m gpai.cli diff-policy # Read-only incident bundle & offline policy-diff verifier
-PYTHONPATH=src python3 -m gpai.cli envelope-diff # Machine-checkable Operating Envelope claim invalidation
-PYTHONPATH=src python3 -m gpai.cli regression-suite # Cross-vendor Near-Miss Regression Exchange CI suite
-PYTHONPATH=src python3 -m gpai.cli ingest trace.csv -o bundle.tar.gz # Convert CSV / NDJSON / ROS 2 bag JSON -> OIF-v1
-PYTHONPATH=src python3 -m gpai.cli plants-bench # Multi-industry nonlinear plant suite (CSTR Reactor, Grid Battery, Quadrotor)
-PYTHONPATH=src python3 -m gpai.cli self-audit  # 8-point automated adversarial self-audit (incl. Go==Python OIF-v1)
-./native/gpai_oif_verifier/gpai-oif-verify corpus/oif_v1_conformance/01_valid_unsigned.tar.gz # Independent Go OIF-v1 verifier
-PYTHONPATH=src python3 -m gpai.cli formal      # Directed-rounding interval-arithmetic formal reachability proof
-PYTHONPATH=src python3 -m gpai.cli nversion    # 100k-case 3-way differential fuzz (Python == C99 == Rust)
-PYTHONPATH=src python3 -m gpai.cli attest      # Public-key Ed25519 measured-boot PCR attestation
-PYTHONPATH=src python3 -m gpai.cli redteam     # Evolutionary adversarial red-team & regression synthesis
-PYTHONPATH=src python3 -m gpai.cli evolve      # Closed-loop non-compensatory self-improvement cycle
-PYTHONPATH=src python3 -m gpai.cli leaderboard # Non-compensatory third-party PolicyPlugin leaderboard
-PYTHONPATH=src python3 -m gpai.cli shift       # Multi-workcell governed shift & signed handover report
-PYTHONPATH=src python3 -m gpai.cli dossier --verify  # Signed Regulatory Conformity Dossier (ISO/IEC/NIST/EU AI Act)
-PYTHONPATH=src python3 -m gpai.cli blackbox --verify # Tamper-evident Flight-Recorder Black-Box .tar.gz archive
-PYTHONPATH=src python3 -m gpai.cli doctor      # Pre-flight systems diagnostics (15 facades, 3-way parity, evidence)
-PYTHONPATH=src python3 -m gpai.cli serve --port 8080 # Live HTTP Control-Plane, SSE Stream, Fleet API & Prometheus
-```
-
-Artifacts produced:
-- `artifacts/release_readiness.json` — Live measured latency/jitter, fault-matrix verdict, offline RL selection, and SHA-256 ledger root.
-- `artifacts/benchmarks.json` — Signed 41-mission industrial benchmark evidence (`A–AO`).
-- `artifacts/formal_certificate.json` — Signed outward-rounded interval-arithmetic existential invariance certificate (`0` escape cells on wholly admitted cells, with explicit uncovered boundary count and witness digest).
-- `artifacts/evolution_report.json` — Signed closed-loop self-improvement promotion & quarantine report.
-- `artifacts/leaderboard.json` — Non-compensatory third-party policy leaderboard (`examples/custom_policy_plugin.py`).
-- `artifacts/conformity_dossier.json` — Signed offline-verifiable Regulatory Conformity Dossier (ISO 10218-2, IEC 61508 advisory, NIST AI RMF, EU AI Act).
-- `artifacts/flight_recorder_blackbox.tar.gz` — Tamper-evident Flight-Recorder Black-Box archive bundling all evidence + SHA-256 manifest.
-- `artifacts/audit_ledger.jsonl` — Thread-safe, `fsync`ed, hash-chained evidence ledger.
-- `site/index.html` — Zero-CDN responsive Mission Control Cockpit with live SVG charts, 60 FPS Interactive Canvas Digital Twin, 41-mission scorecard, live WebCrypto SHA-256 release verifier, Conformity Dossier & Control-Plane Console.
+| Guide | Purpose |
+|---|---|
+| [Documentation Hub (`docs/README.md`)](docs/README.md) | Complete index of all guides, specs, and ADRs |
+| [Getting Started (`docs/GETTING_STARTED.md`)](docs/GETTING_STARTED.md) | 3-command onboarding by role (Robotics Eng, ML/RL Eng, Safety Auditor) |
+| [Production SDK Guide (`docs/SDK_GUIDE.md`)](docs/SDK_GUIDE.md) | `GPAIClient`, typed exceptions, 1D/2D shields, and plugin contracts |
+| [CLI Reference (`docs/CLI_REFERENCE.md`)](docs/CLI_REFERENCE.md) | Auto-generated zero-drift reference for every `gpai` command |
+| [CI Action Guide (`docs/CI_ACTION_GUIDE.md`)](docs/CI_ACTION_GUIDE.md) | Zero-Python single-binary GitHub Action & PR review comments |
+| [Repository Layout (`docs/REPO_LAYOUT.md`)](docs/REPO_LAYOUT.md) | Whole-repo directory map and design boundaries |
+| [OIF-v1 Specification (`docs/OPEN_INCIDENT_FORMAT_V1.md`)](docs/OPEN_INCIDENT_FORMAT_V1.md) | Canonicalization, hashing, Ed25519 trust roots, and conformance vectors |
+| [Re-Audit Brief (`docs/REAUDIT_BRIEF_V21.md`)](docs/REAUDIT_BRIEF_V21.md) | Evidence-pinned closure matrix and verification commands |
+| [Contributing (`CONTRIBUTING.md`)](CONTRIBUTING.md) & [Security (`SECURITY.md`)](SECURITY.md) | Local workflow, tests, and vulnerability reporting |
 
 ---
 
-## Architecture Documentation
+## Connected Portfolio Bridges
 
-- [**Getting Started — Pick Your Role (3-Command Onboarding)**](docs/GETTING_STARTED.md)
-- [Live Mission Control Cockpit (GitHub Pages)](https://mehtama1234.github.io/governed-physical-ai-platform/)
-- [Product & Platform Vision: `v4.0 → v10.0` Long-Term Roadmap](docs/ROADMAP_V5_V10.md)
-- [v10.0.0 Technical Specification (Certified Skill Marketplace, Global Immunity Flywheel & Autonomous L0→L4 Commissioning)](docs/SPEC_V10_0.md)
-- [v9.0.0 Technical Specification (Automated GSN Safety Case, Live Airworthiness Auto-Revocation & Regulator Audit Portal)](docs/SPEC_V9_0.md)
-- [v8.0.0 Technical Specification (100-Agent Multi-Embodiment Fleet, Shadow-Canary & Multi-Site Zero-Trust Mesh)](docs/SPEC_V8_0.md)
-- [v7.0.0 Technical Specification (1 kHz Hard-RT Edge, PROFIsafe Fieldbus & Hardware TPM 2.0)](docs/SPEC_V7_0.md)
-- [v6.0.0 Technical Specification (Action-Chunk Horizon Shield, VLA Prompt/OOD Firewall & World-Model Monitor)](docs/SPEC_V6_0.md)
-- [v5.0.0 Technical Specification (3D URDF Physics, OpenUSD, Live ROS 2 Bridge & Docker Live Sandbox)](docs/SPEC_V5_0.md)
-- [Platform Vision & Four-Horizon Roadmap](docs/VISION.md)
-- [v4.0.0 Technical Specification (Ed25519 Attestation, ISO/TS 15066 6-DOF CBF, Red-Team & Self-Improvement)](docs/SPEC_V4_0.md)
-- [v3.0.0 Technical Specification (Rust N-Version, Formal Prover, Zero-Trust OT Mesh & Canvas Twin)](docs/SPEC_V3_0.md)
-- [V2 Technical Specification (Horizons 2–4)](docs/SPEC_V2.md)
-- [V3 Technical Specification (Shadow-Canary, Commissioning, SSE/Fleet & Black-Box)](docs/SPEC_V3.md)
-- [V4 Technical Specification (Plugin SDK, Dual-TCP VLA+HIL & Shift Ops)](docs/SPEC_V4.md)
-- [System Design & Layer Dependency Graph](docs/SYSTEM_DESIGN.md)
-- [ADR-001](docs/architecture/ADR-001-non-compensatory-harness.md) · [ADR-002](docs/architecture/ADR-002-control-safety-filter.md) · [ADR-003](docs/architecture/ADR-003-evidence-and-claim-boundaries.md) · [ADR-004](docs/architecture/ADR-004-untrusted-vla-sandbox.md) · [ADR-005](docs/architecture/ADR-005-native-realtime-hotpath.md) · [ADR-006](docs/architecture/ADR-006-federated-fleet-governance.md) · [ADR-007](docs/architecture/ADR-007-flight-recorder-and-conformity-dossier.md) · [ADR-008](docs/architecture/ADR-008-n-version-rust-c99-redundancy.md) · [ADR-009](docs/architecture/ADR-009-interval-formal-verification.md) · [ADR-010](docs/architecture/ADR-010-zero-trust-ot-mesh-partition-safety.md) · [ADR-011](docs/architecture/ADR-011-interactive-canvas-digital-twin.md) · [ADR-012](docs/architecture/ADR-012-ed25519-measured-boot-attestation.md) · [ADR-013](docs/architecture/ADR-013-iso-15066-manipulator-cbf.md) · [ADR-014](docs/architecture/ADR-014-evolutionary-redteam-engine.md) · [ADR-015](docs/architecture/ADR-015-closed-loop-self-improvement.md) · [ADR-016](docs/architecture/ADR-016-3d-urdf-physics-and-openusd.md) · [ADR-017](docs/architecture/ADR-017-live-ros2-bridge-runtime.md) · [ADR-018](docs/architecture/ADR-018-one-command-live-sandbox.md) · [ADR-019](docs/architecture/ADR-019-action-chunk-horizon-shield.md) · [ADR-020](docs/architecture/ADR-020-vla-prompt-perception-firewall.md) · [ADR-021](docs/architecture/ADR-021-world-model-divergence-monitor.md) · [ADR-022](docs/architecture/ADR-022-hard-rt-1khz-wcet-and-zero-heap.md) · [ADR-023](docs/architecture/ADR-023-profisafe-safety-fieldbus.md) · [ADR-024](docs/architecture/ADR-024-tpm2-pcr-nonce-quote.md) · [ADR-025](docs/architecture/ADR-025-multi-embodiment-100-agent-coordinator.md) · [ADR-026](docs/architecture/ADR-026-fleet-shadow-canary-rollout.md) · [ADR-027](docs/architecture/ADR-027-multi-site-federated-mesh.md) · [ADR-028](docs/architecture/ADR-028-automated-gsn-safety-case.md) · [ADR-029](docs/architecture/ADR-029-live-airworthiness-auto-revocation.md) · [ADR-030](docs/architecture/ADR-030-regulator-insurer-audit-portal.md) · [ADR-031](docs/architecture/ADR-031-certified-skill-marketplace.md) · [ADR-032](docs/architecture/ADR-032-global-federated-immunity-flywheel.md) · [ADR-033](docs/architecture/ADR-033-autonomous-l0-l4-commissioning.md)
-- [Failure Mode & Effects Analysis (FMEA)](docs/FMEA.md)
-- [Requirement Traceability Matrix](docs/REQUIREMENT_TRACEABILITY.md)
-
----
-
-## Connected Knowledge & Research Spine
-
-Each platform layer is grounded in first-principles research, mathematical proofs, and interactive labs across the companion portfolio:
-- **RL & Self-Improving Agents:** [Stanford CS329A Site](https://mehtama1234.github.io/stanford-cs329a-self-improving-ai-agents-concepts-research/) · `rl-first-principles` · `build-a-reasoning-lab-src` · `build-an-llm-lab-src`
-- **Systems & Latency Engineering:** `ai-systems-engineering`
-- **Optimal Control & Physics-Informed ML:** [Stanford AA203 Site](https://mehtama1234.github.io/stanford-aa203-optimal-learning-control-concepts-research/) · [Physics-Informed ML Site](https://mehtama1234.github.io/physics-informed-machine-learning-concepts-research/)
-- **Harness & Robotics Execution:** `harnessresearchsurvey` · `robotics-conferences-2025` · `robot-autonomy-lab` · `physical-ai-lab`
-
-## License
-
-MIT License — see [LICENSE](LICENSE).
+- **RL & Self-Play:** `mehtama1234/rl-first-principles` (`examples/gpai_policy_gate_bridge.py`)
+- **Physical AI:** `mehtama1234/physical-ai-lab` (`examples/gpai_oif_policy_gate.py`)
+- **2D Robot Autonomy:** `mehtama1234/robot-autonomy-lab` (`examples/gpai_oif_policy_gate.py`)
+- **External Consumer CI Proof:** [`mehtama1234/gpai-external-pilot-demo`](https://github.com/mehtama1234/gpai-external-pilot-demo)
