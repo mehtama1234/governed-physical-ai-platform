@@ -1,5 +1,8 @@
 name: "GPAI Policy-Regression & Envelope Gate"
 description: "Read-only CI gate for external consumer repos: supports 100% zero-Python/zero-Go single-binary execution (OIF-v1 + 1D/2D diff-policy + envelope-diff) and optional PR comment posting."
+branding:
+  icon: "shield"
+  color: "blue"
 
 inputs:
   bundle:

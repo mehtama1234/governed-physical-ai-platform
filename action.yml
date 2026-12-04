@@ -1,0 +1,222 @@
+name: "GPAI Policy-Regression & Envelope Gate"
+description: "Read-only CI gate for external consumer repos: supports 100% zero-Python/zero-Go single-binary execution (OIF-v1 + 1D/2D diff-policy + envelope-diff) and optional PR comment posting."
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  bundle:
+    description: "Optional single OIF-v1 .tar.gz incident bundle from the caller's repo for external policy-output diffing"
+    required: false
+    default: ""
+  baseline-outputs:
+    description: "Optional NDJSON file of baseline controller proposals"
+    required: false
+    default: ""
+  candidate-outputs:
+    description: "Optional NDJSON file of PR candidate controller proposals"
+    required: false
+    default: ""
+  trusted-pubkey:
+    description: "Optional Ed25519 public key PEM path to verify MANIFEST.sig"
+    required: false
+    default: ""
+  corpus-dir:
+    description: "Directory of OIF-v1 .tar.gz near-miss incident bundles (used when bundle is not specified)"
+    required: false
+    default: "corpus/near_misses"
+  candidate-mode:
+    description: "Built-in demo candidate policy mode (identical | aggressive)"
+    required: false
+    default: "identical"
+  envelope-scenario:
+    description: "Operating envelope diff scenario to report (ignored when old-envelope and new-envelope are provided)"
+    required: false
+    default: "braking_derate"
+  old-envelope:
+    description: "Optional path to baseline OperatingEnvelopeContract JSON file"
+    required: false
+    default: ""
+  new-envelope:
+    description: "Optional path to PR candidate OperatingEnvelopeContract JSON file"
+    required: false
+    default: ""
+  fail-on-envelope-block:
+    description: "Exit non-zero if envelope diff reports promotion_blocked=true"
+    required: false
+    default: "false"
+  use-prebuilt-binary:
+    description: "Download SHA-256-verified prebuilt gpai-oif-verify binary from GitHub Release (no Go needed)"
+    required: false
+    default: "false"
+  zero-python:
+    description: "Run OIF-v1 verification, 1D/2D diff-policy, and envelope-diff 100% inside the single Go binary (no Python needed)"
+    required: false
+    default: "false"
+  comment-on-pr:
+    description: "Post gate summary as a Pull Request comment when running on pull_request events"
+    required: false
+    default: "false"
+  release-tag:
+    description: "Release tag to fetch prebuilt gpai-oif-verify binary from when use-prebuilt-binary is true"
+    required: false
+    default: "v26.0.0"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Resolve independent Go OIF-v1 verifier (prebuilt or local build)
+      shell: bash
+      run: |
+        GPAI_ROOT="$(cd "${{ github.action_path }}" && pwd)"
+        GO_BIN="${GPAI_ROOT}/native/gpai_oif_verifier/gpai-oif-verify"
+        if [ "${{ inputs.use-prebuilt-binary }}" = "true" ]; then
+          OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          ARCH="$(uname -m)"
+          case "$ARCH" in
+            x86_64|amd64) ARCH="amd64" ;;
+            arm64|aarch64) ARCH="arm64" ;;
+          esac
+          EXT=""
+          case "$OS" in
+            mingw*|msys*|cygwin*) OS="windows"; EXT=".exe" ;;
+          esac
+          ASSET="gpai-oif-verify-${OS}-${ARCH}${EXT}"
+          BASE_URL="https://github.com/mehtama1234/governed-physical-ai-platform/releases/download/${{ inputs.release-tag }}"
+          echo "Downloading prebuilt ${ASSET} from ${BASE_URL}..."
+          curl -fsSL "${BASE_URL}/${ASSET}" -o "${GO_BIN}${EXT}"
+          curl -fsSL "${BASE_URL}/SHA256SUMS.txt" -o /tmp/gpai_sha256sums.txt
+          EXPECTED_SHA="$(grep "  ${ASSET}$" /tmp/gpai_sha256sums.txt | awk '{print $1}')"
+          ACTUAL_SHA="$(sha256sum "${GO_BIN}${EXT}" | awk '{print $1}')"
+          if [ -z "$EXPECTED_SHA" ] || [ "$EXPECTED_SHA" != "$ACTUAL_SHA" ]; then
+            echo "ERROR: SHA-256 verification failed for ${ASSET}"
+            exit 1
+          fi
+          chmod +x "${GO_BIN}${EXT}"
+          echo "Verified prebuilt ${ASSET} SHA-256: ${ACTUAL_SHA}"
+        else
+          make -C "${GPAI_ROOT}/native/gpai_oif_verifier"
+        fi
+
+    - name: Verify OIF-v1 bundle(s) with independent Go binary
+      shell: bash
+      run: |
+        GPAI_ROOT="$(cd "${{ github.action_path }}" && pwd)"
+        GO_BIN="${GPAI_ROOT}/native/gpai_oif_verifier/gpai-oif-verify"
+        PUB_FLAG=()
+        if [ -n "${{ inputs.trusted-pubkey }}" ]; then
+          PUB_FLAG=(--pubkey "${{ inputs.trusted-pubkey }}")
+        fi
+        if [ -n "${{ inputs.bundle }}" ]; then
+          "${GO_BIN}" "${PUB_FLAG[@]}" "${{ inputs.bundle }}" > /dev/null
+        else
+          for f in "${{ inputs.corpus-dir }}"/*.tar.gz; do
+            "${GO_BIN}" "${PUB_FLAG[@]}" "$f" > /dev/null
+          done
+        fi
+
+    - name: Run Policy-Diff & Envelope Gate & Emit Summary
+      shell: bash
+      run: |
+        GPAI_ROOT="$(cd "${{ github.action_path }}" && pwd)"
+        GO_BIN="${GPAI_ROOT}/native/gpai_oif_verifier/gpai-oif-verify"
+        set +e
+        if [ "${{ inputs.zero-python }}" = "true" ]; then
+          PUB_FLAG=()
+          if [ -n "${{ inputs.trusted-pubkey }}" ]; then
+            PUB_FLAG=(--pubkey "${{ inputs.trusted-pubkey }}")
+          fi
+          "${GO_BIN}" diff-policy \
+            --bundle "${{ inputs.bundle }}" \
+            --baseline-outputs "${{ inputs.baseline-outputs }}" \
+            --candidate-outputs "${{ inputs.candidate-outputs }}" \
+            "${PUB_FLAG[@]}" > /tmp/gpai_diff.json
+          GATE_RC=$?
+          ENV_RC=0
+          if [ -n "${{ inputs.old-envelope }}" ] && [ -n "${{ inputs.new-envelope }}" ]; then
+            ENV_FLAGS=(--old "${{ inputs.old-envelope }}" --new "${{ inputs.new-envelope }}")
+            if [ "${{ inputs.fail-on-envelope-block }}" = "true" ]; then
+              ENV_FLAGS+=(--fail-on-block)
+            fi
+            "${GO_BIN}" envelope-diff "${ENV_FLAGS[@]}" > /tmp/gpai_env.json
+            ENV_RC=$?
+          fi
+          {
+            echo "## GPAI Zero-Python Single-Binary Policy & Envelope Gate"
+            echo ""
+            echo "- **Policy Diff Exit Code:** \`${GATE_RC}\` | **Envelope Diff Exit Code:** \`${ENV_RC}\`"
+            echo "- **Offline Inspector:** [Open OIF-v1 Browser Forensic Inspector](https://mehtama1234.github.io/governed-physical-ai-platform/inspector.html)"
+            echo ""
+            echo '```json'
+            cat /tmp/gpai_diff.json
+            echo '```'
+          } > /tmp/gpai_summary.md
+          cat /tmp/gpai_summary.md >> "$GITHUB_STEP_SUMMARY"
+        else
+          if [ -n "${{ inputs.bundle }}" ] && [ -n "${{ inputs.baseline-outputs }}" ] && [ -n "${{ inputs.candidate-outputs }}" ]; then
+            PUB_ARGS=()
+            if [ -n "${{ inputs.trusted-pubkey }}" ]; then
+              PUB_ARGS=(--trusted-pubkey "${{ inputs.trusted-pubkey }}")
+            fi
+            PYTHONPATH="${GPAI_ROOT}/src" python3 -m gpai.cli diff-policy \
+              --bundle "${{ inputs.bundle }}" \
+              --baseline-outputs "${{ inputs.baseline-outputs }}" \
+              --candidate-outputs "${{ inputs.candidate-outputs }}" \
+              "${PUB_ARGS[@]}" > /tmp/gpai_diff.json
+            GATE_RC=$?
+            MODE="external_outputs"
+          else
+            PYTHONPATH="${GPAI_ROOT}/src" python3 -m gpai.cli regression-suite \
+              --corpus-dir "${{ inputs.corpus-dir }}" \
+              --candidate-mode "${{ inputs.candidate-mode }}" > /tmp/gpai_reg.json
+            GATE_RC=$?
+            MODE="corpus_suite"
+          fi
+
+          if [ -n "${{ inputs.old-envelope }}" ] && [ -n "${{ inputs.new-envelope }}" ]; then
+            ENV_ARGS=(--old-envelope "${{ inputs.old-envelope }}" --new-envelope "${{ inputs.new-envelope }}")
+          else
+            ENV_ARGS=(--scenario "${{ inputs.envelope-scenario }}")
+          fi
+          if [ "${{ inputs.fail-on-envelope-block }}" = "true" ]; then
+            ENV_ARGS+=(--fail-on-block)
+          fi
+          PYTHONPATH="${GPAI_ROOT}/src" python3 -m gpai.cli envelope-diff "${ENV_ARGS[@]}" > /tmp/gpai_env.json
+          ENV_RC=$?
+
+          MODE="$MODE" python3 - <<'PY' > /tmp/gpai_summary.md
+        import json, os
+        mode = os.environ["MODE"]
+        env = json.load(open("/tmp/gpai_env.json"))
+        print("## GPAI Policy-Regression & Operating Envelope Gate\n")
+        if mode == "external_outputs":
+            d = json.load(open("/tmp/gpai_diff.json"))
+            print(f"- **External Policy Diff:** `{d['baseline_name']}` vs `{d['candidate_name']}` (`{d['total_ticks']}` ticks, `{d['divergent_ticks']}` divergent)")
+            print(f"- **Regression Detected:** `{d['regression_detected']}` (new candidate interventions: `{d['new_candidate_interventions']}`, new unachievable: `{d['new_candidate_unachievable']}`)")
+            print(f"- **Physical Execution Authorized:** `{d['physical_execution_authorized']}`")
+            print("- **Offline Inspector:** [Open OIF-v1 Browser Forensic Inspector](https://mehtama1234.github.io/governed-physical-ai-platform/inspector.html)\n")
+        else:
+            reg = json.load(open("/tmp/gpai_reg.json"))
+            print(f"- **Regression Suite Passed:** `{reg['passed']}` ({reg['bundles_verified']}/{reg['bundles_evaluated']} bundles verified, `{reg['bundles_with_regression']}` regressions, `{reg['pii_leaks_detected']}` PII leaks)")
+            print(f"- **Physical Execution Authorized:** `{reg['physical_execution_authorized']}`\n")
+            print("| Bundle | Verified | Divergent Ticks | Regression | First Divergence |")
+            print("|---|---|---|---|---|")
+            for b in reg["per_bundle"]:
+                print(f"| `{b['bundle']}` | `{b['verified']}` | {b['divergent_ticks']} | `{b['regression_detected']}` | `{b['first_divergence_consequence'] or 'none'}` |")
+        print(f"\n### Operating Envelope Change (`{', '.join(env['changed_fields']) or 'none'}`)")
+        print(f"- **Promotion Blocked:** `{env['promotion_blocked']}`")
+        print(f"- **Invalidated Claims:** `{', '.join(env['invalidated_claims']) or 'none'}`")
+        print(f"- **Required Re-Verification:** `{', '.join(env['required_reverification_commands']) or 'none'}`")
+        PY
+          cat /tmp/gpai_summary.md >> "$GITHUB_STEP_SUMMARY"
+        fi
+        set -e
+
+        if [ "${{ inputs.comment-on-pr }}" = "true" ] && [ "${GITHUB_EVENT_NAME}" = "pull_request" ] && command -v gh >/dev/null 2>&1; then
+          gh pr comment --body-file /tmp/gpai_summary.md || true
+        fi
+
+        if [ "$GATE_RC" -ne 0 ]; then
+          exit "$GATE_RC"
+        fi
+        exit "$ENV_RC"
