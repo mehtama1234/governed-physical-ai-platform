@@ -2,6 +2,14 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [24.0.0] — 2026-12-03
+
+### Real Public Dataset Validation & Zero-Friction Distribution
+- **Real Public Dataset Ingestors (`ingest_opengigaflow_to_oif` `.bin` + `ingest_raceline_csv_to_oif`):** Validated end-to-end with 100% exact Python==Zero-Python Go 2D parity on 3 real public autonomous driving datasets: Motional **nuPlan** (`.bin` via `OpenGigaflow/OpenGigaflow`), **F1TENTH Monza** (`f1tenth/f1tenth_racetracks`), and **$153\text{ km/h}$ TUM Autonomous Motorsport Berlin 2019** (`TUMFTM/mod_vehicle_dynamics_control`).
+- **Physics-Scaled High-Speed Corridor Margins:** Compiled longitudinal stopping-distance ($v_{\max}^2 / (2 |a_{\min}|)$) and 4-step lateral lookahead margins directly into `ingest_raceline_csv_to_oif` from real $42.4\text{ m/s}$ telemetry.
+- **Zero-Friction Distribution:** Added 1-line fail-closed SHA-256-verified standalone binary installer (`scripts/install_verifier.sh`) and PyPI OIDC Trusted Publishing workflow (`.github/workflows/publish-pypi.yml`).
+- **Evidence-Pinned Validation Report:** Published `docs/REAL_DATASET_VALIDATION.md` and wired all 3 real public dataset bundles into live Zero-Python CI on `gpai-external-pilot-demo`.
+
 ## [23.0.0] — 2026-12-03
 
 ### OpenGigaflow Infraction Adapter & USDCraft v2 Physics-Typed Stability Gate

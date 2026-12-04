@@ -172,6 +172,10 @@ class GPAIClient:
             from gpai.release.trace_ingest import ingest_opengigaflow_to_oif
 
             return ingest_opengigaflow_to_oif(replay_path=src, output_path=dst, private_key_path=key, strict=strict)
+        if chosen == "raceline":
+            from gpai.release.trace_ingest import ingest_raceline_csv_to_oif
+
+            return ingest_raceline_csv_to_oif(csv_path=src, output_path=dst, private_key_path=key)
         raise GPAIError(f"Unsupported ingest format: {fmt!r}")
 
     def diff_policy(

@@ -678,13 +678,22 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
         meta = ingest_123d_to_oif(scene_json_path=src, output_path=args.output, private_key_path=args.sign_key, strict=args.strict)
     elif fmt == "ros2_twist":
         meta = ingest_ros2_twist_to_oif(ndjson_path=src, output_path=args.output, private_key_path=args.sign_key, strict=args.strict)
-    elif fmt == "opengigaflow" or (fmt == "auto" and src.name.endswith(".replay.zlib")):
+    elif fmt == "opengigaflow" or (fmt == "auto" and (src.name.endswith(".replay.zlib") or src.suffix.lower() == ".bin")):
         meta = ingest_opengigaflow_to_oif(
             replay_path=src,
             output_path=args.output,
             private_key_path=args.sign_key,
             actions_out_path=args.actions_out,
             strict=args.strict,
+        )
+    elif fmt == "raceline":
+        from gpai.release.trace_ingest import ingest_raceline_csv_to_oif
+
+        meta = ingest_raceline_csv_to_oif(
+            csv_path=src,
+            output_path=args.output,
+            private_key_path=args.sign_key,
+            actions_out_path=args.actions_out,
         )
     else:
         meta = ingest_ndjson_to_oif(ndjson_path=src, output_path=args.output, private_key_path=args.sign_key, strict=args.strict)
@@ -1131,7 +1140,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ing = sub.add_parser("ingest", help="Convert CSV / NDJSON / LeRobot / 123D / ROS 2 Twist / OpenGigaflow telemetry into OIF-v1")
     p_ing.add_argument("input", type=Path, help="Input telemetry file")
     p_ing.add_argument("-o", "--output", type=Path, required=True, help="Output OIF-v1 .tar.gz bundle path")
-    p_ing.add_argument("--format", choices=("auto", "csv", "ndjson", "lerobot", "123d", "ros2_twist", "opengigaflow"), default="auto")
+    p_ing.add_argument("--format", choices=("auto", "csv", "ndjson", "lerobot", "123d", "ros2_twist", "opengigaflow", "raceline"), default="auto")
     p_ing.add_argument("--sign-key", type=Path, default=None, help="Optional Ed25519 private key PEM to sign MANIFEST.sha256.json")
     p_ing.add_argument("--actions-out", type=Path, default=None, help="Optional NDJSON path to export extracted policy actions (opengigaflow)")
     p_ing.add_argument("--strict", action="store_true", help="Fail closed if replay-critical fields are missing")

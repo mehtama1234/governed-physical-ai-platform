@@ -15,6 +15,7 @@ Welcome to the canonical documentation index for **Governed Physical AI & Autono
 - [Open Incident Format (OIF-v1.1) Specification](OPEN_INCIDENT_FORMAT_V1.md) — RFC-8785 JCS canonicalization, SHA-256 manifest, Ed25519 trust roots, and conformance vectors.
 - [Independent Re-Audit Brief](REAUDIT_BRIEF_V21.md) — Evidence-pinned closure matrix (`v15.0.1 → v21+`) with single-command verification.
 - [Research Synthesis: OpenGigaflow × USDCraft v2 × GPAI](RESEARCH_SYNTHESIS_OPENGIGAFLOW_USDCRAFT.md) — Deep mapping of self-play driving, physics-typed OpenUSD stability rules, and zero-Python CI gates.
+- [Real Public Dataset Validation Report](REAL_DATASET_VALIDATION.md) — End-to-end Go==Python 2D gate validation on real nuPlan, F1TENTH Monza, and 153 km/h TUM Berlin 2019 datasets.
 - [System Design & Layer Dependency Graph](SYSTEM_DESIGN.md) — 5-layer architecture and non-compensatory boundaries.
 - [Failure Mode & Effects Analysis (FMEA)](FMEA.md) — Failure modes, detection mechanisms, and fail-closed responses.
 - [Requirement Traceability Matrix](REQUIREMENT_TRACEABILITY.md) — Mapping from safety requirements to code and tests.

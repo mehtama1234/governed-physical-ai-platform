@@ -25,6 +25,7 @@ from gpai.release.trace_ingest import (
     ingest_lerobot_to_oif,
     ingest_ndjson_to_oif,
     ingest_opengigaflow_to_oif,
+    ingest_raceline_csv_to_oif,
     ingest_ros2_twist_to_oif,
 )
 from gpai.sdk.client import (
@@ -93,6 +94,7 @@ __all__ = [
     "ingest_lerobot_to_oif",
     "ingest_ndjson_to_oif",
     "ingest_opengigaflow_to_oif",
+    "ingest_raceline_csv_to_oif",
     "ingest_ros2_twist_to_oif",
     "prove_bicycle2d_invariance",
     "run_adversarial_self_audit",
@@ -106,4 +108,4 @@ __all__ = [
     "verify_bicycle2d_3way_parity",
     "verify_incident_bundle",
 ]
-__version__ = "23.0.0"
+__version__ = "24.0.0"

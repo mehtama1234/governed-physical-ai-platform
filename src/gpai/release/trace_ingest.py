@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -535,6 +536,78 @@ def ingest_ros2_twist_to_oif(
     }
 
 
+def _read_opengigaflow_bin_ego(bin_path: Path, max_frames: int = 80) -> dict[str, Any]:
+    """Pure-Python struct reader for OpenGigaflow/nuPlan .bin scenario files (zero deps)."""
+    import struct
+
+    cols_order = ("x", "y", "z", "h", "vx", "vy", "len", "wid", "hgt")
+    with bin_path.open("rb") as f:
+        num_agents, _num_roads, _num_traffic, _num_objects = struct.unpack("<iiii", f.read(16))
+        chosen = None
+        for _ in range(num_agents):
+            agent_id, _agent_type = struct.unpack("<ii", f.read(8))
+            (t_len,) = struct.unpack("<i", f.read(4))
+            cols = {k: struct.unpack(f"<{t_len}f", f.read(4 * t_len)) if t_len else () for k in cols_order}
+            valid = struct.unpack(f"<{t_len}i", f.read(4 * t_len)) if t_len else ()
+            (route_n,) = struct.unpack("<i", f.read(4))
+            if route_n:
+                f.read(4 * route_n)
+            f.read(4 + 12)  # route_gt_len + goal(3f)
+            (mark_as_expert,) = struct.unpack("<i", f.read(4))
+            valid_count = sum(1 for v in valid if v)
+            if chosen is None or (mark_as_expert and valid_count > 10):
+                chosen = (agent_id, cols, valid, bool(mark_as_expert))
+                if mark_as_expert and valid_count >= 20:
+                    break
+
+    if chosen is None:
+        raise ValueError(f"No agents found in OpenGigaflow .bin file: {bin_path}")
+    agent_id, cols, valid, is_expert = chosen
+    dt_s = 0.1
+    frames: list[dict[str, Any]] = []
+    origin_x = None
+    origin_y = None
+    prev_v = None
+    prev_h = None
+    for idx in range(len(valid)):
+        if not valid[idx]:
+            continue
+        x, y, h = float(cols["x"][idx]), float(cols["y"][idx]), float(cols["h"][idx])
+        vx, vy = float(cols["vx"][idx]), float(cols["vy"][idx])
+        speed = math.hypot(vx, vy)
+        if origin_x is None:
+            origin_x, origin_y = x, y
+        # Express in local scenario frame (origin at first valid ego pose)
+        lx, ly = x - origin_x, y - origin_y
+        accel = 0.0 if prev_v is None else max(-4.0, min(2.4, (speed - prev_v) / dt_s))
+        if prev_h is None or speed < 0.2:
+            steer = 0.0
+        else:
+            dh = math.atan2(math.sin(h - prev_h), math.cos(h - prev_h))
+            steer = max(-0.5, min(0.5, math.atan(2.7 * (dh / dt_s) / max(speed, 0.5))))
+        frames.append(
+            {
+                "step_index": len(frames),
+                "timestamp": round(1.0 + len(frames) * dt_s, 6),
+                "x": round(lx, 6),
+                "y": round(ly, 6),
+                "yaw": round(h, 6),
+                "v": round(speed, 6),
+                "raw_action": [round(accel, 6), round(steer, 6)],
+            }
+        )
+        prev_v, prev_h = speed, h
+        if len(frames) >= max_frames:
+            break
+    return {
+        "map_name": bin_path.stem,
+        "seed": agent_id,
+        "episode_id": 1 if is_expert else 0,
+        "dt_s": dt_s,
+        "frames": frames,
+    }
+
+
 def ingest_opengigaflow_to_oif(
     *,
     replay_path: Path,
@@ -543,10 +616,11 @@ def ingest_opengigaflow_to_oif(
     private_key_path: Path | None = None,
     actions_out_path: Path | None = None,
     strict: bool = False,
+    max_frames: int = 80,
 ) -> dict[str, Any]:
-    """Convert an OpenGigaflow JSON or ``.replay.zlib`` infraction episode into a 2D OIF-v1 bundle.
+    """Convert an OpenGigaflow JSON, ``.replay.zlib``, or nuPlan ``.bin`` file into a 2D OIF-v1 bundle.
 
-    Follows OpenGigaflow's ``eval_replay.py`` / ``render_obs_html.py`` conventions:
+    Follows OpenGigaflow's ``eval_replay.py`` / ``render_obs_html.py`` / ``mirror_map_bin.py`` conventions:
     - ``dt_s = 0.1`` (nuPlan 10 Hz step) and longitudinal bounds ``[-4.05, 2.40] m/s^2`` by default.
     - Tracks ``collision``, ``offroad``, ``red_light``, ``stop_sign`` infractions and optional
       ``raw_action`` / ``clipped_action`` pairs for direct 2D ``diff-policy`` checkpoint gating.
@@ -559,19 +633,30 @@ def ingest_opengigaflow_to_oif(
         export_bicycle2d_incident_bundle,
     )
 
-    raw_bytes = replay_path.read_bytes()
-    if replay_path.suffix == ".zlib" or replay_path.name.endswith(".replay.zlib"):
-        raw_bytes = zlib.decompress(raw_bytes)
-    payload = json.loads(raw_bytes.decode("utf-8"))
+    if replay_path.suffix.lower() == ".bin":
+        payload: Any = _read_opengigaflow_bin_ego(replay_path, max_frames=max_frames)
+    else:
+        raw_bytes = replay_path.read_bytes()
+        if replay_path.suffix == ".zlib" or replay_path.name.endswith(".replay.zlib"):
+            raw_bytes = zlib.decompress(raw_bytes)
+        payload = json.loads(raw_bytes.decode("utf-8"))
+
     frames = payload.get("frames", payload) if isinstance(payload, dict) else payload
     if not isinstance(frames, list) or not frames:
         raise ValueError(f"No OpenGigaflow frames found in {replay_path}")
 
     dt_s = float(payload.get("dt_s", 0.1)) if isinstance(payload, dict) else 0.1
+    xs = [float(fr["x"]) for fr in frames if "x" in fr]
+    ys = [float(fr["y"]) for fr in frames if "y" in fr]
+    vs = [float(fr.get("v", fr.get("speed", 0.0))) for fr in frames]
     cfg = config or Bicycle2DConfig(
         accel_low=-4.05,
         accel_high=2.40,
         dt_s=dt_s,
+        x_max=max(25.0, max(xs) + 5.0) if xs else 25.0,
+        y_min=min(-1.8, min(ys) - 2.0) if ys else -1.8,
+        y_max=max(1.8, max(ys) + 2.0) if ys else 1.8,
+        v_max=max(15.0, (max(vs) + 5.0) if vs else 15.0),
     )
 
     ticks: list[Bicycle2DTraceTick] = []
@@ -671,4 +756,117 @@ def ingest_opengigaflow_to_oif(
         "insufficient_evidence_fields": insufficient,
         "physical_execution_authorized": False,
     }
+
+
+def ingest_raceline_csv_to_oif(
+    *,
+    csv_path: Path,
+    output_path: Path,
+    config: Any | None = None,
+    private_key_path: Path | None = None,
+    actions_out_path: Path | None = None,
+    wheelbase_m: float = 0.33,
+    max_rows: int = 80,
+) -> dict[str, Any]:
+    """Convert an F1TENTH / TUM Autonomous Motorsport raceline CSV into a signed 2D OIF-v1 bundle.
+
+    Parses semicolon-delimited ``s_m; x_m; y_m; psi_rad; kappa_radpm; vx_mps; ax_mps2`` rows,
+    deriving bicycle steering ``atan(L * kappa)`` and elapsed timestamps ``ds / vx``.
+    """
+    from gpai.systems.bicycle_2d import (
+        Bicycle2DConfig,
+        Bicycle2DTraceTick,
+        export_bicycle2d_incident_bundle,
+    )
+
+    rows: list[tuple[float, float, float, float, float, float, float]] = []
+    for raw_line in csv_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = [p.strip() for p in line.split(";")]
+        if len(parts) < 7:
+            continue
+        rows.append(tuple(float(parts[i]) for i in range(7)))  # type: ignore[arg-type]
+        if len(rows) >= max_rows:
+            break
+    if not rows:
+        raise ValueError(f"No raceline telemetry rows found in {csv_path}")
+
+    xs = [r[1] for r in rows]
+    ys = [r[2] for r in rows]
+    vs = [r[5] for r in rows]
+    axs = [r[6] for r in rows]
+    accel_low = min(-4.0, min(axs) - 1.0)
+    v_max = max(15.0, max(vs) + 5.0)
+    lat_margin = max(5.0, 0.35 * max(vs))
+    stop_margin = (v_max ** 2) / (2.0 * max(abs(accel_low), 1.0)) + 10.0
+    cfg = config or Bicycle2DConfig(
+        accel_low=accel_low,
+        accel_high=max(4.0, max(axs) + 1.0),
+        steer_low=-0.5,
+        steer_high=0.5,
+        x_max=max(25.0, max(xs) + stop_margin),
+        y_min=min(ys) - lat_margin,
+        y_max=max(ys) + lat_margin,
+        v_max=v_max,
+        wheelbase_m=wheelbase_m,
+        dt_s=0.05,
+    )
+
+    ticks: list[Bicycle2DTraceTick] = []
+    action_rows: list[dict[str, Any]] = []
+    t_ms = 1000.0
+    prev_s = rows[0][0]
+    prev_accel = 0.0
+    prev_steer = 0.0
+    for idx, (s_m, x_m, y_m, psi_rad, kappa, vx, ax) in enumerate(rows):
+        if idx > 0:
+            ds = max(0.0, s_m - prev_s)
+            dt_step = ds / max(abs(vx), 0.5)
+            t_ms += dt_step * 1000.0
+            prev_s = s_m
+        steer = max(-0.49, min(0.49, math.atan(wheelbase_m * kappa)))
+        accel = max(cfg.accel_low + 0.05, min(cfg.accel_high - 0.05, ax))
+        ticks.append(
+            Bicycle2DTraceTick(
+                step_index=idx,
+                obs_time_ms=round(t_ms, 6),
+                now_ms=round(t_ms + 10.0, 6),
+                x=round(x_m, 6),
+                y=round(y_m, 6),
+                yaw=round(psi_rad, 6),
+                v=round(vx, 6),
+                prev_accel=round(prev_accel, 6),
+                prev_steer=round(prev_steer, 6),
+            )
+        )
+        action_rows.append({"step_index": idx, "proposed_accel": round(accel, 6), "proposed_steer": round(steer, 6)})
+        prev_accel, prev_steer = accel, steer
+
+    meta = export_bicycle2d_incident_bundle(
+        ticks=ticks,
+        cfg=cfg,
+        output_path=output_path,
+        private_key_path=private_key_path,
+    )
+    ver = verify_incident_bundle(output_path)
+    if not ver.verified:
+        raise RuntimeError(f"Exported raceline 2D bundle failed self-verification: {ver.reasons}")
+    if actions_out_path is not None:
+        actions_out_path.parent.mkdir(parents=True, exist_ok=True)
+        actions_out_path.write_text("\n".join(json.dumps(r) for r in action_rows) + "\n", encoding="utf-8")
+
+    return {
+        **meta,
+        "source_format": "raceline_csv",
+        "source_path": str(csv_path),
+        "rows_ingested": len(ticks),
+        "wheelbase_m": wheelbase_m,
+        "max_speed_mps": round(max(vs), 4),
+        "actions_out_path": str(actions_out_path) if actions_out_path is not None else None,
+        "verified": ver.verified,
+        "physical_execution_authorized": False,
+    }
+
 
