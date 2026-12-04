@@ -24,6 +24,7 @@ from gpai.release.trace_ingest import (
     ingest_csv_to_oif,
     ingest_lerobot_to_oif,
     ingest_ndjson_to_oif,
+    ingest_opengigaflow_to_oif,
     ingest_ros2_twist_to_oif,
 )
 from gpai.sdk.client import (
@@ -35,6 +36,14 @@ from gpai.sdk.client import (
 )
 from gpai.sim.industrial_plants import run_multi_industry_plant_benchmark
 from gpai.sim.self_play_bridge import SelfPlayBridgeReport, run_self_play_governance_bridge
+from gpai.sim.usdcraft_stability import (
+    CompiledPartSolverSettings,
+    PartCoupling,
+    PhysicsTypedPart,
+    StaticValidationDiagnostic,
+    USDCraftValidationReport,
+    validate_physics_typed_asset,
+)
 from gpai.systems.bicycle_2d import (
     Bicycle2DConfig,
     Bicycle2DInput,
@@ -53,11 +62,14 @@ __all__ = [
     "Bicycle2DOutput",
     "Bicycle2DTraceTick",
     "BundleVerificationError",
+    "CompiledPartSolverSettings",
     "EnvelopeBlockedError",
     "EnvelopeChangeReport",
     "GPAIClient",
     "GPAIError",
     "OperatingEnvelopeContract",
+    "PartCoupling",
+    "PhysicsTypedPart",
     "PolicyDiffReport",
     "PolicyDivergence",
     "PolicyRegressionError",
@@ -67,7 +79,9 @@ __all__ = [
     "SelfPlayBridgeReport",
     "ShieldedDecision",
     "ShieldedPolicy",
+    "StaticValidationDiagnostic",
     "TraceTick",
+    "USDCraftValidationReport",
     "__version__",
     "diff_policies_on_bundle",
     "diff_precomputed_outputs_on_bundle",
@@ -78,6 +92,7 @@ __all__ = [
     "ingest_csv_to_oif",
     "ingest_lerobot_to_oif",
     "ingest_ndjson_to_oif",
+    "ingest_opengigaflow_to_oif",
     "ingest_ros2_twist_to_oif",
     "prove_bicycle2d_invariance",
     "run_adversarial_self_audit",
@@ -87,7 +102,8 @@ __all__ = [
     "sanitize_incident_bundle",
     "scaffold_project",
     "shield_policy",
+    "validate_physics_typed_asset",
     "verify_bicycle2d_3way_parity",
     "verify_incident_bundle",
 ]
-__version__ = "22.0.0"
+__version__ = "23.0.0"

@@ -533,3 +533,142 @@ def ingest_ros2_twist_to_oif(
         "field_provenance": provenance,
         "insufficient_evidence_fields": insufficient,
     }
+
+
+def ingest_opengigaflow_to_oif(
+    *,
+    replay_path: Path,
+    output_path: Path,
+    config: Any | None = None,
+    private_key_path: Path | None = None,
+    actions_out_path: Path | None = None,
+    strict: bool = False,
+) -> dict[str, Any]:
+    """Convert an OpenGigaflow JSON or ``.replay.zlib`` infraction episode into a 2D OIF-v1 bundle.
+
+    Follows OpenGigaflow's ``eval_replay.py`` / ``render_obs_html.py`` conventions:
+    - ``dt_s = 0.1`` (nuPlan 10 Hz step) and longitudinal bounds ``[-4.05, 2.40] m/s^2`` by default.
+    - Tracks ``collision``, ``offroad``, ``red_light``, ``stop_sign`` infractions and optional
+      ``raw_action`` / ``clipped_action`` pairs for direct 2D ``diff-policy`` checkpoint gating.
+    """
+    import zlib
+
+    from gpai.systems.bicycle_2d import (
+        Bicycle2DConfig,
+        Bicycle2DTraceTick,
+        export_bicycle2d_incident_bundle,
+    )
+
+    raw_bytes = replay_path.read_bytes()
+    if replay_path.suffix == ".zlib" or replay_path.name.endswith(".replay.zlib"):
+        raw_bytes = zlib.decompress(raw_bytes)
+    payload = json.loads(raw_bytes.decode("utf-8"))
+    frames = payload.get("frames", payload) if isinstance(payload, dict) else payload
+    if not isinstance(frames, list) or not frames:
+        raise ValueError(f"No OpenGigaflow frames found in {replay_path}")
+
+    dt_s = float(payload.get("dt_s", 0.1)) if isinstance(payload, dict) else 0.1
+    cfg = config or Bicycle2DConfig(
+        accel_low=-4.05,
+        accel_high=2.40,
+        dt_s=dt_s,
+    )
+
+    ticks: list[Bicycle2DTraceTick] = []
+    action_rows: list[dict[str, Any]] = []
+    provenance: dict[str, str] = {}
+    infraction_counts: dict[str, int] = {"collision": 0, "offroad": 0, "red_light": 0, "stop_sign": 0}
+    prev_accel = 0.0
+    prev_steer = 0.0
+
+    for idx, fr in enumerate(frames):
+        if "x" not in fr or "y" not in fr:
+            raise ValueError(f"OpenGigaflow frame {idx} missing required 2D coordinates (x, y)")
+        x = float(fr["x"])
+        y = float(fr["y"])
+        yaw = float(fr.get("yaw", fr.get("heading", 0.0)))
+        v = float(fr.get("v", fr.get("speed", 0.0)))
+
+        if "timestamp_ms" in fr:
+            obs_ms = float(fr["timestamp_ms"])
+            _merge_provenance(provenance, "obs_time_ms", "recorded")
+        elif "timestamp" in fr:
+            obs_ms = float(fr["timestamp"]) * 1000.0
+            _merge_provenance(provenance, "obs_time_ms", "recorded")
+        else:
+            if strict:
+                raise ValueError(f"OpenGigaflow frame {idx} missing timestamp in strict mode")
+            obs_ms = 1000.0 + idx * (dt_s * 1000.0)
+            _merge_provenance(provenance, "obs_time_ms", "derived")
+
+        now_ms = float(fr.get("now_ms", obs_ms + 10.0))
+        _merge_provenance(provenance, "now_ms", "recorded" if "now_ms" in fr else "derived")
+        _merge_provenance(provenance, "x", "recorded")
+        _merge_provenance(provenance, "y", "recorded")
+        _merge_provenance(provenance, "yaw", "recorded" if ("yaw" in fr or "heading" in fr) else "unknown")
+        _merge_provenance(provenance, "v", "recorded" if ("v" in fr or "speed" in fr) else "unknown")
+
+        raw_act = fr.get("raw_action") or fr.get("clipped_action")
+        if isinstance(raw_act, list) and len(raw_act) >= 2:
+            pa, ps = float(raw_act[0]), float(raw_act[1])
+        else:
+            pa = float(fr.get("proposed_accel", fr.get("accel", prev_accel)))
+            ps = float(fr.get("proposed_steer", fr.get("steer", prev_steer)))
+        action_rows.append({"step_index": idx, "proposed_accel": pa, "proposed_steer": ps})
+
+        infr = fr.get("infractions", {})
+        if isinstance(infr, dict):
+            for k in infraction_counts:
+                if infr.get(k):
+                    infraction_counts[k] += 1
+
+        ticks.append(
+            Bicycle2DTraceTick(
+                step_index=int(fr.get("step_index", idx)),
+                obs_time_ms=round(obs_ms, 6),
+                now_ms=round(now_ms, 6),
+                x=x,
+                y=y,
+                yaw=yaw,
+                v=v,
+                prev_accel=prev_accel,
+                prev_steer=prev_steer,
+                estop_tripped=_parse_bool(fr.get("estop_tripped"), False),
+            )
+        )
+        prev_accel, prev_steer = pa, ps
+
+    meta = export_bicycle2d_incident_bundle(
+        ticks=ticks,
+        cfg=cfg,
+        output_path=output_path,
+        private_key_path=private_key_path,
+    )
+    ver = verify_incident_bundle(output_path)
+    if not ver.verified:
+        raise RuntimeError(f"Exported OpenGigaflow 2D bundle failed self-verification: {ver.reasons}")
+
+    if actions_out_path is not None:
+        actions_out_path.parent.mkdir(parents=True, exist_ok=True)
+        actions_out_path.write_text(
+            "\n".join(json.dumps(r) for r in action_rows) + "\n",
+            encoding="utf-8",
+        )
+
+    insufficient = sorted(k for k, v in provenance.items() if v != "recorded")
+    return {
+        **meta,
+        "source_format": "opengigaflow",
+        "source_path": str(replay_path),
+        "map_name": payload.get("map_name", "unknown") if isinstance(payload, dict) else "unknown",
+        "seed": payload.get("seed", 0) if isinstance(payload, dict) else 0,
+        "episode_id": payload.get("episode_id", 0) if isinstance(payload, dict) else 0,
+        "infraction_counts": infraction_counts,
+        "actions_out_path": str(actions_out_path) if actions_out_path is not None else None,
+        "verified": ver.verified,
+        "strict": strict,
+        "field_provenance": provenance,
+        "insufficient_evidence_fields": insufficient,
+        "physical_execution_authorized": False,
+    }
+

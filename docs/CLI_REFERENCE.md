@@ -1,6 +1,6 @@
 # GPAI CLI Reference
 
-> Auto-generated directly from `gpai.cli.build_parser()` (version `22.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
+> Auto-generated directly from `gpai.cli.build_parser()` (version `23.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
 
 Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m gpai <command> [options]`.
 
@@ -15,7 +15,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 |---|---|---|
 | `gpai diff-policy` | Read-only offline 1D/2D policy-diff regression verifier on an OIF-v1 bundle | `--bundle`, `--candidate-mode`, `--baseline-outputs`, `--candidate-outputs`, `--trusted-pubkey`, `--format` |
 | `gpai envelope-diff` | Machine-checkable Operating Envelope claim invalidation check | `--scenario`, `--old-envelope`, `--new-envelope`, `--fail-on-block`, `--format` |
-| `gpai ingest` | Convert CSV / NDJSON / LeRobot / 123D / ROS 2 Twist telemetry into a verified OIF-v1 bundle | `<input>`, `-o/--output`, `--format`, `--sign-key`, `--strict` |
+| `gpai ingest` | Convert CSV / NDJSON / LeRobot / 123D / ROS 2 Twist / OpenGigaflow telemetry into OIF-v1 | `<input>`, `-o/--output`, `--format`, `--sign-key`, `--actions-out`, `--strict` |
 | `gpai regression-suite` | Run Cross-Vendor Near-Miss Regression Exchange suite in CI | `--corpus-dir`, `--candidate-mode` |
 | `gpai pilot-init` | Scaffold a zero-Python external consumer repo wired to gpai-policy-gate | `<target_dir>` |
 
@@ -27,6 +27,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai self-play-bridge` | Run 123D Self-Play RL -> OIF-v1 -> N-Version Shield -> PR Gate bridge | `--root`, `--output-dir` |
 | `gpai plants-bench` | Run Multi-Industry Nonlinear Plant Suite (CSTR Reactor, Grid Battery, Quadrotor) | `--steps` |
 | `gpai sim3d` | Run 3D URDF Rigid-Body Physics + Human-Entry CBF + OpenUSD Export (ADR-016) | `--steps`, `--usd-out` |
+| `gpai usd-validate` | Run USDCraft v2 simulation-free physics-typed OpenUSD stability & validation gate | `--spec` |
 | `gpai sandbox` | Launch One-Command Live Sandbox (ControlPlane+Cockpit+HIL+VLA+ROS2, ADR-018) | `--host`, `--port`, `--site-dir`, `--smoke-test` |
 
 ## Verification, Formal & Security

@@ -664,6 +664,7 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
         ingest_csv_to_oif,
         ingest_lerobot_to_oif,
         ingest_ndjson_to_oif,
+        ingest_opengigaflow_to_oif,
         ingest_ros2_twist_to_oif,
     )
 
@@ -677,10 +678,57 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
         meta = ingest_123d_to_oif(scene_json_path=src, output_path=args.output, private_key_path=args.sign_key, strict=args.strict)
     elif fmt == "ros2_twist":
         meta = ingest_ros2_twist_to_oif(ndjson_path=src, output_path=args.output, private_key_path=args.sign_key, strict=args.strict)
+    elif fmt == "opengigaflow" or (fmt == "auto" and src.name.endswith(".replay.zlib")):
+        meta = ingest_opengigaflow_to_oif(
+            replay_path=src,
+            output_path=args.output,
+            private_key_path=args.sign_key,
+            actions_out_path=args.actions_out,
+            strict=args.strict,
+        )
     else:
         meta = ingest_ndjson_to_oif(ndjson_path=src, output_path=args.output, private_key_path=args.sign_key, strict=args.strict)
     print(json.dumps(meta, indent=2))
     return 0
+
+
+def _cmd_usd_validate(args: argparse.Namespace) -> int:
+    from gpai.sim.usdcraft_stability import (
+        PartCoupling,
+        PhysicsTypedPart,
+        validate_physics_typed_asset,
+    )
+
+    if args.spec is not None:
+        raw = json.loads(args.spec.read_text(encoding="utf-8"))
+        parts = [PhysicsTypedPart(**p) for p in raw.get("parts", [])]
+        couplings = [PartCoupling(**c) for c in raw.get("couplings", [])]
+        asset_name = str(raw.get("asset_name", args.spec.stem))
+        dt_s = float(raw.get("dt_s", 1.0 / 120.0))
+    else:
+        asset_name = "headphones_demo"
+        dt_s = 1.0 / 120.0
+        parts = [
+            PhysicsTypedPart(name="headband", part_type="rigid", youngs_modulus_pa=2e9),
+            PhysicsTypedPart(name="cable", part_type="rod", youngs_modulus_pa=5e7, radius_m=0.002, linear_density_kg_m=0.02),
+            PhysicsTypedPart(name="ear_cushion", part_type="volume", youngs_modulus_pa=5e4),
+            PhysicsTypedPart(
+                name="squeeze_wall",
+                part_type="shell",
+                youngs_modulus_pa=2e8,
+                thickness_m=0.002,
+                areal_density_kg_m2=1.2,
+                extent_m=0.15,
+            ),
+        ]
+        couplings = [
+            PartCoupling(part_a="cable", part_b="headband", kind="pin_rigid", pin_margin_mm=4.0),
+            PartCoupling(part_a="ear_cushion", part_b="headband", kind="pin_rigid", pin_margin_mm=4.0),
+        ]
+
+    rep = validate_physics_typed_asset(asset_name=asset_name, parts=parts, couplings=couplings, dt_s=dt_s)
+    print(json.dumps(asdict(rep), indent=2))
+    return 0 if rep.valid else 1
 
 
 def _cmd_plants_bench(args: argparse.Namespace) -> int:
@@ -795,7 +843,7 @@ def _cmd_version(args: argparse.Namespace) -> int:
 
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init")),
-    ("2D, 3D & Sim Bridges", ("bicycle2d", "self-play-bridge", "plants-bench", "sim3d", "sandbox")),
+    ("2D, 3D & Sim Bridges", ("bicycle2d", "self-play-bridge", "plants-bench", "sim3d", "usd-validate", "sandbox")),
     ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "nversion", "attest", "security", "sbom", "compliance")),
     ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "soak", "chaos", "drills", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
@@ -1080,13 +1128,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_reg.add_argument("--candidate-mode", choices=("identical", "aggressive"), default="identical")
     p_reg.set_defaults(func=_cmd_regression_suite)
 
-    p_ing = sub.add_parser("ingest", help="Convert CSV / NDJSON / LeRobot / 123D / ROS 2 Twist telemetry into a verified OIF-v1 bundle")
+    p_ing = sub.add_parser("ingest", help="Convert CSV / NDJSON / LeRobot / 123D / ROS 2 Twist / OpenGigaflow telemetry into OIF-v1")
     p_ing.add_argument("input", type=Path, help="Input telemetry file")
     p_ing.add_argument("-o", "--output", type=Path, required=True, help="Output OIF-v1 .tar.gz bundle path")
-    p_ing.add_argument("--format", choices=("auto", "csv", "ndjson", "lerobot", "123d", "ros2_twist"), default="auto")
+    p_ing.add_argument("--format", choices=("auto", "csv", "ndjson", "lerobot", "123d", "ros2_twist", "opengigaflow"), default="auto")
     p_ing.add_argument("--sign-key", type=Path, default=None, help="Optional Ed25519 private key PEM to sign MANIFEST.sha256.json")
+    p_ing.add_argument("--actions-out", type=Path, default=None, help="Optional NDJSON path to export extracted policy actions (opengigaflow)")
     p_ing.add_argument("--strict", action="store_true", help="Fail closed if replay-critical fields are missing")
     p_ing.set_defaults(func=_cmd_ingest)
+
+    p_usd = sub.add_parser("usd-validate", help="Run USDCraft v2 simulation-free physics-typed OpenUSD stability & validation gate")
+    p_usd.add_argument("--spec", type=Path, default=None, help="Optional JSON asset spec ({asset_name, dt_s, parts, couplings})")
+    p_usd.set_defaults(func=_cmd_usd_validate)
 
     p_plants = sub.add_parser("plants-bench", help="Run Multi-Industry Nonlinear Plant Suite (CSTR Reactor, Grid Battery, Quadrotor)")
     p_plants.add_argument("--steps", type=int, default=40)

@@ -2,6 +2,13 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [23.0.0] — 2026-12-03
+
+### OpenGigaflow Infraction Adapter & USDCraft v2 Physics-Typed Stability Gate
+- **OpenGigaflow Infraction-Replay → 2D OIF-v1 Adapter (`ingest_opengigaflow_to_oif`, `gpai ingest --format opengigaflow`):** Reads OpenGigaflow JSON / `.replay.zlib` infraction episodes (10 Hz nuPlan `dt_s=0.1`, longitudinal bounds `[-4.05, 2.40] m/s^2`, `collision/offroad/red_light/stop_sign` counts), exports signed 2D Kinematic Bicycle-Model OIF-v1.1 `.tar.gz` bundles + action NDJSON, and flows directly into both Python `GPAIClient.diff_policy` and the 100% Zero-Python Go `gpai-oif-verify diff-policy` gate.
+- **USDCraft v2 (`arXiv:2612.03411`) Simulation-Free Physics-Typed Stability Gate (`src/gpai/sim/usdcraft_stability.py`, `gpai usd-validate`):** Implements Eq. 1 rod armature stability ($\Pi_\omega \le 0.5 \iff a \ge 4 k \Delta t^2$), Eq. 2 shell bending-length solver iteration assignment ($\Pi_b = L_b / L \ge 0.3 \implies 128$ iterations), and Eq. 3 static freestanding cloth collapse checks ($\Pi_c = H_c / L_b \le 10.0$) offline before simulation.
+- **Research Synthesis (`docs/RESEARCH_SYNTHESIS_OPENGIGAFLOW_USDCRAFT.md`):** Evidence-pinned synthesis connecting OpenGigaflow, USDCraft v2, and GPAI.
+
 ## [22.0.0] — 2026-12-03
 
 ### Production Python SDK, Ergonomic CLI & Flagship Repo Organization

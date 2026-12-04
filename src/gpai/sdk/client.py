@@ -152,6 +152,8 @@ class GPAIClient:
             suf = src.suffix.lower()
             if suf == ".csv":
                 chosen = "csv"
+            elif src.name.endswith(".replay.zlib"):
+                chosen = "opengigaflow"
             elif suf in (".jsonl", ".ndjson"):
                 chosen = "ndjson"
             else:
@@ -166,6 +168,10 @@ class GPAIClient:
             return ingest_123d_to_oif(src, dst, private_key_path=key, strict=strict)
         if chosen == "ros2_twist":
             return ingest_ros2_twist_to_oif(src, dst, private_key_path=key, strict=strict)
+        if chosen == "opengigaflow":
+            from gpai.release.trace_ingest import ingest_opengigaflow_to_oif
+
+            return ingest_opengigaflow_to_oif(replay_path=src, output_path=dst, private_key_path=key, strict=strict)
         raise GPAIError(f"Unsupported ingest format: {fmt!r}")
 
     def diff_policy(
