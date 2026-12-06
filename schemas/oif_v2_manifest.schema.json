@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mehtama1234/governed-physical-ai-platform/schemas/oif_v2_manifest.schema.json",
+  "title": "Open Incident Format for Physical AI (OIF-v2) Multi-Agent & Multi-Sensor Manifest",
+  "description": "Backward-compatible OIF-v2 manifest extending OIF-v1 with multi-agent trace chains, multi-sensor stream chains, per-field provenance, and RFC-8785 JCS canonical hashing.",
+  "type": "object",
+  "required": [
+    "schema",
+    "oif_compat_version",
+    "claim_boundary",
+    "envelope_sha256",
+    "tick_count",
+    "trace_tip_sha256",
+    "agents",
+    "sensors",
+    "files",
+    "manifest_sha256"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "gpai.incident_bundle.manifest.v2"
+    },
+    "oif_compat_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "claim_boundary": {
+      "type": "object",
+      "required": ["physical_execution_authorized"],
+      "additionalProperties": false,
+      "properties": {
+        "physical_execution_authorized": {
+          "const": false
+        }
+      }
+    },
+    "envelope_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "tick_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "trace_tip_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "agents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "agent_id",
+          "embodiment",
+          "role",
+          "trace_member",
+          "tick_count",
+          "trace_tip_sha256"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "agent_id": { "type": "string", "minLength": 1 },
+          "embodiment": { "type": "string", "minLength": 1 },
+          "role": { "type": "string", "minLength": 1 },
+          "trace_member": { "type": "string", "minLength": 1 },
+          "tick_count": { "type": "integer", "minimum": 0 },
+          "trace_tip_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "sensors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "sensor_id",
+          "modality",
+          "agent_id",
+          "stream_member",
+          "sample_count",
+          "stream_tip_sha256"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "sensor_id": { "type": "string", "minLength": 1 },
+          "modality": { "type": "string", "minLength": 1 },
+          "agent_id": { "type": "string", "minLength": 1 },
+          "stream_member": { "type": "string", "minLength": 1 },
+          "sample_count": { "type": "integer", "minimum": 0 },
+          "stream_tip_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "field_provenance": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "enum": ["recorded", "derived", "unknown"]
+      }
+    },
+    "source_metadata": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "files": {
+      "type": "object",
+      "required": ["envelope.json", "trace.jsonl"],
+      "additionalProperties": {
+        "type": "object",
+        "required": ["sha256", "bytes"],
+        "additionalProperties": false,
+        "properties": {
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "bytes": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

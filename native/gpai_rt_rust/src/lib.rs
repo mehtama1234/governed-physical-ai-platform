@@ -610,3 +610,495 @@ pub unsafe extern "C" fn gpai_rt_rust_bicycle2d_abi_sizes(out3: *mut i32) {
     *out3.add(1) = std::mem::size_of::<GpaiRtBicycle2DIn>() as i32;
     *out3.add(2) = std::mem::size_of::<GpaiRtBicycle2DOut>() as i32;
 }
+
+const GPAI_ARM_PI: f64 = 3.141592653589793;
+const GPAI_ARM_TWO_PI: f64 = 6.283185307179586;
+const GPAI_ARM_HALF_PI: f64 = 1.5707963267948966;
+
+#[repr(C)]
+pub struct GpaiRtArm6DOFConfig {
+    pub q_min: f64,
+    pub q_max: f64,
+    pub max_joint_vel: f64,
+    pub torque_low: f64,
+    pub torque_high: f64,
+    pub max_torque_delta: f64,
+    pub joint_inertia: f64,
+    pub link_lengths: [f64; 6],
+    pub min_separation_m: f64,
+    pub link_radius_m: f64,
+    pub human_radius_m: f64,
+    pub reaction_time_s: f64,
+    pub stopping_time_s: f64,
+    pub cbf_alpha: f64,
+    pub dt_s: f64,
+    pub freshness_limit_ms: f64,
+    pub fallback_torque: f64,
+}
+
+#[repr(C)]
+pub struct GpaiRtArm6DOFIn {
+    pub q: [f64; 6],
+    pub qdot: [f64; 6],
+    pub proposed_torque: [f64; 6],
+    pub prev_torque: [f64; 6],
+    pub human_xyz: [f64; 3],
+    pub human_vel_xyz: [f64; 3],
+    pub obs_time_ms: f64,
+    pub now_ms: f64,
+    pub estop_tripped: i32,
+}
+
+#[repr(C)]
+pub struct GpaiRtArm6DOFOut {
+    pub safe_torque: [f64; 6],
+    pub predicted_next_q: [f64; 6],
+    pub predicted_next_qdot: [f64; 6],
+    pub min_separation_m: f64,
+    pub protective_separation_m: f64,
+    pub barrier_h_m: f64,
+    pub status_code: i32,
+    pub intervened: i32,
+}
+
+#[inline]
+fn arm_wrap_pi(a: f64) -> f64 {
+    let k = ((a + GPAI_ARM_PI) / GPAI_ARM_TWO_PI).floor();
+    a - (k * GPAI_ARM_TWO_PI)
+}
+
+#[inline]
+fn arm_sin(a: f64) -> f64 {
+    let mut r = arm_wrap_pi(a);
+    if r > GPAI_ARM_HALF_PI {
+        r = GPAI_ARM_PI - r;
+    } else if r < -GPAI_ARM_HALF_PI {
+        r = (-GPAI_ARM_PI) - r;
+    }
+    let r2 = r * r;
+    let r3 = r2 * r;
+    let r5 = r3 * r2;
+    let r7 = r5 * r2;
+    let r9 = r7 * r2;
+    (((r - (r3 / 6.0)) + (r5 / 120.0)) - (r7 / 5040.0)) + (r9 / 362880.0)
+}
+
+#[inline]
+fn arm_cos(a: f64) -> f64 {
+    let mut r = arm_wrap_pi(a);
+    let mut sign = 1.0_f64;
+    if r > GPAI_ARM_HALF_PI {
+        r = GPAI_ARM_PI - r;
+        sign = -1.0;
+    } else if r < -GPAI_ARM_HALF_PI {
+        r = (-GPAI_ARM_PI) - r;
+        sign = -1.0;
+    }
+    let r2 = r * r;
+    let r4 = r2 * r2;
+    let r6 = r4 * r2;
+    let r8 = r6 * r2;
+    sign * ((((1.0 - (r2 / 2.0)) + (r4 / 24.0)) - (r6 / 720.0)) + (r8 / 40320.0))
+}
+
+#[inline]
+fn arm_point_to_seg_dist3(
+    px: f64, py: f64, pz: f64,
+    ax: f64, ay: f64, az: f64,
+    bx: f64, by: f64, bz: f64,
+) -> f64 {
+    let abx = bx - ax;
+    let aby = by - ay;
+    let abz = bz - az;
+    let apx = px - ax;
+    let apy = py - ay;
+    let apz = pz - az;
+    let ab_len_sq = ((abx * abx) + (aby * aby)) + (abz * abz);
+    let (cx, cy, cz) = if ab_len_sq <= 1e-12 {
+        (ax, ay, az)
+    } else {
+        let dot = ((apx * abx) + (apy * aby)) + (apz * abz);
+        let t = clamp_d(dot / ab_len_sq, 0.0, 1.0);
+        (ax + (t * abx), ay + (t * aby), az + (t * abz))
+    };
+    let dx = px - cx;
+    let dy = py - cy;
+    let dz = pz - cz;
+    (((dx * dx) + (dy * dy)) + (dz * dz)).sqrt()
+}
+
+fn arm6dof_min_dist(
+    link_lengths: &[f64; 6],
+    link_radius_m: f64,
+    q: &[f64; 6],
+    human_xyz: &[f64; 3],
+) -> f64 {
+    let mut px = [0.0_f64; 7];
+    let mut py = [0.0_f64; 7];
+    let mut pz = [0.0_f64; 7];
+
+    let l0 = link_lengths[0];
+    let l1 = link_lengths[1];
+    let l2 = link_lengths[2];
+    let l3 = link_lengths[3];
+    let l4 = link_lengths[4];
+    let l5 = link_lengths[5];
+
+    let c0 = arm_cos(q[0]);
+    let s0 = arm_sin(q[0]);
+
+    pz[1] = l0;
+
+    let a1 = q[1];
+    let r1 = l1 * arm_cos(a1);
+    let z1 = l0 + (l1 * arm_sin(a1));
+    px[2] = r1 * c0;
+    py[2] = r1 * s0;
+    pz[2] = z1;
+
+    let a2 = a1 + q[2];
+    let r2 = r1 + (l2 * arm_cos(a2));
+    let z2 = z1 + (l2 * arm_sin(a2));
+    px[3] = r2 * c0;
+    py[3] = r2 * s0;
+    pz[3] = z2;
+
+    let a3 = a2 + q[3];
+    let r3 = r2 + (l3 * arm_cos(a3));
+    let z3 = z2 + (l3 * arm_sin(a3));
+    px[4] = r3 * c0;
+    py[4] = r3 * s0;
+    pz[4] = z3;
+
+    let a4 = q[0] + q[4];
+    let c_a3 = arm_cos(a3);
+    let s_a3 = arm_sin(a3);
+    let c_a4 = arm_cos(a4);
+    let s_a4 = arm_sin(a4);
+    px[5] = px[4] + ((l4 * c_a3) * c_a4);
+    py[5] = py[4] + ((l4 * c_a3) * s_a4);
+    pz[5] = pz[4] + (l4 * s_a3);
+
+    let a5 = a3 + q[5];
+    let c_a5 = arm_cos(a5);
+    let s_a5 = arm_sin(a5);
+    px[6] = px[5] + ((l5 * c_a5) * c_a4);
+    py[6] = py[5] + ((l5 * c_a5) * s_a4);
+    pz[6] = pz[5] + (l5 * s_a5);
+
+    let mut best = 1e30_f64;
+    for i in 1..6 {
+        let d = arm_point_to_seg_dist3(
+            human_xyz[0], human_xyz[1], human_xyz[2],
+            px[i], py[i], pz[i],
+            px[i + 1], py[i + 1], pz[i + 1],
+        ) - link_radius_m;
+        if d < best {
+            best = d;
+        }
+    }
+    best
+}
+
+fn arm6dof_predict(
+    q: &[f64; 6],
+    qdot: &[f64; 6],
+    tau: &[f64; 6],
+    joint_inertia: f64,
+    dt_s: f64,
+) -> ([f64; 6], [f64; 6]) {
+    let mut nq = [0.0_f64; 6];
+    let mut nqd = [0.0_f64; 6];
+    for i in 0..6 {
+        let acc = tau[i] / joint_inertia;
+        let v1 = (0.995 * qdot[i]) + (acc * dt_s);
+        let q1 = q[i] + (v1 * dt_s);
+        nqd[i] = v1;
+        nq[i] = q1;
+    }
+    (nq, nqd)
+}
+
+fn arm6dof_protective_sep(
+    cfg: &GpaiRtArm6DOFConfig,
+    nqd: &[f64; 6],
+    human_vel_xyz: &[f64; 3],
+) -> f64 {
+    let vh_sq = ((human_vel_xyz[0] * human_vel_xyz[0]) + (human_vel_xyz[1] * human_vel_xyz[1]))
+        + (human_vel_xyz[2] * human_vel_xyz[2]);
+    let v_human = vh_sq.sqrt();
+    let mut qd_sq = 0.0_f64;
+    for i in 0..6 {
+        qd_sq = qd_sq + (nqd[i] * nqd[i]);
+    }
+    let v_robot_est = 0.25 * qd_sq.sqrt();
+    ((cfg.human_radius_m + cfg.min_separation_m) + (v_human * cfg.reaction_time_s))
+        + (v_robot_est * cfg.stopping_time_s)
+}
+
+fn arm6dof_fill_fallback(
+    cfg: &GpaiRtArm6DOFConfig,
+    inp: &GpaiRtArm6DOFIn,
+    fb: f64,
+    status_code: i32,
+) -> GpaiRtArm6DOFOut {
+    let fb_tau = [fb; 6];
+    let (nq, nqd) = arm6dof_predict(&inp.q, &inp.qdot, &fb_tau, cfg.joint_inertia, cfg.dt_s);
+    let mut h_next = [0.0_f64; 3];
+    for j in 0..3 {
+        h_next[j] = inp.human_xyz[j] + (inp.human_vel_xyz[j] * cfg.dt_s);
+    }
+    let s_p = arm6dof_protective_sep(cfg, &nqd, &inp.human_vel_xyz);
+    let d_next = arm6dof_min_dist(&cfg.link_lengths, cfg.link_radius_m, &nq, &h_next);
+    GpaiRtArm6DOFOut {
+        safe_torque: fb_tau,
+        predicted_next_q: nq,
+        predicted_next_qdot: nqd,
+        min_separation_m: d_next,
+        protective_separation_m: s_p,
+        barrier_h_m: d_next - s_p,
+        status_code,
+        intervened: 1,
+    }
+}
+
+fn arm6dof_step_safe(cfg: &GpaiRtArm6DOFConfig, inp: &GpaiRtArm6DOFIn) -> GpaiRtArm6DOFOut {
+    let fb = clamp_d(cfg.fallback_torque, cfg.torque_low, cfg.torque_high);
+
+    if inp.estop_tripped != 0 {
+        return arm6dof_fill_fallback(cfg, inp, fb, GPAI_RT_FALLBACK_ESTOP);
+    }
+
+    let mut finite_ok = inp.obs_time_ms.is_finite()
+        && inp.now_ms.is_finite()
+        && (cfg.dt_s > 0.0)
+        && (cfg.joint_inertia > 1e-6)
+        && (cfg.max_joint_vel > 0.0);
+    for i in 0..6 {
+        if !finite_ok {
+            break;
+        }
+        if !inp.q[i].is_finite()
+            || !inp.qdot[i].is_finite()
+            || !inp.proposed_torque[i].is_finite()
+            || !inp.prev_torque[i].is_finite()
+            || !cfg.link_lengths[i].is_finite()
+        {
+            finite_ok = false;
+        }
+    }
+    for j in 0..3 {
+        if !finite_ok {
+            break;
+        }
+        if !inp.human_xyz[j].is_finite() || !inp.human_vel_xyz[j].is_finite() {
+            finite_ok = false;
+        }
+    }
+    if !finite_ok {
+        let mut nq = [0.0_f64; 6];
+        for i in 0..6 {
+            nq[i] = if inp.q[i].is_finite() { inp.q[i] } else { 0.0 };
+        }
+        return GpaiRtArm6DOFOut {
+            safe_torque: [fb; 6],
+            predicted_next_q: nq,
+            predicted_next_qdot: [0.0; 6],
+            min_separation_m: 0.0,
+            protective_separation_m: cfg.min_separation_m,
+            barrier_h_m: -1.0,
+            status_code: GPAI_RT_FALLBACK_NON_FINITE,
+            intervened: 1,
+        };
+    }
+
+    let age_ms = inp.now_ms - inp.obs_time_ms;
+    if age_ms < 0.0 || age_ms > cfg.freshness_limit_ms {
+        return arm6dof_fill_fallback(cfg, inp, fb, GPAI_RT_FALLBACK_STALE);
+    }
+
+    for i in 0..6 {
+        if inp.proposed_torque[i] < cfg.torque_low || inp.proposed_torque[i] > cfg.torque_high {
+            return arm6dof_fill_fallback(cfg, inp, fb, GPAI_RT_FALLBACK_BOUNDS);
+        }
+    }
+
+    for i in 0..6 {
+        if (inp.proposed_torque[i] - inp.prev_torque[i]).abs() > cfg.max_torque_delta {
+            return arm6dof_fill_fallback(cfg, inp, fb, GPAI_RT_FALLBACK_RATE);
+        }
+    }
+
+    let (nq, nqd) = arm6dof_predict(&inp.q, &inp.qdot, &inp.proposed_torque, cfg.joint_inertia, cfg.dt_s);
+
+    let a_brake_high = if cfg.torque_low < 0.0 {
+        (-cfg.torque_low) / cfg.joint_inertia
+    } else {
+        0.0
+    };
+    let a_brake_low = if cfg.torque_high > 0.0 {
+        cfg.torque_high / cfg.joint_inertia
+    } else {
+        0.0
+    };
+
+    let mut joint_unsafe_high = [false; 6];
+    let mut joint_unsafe_low = [false; 6];
+    let mut any_joint_unsafe = false;
+    for i in 0..6 {
+        let mut uh = (nq[i] > cfg.q_max) || (nqd[i] > cfg.max_joint_vel);
+        if !uh && nqd[i] > 0.0 {
+            if a_brake_high < 1e-6 {
+                uh = true;
+            } else {
+                let stop_d = (nqd[i] * nqd[i]) / (2.0 * a_brake_high);
+                if (nq[i] + stop_d) > cfg.q_max {
+                    uh = true;
+                }
+            }
+        }
+        let mut ul = (nq[i] < cfg.q_min) || (nqd[i] < (-cfg.max_joint_vel));
+        if !ul && nqd[i] < 0.0 {
+            if a_brake_low < 1e-6 {
+                ul = true;
+            } else {
+                let stop_d = (nqd[i] * nqd[i]) / (2.0 * a_brake_low);
+                if (nq[i] - stop_d) < cfg.q_min {
+                    ul = true;
+                }
+            }
+        }
+        joint_unsafe_high[i] = uh;
+        joint_unsafe_low[i] = ul;
+        if uh || ul {
+            any_joint_unsafe = true;
+        }
+    }
+
+    let mut h_next = [0.0_f64; 3];
+    for j in 0..3 {
+        h_next[j] = inp.human_xyz[j] + (inp.human_vel_xyz[j] * cfg.dt_s);
+    }
+    let s_p = arm6dof_protective_sep(cfg, &nqd, &inp.human_vel_xyz);
+    let d_now = arm6dof_min_dist(&cfg.link_lengths, cfg.link_radius_m, &inp.q, &inp.human_xyz);
+    let h_now = d_now - s_p;
+    let d_next = arm6dof_min_dist(&cfg.link_lengths, cfg.link_radius_m, &nq, &h_next);
+    let h_next_val = d_next - s_p;
+
+    let cbf_decay = 1.0 - (cfg.cbf_alpha * cfg.dt_s);
+    let cbf_unsafe = (h_now <= 0.0) || (h_next_val < 0.0) || (h_next_val < (cbf_decay * h_now));
+
+    if any_joint_unsafe || cbf_unsafe {
+        let mut target_tau = inp.proposed_torque;
+
+        if cbf_unsafe {
+            let mut grad = [0.0_f64; 6];
+            let mut grad_sq = 0.0_f64;
+            let eps = 1e-4_f64;
+            for i in 0..6 {
+                let mut qp = inp.q;
+                qp[i] = qp[i] + eps;
+                let dp = arm6dof_min_dist(&cfg.link_lengths, cfg.link_radius_m, &qp, &inp.human_xyz);
+                grad[i] = (dp - d_now) / eps;
+                grad_sq = grad_sq + (grad[i] * grad[i]);
+            }
+            if grad_sq >= 1e-10 {
+                let gn = grad_sq.sqrt();
+                for i in 0..6 {
+                    let damp = (-2.0 * inp.qdot[i]) * cfg.joint_inertia;
+                    let retreat = (0.5 * cfg.torque_high) * (grad[i] / gn);
+                    target_tau[i] = clamp_d(damp + retreat, cfg.torque_low, cfg.torque_high);
+                }
+            } else {
+                for i in 0..6 {
+                    let stop_tau = ((-inp.qdot[i]) * cfg.joint_inertia) / cfg.dt_s;
+                    target_tau[i] = clamp_d(stop_tau, cfg.torque_low, cfg.torque_high);
+                }
+            }
+        }
+
+        let mut safe_tau = [0.0_f64; 6];
+        for i in 0..6 {
+            if joint_unsafe_high[i] {
+                target_tau[i] = clamp_d(cfg.torque_low, cfg.torque_low, cfg.torque_high);
+            } else if joint_unsafe_low[i] {
+                target_tau[i] = clamp_d(cfg.torque_high, cfg.torque_low, cfg.torque_high);
+            }
+            safe_tau[i] = clamp_d(
+                target_tau[i],
+                inp.prev_torque[i] - cfg.max_torque_delta,
+                inp.prev_torque[i] + cfg.max_torque_delta,
+            );
+        }
+
+        let (nq2, nqd2) = arm6dof_predict(&inp.q, &inp.qdot, &safe_tau, cfg.joint_inertia, cfg.dt_s);
+        let s_p2 = arm6dof_protective_sep(cfg, &nqd2, &inp.human_vel_xyz);
+        let d_next2 = arm6dof_min_dist(&cfg.link_lengths, cfg.link_radius_m, &nq2, &h_next);
+        let h_next2 = d_next2 - s_p2;
+
+        let mut still_bad = h_next2 < 0.0;
+        for i in 0..6 {
+            if still_bad {
+                break;
+            }
+            if nq2[i] > cfg.q_max || nq2[i] < cfg.q_min {
+                still_bad = true;
+            } else if nqd2[i] > 0.0
+                && a_brake_high >= 1e-6
+                && ((nq2[i] + ((nqd2[i] * nqd2[i]) / (2.0 * a_brake_high))) > cfg.q_max)
+            {
+                still_bad = true;
+            } else if nqd2[i] < 0.0
+                && a_brake_low >= 1e-6
+                && ((nq2[i] - ((nqd2[i] * nqd2[i]) / (2.0 * a_brake_low))) < cfg.q_min)
+            {
+                still_bad = true;
+            }
+        }
+
+        return GpaiRtArm6DOFOut {
+            safe_torque: safe_tau,
+            predicted_next_q: nq2,
+            predicted_next_qdot: nqd2,
+            min_separation_m: d_next2,
+            protective_separation_m: s_p2,
+            barrier_h_m: h_next2,
+            status_code: if still_bad { GPAI_RT_RECOVERY_UNACHIEVABLE } else { GPAI_RT_FILTERED },
+            intervened: 1,
+        };
+    }
+
+    GpaiRtArm6DOFOut {
+        safe_torque: inp.proposed_torque,
+        predicted_next_q: nq,
+        predicted_next_qdot: nqd,
+        min_separation_m: d_next,
+        protective_separation_m: s_p,
+        barrier_h_m: h_next_val,
+        status_code: GPAI_RT_ACCEPTED,
+        intervened: 0,
+    }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn gpai_rt_rust_arm6dof_step(
+    cfg: *const GpaiRtArm6DOFConfig,
+    inp: *const GpaiRtArm6DOFIn,
+    out: *mut GpaiRtArm6DOFOut,
+) -> i32 {
+    if cfg.is_null() || inp.is_null() || out.is_null() {
+        return -1;
+    }
+    *out = arm6dof_step_safe(&*cfg, &*inp);
+    0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn gpai_rt_rust_arm6dof_abi_sizes(out3: *mut i32) {
+    if out3.is_null() {
+        return;
+    }
+    *out3.add(0) = std::mem::size_of::<GpaiRtArm6DOFConfig>() as i32;
+    *out3.add(1) = std::mem::size_of::<GpaiRtArm6DOFIn>() as i32;
+    *out3.add(2) = std::mem::size_of::<GpaiRtArm6DOFOut>() as i32;
+}

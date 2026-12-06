@@ -1,0 +1,29 @@
+{
+  "schema": "gpai.oif_v2.conformance_matrix.v1",
+  "cases": [
+    {
+      "bundle": "01_valid_unsigned_multisensor.tar.gz",
+      "check_sig": false,
+      "expected_verified": true,
+      "expected_rule": null
+    },
+    {
+      "bundle": "02_valid_signed_multisensor.tar.gz",
+      "check_sig": true,
+      "expected_verified": true,
+      "expected_rule": null
+    },
+    {
+      "bundle": "03_tampered_multisensor_stream.tar.gz",
+      "check_sig": false,
+      "expected_verified": false,
+      "expected_rule": "member_hash_mismatch:sensors/imu_0.jsonl"
+    },
+    {
+      "bundle": "04_broken_sensor_hash_chain.tar.gz",
+      "check_sig": false,
+      "expected_verified": false,
+      "expected_rule": "sensor:imu_0_prev_hash_mismatch_at_line_1"
+    }
+  ]
+}

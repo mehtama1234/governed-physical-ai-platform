@@ -850,12 +850,41 @@ def _cmd_version(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_arm6dof(args: argparse.Namespace) -> int:
+    from gpai.robotics.arm6dof_nversion import prove_arm6dof_invariance, verify_arm6dof_3way_parity
+
+    parity = verify_arm6dof_3way_parity(iterations=args.iterations)
+    formal_6d = prove_arm6dof_invariance()
+    ok = (parity["disagreements"] == 0) and bool(formal_6d["certified"])
+    print(json.dumps({"parity": parity, "formal_6dof": formal_6d, "passed": ok, "physical_execution_authorized": False}, indent=2))
+    return 0 if ok else 1
+
+
+def _cmd_harness_improve(_args: argparse.Namespace) -> int:
+    from gpai.redteam.harness_compiler import run_harness_self_improvement_demo
+
+    rep = run_harness_self_improvement_demo()
+    print(json.dumps(rep, indent=2))
+    accepted = bool(rep.get("accepted_patch", {}).get("accepted", False))
+    return 0 if accepted else 1
+
+
+def _cmd_edge_bench(args: argparse.Namespace) -> int:
+    from gpai.systems.edge_flight_recorder import run_edge_flight_recorder_benchmark
+
+    rep = run_edge_flight_recorder_benchmark(steps=args.steps, inject_fault_step=args.fault_step)
+    print(json.dumps(rep, indent=2))
+    bv = rep.get("bundle_verification")
+    ok = bool(rep.get("zero_heap_hot_loop", False)) and (bv is None or bool(bv.get("verified", False)))
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init")),
-    ("2D, 3D & Sim Bridges", ("bicycle2d", "self-play-bridge", "plants-bench", "sim3d", "usd-validate", "sandbox")),
+    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "self-play-bridge", "plants-bench", "sim3d", "usd-validate", "sandbox")),
     ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "nversion", "attest", "security", "sbom", "compliance")),
-    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "soak", "chaos", "drills", "dossier", "blackbox", "shift", "serve")),
-    ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
+    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "soak", "chaos", "drills", "edge-bench", "dossier", "blackbox", "shift", "serve")),
+    ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
 
 
@@ -1167,6 +1196,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_b2d = sub.add_parser("bicycle2d", help="Run 2D Kinematic Bicycle-Model 3-Way Bit-Exact Parity (Py==C99==Rust) & 2D Formal Prover")
     p_b2d.add_argument("--iterations", type=int, default=2000)
     p_b2d.set_defaults(func=_cmd_bicycle2d)
+
+    p_arm6 = sub.add_parser("arm6dof", help="Run 6-DOF Manipulator 4-Way Bit-Exact Shield Parity (Py==C99==Rust==Go) & 6-DOF Formal Prover")
+    p_arm6.add_argument("--iterations", type=int, default=5000)
+    p_arm6.set_defaults(func=_cmd_arm6dof)
+
+    p_hi = sub.add_parser("harness-improve", help="Run USDCraft-v2 Self-Improving Safety Harness Compiler with zero-regression gate")
+    p_hi.set_defaults(func=_cmd_harness_improve)
+
+    p_eb = sub.add_parser("edge-bench", help="Run zero-heap C99 Edge Flight-Recorder WCET benchmark & signed OIF-v1 black-box dump")
+    p_eb.add_argument("--steps", type=int, default=2000)
+    p_eb.add_argument("--fault-step", type=int, default=1500)
+    p_eb.set_defaults(func=_cmd_edge_bench)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

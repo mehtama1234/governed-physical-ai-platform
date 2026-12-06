@@ -122,6 +122,57 @@ int32_t gpai_rt_bicycle2d_step(
 
 void gpai_rt_bicycle2d_abi_sizes(int32_t *out3);
 
+typedef struct {
+    double q_min;
+    double q_max;
+    double max_joint_vel;
+    double torque_low;
+    double torque_high;
+    double max_torque_delta;
+    double joint_inertia;
+    double link_lengths[6];
+    double min_separation_m;
+    double link_radius_m;
+    double human_radius_m;
+    double reaction_time_s;
+    double stopping_time_s;
+    double cbf_alpha;
+    double dt_s;
+    double freshness_limit_ms;
+    double fallback_torque;
+} gpai_rt_arm6dof_config_t;
+
+typedef struct {
+    double q[6];
+    double qdot[6];
+    double proposed_torque[6];
+    double prev_torque[6];
+    double human_xyz[3];
+    double human_vel_xyz[3];
+    double obs_time_ms;
+    double now_ms;
+    int32_t estop_tripped;
+} gpai_rt_arm6dof_in_t;
+
+typedef struct {
+    double safe_torque[6];
+    double predicted_next_q[6];
+    double predicted_next_qdot[6];
+    double min_separation_m;
+    double protective_separation_m;
+    double barrier_h_m;
+    int32_t status_code;
+    int32_t intervened;
+} gpai_rt_arm6dof_out_t;
+
+int32_t gpai_rt_arm6dof_step(
+    const gpai_rt_arm6dof_config_t *cfg,
+    const gpai_rt_arm6dof_in_t *in,
+    gpai_rt_arm6dof_out_t *out
+);
+
+void gpai_rt_arm6dof_abi_sizes(int32_t *out3);
+
 #ifdef __cplusplus
 }
 #endif

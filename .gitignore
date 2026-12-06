@@ -13,3 +13,4 @@ artifacts/*.tmp
 native/gpai_rt_core/*.so
 native/gpai_rt_rust/*.so
 native/gpai_oif_verifier/gpai-oif-verify
+native/gpai_rt_edge/gpai-rt-edge

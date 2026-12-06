@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [30.0.0] — 2026-12-05
+
+### Multi-Embodiment Field-Grade Physical AI Governance (5-Workstream Parallel Release)
+- **WS1 — 6-DOF Manipulator 4-Way Bit-Exact Shield (`Python == C99 == Rust == Go`):** Added zero-heap 6-DOF ISO/TS 15066 SSM CBF + joint/velocity/torque/slew shield across C99 (`native/gpai_rt_core`), Rust (`native/gpai_rt_rust`), Go (`native/gpai_oif_verifier/arm6dof.go`), and Python (`src/gpai/robotics/arm6dof_nversion.py`) with **0/5,000** 3-way disagreements, **8/8 0-ULP IEEE-754 golden vectors** in Go, and 6-DOF interval reachability certification (`1440/1440` cells, `0` escapes).
+- **WS2 — Real Multi-Modal Dataset Ingestors & OIF-v2 (`src/gpai/release/oif_v2_ingest.py`):** Added pure-Python zero-dep binary Foxglove/ROS 2 **MCAP v0** reader/writer (`zlib` chunks + CRC-32), **Open X-Embodiment / DROID**, and **LeRobot v2** ingestors, plus backward-compatible OIF-v2 multi-agent/multi-sensor bundles (`schemas/oif_v2_manifest.schema.json` + 4-case `corpus/oif_v2_conformance/`).
+- **WS3 — Self-Improving Safety Harness Compiler (`src/gpai/redteam/harness_compiler.py`):** Implemented USDCraft-v2 Sec. 3.2 closed-loop failure→invariant compiler with non-compensatory zero-regression gate and SHA-256 `HarnessUpgradePatch` + `GSNSafetyCaseDelta`.
+- **WS4 — Edge Flight-Recorder Runtime & Portfolio Wiring (`native/gpai_rt_edge/`, `src/gpai/systems/edge_flight_recorder.py`):** Standalone zero-heap C99 edge runtime with static 256-slot ring buffer, PROFIsafe CRC-16, `< 50 µs` p99.9 WCET (`32.5 µs` measured), and automatic signed OIF-v1 black-box dump on fault, bridged to `physical-ai-lab` and `robot-autonomy-lab`.
+- **WS5 — Multi-Embodiment Forensic Web Studio (`src/gpai/qualification/oif_inspector.py`):** Upgraded zero-CDN offline `site/inspector.html` with 3D isometric 6-DOF manipulator Canvas renderer, interactive tick scrubber + play/pause, and 1-click signed 2D + 6-DOF Ed25519 samples.
+
 ## [26.0.0] — 2026-12-03
 
 ### Enterprise Production Readiness: SLSA Attestations, Native Go Tests, Zero-Flake CI & Repo Governance

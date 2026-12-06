@@ -7,6 +7,7 @@ native:
 	$(MAKE) -C native/gpai_rt_core
 	$(MAKE) -C native/gpai_rt_rust
 	$(MAKE) -C native/gpai_oif_verifier
+	$(MAKE) -C native/gpai_rt_edge
 
 test: native
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m unittest discover -v -s tests -p "test_*.py"

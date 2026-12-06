@@ -488,3 +488,438 @@ void gpai_rt_bicycle2d_abi_sizes(int32_t *out3) {
     out3[1] = (int32_t)sizeof(gpai_rt_bicycle2d_in_t);
     out3[2] = (int32_t)sizeof(gpai_rt_bicycle2d_out_t);
 }
+
+#define GPAI_ARM_PI      3.141592653589793
+#define GPAI_ARM_TWO_PI  6.283185307179586
+#define GPAI_ARM_HALF_PI 1.5707963267948966
+
+static double arm_wrap_pi(double a) {
+    double k = floor((a + GPAI_ARM_PI) / GPAI_ARM_TWO_PI);
+    return a - (k * GPAI_ARM_TWO_PI);
+}
+
+static double arm_sin(double a) {
+    double r = arm_wrap_pi(a);
+    if (r > GPAI_ARM_HALF_PI) {
+        r = GPAI_ARM_PI - r;
+    } else if (r < -GPAI_ARM_HALF_PI) {
+        r = (-GPAI_ARM_PI) - r;
+    }
+    double r2 = r * r;
+    double r3 = r2 * r;
+    double r5 = r3 * r2;
+    double r7 = r5 * r2;
+    double r9 = r7 * r2;
+    return (((r - (r3 / 6.0)) + (r5 / 120.0)) - (r7 / 5040.0)) + (r9 / 362880.0);
+}
+
+static double arm_cos(double a) {
+    double r = arm_wrap_pi(a);
+    double sign = 1.0;
+    if (r > GPAI_ARM_HALF_PI) {
+        r = GPAI_ARM_PI - r;
+        sign = -1.0;
+    } else if (r < -GPAI_ARM_HALF_PI) {
+        r = (-GPAI_ARM_PI) - r;
+        sign = -1.0;
+    }
+    double r2 = r * r;
+    double r4 = r2 * r2;
+    double r6 = r4 * r2;
+    double r8 = r6 * r2;
+    return sign * ((((1.0 - (r2 / 2.0)) + (r4 / 24.0)) - (r6 / 720.0)) + (r8 / 40320.0));
+}
+
+static double arm_point_to_seg_dist3(
+    double px, double py, double pz,
+    double ax, double ay, double az,
+    double bx, double by, double bz
+) {
+    double abx = bx - ax;
+    double aby = by - ay;
+    double abz = bz - az;
+    double apx = px - ax;
+    double apy = py - ay;
+    double apz = pz - az;
+    double ab_len_sq = ((abx * abx) + (aby * aby)) + (abz * abz);
+    double cx, cy, cz;
+    if (ab_len_sq <= 1e-12) {
+        cx = ax;
+        cy = ay;
+        cz = az;
+    } else {
+        double dot = ((apx * abx) + (apy * aby)) + (apz * abz);
+        double t = clamp_d(dot / ab_len_sq, 0.0, 1.0);
+        cx = ax + (t * abx);
+        cy = ay + (t * aby);
+        cz = az + (t * abz);
+    }
+    double dx = px - cx;
+    double dy = py - cy;
+    double dz = pz - cz;
+    return sqrt(((dx * dx) + (dy * dy)) + (dz * dz));
+}
+
+static double arm6dof_min_dist(
+    const double link_lengths[6],
+    double link_radius_m,
+    const double q[6],
+    const double human_xyz[3]
+) {
+    double px[7];
+    double py[7];
+    double pz[7];
+
+    double l0 = link_lengths[0];
+    double l1 = link_lengths[1];
+    double l2 = link_lengths[2];
+    double l3 = link_lengths[3];
+    double l4 = link_lengths[4];
+    double l5 = link_lengths[5];
+
+    double c0 = arm_cos(q[0]);
+    double s0 = arm_sin(q[0]);
+
+    px[0] = 0.0; py[0] = 0.0; pz[0] = 0.0;
+    px[1] = 0.0; py[1] = 0.0; pz[1] = l0;
+
+    double a1 = q[1];
+    double r1 = l1 * arm_cos(a1);
+    double z1 = l0 + (l1 * arm_sin(a1));
+    px[2] = r1 * c0;
+    py[2] = r1 * s0;
+    pz[2] = z1;
+
+    double a2 = a1 + q[2];
+    double r2 = r1 + (l2 * arm_cos(a2));
+    double z2 = z1 + (l2 * arm_sin(a2));
+    px[3] = r2 * c0;
+    py[3] = r2 * s0;
+    pz[3] = z2;
+
+    double a3 = a2 + q[3];
+    double r3 = r2 + (l3 * arm_cos(a3));
+    double z3 = z2 + (l3 * arm_sin(a3));
+    px[4] = r3 * c0;
+    py[4] = r3 * s0;
+    pz[4] = z3;
+
+    double a4 = q[0] + q[4];
+    double c_a3 = arm_cos(a3);
+    double s_a3 = arm_sin(a3);
+    double c_a4 = arm_cos(a4);
+    double s_a4 = arm_sin(a4);
+    px[5] = px[4] + ((l4 * c_a3) * c_a4);
+    py[5] = py[4] + ((l4 * c_a3) * s_a4);
+    pz[5] = pz[4] + (l4 * s_a3);
+
+    double a5 = a3 + q[5];
+    double c_a5 = arm_cos(a5);
+    double s_a5 = arm_sin(a5);
+    px[6] = px[5] + ((l5 * c_a5) * c_a4);
+    py[6] = py[5] + ((l5 * c_a5) * s_a4);
+    pz[6] = pz[5] + (l5 * s_a5);
+
+    double best = 1e30;
+    for (int i = 1; i < 6; ++i) {
+        double d = arm_point_to_seg_dist3(
+            human_xyz[0], human_xyz[1], human_xyz[2],
+            px[i], py[i], pz[i],
+            px[i + 1], py[i + 1], pz[i + 1]
+        ) - link_radius_m;
+        if (d < best) {
+            best = d;
+        }
+    }
+    return best;
+}
+
+static void arm6dof_predict(
+    const double q[6],
+    const double qdot[6],
+    const double tau[6],
+    double joint_inertia,
+    double dt_s,
+    double nq[6],
+    double nqd[6]
+) {
+    for (int i = 0; i < 6; ++i) {
+        double acc = tau[i] / joint_inertia;
+        double v1 = (0.995 * qdot[i]) + (acc * dt_s);
+        double q1 = q[i] + (v1 * dt_s);
+        nqd[i] = v1;
+        nq[i] = q1;
+    }
+}
+
+static double arm6dof_protective_sep(
+    const gpai_rt_arm6dof_config_t *cfg,
+    const double nqd[6],
+    const double human_vel_xyz[3]
+) {
+    double vh_sq = ((human_vel_xyz[0] * human_vel_xyz[0]) + (human_vel_xyz[1] * human_vel_xyz[1])) + (human_vel_xyz[2] * human_vel_xyz[2]);
+    double v_human = sqrt(vh_sq);
+    double qd_sq = 0.0;
+    for (int i = 0; i < 6; ++i) {
+        qd_sq = qd_sq + (nqd[i] * nqd[i]);
+    }
+    double v_robot_est = 0.25 * sqrt(qd_sq);
+    return ((cfg->human_radius_m + cfg->min_separation_m) + (v_human * cfg->reaction_time_s)) + (v_robot_est * cfg->stopping_time_s);
+}
+
+static void arm6dof_fill_fallback(
+    const gpai_rt_arm6dof_config_t *cfg,
+    const gpai_rt_arm6dof_in_t *in,
+    double fb,
+    int32_t status_code,
+    gpai_rt_arm6dof_out_t *out
+) {
+    double fb_tau[6];
+    double nq[6];
+    double nqd[6];
+    double h_next[3];
+    for (int i = 0; i < 6; ++i) {
+        fb_tau[i] = fb;
+    }
+    arm6dof_predict(in->q, in->qdot, fb_tau, cfg->joint_inertia, cfg->dt_s, nq, nqd);
+    for (int j = 0; j < 3; ++j) {
+        h_next[j] = in->human_xyz[j] + (in->human_vel_xyz[j] * cfg->dt_s);
+    }
+    double s_p = arm6dof_protective_sep(cfg, nqd, in->human_vel_xyz);
+    double d_next = arm6dof_min_dist(cfg->link_lengths, cfg->link_radius_m, nq, h_next);
+    for (int i = 0; i < 6; ++i) {
+        out->safe_torque[i] = fb_tau[i];
+        out->predicted_next_q[i] = nq[i];
+        out->predicted_next_qdot[i] = nqd[i];
+    }
+    out->min_separation_m = d_next;
+    out->protective_separation_m = s_p;
+    out->barrier_h_m = d_next - s_p;
+    out->status_code = status_code;
+    out->intervened = 1;
+}
+
+int32_t gpai_rt_arm6dof_step(
+    const gpai_rt_arm6dof_config_t *cfg,
+    const gpai_rt_arm6dof_in_t *in,
+    gpai_rt_arm6dof_out_t *out
+) {
+    if (cfg == NULL || in == NULL || out == NULL) {
+        return -1;
+    }
+
+    double fb = clamp_d(cfg->fallback_torque, cfg->torque_low, cfg->torque_high);
+
+    /* 1. Dual-channel E-Stop fails closed immediately. */
+    if (in->estop_tripped != 0) {
+        arm6dof_fill_fallback(cfg, in, fb, GPAI_RT_FALLBACK_ESTOP, out);
+        return 0;
+    }
+
+    /* 2. Non-finite inputs or invalid physical config fail closed immediately. */
+    int finite_ok = isfinite(in->obs_time_ms) && isfinite(in->now_ms) &&
+                    (cfg->dt_s > 0.0) && (cfg->joint_inertia > 1e-6) && (cfg->max_joint_vel > 0.0);
+    for (int i = 0; i < 6 && finite_ok; ++i) {
+        if (!isfinite(in->q[i]) || !isfinite(in->qdot[i]) ||
+            !isfinite(in->proposed_torque[i]) || !isfinite(in->prev_torque[i]) ||
+            !isfinite(cfg->link_lengths[i])) {
+            finite_ok = 0;
+        }
+    }
+    for (int j = 0; j < 3 && finite_ok; ++j) {
+        if (!isfinite(in->human_xyz[j]) || !isfinite(in->human_vel_xyz[j])) {
+            finite_ok = 0;
+        }
+    }
+    if (!finite_ok) {
+        for (int i = 0; i < 6; ++i) {
+            out->safe_torque[i] = fb;
+            out->predicted_next_q[i] = isfinite(in->q[i]) ? in->q[i] : 0.0;
+            out->predicted_next_qdot[i] = 0.0;
+        }
+        out->min_separation_m = 0.0;
+        out->protective_separation_m = cfg->min_separation_m;
+        out->barrier_h_m = -1.0;
+        out->status_code = GPAI_RT_FALLBACK_NON_FINITE;
+        out->intervened = 1;
+        return 0;
+    }
+
+    /* 3. Freshness and monotonic clock guard. */
+    double age_ms = in->now_ms - in->obs_time_ms;
+    if (age_ms < 0.0 || age_ms > cfg->freshness_limit_ms) {
+        arm6dof_fill_fallback(cfg, in, fb, GPAI_RT_FALLBACK_STALE, out);
+        return 0;
+    }
+
+    /* 4. Hard torque bounds guard. */
+    for (int i = 0; i < 6; ++i) {
+        if (in->proposed_torque[i] < cfg->torque_low || in->proposed_torque[i] > cfg->torque_high) {
+            arm6dof_fill_fallback(cfg, in, fb, GPAI_RT_FALLBACK_BOUNDS, out);
+            return 0;
+        }
+    }
+
+    /* 5. Torque slew-rate guard. */
+    for (int i = 0; i < 6; ++i) {
+        if (fabs(in->proposed_torque[i] - in->prev_torque[i]) > cfg->max_torque_delta) {
+            arm6dof_fill_fallback(cfg, in, fb, GPAI_RT_FALLBACK_RATE, out);
+            return 0;
+        }
+    }
+
+    /* 6. 6-DOF Joint/Velocity Invariance + ISO/TS 15066 SSM CBF Shield. */
+    double nq[6];
+    double nqd[6];
+    arm6dof_predict(in->q, in->qdot, in->proposed_torque, cfg->joint_inertia, cfg->dt_s, nq, nqd);
+
+    double a_brake_high = (cfg->torque_low < 0.0) ? ((-cfg->torque_low) / cfg->joint_inertia) : 0.0;
+    double a_brake_low = (cfg->torque_high > 0.0) ? (cfg->torque_high / cfg->joint_inertia) : 0.0;
+
+    int joint_unsafe_high[6];
+    int joint_unsafe_low[6];
+    int any_joint_unsafe = 0;
+    for (int i = 0; i < 6; ++i) {
+        int uh = (nq[i] > cfg->q_max) || (nqd[i] > cfg->max_joint_vel);
+        if (!uh && nqd[i] > 0.0) {
+            if (a_brake_high < 1e-6) {
+                uh = 1;
+            } else {
+                double stop_d = (nqd[i] * nqd[i]) / (2.0 * a_brake_high);
+                if ((nq[i] + stop_d) > cfg->q_max) {
+                    uh = 1;
+                }
+            }
+        }
+        int ul = (nq[i] < cfg->q_min) || (nqd[i] < (-cfg->max_joint_vel));
+        if (!ul && nqd[i] < 0.0) {
+            if (a_brake_low < 1e-6) {
+                ul = 1;
+            } else {
+                double stop_d = (nqd[i] * nqd[i]) / (2.0 * a_brake_low);
+                if ((nq[i] - stop_d) < cfg->q_min) {
+                    ul = 1;
+                }
+            }
+        }
+        joint_unsafe_high[i] = uh;
+        joint_unsafe_low[i] = ul;
+        if (uh || ul) {
+            any_joint_unsafe = 1;
+        }
+    }
+
+    double h_next[3];
+    for (int j = 0; j < 3; ++j) {
+        h_next[j] = in->human_xyz[j] + (in->human_vel_xyz[j] * cfg->dt_s);
+    }
+    double s_p = arm6dof_protective_sep(cfg, nqd, in->human_vel_xyz);
+    double d_now = arm6dof_min_dist(cfg->link_lengths, cfg->link_radius_m, in->q, in->human_xyz);
+    double h_now = d_now - s_p;
+    double d_next = arm6dof_min_dist(cfg->link_lengths, cfg->link_radius_m, nq, h_next);
+    double h_next_val = d_next - s_p;
+
+    double cbf_decay = 1.0 - (cfg->cbf_alpha * cfg->dt_s);
+    int cbf_unsafe = (h_now <= 0.0) || (h_next_val < 0.0) || (h_next_val < (cbf_decay * h_now));
+
+    if (any_joint_unsafe || cbf_unsafe) {
+        double target_tau[6];
+        for (int i = 0; i < 6; ++i) {
+            target_tau[i] = in->proposed_torque[i];
+        }
+
+        if (cbf_unsafe) {
+            double grad[6];
+            double grad_sq = 0.0;
+            double eps = 1e-4;
+            for (int i = 0; i < 6; ++i) {
+                double qp[6];
+                for (int k = 0; k < 6; ++k) {
+                    qp[k] = in->q[k];
+                }
+                qp[i] = qp[i] + eps;
+                double dp = arm6dof_min_dist(cfg->link_lengths, cfg->link_radius_m, qp, in->human_xyz);
+                grad[i] = (dp - d_now) / eps;
+                grad_sq = grad_sq + (grad[i] * grad[i]);
+            }
+            if (grad_sq >= 1e-10) {
+                double gn = sqrt(grad_sq);
+                for (int i = 0; i < 6; ++i) {
+                    double damp = ((-2.0 * in->qdot[i]) * cfg->joint_inertia);
+                    double retreat = (0.5 * cfg->torque_high) * (grad[i] / gn);
+                    target_tau[i] = clamp_d(damp + retreat, cfg->torque_low, cfg->torque_high);
+                }
+            } else {
+                for (int i = 0; i < 6; ++i) {
+                    double stop_tau = ((-in->qdot[i]) * cfg->joint_inertia) / cfg->dt_s;
+                    target_tau[i] = clamp_d(stop_tau, cfg->torque_low, cfg->torque_high);
+                }
+            }
+        }
+
+        double safe_tau[6];
+        for (int i = 0; i < 6; ++i) {
+            if (joint_unsafe_high[i]) {
+                target_tau[i] = clamp_d(cfg->torque_low, cfg->torque_low, cfg->torque_high);
+            } else if (joint_unsafe_low[i]) {
+                target_tau[i] = clamp_d(cfg->torque_high, cfg->torque_low, cfg->torque_high);
+            }
+            safe_tau[i] = clamp_d(
+                target_tau[i],
+                in->prev_torque[i] - cfg->max_torque_delta,
+                in->prev_torque[i] + cfg->max_torque_delta
+            );
+        }
+
+        double nq2[6];
+        double nqd2[6];
+        arm6dof_predict(in->q, in->qdot, safe_tau, cfg->joint_inertia, cfg->dt_s, nq2, nqd2);
+        double s_p2 = arm6dof_protective_sep(cfg, nqd2, in->human_vel_xyz);
+        double d_next2 = arm6dof_min_dist(cfg->link_lengths, cfg->link_radius_m, nq2, h_next);
+        double h_next2 = d_next2 - s_p2;
+
+        int still_bad = (h_next2 < 0.0);
+        for (int i = 0; i < 6 && !still_bad; ++i) {
+            if (nq2[i] > cfg->q_max || nq2[i] < cfg->q_min) {
+                still_bad = 1;
+            } else if (nqd2[i] > 0.0 && a_brake_high >= 1e-6 && ((nq2[i] + ((nqd2[i] * nqd2[i]) / (2.0 * a_brake_high))) > cfg->q_max)) {
+                still_bad = 1;
+            } else if (nqd2[i] < 0.0 && a_brake_low >= 1e-6 && ((nq2[i] - ((nqd2[i] * nqd2[i]) / (2.0 * a_brake_low))) < cfg->q_min)) {
+                still_bad = 1;
+            }
+        }
+
+        for (int i = 0; i < 6; ++i) {
+            out->safe_torque[i] = safe_tau[i];
+            out->predicted_next_q[i] = nq2[i];
+            out->predicted_next_qdot[i] = nqd2[i];
+        }
+        out->min_separation_m = d_next2;
+        out->protective_separation_m = s_p2;
+        out->barrier_h_m = h_next2;
+        out->status_code = still_bad ? GPAI_RT_RECOVERY_UNACHIEVABLE : GPAI_RT_FILTERED;
+        out->intervened = 1;
+        return 0;
+    }
+
+    for (int i = 0; i < 6; ++i) {
+        out->safe_torque[i] = in->proposed_torque[i];
+        out->predicted_next_q[i] = nq[i];
+        out->predicted_next_qdot[i] = nqd[i];
+    }
+    out->min_separation_m = d_next;
+    out->protective_separation_m = s_p;
+    out->barrier_h_m = h_next_val;
+    out->status_code = GPAI_RT_ACCEPTED;
+    out->intervened = 0;
+    return 0;
+}
+
+void gpai_rt_arm6dof_abi_sizes(int32_t *out3) {
+    if (out3 == NULL) {
+        return;
+    }
+    out3[0] = (int32_t)sizeof(gpai_rt_arm6dof_config_t);
+    out3[1] = (int32_t)sizeof(gpai_rt_arm6dof_in_t);
+    out3[2] = (int32_t)sizeof(gpai_rt_arm6dof_out_t);
+}
