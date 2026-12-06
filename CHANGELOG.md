@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [50.0.0] — 2026-12-05
+
+### Enterprise Physical-AI Assurance: VLA Firewall, Subsea AUV, SARIF CI & Sim-to-Real Qualification (5-Workstream Parallel Release)
+- **WS1 — Native Go Swarm Policy-Diff + SARIF v2.1.0 & JUnit XML CI Reporters (`native/gpai_oif_verifier/swarm_diff.go`, `sarif_report.go`):** Added zero-dependency Go `swarm-diff` regression gate plus native **SARIF v2.1.0** (`--sarif-out`) and **JUnit XML** (`--junit-out`) exporters for GitHub Code Scanning & enterprise CI.
+- **WS2 — Subsea / Maritime AUV 3D 4-Way Bit-Exact Shield (`gpai auv-shield`):** Extended 4-way bit-exact parity (`Python == C99 == Rust == Go`) to underwater AUVs (depth/pressure ceiling, surface exclusion, seabed terrain CBF, tether-radius geofence, current-disturbance feedforward) with **0/5,000** disagreements, **12/12** Go golden vectors, and `1,689/1,689` certified interval reachability cells.
+- **WS3 — VLA Foundation-Model Action-Chunk Safety Firewall (`src/gpai/vla/vla_firewall.py`, `gpai vla-firewall`):** 4-layer deterministic runtime firewall blocking prompt-injection overrides, hallucinated pose jumps, inter-chunk velocity/jerk spikes, and confidence/entropy collapse (`100%` block rate, `0` fail-open, Ed25519-signed OIF-v2 incident bundles).
+- **WS4 — Adversarial Sim-to-Real Domain-Randomization Stress Engine (`src/gpai/sim/sim2real_stress.py`, `gpai sim2real-stress`):** 5-axis perturbation sweep (`mass_scale`, `friction_scale`, `actuator_lag_ms`, `sensor_bias`, `command_noise_scale`) across 5 embodiments (`1,295` trials, `0` unshielded escapes, catastrophic over-stress fail-closed verified, signed OIF-v2 export).
+- **WS5 — Unified v50 Benchmark Portal & External Pilot @ `v45.0.0` (`site/benchmarks.html`):** Upgraded zero-CDN benchmark portal to 7 embodiments + Enterprise Assurance scorecards (Cert Dossier, Zero-Trust KMS, VLA Firewall, Sim-to-Real Stress), and upgraded `gpai-external-pilot-demo` to `v45.0.0` (CI green).
+
 ## [45.0.0] — 2026-12-05
 
 ### Multi-Agent Swarm Governance, Standards-Grade Certification & Zero-Trust Fleet KMS (5-Workstream Parallel Release)

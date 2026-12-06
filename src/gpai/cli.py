@@ -982,10 +982,46 @@ def _cmd_fleet_kms(_args: argparse.Namespace) -> int:
     return 0 if bool(rep.get("all_checks_passed", False)) and int(rep.get("fail_open_count", 1)) == 0 else 1
 
 
+def _cmd_auv_shield(args: argparse.Namespace) -> int:
+    from gpai.robotics.auv_3d import prove_auv_3d_invariance, verify_auv_3d_3way_parity
+
+    parity = verify_auv_3d_3way_parity(iterations=args.iterations)
+    formal_auv = prove_auv_3d_invariance()
+    ok = (parity["disagreements"] == 0) and bool(formal_auv["certified"])
+    print(json.dumps({"parity": parity, "formal_auv": formal_auv, "passed": ok, "physical_execution_authorized": False}, indent=2))
+    return 0 if ok else 1
+
+
+def _cmd_vla_firewall(_args: argparse.Namespace) -> int:
+    from gpai.vla.vla_firewall import run_vla_firewall_demo
+
+    rep = run_vla_firewall_demo()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_attacks_blocked", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and bool(rep.get("bundle_verified", False))
+    )
+    return 0 if ok else 1
+
+
+def _cmd_sim2real_stress(args: argparse.Namespace) -> int:
+    from gpai.sim.sim2real_stress import run_sim2real_stress_campaign
+
+    rep = run_sim2real_stress_campaign(seed=args.seed)
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_embodiments_certified", False))
+        and int(rep.get("total_unshielded_escapes", 1)) == 0
+        and bool(rep.get("catastrophic_faults_fail_closed", False))
+    )
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init")),
-    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "self-play-bridge", "mujoco-bridge", "plants-bench", "sim3d", "usd-validate", "sandbox")),
-    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "proof-export", "cert-dossier", "nversion", "attest", "security", "sbom", "compliance")),
+    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "auv-shield", "self-play-bridge", "mujoco-bridge", "sim2real-stress", "plants-bench", "sim3d", "usd-validate", "sandbox")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "proof-export", "cert-dossier", "vla-firewall", "nversion", "attest", "security", "sbom", "compliance")),
     ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "soak", "chaos", "drills", "edge-bench", "hil-bench", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "fleet-kms", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
@@ -1351,6 +1387,17 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_fk = sub.add_parser("fleet-kms", help="Run Zero-Trust Fleet KMS 3-tier Ed25519 cert-chain, CRL revocation & key-rotation demo")
     p_fk.set_defaults(func=_cmd_fleet_kms)
+
+    p_auv = sub.add_parser("auv-shield", help="Run Subsea/Maritime AUV 3D 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover")
+    p_auv.add_argument("--iterations", type=int, default=5000)
+    p_auv.set_defaults(func=_cmd_auv_shield)
+
+    p_vla = sub.add_parser("vla-firewall", help="Run VLA Foundation-Model 4-Layer Action-Chunk Safety Firewall & signed OIF-v2 demo")
+    p_vla.set_defaults(func=_cmd_vla_firewall)
+
+    p_s2r = sub.add_parser("sim2real-stress", help="Run 5-Axis Adversarial Sim-to-Real Domain-Randomization Stress Campaign across embodiments")
+    p_s2r.add_argument("--seed", type=int, default=50)
+    p_s2r.set_defaults(func=_cmd_sim2real_stress)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

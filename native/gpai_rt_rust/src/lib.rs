@@ -1111,3 +1111,6 @@ pub use quad3d::*;
 
 pub mod swarm;
 pub use swarm::*;
+
+pub mod auv;
+pub use auv::*;

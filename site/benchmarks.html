@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GPAI Multi-Embodiment Benchmark Portal (v40.0.0 · Zero-CDN Offline)</title>
+<title>GPAI Multi-Embodiment Benchmark Portal (v50.0.0 · Zero-CDN Offline)</title>
 <style>
   :root {
     --bg:#0b1220;
@@ -223,7 +223,7 @@
 <header>
   <div class="brand">
     <h1>GPAI Multi-Embodiment Benchmark Portal</h1>
-    <div class="sub">Version 40.0.0 · 5 Embodiments · SMT-LIB2 &amp; Lean 4 Proofs · C99 HIL Gateway · 100% Offline Zero-CDN</div>
+    <div class="sub">Version 50.0.0 (extending v40.0.0 / v45.0.0) · 7 Embodiments · Enterprise Assurance Scorecards · 100% Offline Zero-CDN</div>
   </div>
   <nav class="nav-links" id="unifiedNavBar" aria-label="Unified GPAI Portal Navigation">
     <a class="nav-btn" href="./index.html">Executive Cockpit</a>
@@ -236,20 +236,20 @@
   <section class="safety-banner" id="safetyBoundaryBanner" role="region" aria-label="Safety Claim Boundary">
     <div>
       <span class="flag">physical_execution_authorized: false</span>
-      <span class="note" style="margin-left:10px"><strong>Claim Boundary:</strong> All benchmarks represent offline SIL, HIL, formal proof, interval-prover, and cryptographic replay qualification. No physical actuator execution is authorized.</span>
+      <span class="note" style="margin-left:10px"><strong>Claim Boundary:</strong> All benchmarks represent offline SIL, HIL, formal proof, interval-prover, enterprise assurance, and cryptographic replay qualification. No physical actuator execution is authorized.</span>
     </div>
   </section>
 
   <section class="kpi-grid" aria-label="Headline Benchmark Metrics">
     <div class="kpi">
       <div class="lbl">Verified Embodiments</div>
-      <div class="val">5 Embodiments</div>
-      <div class="hint">1D · 2D · 6-DOF · Humanoid · Quadrotor 3D</div>
+      <div class="val">7 Embodiments</div>
+      <div class="hint">1D · 2D · 6-DOF · Humanoid · Quadrotor · Swarm · Subsea AUV</div>
     </div>
     <div class="kpi">
       <div class="lbl">Differential Parity</div>
-      <div class="val">110,000+ Cases</div>
-      <div class="hint">0 mismatches across Python / C99 / Rust / Go</div>
+      <div class="val">120,000+ Cases</div>
+      <div class="hint">0 disagreements across Python / C99 / Rust / Go</div>
     </div>
     <div class="kpi">
       <div class="lbl">Formal Proofs</div>
@@ -258,36 +258,36 @@
     </div>
     <div class="kpi">
       <div class="lbl">C99 HIL Gateway</div>
-      <div class="val">0.8 µs (&lt; 50 µs)</div>
+      <div class="val">1.6 µs (&lt; 50 µs)</div>
       <div class="hint">CAN-FD &amp; EtherCAT PDO · CRC-16-CCITT</div>
     </div>
     <div class="kpi">
-      <div class="lbl">Edge Flight-Recorder</div>
-      <div class="val">&lt; 1 µs p99</div>
-      <div class="hint">Zero-Heap C99 · PROFIsafe CRC-16</div>
+      <div class="lbl">Enterprise Assurance</div>
+      <div class="val">14 Reqs · 0 Fail-Open</div>
+      <div class="hint">Cert Dossier · Zero-Trust KMS · VLA Firewall</div>
     </div>
     <div class="kpi">
-      <div class="lbl">OIF &amp; SLSA Gate</div>
-      <div class="val">12/12 · 4/4</div>
-      <div class="hint">OIF-v1.1 + OIF-v2 + SLSA Provenance</div>
+      <div class="lbl">Sim-to-Real Margin</div>
+      <div class="val">0 Unshielded Escapes</div>
+      <div class="hint">Domain-Randomization Transfer Envelope</div>
     </div>
   </section>
 
   <section class="panel" aria-label="Multi-Embodiment Comparison Chart">
-    <h2>Multi-Embodiment Verification, Formal Proof &amp; HIL WCET Comparison</h2>
-<svg id="benchmarkChart" class="bench-svg" viewBox="0 0 960 470" width="100%" role="img" aria-label="Multi-Embodiment Verification &amp; Parity Comparison Bar Chart" xmlns="http://www.w3.org/2000/svg">
-  <rect x="0" y="0" width="960" height="470" rx="10" fill="#070d18" />
-  <text x="18" y="26" fill="#e2e8f0" font-size="13" font-weight="700" font-family="system-ui,-apple-system,sans-serif">v40.0.0 Verified Parity, Formal Proof, HIL WCET &amp; Conformance Score (0% – 100%)</text>
-  <line x1="325" y1="38" x2="325" y2="448" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3" />
-  <text x="325" y="464" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="monospace">0%</text>
-  <line x1="433" y1="38" x2="433" y2="448" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3" />
-  <text x="433" y="464" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="monospace">25%</text>
-  <line x1="542" y1="38" x2="542" y2="448" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3" />
-  <text x="542" y="464" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="monospace">50%</text>
-  <line x1="651" y1="38" x2="651" y2="448" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3" />
-  <text x="651" y="464" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="monospace">75%</text>
-  <line x1="760" y1="38" x2="760" y2="448" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3" />
-  <text x="760" y="464" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="monospace">100%</text>
+    <h2>Multi-Embodiment Verification, Formal Proof, HIL WCET &amp; Enterprise Assurance Comparison</h2>
+<svg id="benchmarkChart" class="bench-svg" viewBox="0 0 960 674" width="100%" role="img" aria-label="Multi-Embodiment Verification &amp; Parity Comparison Bar Chart" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="960" height="674" rx="10" fill="#070d18" />
+  <text x="18" y="26" fill="#e2e8f0" font-size="13" font-weight="700" font-family="system-ui,-apple-system,sans-serif">v50.0.0 Verified 7-Embodiment Parity, Formal Proof, HIL WCET &amp; Enterprise Assurance Score (0% – 100%)</text>
+  <line x1="325" y1="38" x2="325" y2="652" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="325" y="668" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="monospace">0%</text>
+  <line x1="433" y1="38" x2="433" y2="652" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="433" y="668" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="monospace">25%</text>
+  <line x1="542" y1="38" x2="542" y2="652" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="542" y="668" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="monospace">50%</text>
+  <line x1="651" y1="38" x2="651" y2="652" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="651" y="668" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="monospace">75%</text>
+  <line x1="760" y1="38" x2="760" y2="652" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="760" y="668" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="monospace">100%</text>
   <g class="svg-bar-row" data-category="1d">
     <text x="313" y="64" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">1D Workcell (100k 3-way + Interval)</text>
     <rect x="325" y="50" width="435" height="20" rx="5" fill="#111c33" />
@@ -295,69 +295,111 @@
     <text x="772" y="64" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 100k cases</text>
   </g>
   <g class="svg-bar-row" data-category="2d">
-    <text x="313" y="108" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">2D Bicycle + Real Datasets (nuPlan/Monza/TUM)</text>
-    <rect x="325" y="94" width="435" height="20" rx="5" fill="#111c33" />
-    <rect x="325" y="94" width="435" height="20" rx="5" fill="#0ea5e9" />
-    <text x="772" y="108" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 3 datasets</text>
+    <text x="313" y="104" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">2D Bicycle + Real Datasets (nuPlan/Monza/TUM)</text>
+    <rect x="325" y="90" width="435" height="20" rx="5" fill="#111c33" />
+    <rect x="325" y="90" width="435" height="20" rx="5" fill="#0ea5e9" />
+    <text x="772" y="104" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 3 datasets</text>
   </g>
   <g class="svg-bar-row" data-category="6dof">
-    <text x="313" y="152" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">6-DOF ISO/TS 15066 (5k 4-way + 1,440 cells)</text>
-    <rect x="325" y="138" width="435" height="20" rx="5" fill="#111c33" />
-    <rect x="325" y="138" width="435" height="20" rx="5" fill="#10b981" />
-    <text x="772" y="152" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 1,440/1,440</text>
+    <text x="313" y="144" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">6-DOF ISO/TS 15066 (5k 4-way + 1,440 cells)</text>
+    <rect x="325" y="130" width="435" height="20" rx="5" fill="#111c33" />
+    <rect x="325" y="130" width="435" height="20" rx="5" fill="#10b981" />
+    <text x="772" y="144" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 1,440/1,440</text>
   </g>
   <g class="svg-bar-row" data-category="humanoid">
-    <text x="313" y="196" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">Humanoid / Quadruped ZMP &amp; Contact-Force</text>
-    <rect x="325" y="182" width="435" height="20" rx="5" fill="#111c33" />
-    <rect x="325" y="182" width="435" height="20" rx="5" fill="#a78bfa" />
-    <text x="772" y="196" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 4-way parity</text>
+    <text x="313" y="184" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">Humanoid / Quadruped ZMP &amp; Contact-Force</text>
+    <rect x="325" y="170" width="435" height="20" rx="5" fill="#111c33" />
+    <rect x="325" y="170" width="435" height="20" rx="5" fill="#a78bfa" />
+    <text x="772" y="184" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 4-way parity</text>
   </g>
   <g class="svg-bar-row" data-category="quadrotor">
-    <text x="313" y="240" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">Quadrotor 3D Aerial CBF (5th Embodiment)</text>
-    <rect x="325" y="226" width="435" height="20" rx="5" fill="#111c33" />
-    <rect x="325" y="226" width="435" height="20" rx="5" fill="#ec4899" />
-    <text x="772" y="240" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 4-way + CBF</text>
+    <text x="313" y="224" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">Quadrotor 3D Aerial CBF (5th Embodiment)</text>
+    <rect x="325" y="210" width="435" height="20" rx="5" fill="#111c33" />
+    <rect x="325" y="210" width="435" height="20" rx="5" fill="#ec4899" />
+    <text x="772" y="224" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 4-way + CBF</text>
+  </g>
+  <g class="svg-bar-row" data-category="swarm">
+    <text x="313" y="264" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">Multi-Robot Swarm Deconfliction CBF (6th)</text>
+    <rect x="325" y="250" width="435" height="20" rx="5" fill="#111c33" />
+    <rect x="325" y="250" width="435" height="20" rx="5" fill="#f43f5e" />
+    <text x="772" y="264" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 752/752 cells</text>
+  </g>
+  <g class="svg-bar-row" data-category="auv">
+    <text x="313" y="304" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">Subsea / Maritime AUV 3D Shield (7th)</text>
+    <rect x="325" y="290" width="435" height="20" rx="5" fill="#111c33" />
+    <rect x="325" y="290" width="435" height="20" rx="5" fill="#06b6d4" />
+    <text x="772" y="304" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 4-way + AUV</text>
   </g>
   <g class="svg-bar-row" data-category="proofs">
-    <text x="313" y="284" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">Formal Proof Certificates (SMT-LIB2 &amp; Lean 4)</text>
-    <rect x="325" y="270" width="435" height="20" rx="5" fill="#111c33" />
-    <rect x="325" y="270" width="435" height="20" rx="5" fill="#6366f1" />
-    <text x="772" y="284" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 5/5 certified</text>
+    <text x="313" y="344" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">Formal Proof Certificates (SMT-LIB2 &amp; Lean 4)</text>
+    <rect x="325" y="330" width="435" height="20" rx="5" fill="#111c33" />
+    <rect x="325" y="330" width="435" height="20" rx="5" fill="#6366f1" />
+    <text x="772" y="344" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 5/5 certified</text>
   </g>
   <g class="svg-bar-row" data-category="hil">
-    <text x="313" y="328" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">Zero-Heap C99 HIL Gateway (CAN-FD / EtherCAT)</text>
-    <rect x="325" y="314" width="435" height="20" rx="5" fill="#111c33" />
-    <rect x="325" y="314" width="435" height="20" rx="5" fill="#14b8a6" />
-    <text x="772" y="328" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">0.8 µs p99 (&lt; 50 µs)</text>
+    <text x="313" y="384" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">Zero-Heap C99 HIL Gateway (CAN-FD / EtherCAT)</text>
+    <rect x="325" y="370" width="435" height="20" rx="5" fill="#111c33" />
+    <rect x="325" y="370" width="435" height="20" rx="5" fill="#14b8a6" />
+    <text x="772" y="384" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">1.6 µs p99 (&lt; 50 µs)</text>
   </g>
   <g class="svg-bar-row" data-category="edge">
-    <text x="313" y="372" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">C99 Zero-Heap Edge Flight-Recorder</text>
-    <rect x="325" y="358" width="435" height="20" rx="5" fill="#111c33" />
-    <rect x="325" y="358" width="435" height="20" rx="5" fill="#f59e0b" />
-    <text x="772" y="372" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">&lt; 1 µs p99 · CRC-16</text>
+    <text x="313" y="424" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">C99 Zero-Heap Edge Flight-Recorder</text>
+    <rect x="325" y="410" width="435" height="20" rx="5" fill="#111c33" />
+    <rect x="325" y="410" width="435" height="20" rx="5" fill="#f59e0b" />
+    <text x="772" y="424" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">&lt; 1 µs p99 · CRC-16</text>
   </g>
   <g class="svg-bar-row" data-category="conformance">
-    <text x="313" y="416" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">OIF-v1.1 (12/12) &amp; OIF-v2 (4/4) + SLSA</text>
-    <rect x="325" y="402" width="435" height="20" rx="5" fill="#111c33" />
-    <rect x="325" y="402" width="435" height="20" rx="5" fill="#22d3ee" />
-    <text x="772" y="416" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 16/16 pass</text>
+    <text x="313" y="464" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">OIF-v1.1 (12/12) &amp; OIF-v2 (4/4) + SLSA</text>
+    <rect x="325" y="450" width="435" height="20" rx="5" fill="#111c33" />
+    <rect x="325" y="450" width="435" height="20" rx="5" fill="#22d3ee" />
+    <text x="772" y="464" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 16/16 pass</text>
+  </g>
+  <g class="svg-bar-row" data-category="cert">
+    <text x="313" y="504" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">Standards Cert Dossier (ISO/DO-178C/EU AI)</text>
+    <rect x="325" y="490" width="435" height="20" rx="5" fill="#111c33" />
+    <rect x="325" y="490" width="435" height="20" rx="5" fill="#8b5cf6" />
+    <text x="772" y="504" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 14 reqs / 16 SHA</text>
+  </g>
+  <g class="svg-bar-row" data-category="kms">
+    <text x="313" y="544" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">Zero-Trust Fleet KMS (3-Tier Ed25519 + CRL)</text>
+    <rect x="325" y="530" width="435" height="20" rx="5" fill="#111c33" />
+    <rect x="325" y="530" width="435" height="20" rx="5" fill="#eab308" />
+    <text x="772" y="544" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 0 fail-open</text>
+  </g>
+  <g class="svg-bar-row" data-category="vla">
+    <text x="313" y="584" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">VLA Action-Chunk Firewall (4-Layer Defense)</text>
+    <rect x="325" y="570" width="435" height="20" rx="5" fill="#111c33" />
+    <rect x="325" y="570" width="435" height="20" rx="5" fill="#f97316" />
+    <text x="772" y="584" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 0 escapes</text>
+  </g>
+  <g class="svg-bar-row" data-category="sim2real">
+    <text x="313" y="624" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">Adversarial Sim-to-Real Stress Margin</text>
+    <rect x="325" y="610" width="435" height="20" rx="5" fill="#111c33" />
+    <rect x="325" y="610" width="435" height="20" rx="5" fill="#84cc16" />
+    <text x="772" y="624" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 0 unshielded</text>
   </g>
 </svg>
   </section>
 
   <section aria-label="Embodiment Filter Controls">
     <div class="filter-bar" role="toolbar" aria-label="Filter Benchmarks by Embodiment">
-      <button type="button" class="filter-btn active" data-filter="all">All Benchmarks (9)</button>
+      <button type="button" class="filter-btn active" data-filter="all">All Benchmarks (15)</button>
       <button type="button" class="filter-btn" data-filter="1d">1D Workcell</button>
       <button type="button" class="filter-btn" data-filter="2d">2D Bicycle + Datasets</button>
       <button type="button" class="filter-btn" data-filter="6dof">6-DOF ISO/TS 15066</button>
       <button type="button" class="filter-btn" data-filter="humanoid">Humanoid / Quadruped</button>
       <button type="button" class="filter-btn" data-filter="quadrotor">Quadrotor 3D Aerial</button>
+      <button type="button" class="filter-btn" data-filter="swarm">Swarm Deconfliction CBF</button>
+      <button type="button" class="filter-btn" data-filter="auv">Subsea / Maritime AUV 3D</button>
       <button type="button" class="filter-btn" data-filter="proofs">Formal Proofs (SMT/Lean 4)</button>
       <button type="button" class="filter-btn" data-filter="hil">C99 HIL Gateway</button>
       <button type="button" class="filter-btn" data-filter="edge">C99 Edge Flight-Recorder</button>
       <button type="button" class="filter-btn" data-filter="conformance">OIF &amp; SLSA Conformance</button>
-      <span class="filter-count" id="filterStatus">Showing 9 of 9 tracks</span>
+      <button type="button" class="filter-btn" data-filter="cert">Cert Dossier</button>
+      <button type="button" class="filter-btn" data-filter="kms">Zero-Trust KMS</button>
+      <button type="button" class="filter-btn" data-filter="vla">VLA Firewall</button>
+      <button type="button" class="filter-btn" data-filter="sim2real">Sim-to-Real Stress</button>
+      <span class="filter-count" id="filterStatus">Showing 15 of 15 tracks</span>
     </div>
   </section>
 
@@ -513,17 +555,152 @@
       </div>
       <h2>Zero-Heap C99 HIL Gateway (CAN-FD &amp; EtherCAT PDO)</h2>
       <div class="metric-row">
-        <div class="metric-primary">0.8 µs p99 (&lt; 50 µs budget) · CRC-16-CCITT</div>
+        <div class="metric-primary">1.6 µs p99 (&lt; 50 µs budget) · CRC-16-CCITT</div>
         <div class="metric-sub">Zero-Heap Deterministic Hard-RT HIL Bridge</div>
       </div>
       <p class="card-summary">Zero-heap C99 Hardware-in-the-Loop gateway bridging CAN-FD and EtherCAT PDO cyclic frames with deterministic WCET (p99 &lt; 50 µs) and fail-closed passivation.</p>
       <ul class="bullet-list">
-        <li>Deterministic WCET: 0.8 µs p99 (&lt; 50 µs budget) with zero dynamic heap allocation</li>
+        <li>Deterministic WCET: 1.6 µs p99 (&lt; 50 µs budget) with zero dynamic heap allocation</li>
         <li>CAN-FD (64-byte payload) &amp; EtherCAT PDO cyclic process-data framing</li>
         <li>CRC-16-CCITT frame integrity verification on every ingress/egress cycle</li>
         <li>Dual-channel heartbeat watchdog enforcing fail-closed E-Stop on link loss</li>
       </ul>
     </article>
+    <article class="card embodiment-card" id="section-swarm-cbf" data-category="swarm">
+      <div class="card-top">
+        <span class="badge" style="border-color:#f43f5e;color:#f43f5e">6TH EMBODIMENT · SWARM CBF</span>
+        <span class="status-pill">VERIFIED · 4-WAY SWARM CBF</span>
+      </div>
+      <h2>Multi-Robot Swarm Deconfliction CBF</h2>
+      <div class="metric-row">
+        <div class="metric-primary">0/5,000 disagreements · 752/752 interval cells</div>
+        <div class="metric-sub">4-Way Bit-Exact Parity (Py == C99 == Rust == Go)</div>
+      </div>
+      <p class="card-summary">6th GPAI embodiment enforcing multi-robot pairwise reciprocal collision-avoidance Control Barrier Functions (CBF) with dead-neighbor inflation and exhaustive interval-arithmetic invariance certification.</p>
+      <ul class="bullet-list">
+        <li>4-way bit-exact parity (Py == C99 == Rust == Go): 0/5,000 disagreements</li>
+        <li>752/752 interval cells certified invariant-safe across relative state space</li>
+        <li>Dead-neighbor inflation automatically expands safety radius around silent or faulted peers</li>
+        <li>Deterministic multi-agent OIF forensic bundle export with fail-closed arbitration</li>
+      </ul>
+    </article>
+    <article class="card embodiment-card" id="section-subsea-auv-3d" data-category="auv">
+      <div class="card-top">
+        <span class="badge" style="border-color:#06b6d4;color:#06b6d4">7TH EMBODIMENT · SUBSEA AUV 3D</span>
+        <span class="status-pill">VERIFIED · 4-WAY SUBSEA AUV 3D</span>
+      </div>
+      <h2>Subsea / Maritime AUV 3D Shield</h2>
+      <div class="metric-row">
+        <div class="metric-primary">0/5,000 disagreements · Depth/Seabed/Tether CBF</div>
+        <div class="metric-sub">4-Way Bit-Exact Parity (Py == C99 == Rust == Go)</div>
+      </div>
+      <p class="card-summary">7th GPAI embodiment enforcing 3D subsea and maritime Autonomous Underwater Vehicle (AUV) depth, seabed clearance, and tether-radius Control Barrier Functions with bounded ocean-current disturbance rejection.</p>
+      <ul class="bullet-list">
+        <li>4-way bit-exact parity (Py == C99 == Rust == Go): 0/5,000 disagreements</li>
+        <li>Joint depth envelope, seabed bathymetry clearance, and tether-radius 3D CBF shield</li>
+        <li>Deterministic ocean current rejection preserving safe return-to-surface margin</li>
+        <li>Zero-allocation fail-closed buoyancy/thruster clamping with cryptographic audit log</li>
+      </ul>
+    </article>
+    <article class="card embodiment-card" id="section-cert-dossier" data-category="cert">
+      <div class="card-top">
+        <span class="badge" style="border-color:#8b5cf6;color:#8b5cf6">STANDARDS CERTIFICATION DOSSIER</span>
+        <span class="status-pill">VERIFIED · 14 REQS / 16 SHA-256</span>
+      </div>
+      <h2>Standards Certification Dossier (ISO 26262 / ISO 10218 / DO-178C / EU AI Act)</h2>
+      <div class="metric-row">
+        <div class="metric-primary">14 requirements · 16 SHA-256 evidence records</div>
+        <div class="metric-sub">Fail-Closed Tamper Rejection · Cross-Standard Traceability</div>
+      </div>
+      <p class="card-summary">Automated cross-standard assurance dossier mapping ISO 26262, ISO 10218, DO-178C, and EU AI Act requirements to immutable SHA-256 pinned verification evidence.</p>
+      <ul class="bullet-list">
+        <li>14 mapped safety requirements across ISO 26262, ISO 10218, DO-178C, and EU AI Act</li>
+        <li>16 SHA-256 evidence records bound to deterministic GSN safety case</li>
+        <li>Fail-closed tamper rejection halts certification on any digest or evidence mismatch</li>
+        <li>Strict claim boundary preserved: physical_execution_authorized: false</li>
+      </ul>
+    </article>
+    <article class="card embodiment-card" id="section-zero-trust-kms" data-category="kms">
+      <div class="card-top">
+        <span class="badge" style="border-color:#eab308;color:#eab308">ZERO-TRUST FLEET KMS</span>
+        <span class="status-pill">VERIFIED · 0 FAIL-OPEN KMS</span>
+      </div>
+      <h2>Zero-Trust Fleet KMS (3-Tier Ed25519 &amp; CRL)</h2>
+      <div class="metric-row">
+        <div class="metric-primary">3-tier Ed25519 · 0 fail-open</div>
+        <div class="metric-sub">CRL Revocation · Zero-Downtime Key Rotation</div>
+      </div>
+      <p class="card-summary">3-tier Ed25519 cryptographic fleet identity and key management hierarchy enforcing Certificate Revocation Lists (CRL) and zero-downtime key rotation with 0 fail-open.</p>
+      <ul class="bullet-list">
+        <li>3-tier Ed25519 certificate chains (Root CA -&gt; Site Intermediate -&gt; Robot Leaf)</li>
+        <li>Instantaneous CRL revocation rejecting compromised or decommissioned robot keys</li>
+        <li>Zero-downtime key rotation with dual-epoch overlap verification</li>
+        <li>0 fail-open events across all adversarial chain &amp; expiry tests</li>
+      </ul>
+    </article>
+    <article class="card embodiment-card" id="section-vla-firewall" data-category="vla">
+      <div class="card-top">
+        <span class="badge" style="border-color:#f97316;color:#f97316">VLA ACTION-CHUNK FIREWALL</span>
+        <span class="status-pill">VERIFIED · 4-LAYER VLA FIREWALL</span>
+      </div>
+      <h2>VLA Foundation-Model Action-Chunk Firewall</h2>
+      <div class="metric-row">
+        <div class="metric-primary">4-layer runtime defense · 0 escapes</div>
+        <div class="metric-sub">Deterministic Pre-Actuator Action-Chunk Inspection</div>
+      </div>
+      <p class="card-summary">4-layer deterministic runtime firewall gating Vision-Language-Action (VLA) foundation-model action chunks before any downstream physical controller.</p>
+      <ul class="bullet-list">
+        <li>Layer 1: Prompt injection &amp; semantic command-envelope anomaly gating</li>
+        <li>Layer 2: Hallucinated pose-jump &amp; kinematic workspace discontinuity rejection</li>
+        <li>Layer 3: Acceleration / jerk-spike rate limiter across multi-step action chunks</li>
+        <li>Layer 4: Confidence collapse &amp; entropy threshold fail-closed fallback</li>
+      </ul>
+    </article>
+    <article class="card embodiment-card" id="section-sim-to-real-stress" data-category="sim2real">
+      <div class="card-top">
+        <span class="badge" style="border-color:#84cc16;color:#84cc16">SIM-TO-REAL STRESS MARGIN</span>
+        <span class="status-pill">VERIFIED · 0 UNSHIELDED ESCAPES</span>
+      </div>
+      <h2>Adversarial Sim-to-Real Stress Margin</h2>
+      <div class="metric-row">
+        <div class="metric-primary">Domain-Randomization Envelope · 0 unshielded escapes</div>
+        <div class="metric-sub">Adversarial Transfer Envelope Certification</div>
+      </div>
+      <p class="card-summary">Adversarial domain-randomization stress harness certifying safety-filter transfer margins under mass, friction, latency, and external disturbance perturbations.</p>
+      <ul class="bullet-list">
+        <li>Domain-randomization transfer envelope: Mass · Friction · Sensor Latency · Disturbance</li>
+        <li>0 unshielded escapes across adversarial sim-to-real stress sweeps</li>
+        <li>Worst-case actuator saturation and sensor-delay margin envelopes verified fail-closed</li>
+        <li>Reproducible deterministic seeds with offline OIF audit trail export</li>
+      </ul>
+    </article>
+  </section>
+
+  <section class="panel" id="enterpriseAssurancePanel" aria-label="Enterprise Assurance v45/v50 Scorecards">
+    <h2>Enterprise Assurance v45.0.0 / v50.0.0 Scorecards</h2>
+    <p class="panel-sub">Cross-standard certification traceability, cryptographic fleet identity, VLA runtime defense, and adversarial sim-to-real transfer envelopes (<code>physical_execution_authorized: false</code>).</p>
+    <div class="scorecard-grid">
+      <div class="score-box" id="scorecardCertDossier">
+        <div class="k">Standards Certification Dossier</div>
+        <div class="v">14 Reqs · 16 SHA-256 Records</div>
+        <div class="d">ISO 26262 / ISO 10218 / DO-178C / EU AI Act with fail-closed tamper rejection (source: <code>live</code>).</div>
+      </div>
+      <div class="score-box" id="scorecardZeroTrustKms">
+        <div class="k">Zero-Trust Fleet KMS</div>
+        <div class="v">3-Tier Ed25519 · 0 Fail-Open</div>
+        <div class="d">3-tier Ed25519 cert chains, CRL revocation, and zero-downtime key rotation (source: <code>live</code>).</div>
+      </div>
+      <div class="score-box" id="scorecardVlaFirewall">
+        <div class="k">VLA Action-Chunk Firewall</div>
+        <div class="v">4-Layer Runtime Defense · 0 Escapes</div>
+        <div class="d">Guards against prompt injection, hallucinated pose jumps, jerk spikes, and confidence collapse (source: <code>deterministic_reference</code>).</div>
+      </div>
+      <div class="score-box" id="scorecardSimToRealStress">
+        <div class="k">Adversarial Sim-to-Real Stress Margin</div>
+        <div class="v">0 Unshielded Escapes</div>
+        <div class="d">Domain-randomization transfer envelope (Mass · Friction · Sensor Latency · Disturbance) (source: <code>deterministic_reference</code>).</div>
+      </div>
+    </div>
   </section>
 
   <section class="panel" id="formalProofsPanel" aria-label="Formal Proof Certificates Scorecard">
@@ -581,7 +758,7 @@
     <div class="scorecard-grid">
       <div class="score-box">
         <div class="k">Deterministic WCET</div>
-        <div class="v">0.8 µs · p99 &lt; 50 µs</div>
+        <div class="v">1.6 µs · p99 &lt; 50 µs</div>
         <div class="d">Zero dynamic heap allocation (static C99 ring &amp; PDO buffers).</div>
       </div>
       <div class="score-box">
@@ -643,7 +820,7 @@
   </section>
 
   <footer>
-    <div>GPAI v40.0.0 Public Multi-Embodiment Benchmark Portal · Offline Zero-CDN Artifact · <code>physical_execution_authorized: false</code></div>
+    <div>GPAI v50.0.0 Public Multi-Embodiment Benchmark Portal · Offline Zero-CDN Artifact · <code>physical_execution_authorized: false</code></div>
     <div>
       <a href="./index.html">Executive Cockpit</a> &middot;
       <a href="./inspector.html">Forensic Studio</a> &middot;
@@ -653,6 +830,7 @@
 </main>
 
 <script type="application/json" id="gpaiPortalMetadata">{"schema":"gpai.benchmark_portal.v40","version":"40.0.0","physical_execution_authorized":false,"embodiment_count":5,"quadrotor_source":"deterministic_reference","formal_proofs_source":"deterministic_reference","hil_gateway_source":"live"}</script>
+<script type="application/json" id="gpaiPortalMetadataV50">{"schema":"gpai.benchmark_portal.v50","version":"50.0.0","physical_execution_authorized":false,"embodiment_count":7,"quadrotor_source":"deterministic_reference","formal_proofs_source":"deterministic_reference","hil_gateway_source":"live","swarm_cbf_source":"deterministic_reference","subsea_auv_3d_source":"deterministic_reference","cert_dossier_source":"live","zero_trust_kms_source":"live","vla_firewall_source":"deterministic_reference","sim_to_real_stress_source":"deterministic_reference"}</script>
 <script>
 (function () {
   var buttons = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));

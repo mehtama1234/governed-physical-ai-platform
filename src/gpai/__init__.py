@@ -96,7 +96,20 @@ from gpai.formal.proof_export import (
     export_smtlib2_obligation,
     run_formal_proof_export_suite,
 )
-from gpai.qualification.benchmark_portal import get_v40_benchmark_portal_data, write_benchmark_portal_html
+from gpai.qualification.benchmark_portal import (
+    get_v40_benchmark_portal_data,
+    get_v50_benchmark_portal_data,
+    write_benchmark_portal_html,
+)
+from gpai.robotics.auv_3d import (
+    AUV3DConfig,
+    AUV3DInput,
+    AUV3DNVersionVoter,
+    AUV3DOutput,
+    export_auv_3d_incident_bundle,
+    prove_auv_3d_invariance,
+    verify_auv_3d_3way_parity,
+)
 from gpai.robotics.humanoid_zmp import (
     HumanoidZMPConfig,
     HumanoidZMPInput,
@@ -139,10 +152,23 @@ from gpai.robotics.swarm_cbf import (
 )
 from gpai.robotics.ros2_live_proxy import ROS2CommandMessage, ROS2ProxyConfig, ROS2SafetyProxy
 from gpai.sim.mujoco_bridge import MuJoCoBridgeConfig, MuJoCoOIFRecorder, run_mujoco_bridge_demo
+from gpai.sim.sim2real_stress import run_sim2real_stress_campaign
 from gpai.systems.edge_flight_recorder import run_edge_flight_recorder_benchmark
 from gpai.systems.hil_gateway import HILGatewaySession, run_hil_gateway_benchmark
+from gpai.vla.vla_firewall import (
+    VLAActionChunk,
+    VLAFirewall,
+    VLAFirewallConfig,
+    VLAFirewallVerdict,
+    evaluate_vla_action_chunk,
+    run_vla_firewall_demo,
+)
 
 __all__ = [
+    "AUV3DConfig",
+    "AUV3DInput",
+    "AUV3DNVersionVoter",
+    "AUV3DOutput",
     "Arm6DOFConfig",
     "Arm6DOFInput",
     "Arm6DOFNVersionVoter",
@@ -208,13 +234,19 @@ __all__ = [
     "SynthesizedInvariant",
     "TraceTick",
     "USDCraftValidationReport",
+    "VLAActionChunk",
+    "VLAFirewall",
+    "VLAFirewallConfig",
+    "VLAFirewallVerdict",
     "__version__",
     "audit_proof_bundle",
     "compile_certification_dossier",
     "diff_policies_on_bundle",
     "diff_precomputed_outputs_on_bundle",
     "evaluate_envelope_change",
+    "evaluate_vla_action_chunk",
     "export_arm6dof_incident_bundle",
+    "export_auv_3d_incident_bundle",
     "export_bicycle2d_incident_bundle",
     "export_humanoid_zmp_incident_bundle",
     "export_incident_bundle",
@@ -224,6 +256,7 @@ __all__ = [
     "export_smtlib2_obligation",
     "export_swarm_incident_bundle",
     "get_v40_benchmark_portal_data",
+    "get_v50_benchmark_portal_data",
     "ingest_123d_to_oif",
     "ingest_csv_to_oif",
     "ingest_lerobot_to_oif",
@@ -235,6 +268,7 @@ __all__ = [
     "ingest_ros2_mcap_to_oif",
     "ingest_ros2_twist_to_oif",
     "prove_arm6dof_invariance",
+    "prove_auv_3d_invariance",
     "prove_bicycle2d_invariance",
     "prove_humanoid_zmp_invariance",
     "prove_quadrotor_3d_invariance",
@@ -250,12 +284,15 @@ __all__ = [
     "run_multi_industry_plant_benchmark",
     "run_near_miss_regression_suite",
     "run_self_play_governance_bridge",
+    "run_sim2real_stress_campaign",
+    "run_vla_firewall_demo",
     "run_zero_trust_kms_demo",
     "sanitize_incident_bundle",
     "scaffold_project",
     "shield_policy",
     "validate_physics_typed_asset",
     "verify_arm6dof_3way_parity",
+    "verify_auv_3d_3way_parity",
     "verify_bicycle2d_3way_parity",
     "verify_humanoid_zmp_3way_parity",
     "verify_incident_bundle",
@@ -265,4 +302,4 @@ __all__ = [
     "verify_swarm_3way_parity",
     "write_benchmark_portal_html",
 ]
-__version__ = "45.0.0"
+__version__ = "50.0.0"
