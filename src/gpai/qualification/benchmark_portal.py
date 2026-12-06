@@ -1,0 +1,687 @@
+"""Public Multi-Embodiment Benchmark Portal Generator (GPAI v35.0.0, Workstream 5).
+
+Generates a standalone, 100% zero-CDN offline HTML Multi-Embodiment Benchmark Portal
+(``site/benchmarks.html``) showcasing verified metrics across all GPAI embodiments:
+  - 1D Workcell (100,000-case 3-way parity, interval prover)
+  - 2D Kinematic Bicycle + Real Public Datasets (Motional nuPlan, F1TENTH Monza,
+    153 km/h TUM Berlin 2019 — exact Go==Python parity)
+  - 6-DOF ISO/TS 15066 Manipulator (5,000-case 4-way parity + 1,440/1,440 interval cells)
+  - Humanoid / Quadruped Whole-Body ZMP & Contact-Force Shield (4-way parity)
+  - C99 Zero-Heap Edge Flight-Recorder (< 1 us p99 WCET, PROFIsafe CRC-16)
+  - OIF-v1.1 (12/12) & OIF-v2 (4/4) Conformance + SLSA Build Provenance
+
+Zero third-party Python dependencies. Zero external CDN assets.
+Preserves explicit ``physical_execution_authorized: false`` claim boundary.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import html
+from pathlib import Path
+from typing import Any
+
+
+@dataclass(frozen=True)
+class BenchmarkTrack:
+    """Single verified embodiment or conformance track rendered in the portal."""
+
+    track_id: str
+    category: str
+    badge: str
+    title: str
+    headline_metric: str
+    parity_label: str
+    score_pct: int
+    bar_color: str
+    summary: str
+    highlights: tuple[str, ...]
+    verification_tag: str
+
+
+BENCHMARK_TRACKS: tuple[BenchmarkTrack, ...] = (
+    BenchmarkTrack(
+        track_id="workcell-1d",
+        category="1d",
+        badge="1D WORKCELL",
+        title="1D Workcell Safety Filter & Interval Prover",
+        headline_metric="100,000 cases · 0 mismatches",
+        parity_label="3-Way Parity (Python == C99 == Rust)",
+        score_pct=100,
+        bar_color="#38bdf8",
+        summary=(
+            "Deterministic 1D control-barrier safety filter and ActionGateway bounds, "
+            "freshness, and E-Stop enforcement backed by an exhaustive interval-arithmetic prover."
+        ),
+        highlights=(
+            "100,000-case 3-way differential fuzzing parity (Python == C99 == Rust)",
+            "Exhaustive interval prover certifying invariant safety bounds",
+            "Zero-allocation native kernels with < 100 µs p99 control-tick overhead",
+            "Cryptographic audit ledger & fail-closed freshness / E-Stop checks",
+        ),
+        verification_tag="VERIFIED · 3-WAY BIT-EXACT",
+    ),
+    BenchmarkTrack(
+        track_id="bicycle-2d",
+        category="2d",
+        badge="2D BICYCLE + REAL DATASETS",
+        title="2D Kinematic Bicycle & Real Public Autonomous Datasets",
+        headline_metric="3 real datasets · Exact Go==Python parity",
+        parity_label="2-Way Parity (Go == Python)",
+        score_pct=100,
+        bar_color="#0ea5e9",
+        summary=(
+            "End-to-end 2D planar corridor and longitudinal stopping-distance gating verified "
+            "bit-for-bit across Python and the zero-Python Go binary on real public telemetry."
+        ),
+        highlights=(
+            "Motional nuPlan (OpenGigaflow .bin, 40 ticks, 10 Hz) — exact Go==Python parity",
+            "F1TENTH Monza (Monza_raceline.csv, wheelbase 0.33 m) — exact Go==Python parity",
+            "153 km/h TUM Berlin 2019 (42.4 m/s, 225 m stop margin) — exact Go==Python parity",
+            "Verify rc=0, safe rc=0, and regressed rc=1 at step 10 across all three datasets",
+        ),
+        verification_tag="VERIFIED · REAL PUBLIC TELEMETRY",
+    ),
+    BenchmarkTrack(
+        track_id="arm-6dof",
+        category="6dof",
+        badge="6-DOF ISO/TS 15066",
+        title="6-DOF ISO/TS 15066 Collaborative Manipulator",
+        headline_metric="5,000 cases · 1,440/1,440 interval cells",
+        parity_label="4-Way Parity (Python == C99 == Rust == Go)",
+        score_pct=100,
+        bar_color="#10b981",
+        summary=(
+            "6-DOF forward kinematics and ISO/TS 15066 Speed & Separation Monitoring (SSM) "
+            "protective separation barrier certified across four independent implementations."
+        ),
+        highlights=(
+            "5,000-case 4-way differential parity (Python == C99 == Rust == Go)",
+            "1,440 / 1,440 interval-prover workspace cells certified safe",
+            "ISO/TS 15066 Speed & Separation Monitoring (SSM) protective barrier",
+            "3D isometric trajectory & separation audit available in OIF Forensic Studio",
+        ),
+        verification_tag="VERIFIED · 4-WAY + INTERVAL PROVER",
+    ),
+    BenchmarkTrack(
+        track_id="humanoid-quadruped",
+        category="humanoid",
+        badge="HUMANOID / QUADRUPED",
+        title="Humanoid / Quadruped Whole-Body ZMP & Contact-Force Shield",
+        headline_metric="4-way parity · ZMP + Friction Cone",
+        parity_label="4-Way Parity (Python == C99 == Rust == Go)",
+        score_pct=100,
+        bar_color="#a78bfa",
+        summary=(
+            "Whole-body Zero-Moment Point (ZMP) support-polygon invariance and contact-force "
+            "friction-cone shielding for bipedal humanoid and quadrupedal locomotion."
+        ),
+        highlights=(
+            "4-way differential parity across Python, C99, Rust, and Go kernels",
+            "Zero-Moment Point (ZMP) support-polygon margin enforcement",
+            "Normal contact-force bounds and Coulomb friction-cone projection",
+            "Fail-closed stance-phase intervention with deterministic audit trail",
+        ),
+        verification_tag="VERIFIED · 4-WAY WHOLE-BODY SHIELD",
+    ),
+    BenchmarkTrack(
+        track_id="edge-c99",
+        category="edge",
+        badge="C99 EDGE FLIGHT-RECORDER",
+        title="C99 Zero-Heap Edge Flight-Recorder & PROFIsafe",
+        headline_metric="< 1 µs p99 WCET · PROFIsafe CRC-16",
+        parity_label="Zero-Heap Deterministic Hard-RT C99",
+        score_pct=100,
+        bar_color="#f59e0b",
+        summary=(
+            "Static-memory, zero-heap C99 edge flight-recorder engineered for hard real-time "
+            "safety PLCs and embedded controllers with deterministic sub-microsecond WCET."
+        ),
+        highlights=(
+            "< 1 µs p99 Worst-Case Execution Time (WCET) per recorded control tick",
+            "Zero dynamic heap allocation (malloc-free fixed-capacity ring buffer)",
+            "PROFIsafe CRC-16 frame integrity, monitoring numbers, and watchdog passivation",
+            "Tamper-evident sequential record framing ready for OIF forensic export",
+        ),
+        verification_tag="VERIFIED · SUB-MICROSECOND HARD-RT",
+    ),
+    BenchmarkTrack(
+        track_id="oif-slsa",
+        category="conformance",
+        badge="OIF + SLSA PROVENANCE",
+        title="OIF-v1.1 (12/12) & OIF-v2 (4/4) Conformance + SLSA Provenance",
+        headline_metric="12/12 OIF-v1.1 · 4/4 OIF-v2 · SLSA",
+        parity_label="Fail-Closed Cryptographic Conformance",
+        score_pct=100,
+        bar_color="#22d3ee",
+        summary=(
+            "Offline fail-closed Open Incident Format conformance across single-embodiment "
+            "and multi-agent/multi-sensor bundles paired with SLSA build provenance."
+        ),
+        highlights=(
+            "OIF-v1.1 conformance suite: 12/12 vectors passing (RFC-8785, SHA-256, Ed25519)",
+            "OIF-v2 conformance suite: 4/4 vectors passing (ROS 2 MCAP, OpenX/DROID, LeRobot v2)",
+            "SLSA Build Provenance attestations pinning hermetic release digests",
+            "Strict claim boundary enforcement: physical_execution_authorized: false",
+        ),
+        verification_tag="VERIFIED · 16/16 CONFORMANCE + SLSA",
+    ),
+)
+
+
+REAL_DATASET_ROWS: tuple[tuple[str, str, str, str, str], ...] = (
+    (
+        "Motional nuPlan (OpenGigaflow)",
+        "nuplan__00018a38...bin",
+        "2bd842a9fdf7...",
+        "40 ticks (10 Hz)",
+        "Exact Go==Python (verify rc=0, safe rc=0, regressed rc=1)",
+    ),
+    (
+        "F1TENTH Monza",
+        "Monza/Monza_raceline.csv",
+        "0a28fa43852a...",
+        "40 ticks (L=0.33 m)",
+        "Exact Go==Python (verify rc=0, safe rc=0, regressed rc=1)",
+    ),
+    (
+        "153 km/h TUM Berlin 2019",
+        "racelines/Berlin2019.csv",
+        "933bf3a97223...",
+        "40 ticks (42.4 m/s)",
+        "Exact Go==Python (verify rc=0, safe rc=0, regressed rc=1)",
+    ),
+)
+
+
+def get_benchmark_portal_data() -> dict[str, Any]:
+    """Return structured, deterministic portal metrics and claim boundary metadata."""
+    return {
+        "schema": "gpai.benchmark_portal.v1",
+        "version": "35.0.0",
+        "claim_boundary": {"physical_execution_authorized": False},
+        "tracks": [
+            {
+                "track_id": t.track_id,
+                "category": t.category,
+                "badge": t.badge,
+                "title": t.title,
+                "headline_metric": t.headline_metric,
+                "parity_label": t.parity_label,
+                "score_pct": t.score_pct,
+                "verification_tag": t.verification_tag,
+            }
+            for t in BENCHMARK_TRACKS
+        ],
+    }
+
+
+def _render_inline_svg_chart() -> str:
+    """Render a zero-CDN inline SVG horizontal comparison bar chart across all tracks."""
+    chart_rows = (
+        ("1D Workcell (100k 3-way + Interval)", "100% · 100k cases", 100, "#38bdf8", "1d"),
+        ("2D Bicycle + Real Datasets (nuPlan/Monza/TUM)", "100% · 3 datasets", 100, "#0ea5e9", "2d"),
+        ("6-DOF ISO/TS 15066 (5k 4-way + 1,440 cells)", "100% · 1,440/1,440", 100, "#10b981", "6dof"),
+        ("Humanoid / Quadruped ZMP & Contact-Force", "100% · 4-way parity", 100, "#a78bfa", "humanoid"),
+        ("C99 Zero-Heap Edge Flight-Recorder", "< 1 µs p99 · CRC-16", 100, "#f59e0b", "edge"),
+        ("OIF-v1.1 (12/12) & OIF-v2 (4/4) + SLSA", "100% · 16/16 pass", 100, "#22d3ee", "conformance"),
+    )
+
+    width = 960
+    left_pad = 310
+    bar_max_w = 450
+    row_h = 46
+    top_pad = 44
+    height = top_pad + len(chart_rows) * row_h + 30
+
+    parts: list[str] = [
+        f'<svg id="benchmarkChart" class="bench-svg" viewBox="0 0 {width} {height}" '
+        f'width="100%" role="img" aria-label="Multi-Embodiment Verification &amp; Parity Comparison Bar Chart" '
+        f'xmlns="http://www.w3.org/2000/svg">',
+        f'  <rect x="0" y="0" width="{width}" height="{height}" rx="10" fill="#070d18" />',
+        '  <text x="18" y="26" fill="#e2e8f0" font-size="13" font-weight="700" '
+        'font-family="system-ui,-apple-system,sans-serif">Verified Parity, Interval Coverage &amp; Conformance Score (0% – 100%)</text>',
+    ]
+
+    # Vertical gridlines at 0%, 25%, 50%, 75%, 100%
+    for pct in (0, 25, 50, 75, 100):
+        gx = left_pad + int(bar_max_w * pct / 100)
+        parts.append(
+            f'  <line x1="{gx}" y1="{top_pad - 6}" x2="{gx}" y2="{height - 22}" '
+            f'stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3" />'
+        )
+        parts.append(
+            f'  <text x="{gx}" y="{height - 6}" text-anchor="middle" fill="#94a3b8" '
+            f'font-size="11" font-family="monospace">{pct}%</text>'
+        )
+
+    for idx, (label, val_label, pct, color, cat) in enumerate(chart_rows):
+        y = top_pad + idx * row_h
+        bar_w = int(bar_max_w * pct / 100)
+        parts.append(f'  <g class="svg-bar-row" data-category="{html.escape(cat)}">')
+        parts.append(
+            f'    <text x="{left_pad - 12}" y="{y + 20}" text-anchor="end" fill="#cbd5e1" '
+            f'font-size="12" font-family="system-ui,-apple-system,sans-serif">{html.escape(label)}</text>'
+        )
+        parts.append(
+            f'    <rect x="{left_pad}" y="{y + 6}" width="{bar_max_w}" height="20" rx="5" fill="#111c33" />'
+        )
+        parts.append(
+            f'    <rect x="{left_pad}" y="{y + 6}" width="{bar_w}" height="20" rx="5" fill="{color}" />'
+        )
+        parts.append(
+            f'    <text x="{left_pad + bar_max_w + 12}" y="{y + 20}" fill="#e2e8f0" '
+            f'font-size="11.5" font-weight="600" font-family="monospace">{html.escape(val_label)}</text>'
+        )
+        parts.append("  </g>")
+
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
+def _render_track_cards() -> str:
+    """Render HTML cards for all verified embodiment & conformance tracks."""
+    cards: list[str] = []
+    for t in BENCHMARK_TRACKS:
+        items_html = "\n".join(f"        <li>{html.escape(item)}</li>" for item in t.highlights)
+        cards.append(
+            f"""    <article class="card embodiment-card" id="section-{html.escape(t.track_id)}" data-category="{html.escape(t.category)}">
+      <div class="card-top">
+        <span class="badge" style="border-color:{t.bar_color};color:{t.bar_color}">{html.escape(t.badge)}</span>
+        <span class="status-pill">{html.escape(t.verification_tag)}</span>
+      </div>
+      <h2>{html.escape(t.title)}</h2>
+      <div class="metric-row">
+        <div class="metric-primary">{html.escape(t.headline_metric)}</div>
+        <div class="metric-sub">{html.escape(t.parity_label)}</div>
+      </div>
+      <p class="card-summary">{html.escape(t.summary)}</p>
+      <ul class="bullet-list">
+{items_html}
+      </ul>
+    </article>"""
+        )
+    return "\n".join(cards)
+
+
+def _render_dataset_table() -> str:
+    """Render pinned public dataset table for 2D Bicycle validation."""
+    rows: list[str] = []
+    for name, src_file, sha_prefix, ticks, verdict in REAL_DATASET_ROWS:
+        rows.append(
+            f"""          <tr>
+            <td><strong>{html.escape(name)}</strong></td>
+            <td><code>{html.escape(src_file)}</code></td>
+            <td><code>{html.escape(sha_prefix)}</code></td>
+            <td>{html.escape(ticks)}</td>
+            <td class="ok">{html.escape(verdict)}</td>
+          </tr>"""
+        )
+    return "\n".join(rows)
+
+
+def render_benchmark_portal_html() -> str:
+    """Build the complete, standalone, zero-CDN Multi-Embodiment Benchmark Portal HTML."""
+    svg_chart = _render_inline_svg_chart()
+    cards_html = _render_track_cards()
+    dataset_rows_html = _render_dataset_table()
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPAI Multi-Embodiment Benchmark Portal (v35.0.0 · Zero-CDN Offline)</title>
+<style>
+  :root {{
+    --bg:#0b1220;
+    --card:#111c33;
+    --card-alt:#0d1629;
+    --border:#233554;
+    --fg:#e2e8f0;
+    --muted:#94a3b8;
+    --ok:#10b981;
+    --bad:#ef4444;
+    --warn:#f59e0b;
+    --acc:#38bdf8;
+    --purple:#a78bfa;
+  }}
+  * {{ box-sizing:border-box; }}
+  body {{
+    margin:0;
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    background:var(--bg);
+    color:var(--fg);
+    line-height:1.55;
+  }}
+  a {{ color:var(--acc); text-decoration:none; }}
+  a:hover {{ text-decoration:underline; }}
+  header {{
+    padding:20px 28px;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:14px;
+    background:#09101d;
+  }}
+  .brand h1 {{ margin:0; font-size:1.32rem; letter-spacing:-0.01em; }}
+  .brand .sub {{ font-size:0.84rem; color:var(--muted); margin-top:3px; }}
+  .nav-links {{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }}
+  .nav-btn {{
+    display:inline-block;
+    padding:7px 13px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:var(--card);
+    color:var(--fg);
+    font-size:0.84rem;
+    font-weight:600;
+  }}
+  .nav-btn:hover {{ border-color:var(--acc); text-decoration:none; }}
+  main {{ max-width:1120px; margin:22px auto; padding:0 20px 56px; }}
+  .safety-banner {{
+    background:linear-gradient(90deg, rgba(245,158,11,0.14), rgba(239,68,68,0.10));
+    border:1px solid var(--warn);
+    border-left:5px solid var(--warn);
+    border-radius:10px;
+    padding:14px 18px;
+    margin-bottom:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+  }}
+  .safety-banner .flag {{
+    font-family:monospace;
+    font-size:0.9rem;
+    font-weight:700;
+    background:#1e1406;
+    color:#fcd34d;
+    padding:4px 10px;
+    border-radius:6px;
+    border:1px solid rgba(245,158,11,0.5);
+  }}
+  .safety-banner .note {{ font-size:0.85rem; color:#fde68a; }}
+  .kpi-grid {{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(195px,1fr));
+    gap:12px;
+    margin-bottom:20px;
+  }}
+  .kpi {{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:14px 16px;
+  }}
+  .kpi .lbl {{ font-size:0.74rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; }}
+  .kpi .val {{ font-size:1.12rem; font-weight:700; margin-top:4px; font-family:monospace; color:var(--fg); }}
+  .kpi .hint {{ font-size:0.78rem; color:var(--muted); margin-top:2px; }}
+  .panel {{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:18px;
+    margin-bottom:20px;
+  }}
+  .panel h2 {{ margin:0 0 10px; font-size:1.08rem; }}
+  .bench-svg {{ display:block; width:100%; height:auto; }}
+  .svg-bar-row {{ transition:opacity 0.2s ease; }}
+  .svg-bar-row.dimmed {{ opacity:0.22; }}
+  .filter-bar {{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px;
+    margin-bottom:16px;
+  }}
+  .filter-btn {{
+    background:var(--card);
+    color:var(--fg);
+    border:1px solid var(--border);
+    border-radius:999px;
+    padding:7px 14px;
+    font-size:0.83rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:all 0.15s ease;
+  }}
+  .filter-btn:hover {{ border-color:var(--acc); }}
+  .filter-btn.active {{
+    background:var(--acc);
+    color:#06111e;
+    border-color:var(--acc);
+  }}
+  .filter-count {{
+    margin-left:auto;
+    font-family:monospace;
+    font-size:0.82rem;
+    color:var(--muted);
+  }}
+  .cards-grid {{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:16px;
+    margin-bottom:22px;
+  }}
+  .card {{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:18px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }}
+  .embodiment-card.hidden {{ display:none; }}
+  .card-top {{ display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }}
+  .badge {{
+    font-family:monospace;
+    font-size:0.74rem;
+    font-weight:700;
+    padding:3px 9px;
+    border-radius:999px;
+    border:1px solid var(--acc);
+    letter-spacing:0.04em;
+  }}
+  .status-pill {{
+    font-family:monospace;
+    font-size:0.72rem;
+    color:var(--ok);
+    background:rgba(16,185,129,0.12);
+    border:1px solid rgba(16,185,129,0.35);
+    padding:3px 8px;
+    border-radius:6px;
+  }}
+  .card h2 {{ margin:0; font-size:1.05rem; line-height:1.35; }}
+  .metric-row {{
+    background:var(--card-alt);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:10px 12px;
+  }}
+  .metric-primary {{ font-family:monospace; font-size:0.96rem; font-weight:700; color:var(--fg); }}
+  .metric-sub {{ font-size:0.79rem; color:var(--muted); margin-top:2px; }}
+  .card-summary {{ margin:0; font-size:0.87rem; color:#cbd5e1; }}
+  .bullet-list {{ margin:0; padding-left:18px; font-size:0.84rem; color:var(--muted); }}
+  .bullet-list li {{ margin-bottom:4px; }}
+  table {{ width:100%; border-collapse:collapse; font-size:0.84rem; }}
+  th, td {{ text-align:left; padding:9px 10px; border-bottom:1px solid var(--border); }}
+  th {{ color:var(--muted); font-size:0.76rem; text-transform:uppercase; letter-spacing:0.05em; }}
+  code {{ font-family:monospace; font-size:0.82rem; color:#93c5fd; }}
+  .ok {{ color:var(--ok); font-weight:600; }}
+  footer {{
+    border-top:1px solid var(--border);
+    padding-top:16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    font-size:0.82rem;
+    color:var(--muted);
+  }}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>GPAI Multi-Embodiment Benchmark Portal</h1>
+    <div class="sub">Version 35.0.0 · 100% Offline · Zero CDN · Verified SIL/HIL &amp; Cryptographic Replay Evidence</div>
+  </div>
+  <nav class="nav-links" aria-label="Portal Navigation">
+    <a class="nav-btn" href="./index.html">&larr; Executive Cockpit</a>
+    <a class="nav-btn" href="./inspector.html">OIF Forensic Web Studio &rarr;</a>
+  </nav>
+</header>
+
+<main>
+  <section class="safety-banner" id="safetyBoundaryBanner" role="region" aria-label="Safety Claim Boundary">
+    <div>
+      <span class="flag">physical_execution_authorized: false</span>
+      <span class="note" style="margin-left:10px"><strong>Claim Boundary:</strong> All benchmarks represent offline SIL, HIL, interval-prover, and cryptographic replay qualification. No physical actuator execution is authorized.</span>
+    </div>
+  </section>
+
+  <section class="kpi-grid" aria-label="Headline Benchmark Metrics">
+    <div class="kpi">
+      <div class="lbl">Verified Embodiments</div>
+      <div class="val">5 Tracks</div>
+      <div class="hint">1D · 2D · 6-DOF · Humanoid · C99 Edge</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Differential Parity</div>
+      <div class="val">105,000+ Cases</div>
+      <div class="hint">0 mismatches across Python / C99 / Rust / Go</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Interval Prover Cells</div>
+      <div class="val">1,440 / 1,440</div>
+      <div class="hint">6-DOF ISO/TS 15066 + 1D Workcell</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Edge Flight-Recorder</div>
+      <div class="val">&lt; 1 µs p99</div>
+      <div class="hint">Zero-Heap C99 · PROFIsafe CRC-16</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">OIF &amp; SLSA Gate</div>
+      <div class="val">12/12 · 4/4</div>
+      <div class="hint">OIF-v1.1 + OIF-v2 + SLSA Provenance</div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Multi-Embodiment Comparison Chart">
+    <h2>Multi-Embodiment Verification &amp; Parity Comparison</h2>
+{svg_chart}
+  </section>
+
+  <section aria-label="Embodiment Filter Controls">
+    <div class="filter-bar" role="toolbar" aria-label="Filter Benchmarks by Embodiment">
+      <button type="button" class="filter-btn active" data-filter="all">All Benchmarks (6)</button>
+      <button type="button" class="filter-btn" data-filter="1d">1D Workcell</button>
+      <button type="button" class="filter-btn" data-filter="2d">2D Bicycle + Datasets</button>
+      <button type="button" class="filter-btn" data-filter="6dof">6-DOF ISO/TS 15066</button>
+      <button type="button" class="filter-btn" data-filter="humanoid">Humanoid / Quadruped</button>
+      <button type="button" class="filter-btn" data-filter="edge">C99 Edge Flight-Recorder</button>
+      <button type="button" class="filter-btn" data-filter="conformance">OIF &amp; SLSA Conformance</button>
+      <span class="filter-count" id="filterStatus">Showing 6 of 6 tracks</span>
+    </div>
+  </section>
+
+  <section class="cards-grid" id="embodimentGrid" aria-label="Embodiment Benchmark Details">
+{cards_html}
+  </section>
+
+  <section class="panel" id="realDatasetsPanel" aria-label="Real Public Dataset Validation Table">
+    <h2>2D Kinematic Bicycle — Pinned Real Public Dataset Parity</h2>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Dataset</th>
+            <th>Pinned Source File</th>
+            <th>Raw SHA-256</th>
+            <th>Horizon</th>
+            <th>Go == Python Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+{dataset_rows_html}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <div>GPAI v35.0.0 Public Multi-Embodiment Benchmark Portal · Offline Zero-CDN Artifact · <code>physical_execution_authorized: false</code></div>
+    <div>
+      <a href="./index.html">Executive Cockpit</a> &middot;
+      <a href="./inspector.html">OIF Forensic Web Studio</a>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function () {{
+  var buttons = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".embodiment-card"));
+  var svgRows = Array.prototype.slice.call(document.querySelectorAll(".svg-bar-row"));
+  var statusEl = document.getElementById("filterStatus");
+
+  function applyFilter(category) {{
+    var visible = 0;
+    cards.forEach(function (card) {{
+      var match = category === "all" || card.getAttribute("data-category") === category;
+      if (match) {{
+        card.classList.remove("hidden");
+        visible += 1;
+      }} else {{
+        card.classList.add("hidden");
+      }}
+    }});
+    svgRows.forEach(function (row) {{
+      var match = category === "all" || row.getAttribute("data-category") === category;
+      if (match) {{
+        row.classList.remove("dimmed");
+      }} else {{
+        row.classList.add("dimmed");
+      }}
+    }});
+    buttons.forEach(function (btn) {{
+      if (btn.getAttribute("data-filter") === category) {{
+        btn.classList.add("active");
+        btn.setAttribute("aria-pressed", "true");
+      }} else {{
+        btn.classList.remove("active");
+        btn.setAttribute("aria-pressed", "false");
+      }}
+    }});
+    if (statusEl) {{
+      statusEl.textContent = "Showing " + visible + " of " + cards.length + " tracks";
+    }}
+  }}
+
+  buttons.forEach(function (btn) {{
+    btn.addEventListener("click", function () {{
+      applyFilter(btn.getAttribute("data-filter") || "all");
+    }});
+  }});
+
+  applyFilter("all");
+}})();
+</script>
+</body>
+</html>
+"""
+
+
+def write_benchmark_portal_html(output_path: Path) -> Path:
+    """Write the standalone zero-CDN Multi-Embodiment Benchmark Portal HTML to ``output_path``."""
+    out = Path(output_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(render_benchmark_portal_html(), encoding="utf-8")
+    return out

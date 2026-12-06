@@ -879,12 +879,50 @@ def _cmd_edge_bench(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_humanoid_zmp(args: argparse.Namespace) -> int:
+    from gpai.robotics.humanoid_zmp import prove_humanoid_zmp_invariance, verify_humanoid_zmp_3way_parity
+
+    parity = verify_humanoid_zmp_3way_parity(iterations=args.iterations)
+    formal_zmp = prove_humanoid_zmp_invariance()
+    ok = (parity["disagreements"] == 0) and bool(formal_zmp["certified"])
+    print(json.dumps({"parity": parity, "formal_zmp": formal_zmp, "passed": ok, "physical_execution_authorized": False}, indent=2))
+    return 0 if ok else 1
+
+
+def _cmd_mujoco_bridge(args: argparse.Namespace) -> int:
+    import tempfile
+
+    from gpai.sim.mujoco_bridge import run_mujoco_bridge_demo
+
+    with tempfile.TemporaryDirectory(prefix="gpai_mujoco_bridge_") as td:
+        out_path = Path(td) / "mujoco_demo_oif_v2.tar.gz"
+        rep = run_mujoco_bridge_demo(output_path=out_path, steps=args.steps)
+    print(json.dumps(rep, indent=2))
+    return 0 if bool(rep.get("verification", {}).get("verified", False)) else 1
+
+
+def _cmd_fleet_immunity(_args: argparse.Namespace) -> int:
+    from gpai.mesh.fleet_immunity import run_fleet_immunity_demo
+
+    rep = run_fleet_immunity_demo()
+    print(json.dumps(rep, indent=2))
+    return 0 if bool(rep.get("all_checks_passed", False)) else 1
+
+
+def _cmd_benchmark_portal(args: argparse.Namespace) -> int:
+    from gpai.qualification.benchmark_portal import write_benchmark_portal_html
+
+    out = write_benchmark_portal_html(args.output)
+    print(json.dumps({"written": str(out), "bytes": out.stat().st_size, "physical_execution_authorized": False}, indent=2))
+    return 0
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init")),
-    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "self-play-bridge", "plants-bench", "sim3d", "usd-validate", "sandbox")),
+    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "self-play-bridge", "mujoco-bridge", "plants-bench", "sim3d", "usd-validate", "sandbox")),
     ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "nversion", "attest", "security", "sbom", "compliance")),
-    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "soak", "chaos", "drills", "edge-bench", "dossier", "blackbox", "shift", "serve")),
-    ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
+    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "soak", "chaos", "drills", "edge-bench", "dossier", "blackbox", "shift", "serve")),
+    ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
 
 
@@ -1208,6 +1246,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_eb.add_argument("--steps", type=int, default=2000)
     p_eb.add_argument("--fault-step", type=int, default=1500)
     p_eb.set_defaults(func=_cmd_edge_bench)
+
+    p_zmp = sub.add_parser("humanoid-zmp", help="Run Humanoid/Quadruped Whole-Body ZMP 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Prover")
+    p_zmp.add_argument("--iterations", type=int, default=5000)
+    p_zmp.set_defaults(func=_cmd_humanoid_zmp)
+
+    p_mj = sub.add_parser("mujoco-bridge", help="Run MuJoCo / Isaac Sim 4-stream trajectory-to-OIF-v2 live recorder demo")
+    p_mj.add_argument("--steps", type=int, default=20)
+    p_mj.set_defaults(func=_cmd_mujoco_bridge)
+
+    p_fi = sub.add_parser("fleet-immunity", help="Run 5-site Federated Fleet Immunity & Byzantine-resistant patch consensus demo")
+    p_fi.set_defaults(func=_cmd_fleet_immunity)
+
+    p_bp = sub.add_parser("benchmark-portal", help="Generate zero-CDN Multi-Embodiment Benchmark Portal HTML (site/benchmarks.html)")
+    p_bp.add_argument("--output", type=Path, default=Path("site/benchmarks.html"))
+    p_bp.set_defaults(func=_cmd_benchmark_portal)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

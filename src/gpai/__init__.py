@@ -81,6 +81,26 @@ from gpai.robotics.arm6dof_nversion import (
     prove_arm6dof_invariance,
     verify_arm6dof_3way_parity,
 )
+from gpai.mesh.fleet_immunity import (
+    FleetImmunityFederation,
+    FleetImmunityReport,
+    SignedFleetPatch,
+    SiteNode,
+    run_fleet_immunity_demo,
+)
+from gpai.qualification.benchmark_portal import write_benchmark_portal_html
+from gpai.robotics.humanoid_zmp import (
+    HumanoidZMPConfig,
+    HumanoidZMPInput,
+    HumanoidZMPNVersionVoter,
+    HumanoidZMPOutput,
+    HumanoidZMPTraceTick,
+    export_humanoid_zmp_incident_bundle,
+    prove_humanoid_zmp_invariance,
+    verify_humanoid_zmp_3way_parity,
+)
+from gpai.robotics.ros2_live_proxy import ROS2CommandMessage, ROS2ProxyConfig, ROS2SafetyProxy
+from gpai.sim.mujoco_bridge import MuJoCoBridgeConfig, MuJoCoOIFRecorder, run_mujoco_bridge_demo
 from gpai.systems.edge_flight_recorder import run_edge_flight_recorder_benchmark
 
 __all__ = [
@@ -99,23 +119,37 @@ __all__ = [
     "EnvelopeBlockedError",
     "EnvelopeChangeReport",
     "FailureCase",
+    "FleetImmunityFederation",
+    "FleetImmunityReport",
     "GPAIClient",
     "GPAIError",
     "GSNSafetyCaseDelta",
     "HarnessSelfImprovementCompiler",
     "HarnessUpgradePatch",
+    "HumanoidZMPConfig",
+    "HumanoidZMPInput",
+    "HumanoidZMPNVersionVoter",
+    "HumanoidZMPOutput",
+    "HumanoidZMPTraceTick",
+    "MuJoCoBridgeConfig",
+    "MuJoCoOIFRecorder",
     "OperatingEnvelopeContract",
     "PartCoupling",
     "PhysicsTypedPart",
     "PolicyDiffReport",
     "PolicyDivergence",
     "PolicyRegressionError",
+    "ROS2CommandMessage",
+    "ROS2ProxyConfig",
+    "ROS2SafetyProxy",
     "RegressionSuiteReport",
     "SanitizationResult",
     "SelfAuditReport",
     "SelfPlayBridgeReport",
     "ShieldedDecision",
     "ShieldedPolicy",
+    "SignedFleetPatch",
+    "SiteNode",
     "StaticValidationDiagnostic",
     "SynthesizedInvariant",
     "TraceTick",
@@ -126,6 +160,7 @@ __all__ = [
     "evaluate_envelope_change",
     "export_arm6dof_incident_bundle",
     "export_bicycle2d_incident_bundle",
+    "export_humanoid_zmp_incident_bundle",
     "export_incident_bundle",
     "export_oif_v2_bundle",
     "ingest_123d_to_oif",
@@ -140,9 +175,12 @@ __all__ = [
     "ingest_ros2_twist_to_oif",
     "prove_arm6dof_invariance",
     "prove_bicycle2d_invariance",
+    "prove_humanoid_zmp_invariance",
     "run_adversarial_self_audit",
     "run_edge_flight_recorder_benchmark",
+    "run_fleet_immunity_demo",
     "run_harness_self_improvement_demo",
+    "run_mujoco_bridge_demo",
     "run_multi_industry_plant_benchmark",
     "run_near_miss_regression_suite",
     "run_self_play_governance_bridge",
@@ -152,7 +190,9 @@ __all__ = [
     "validate_physics_typed_asset",
     "verify_arm6dof_3way_parity",
     "verify_bicycle2d_3way_parity",
+    "verify_humanoid_zmp_3way_parity",
     "verify_incident_bundle",
     "verify_oif_v2_bundle",
+    "write_benchmark_portal_html",
 ]
-__version__ = "30.0.0"
+__version__ = "35.0.0"

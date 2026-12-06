@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [35.0.0] — 2026-12-05
+
+### Field-Ready Fleet & Open Benchmark Ecosystem (5-Workstream Parallel Release)
+- **WS1 — Native Go OIF-v2 Multi-Sensor Verifier & 6-DOF Policy-Diff (`native/gpai_oif_verifier/oif_v2.go`, `arm6dof_diff.go`):** Wired `gpai-oif-verify` natively to `verifyOIFv2Bundle` (100% Go==Python reason-by-reason parity across all 4 `corpus/oif_v2_conformance/` bundles) and added native Go 6-DOF non-compensatory per-tick policy-diff.
+- **WS2 — Humanoid / Quadruped Whole-Body ZMP & Contact-Force 4-Way Shield (`gpai humanoid-zmp`):** Zero-heap C99 (`gpai_rt_zmp.c`), Rust (`zmp.rs`), Go (`zmp.go`), and Python (`humanoid_zmp.py`) whole-body ZMP + Coulomb friction-cone shield with **0/5,000** 3-way disagreements, **9/9 golden IEEE-754 vectors** in Go, and `112/112` certified ZMP interval cells (`0` escapes).
+- **WS3 — Live ROS 2 Safety Proxy & MuJoCo / Isaac Sim Bridge (`ros2_live_proxy.py`, `mujoco_bridge.py`, `gpai mujoco-bridge`):** Production 1D/2D/6-DOF ROS 2 safety proxy with zero-dep loopback bus + automatic signed OIF-v2 fault bundles, plus 4-stream MuJoCo/Isaac Sim trajectory-to-OIF-v2 recorder + OpenUSD `.usda` export.
+- **WS4 — Federated Fleet Immunity & Cross-Site Consensus (`fleet_immunity.py`, `gpai fleet-immunity`):** 5-site Ed25519-signed `HarnessUpgradePatch` propagation with Byzantine rejection, divergent-envelope quarantine, network-partition fail-closed safety, and aggregated GSN safety-case delta.
+- **WS5 — Public Multi-Embodiment Benchmark Portal (`site/benchmarks.html`, `gpai benchmark-portal`):** Standalone zero-CDN offline HTML scorecard with inline SVG comparison chart and interactive embodiment filters.
+
 ## [30.0.0] — 2026-12-05
 
 ### Multi-Embodiment Field-Grade Physical AI Governance (5-Workstream Parallel Release)

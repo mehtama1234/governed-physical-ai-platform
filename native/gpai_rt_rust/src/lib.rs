@@ -1102,3 +1102,6 @@ pub unsafe extern "C" fn gpai_rt_rust_arm6dof_abi_sizes(out3: *mut i32) {
     *out3.add(1) = std::mem::size_of::<GpaiRtArm6DOFIn>() as i32;
     *out3.add(2) = std::mem::size_of::<GpaiRtArm6DOFOut>() as i32;
 }
+
+pub mod zmp;
+pub use zmp::*;

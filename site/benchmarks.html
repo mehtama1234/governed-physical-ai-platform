@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPAI Multi-Embodiment Benchmark Portal (v35.0.0 · Zero-CDN Offline)</title>
+<style>
+  :root {
+    --bg:#0b1220;
+    --card:#111c33;
+    --card-alt:#0d1629;
+    --border:#233554;
+    --fg:#e2e8f0;
+    --muted:#94a3b8;
+    --ok:#10b981;
+    --bad:#ef4444;
+    --warn:#f59e0b;
+    --acc:#38bdf8;
+    --purple:#a78bfa;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0;
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    background:var(--bg);
+    color:var(--fg);
+    line-height:1.55;
+  }
+  a { color:var(--acc); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  header {
+    padding:20px 28px;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:14px;
+    background:#09101d;
+  }
+  .brand h1 { margin:0; font-size:1.32rem; letter-spacing:-0.01em; }
+  .brand .sub { font-size:0.84rem; color:var(--muted); margin-top:3px; }
+  .nav-links { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .nav-btn {
+    display:inline-block;
+    padding:7px 13px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:var(--card);
+    color:var(--fg);
+    font-size:0.84rem;
+    font-weight:600;
+  }
+  .nav-btn:hover { border-color:var(--acc); text-decoration:none; }
+  main { max-width:1120px; margin:22px auto; padding:0 20px 56px; }
+  .safety-banner {
+    background:linear-gradient(90deg, rgba(245,158,11,0.14), rgba(239,68,68,0.10));
+    border:1px solid var(--warn);
+    border-left:5px solid var(--warn);
+    border-radius:10px;
+    padding:14px 18px;
+    margin-bottom:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .safety-banner .flag {
+    font-family:monospace;
+    font-size:0.9rem;
+    font-weight:700;
+    background:#1e1406;
+    color:#fcd34d;
+    padding:4px 10px;
+    border-radius:6px;
+    border:1px solid rgba(245,158,11,0.5);
+  }
+  .safety-banner .note { font-size:0.85rem; color:#fde68a; }
+  .kpi-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(195px,1fr));
+    gap:12px;
+    margin-bottom:20px;
+  }
+  .kpi {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:14px 16px;
+  }
+  .kpi .lbl { font-size:0.74rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; }
+  .kpi .val { font-size:1.12rem; font-weight:700; margin-top:4px; font-family:monospace; color:var(--fg); }
+  .kpi .hint { font-size:0.78rem; color:var(--muted); margin-top:2px; }
+  .panel {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:18px;
+    margin-bottom:20px;
+  }
+  .panel h2 { margin:0 0 10px; font-size:1.08rem; }
+  .bench-svg { display:block; width:100%; height:auto; }
+  .svg-bar-row { transition:opacity 0.2s ease; }
+  .svg-bar-row.dimmed { opacity:0.22; }
+  .filter-bar {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px;
+    margin-bottom:16px;
+  }
+  .filter-btn {
+    background:var(--card);
+    color:var(--fg);
+    border:1px solid var(--border);
+    border-radius:999px;
+    padding:7px 14px;
+    font-size:0.83rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:all 0.15s ease;
+  }
+  .filter-btn:hover { border-color:var(--acc); }
+  .filter-btn.active {
+    background:var(--acc);
+    color:#06111e;
+    border-color:var(--acc);
+  }
+  .filter-count {
+    margin-left:auto;
+    font-family:monospace;
+    font-size:0.82rem;
+    color:var(--muted);
+  }
+  .cards-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:16px;
+    margin-bottom:22px;
+  }
+  .card {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:18px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .embodiment-card.hidden { display:none; }
+  .card-top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .badge {
+    font-family:monospace;
+    font-size:0.74rem;
+    font-weight:700;
+    padding:3px 9px;
+    border-radius:999px;
+    border:1px solid var(--acc);
+    letter-spacing:0.04em;
+  }
+  .status-pill {
+    font-family:monospace;
+    font-size:0.72rem;
+    color:var(--ok);
+    background:rgba(16,185,129,0.12);
+    border:1px solid rgba(16,185,129,0.35);
+    padding:3px 8px;
+    border-radius:6px;
+  }
+  .card h2 { margin:0; font-size:1.05rem; line-height:1.35; }
+  .metric-row {
+    background:var(--card-alt);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:10px 12px;
+  }
+  .metric-primary { font-family:monospace; font-size:0.96rem; font-weight:700; color:var(--fg); }
+  .metric-sub { font-size:0.79rem; color:var(--muted); margin-top:2px; }
+  .card-summary { margin:0; font-size:0.87rem; color:#cbd5e1; }
+  .bullet-list { margin:0; padding-left:18px; font-size:0.84rem; color:var(--muted); }
+  .bullet-list li { margin-bottom:4px; }
+  table { width:100%; border-collapse:collapse; font-size:0.84rem; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--border); }
+  th { color:var(--muted); font-size:0.76rem; text-transform:uppercase; letter-spacing:0.05em; }
+  code { font-family:monospace; font-size:0.82rem; color:#93c5fd; }
+  .ok { color:var(--ok); font-weight:600; }
+  footer {
+    border-top:1px solid var(--border);
+    padding-top:16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    font-size:0.82rem;
+    color:var(--muted);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>GPAI Multi-Embodiment Benchmark Portal</h1>
+    <div class="sub">Version 35.0.0 · 100% Offline · Zero CDN · Verified SIL/HIL &amp; Cryptographic Replay Evidence</div>
+  </div>
+  <nav class="nav-links" aria-label="Portal Navigation">
+    <a class="nav-btn" href="./index.html">&larr; Executive Cockpit</a>
+    <a class="nav-btn" href="./inspector.html">OIF Forensic Web Studio &rarr;</a>
+  </nav>
+</header>
+
+<main>
+  <section class="safety-banner" id="safetyBoundaryBanner" role="region" aria-label="Safety Claim Boundary">
+    <div>
+      <span class="flag">physical_execution_authorized: false</span>
+      <span class="note" style="margin-left:10px"><strong>Claim Boundary:</strong> All benchmarks represent offline SIL, HIL, interval-prover, and cryptographic replay qualification. No physical actuator execution is authorized.</span>
+    </div>
+  </section>
+
+  <section class="kpi-grid" aria-label="Headline Benchmark Metrics">
+    <div class="kpi">
+      <div class="lbl">Verified Embodiments</div>
+      <div class="val">5 Tracks</div>
+      <div class="hint">1D · 2D · 6-DOF · Humanoid · C99 Edge</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Differential Parity</div>
+      <div class="val">105,000+ Cases</div>
+      <div class="hint">0 mismatches across Python / C99 / Rust / Go</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Interval Prover Cells</div>
+      <div class="val">1,440 / 1,440</div>
+      <div class="hint">6-DOF ISO/TS 15066 + 1D Workcell</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Edge Flight-Recorder</div>
+      <div class="val">&lt; 1 µs p99</div>
+      <div class="hint">Zero-Heap C99 · PROFIsafe CRC-16</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">OIF &amp; SLSA Gate</div>
+      <div class="val">12/12 · 4/4</div>
+      <div class="hint">OIF-v1.1 + OIF-v2 + SLSA Provenance</div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Multi-Embodiment Comparison Chart">
+    <h2>Multi-Embodiment Verification &amp; Parity Comparison</h2>
+<svg id="benchmarkChart" class="bench-svg" viewBox="0 0 960 350" width="100%" role="img" aria-label="Multi-Embodiment Verification &amp; Parity Comparison Bar Chart" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="960" height="350" rx="10" fill="#070d18" />
+  <text x="18" y="26" fill="#e2e8f0" font-size="13" font-weight="700" font-family="system-ui,-apple-system,sans-serif">Verified Parity, Interval Coverage &amp; Conformance Score (0% – 100%)</text>
+  <line x1="310" y1="38" x2="310" y2="328" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="310" y="344" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="monospace">0%</text>
+  <line x1="422" y1="38" x2="422" y2="328" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="422" y="344" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="monospace">25%</text>
+  <line x1="535" y1="38" x2="535" y2="328" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="535" y="344" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="monospace">50%</text>
+  <line x1="647" y1="38" x2="647" y2="328" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="647" y="344" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="monospace">75%</text>
+  <line x1="760" y1="38" x2="760" y2="328" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3" />
+  <text x="760" y="344" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="monospace">100%</text>
+  <g class="svg-bar-row" data-category="1d">
+    <text x="298" y="64" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">1D Workcell (100k 3-way + Interval)</text>
+    <rect x="310" y="50" width="450" height="20" rx="5" fill="#111c33" />
+    <rect x="310" y="50" width="450" height="20" rx="5" fill="#38bdf8" />
+    <text x="772" y="64" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 100k cases</text>
+  </g>
+  <g class="svg-bar-row" data-category="2d">
+    <text x="298" y="110" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">2D Bicycle + Real Datasets (nuPlan/Monza/TUM)</text>
+    <rect x="310" y="96" width="450" height="20" rx="5" fill="#111c33" />
+    <rect x="310" y="96" width="450" height="20" rx="5" fill="#0ea5e9" />
+    <text x="772" y="110" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 3 datasets</text>
+  </g>
+  <g class="svg-bar-row" data-category="6dof">
+    <text x="298" y="156" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">6-DOF ISO/TS 15066 (5k 4-way + 1,440 cells)</text>
+    <rect x="310" y="142" width="450" height="20" rx="5" fill="#111c33" />
+    <rect x="310" y="142" width="450" height="20" rx="5" fill="#10b981" />
+    <text x="772" y="156" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 1,440/1,440</text>
+  </g>
+  <g class="svg-bar-row" data-category="humanoid">
+    <text x="298" y="202" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">Humanoid / Quadruped ZMP &amp; Contact-Force</text>
+    <rect x="310" y="188" width="450" height="20" rx="5" fill="#111c33" />
+    <rect x="310" y="188" width="450" height="20" rx="5" fill="#a78bfa" />
+    <text x="772" y="202" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 4-way parity</text>
+  </g>
+  <g class="svg-bar-row" data-category="edge">
+    <text x="298" y="248" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">C99 Zero-Heap Edge Flight-Recorder</text>
+    <rect x="310" y="234" width="450" height="20" rx="5" fill="#111c33" />
+    <rect x="310" y="234" width="450" height="20" rx="5" fill="#f59e0b" />
+    <text x="772" y="248" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">&lt; 1 µs p99 · CRC-16</text>
+  </g>
+  <g class="svg-bar-row" data-category="conformance">
+    <text x="298" y="294" text-anchor="end" fill="#cbd5e1" font-size="12" font-family="system-ui,-apple-system,sans-serif">OIF-v1.1 (12/12) &amp; OIF-v2 (4/4) + SLSA</text>
+    <rect x="310" y="280" width="450" height="20" rx="5" fill="#111c33" />
+    <rect x="310" y="280" width="450" height="20" rx="5" fill="#22d3ee" />
+    <text x="772" y="294" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="monospace">100% · 16/16 pass</text>
+  </g>
+</svg>
+  </section>
+
+  <section aria-label="Embodiment Filter Controls">
+    <div class="filter-bar" role="toolbar" aria-label="Filter Benchmarks by Embodiment">
+      <button type="button" class="filter-btn active" data-filter="all">All Benchmarks (6)</button>
+      <button type="button" class="filter-btn" data-filter="1d">1D Workcell</button>
+      <button type="button" class="filter-btn" data-filter="2d">2D Bicycle + Datasets</button>
+      <button type="button" class="filter-btn" data-filter="6dof">6-DOF ISO/TS 15066</button>
+      <button type="button" class="filter-btn" data-filter="humanoid">Humanoid / Quadruped</button>
+      <button type="button" class="filter-btn" data-filter="edge">C99 Edge Flight-Recorder</button>
+      <button type="button" class="filter-btn" data-filter="conformance">OIF &amp; SLSA Conformance</button>
+      <span class="filter-count" id="filterStatus">Showing 6 of 6 tracks</span>
+    </div>
+  </section>
+
+  <section class="cards-grid" id="embodimentGrid" aria-label="Embodiment Benchmark Details">
+    <article class="card embodiment-card" id="section-workcell-1d" data-category="1d">
+      <div class="card-top">
+        <span class="badge" style="border-color:#38bdf8;color:#38bdf8">1D WORKCELL</span>
+        <span class="status-pill">VERIFIED · 3-WAY BIT-EXACT</span>
+      </div>
+      <h2>1D Workcell Safety Filter &amp; Interval Prover</h2>
+      <div class="metric-row">
+        <div class="metric-primary">100,000 cases · 0 mismatches</div>
+        <div class="metric-sub">3-Way Parity (Python == C99 == Rust)</div>
+      </div>
+      <p class="card-summary">Deterministic 1D control-barrier safety filter and ActionGateway bounds, freshness, and E-Stop enforcement backed by an exhaustive interval-arithmetic prover.</p>
+      <ul class="bullet-list">
+        <li>100,000-case 3-way differential fuzzing parity (Python == C99 == Rust)</li>
+        <li>Exhaustive interval prover certifying invariant safety bounds</li>
+        <li>Zero-allocation native kernels with &lt; 100 µs p99 control-tick overhead</li>
+        <li>Cryptographic audit ledger &amp; fail-closed freshness / E-Stop checks</li>
+      </ul>
+    </article>
+    <article class="card embodiment-card" id="section-bicycle-2d" data-category="2d">
+      <div class="card-top">
+        <span class="badge" style="border-color:#0ea5e9;color:#0ea5e9">2D BICYCLE + REAL DATASETS</span>
+        <span class="status-pill">VERIFIED · REAL PUBLIC TELEMETRY</span>
+      </div>
+      <h2>2D Kinematic Bicycle &amp; Real Public Autonomous Datasets</h2>
+      <div class="metric-row">
+        <div class="metric-primary">3 real datasets · Exact Go==Python parity</div>
+        <div class="metric-sub">2-Way Parity (Go == Python)</div>
+      </div>
+      <p class="card-summary">End-to-end 2D planar corridor and longitudinal stopping-distance gating verified bit-for-bit across Python and the zero-Python Go binary on real public telemetry.</p>
+      <ul class="bullet-list">
+        <li>Motional nuPlan (OpenGigaflow .bin, 40 ticks, 10 Hz) — exact Go==Python parity</li>
+        <li>F1TENTH Monza (Monza_raceline.csv, wheelbase 0.33 m) — exact Go==Python parity</li>
+        <li>153 km/h TUM Berlin 2019 (42.4 m/s, 225 m stop margin) — exact Go==Python parity</li>
+        <li>Verify rc=0, safe rc=0, and regressed rc=1 at step 10 across all three datasets</li>
+      </ul>
+    </article>
+    <article class="card embodiment-card" id="section-arm-6dof" data-category="6dof">
+      <div class="card-top">
+        <span class="badge" style="border-color:#10b981;color:#10b981">6-DOF ISO/TS 15066</span>
+        <span class="status-pill">VERIFIED · 4-WAY + INTERVAL PROVER</span>
+      </div>
+      <h2>6-DOF ISO/TS 15066 Collaborative Manipulator</h2>
+      <div class="metric-row">
+        <div class="metric-primary">5,000 cases · 1,440/1,440 interval cells</div>
+        <div class="metric-sub">4-Way Parity (Python == C99 == Rust == Go)</div>
+      </div>
+      <p class="card-summary">6-DOF forward kinematics and ISO/TS 15066 Speed &amp; Separation Monitoring (SSM) protective separation barrier certified across four independent implementations.</p>
+      <ul class="bullet-list">
+        <li>5,000-case 4-way differential parity (Python == C99 == Rust == Go)</li>
+        <li>1,440 / 1,440 interval-prover workspace cells certified safe</li>
+        <li>ISO/TS 15066 Speed &amp; Separation Monitoring (SSM) protective barrier</li>
+        <li>3D isometric trajectory &amp; separation audit available in OIF Forensic Studio</li>
+      </ul>
+    </article>
+    <article class="card embodiment-card" id="section-humanoid-quadruped" data-category="humanoid">
+      <div class="card-top">
+        <span class="badge" style="border-color:#a78bfa;color:#a78bfa">HUMANOID / QUADRUPED</span>
+        <span class="status-pill">VERIFIED · 4-WAY WHOLE-BODY SHIELD</span>
+      </div>
+      <h2>Humanoid / Quadruped Whole-Body ZMP &amp; Contact-Force Shield</h2>
+      <div class="metric-row">
+        <div class="metric-primary">4-way parity · ZMP + Friction Cone</div>
+        <div class="metric-sub">4-Way Parity (Python == C99 == Rust == Go)</div>
+      </div>
+      <p class="card-summary">Whole-body Zero-Moment Point (ZMP) support-polygon invariance and contact-force friction-cone shielding for bipedal humanoid and quadrupedal locomotion.</p>
+      <ul class="bullet-list">
+        <li>4-way differential parity across Python, C99, Rust, and Go kernels</li>
+        <li>Zero-Moment Point (ZMP) support-polygon margin enforcement</li>
+        <li>Normal contact-force bounds and Coulomb friction-cone projection</li>
+        <li>Fail-closed stance-phase intervention with deterministic audit trail</li>
+      </ul>
+    </article>
+    <article class="card embodiment-card" id="section-edge-c99" data-category="edge">
+      <div class="card-top">
+        <span class="badge" style="border-color:#f59e0b;color:#f59e0b">C99 EDGE FLIGHT-RECORDER</span>
+        <span class="status-pill">VERIFIED · SUB-MICROSECOND HARD-RT</span>
+      </div>
+      <h2>C99 Zero-Heap Edge Flight-Recorder &amp; PROFIsafe</h2>
+      <div class="metric-row">
+        <div class="metric-primary">&lt; 1 µs p99 WCET · PROFIsafe CRC-16</div>
+        <div class="metric-sub">Zero-Heap Deterministic Hard-RT C99</div>
+      </div>
+      <p class="card-summary">Static-memory, zero-heap C99 edge flight-recorder engineered for hard real-time safety PLCs and embedded controllers with deterministic sub-microsecond WCET.</p>
+      <ul class="bullet-list">
+        <li>&lt; 1 µs p99 Worst-Case Execution Time (WCET) per recorded control tick</li>
+        <li>Zero dynamic heap allocation (malloc-free fixed-capacity ring buffer)</li>
+        <li>PROFIsafe CRC-16 frame integrity, monitoring numbers, and watchdog passivation</li>
+        <li>Tamper-evident sequential record framing ready for OIF forensic export</li>
+      </ul>
+    </article>
+    <article class="card embodiment-card" id="section-oif-slsa" data-category="conformance">
+      <div class="card-top">
+        <span class="badge" style="border-color:#22d3ee;color:#22d3ee">OIF + SLSA PROVENANCE</span>
+        <span class="status-pill">VERIFIED · 16/16 CONFORMANCE + SLSA</span>
+      </div>
+      <h2>OIF-v1.1 (12/12) &amp; OIF-v2 (4/4) Conformance + SLSA Provenance</h2>
+      <div class="metric-row">
+        <div class="metric-primary">12/12 OIF-v1.1 · 4/4 OIF-v2 · SLSA</div>
+        <div class="metric-sub">Fail-Closed Cryptographic Conformance</div>
+      </div>
+      <p class="card-summary">Offline fail-closed Open Incident Format conformance across single-embodiment and multi-agent/multi-sensor bundles paired with SLSA build provenance.</p>
+      <ul class="bullet-list">
+        <li>OIF-v1.1 conformance suite: 12/12 vectors passing (RFC-8785, SHA-256, Ed25519)</li>
+        <li>OIF-v2 conformance suite: 4/4 vectors passing (ROS 2 MCAP, OpenX/DROID, LeRobot v2)</li>
+        <li>SLSA Build Provenance attestations pinning hermetic release digests</li>
+        <li>Strict claim boundary enforcement: physical_execution_authorized: false</li>
+      </ul>
+    </article>
+  </section>
+
+  <section class="panel" id="realDatasetsPanel" aria-label="Real Public Dataset Validation Table">
+    <h2>2D Kinematic Bicycle — Pinned Real Public Dataset Parity</h2>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Dataset</th>
+            <th>Pinned Source File</th>
+            <th>Raw SHA-256</th>
+            <th>Horizon</th>
+            <th>Go == Python Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Motional nuPlan (OpenGigaflow)</strong></td>
+            <td><code>nuplan__00018a38...bin</code></td>
+            <td><code>2bd842a9fdf7...</code></td>
+            <td>40 ticks (10 Hz)</td>
+            <td class="ok">Exact Go==Python (verify rc=0, safe rc=0, regressed rc=1)</td>
+          </tr>
+          <tr>
+            <td><strong>F1TENTH Monza</strong></td>
+            <td><code>Monza/Monza_raceline.csv</code></td>
+            <td><code>0a28fa43852a...</code></td>
+            <td>40 ticks (L=0.33 m)</td>
+            <td class="ok">Exact Go==Python (verify rc=0, safe rc=0, regressed rc=1)</td>
+          </tr>
+          <tr>
+            <td><strong>153 km/h TUM Berlin 2019</strong></td>
+            <td><code>racelines/Berlin2019.csv</code></td>
+            <td><code>933bf3a97223...</code></td>
+            <td>40 ticks (42.4 m/s)</td>
+            <td class="ok">Exact Go==Python (verify rc=0, safe rc=0, regressed rc=1)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <div>GPAI v35.0.0 Public Multi-Embodiment Benchmark Portal · Offline Zero-CDN Artifact · <code>physical_execution_authorized: false</code></div>
+    <div>
+      <a href="./index.html">Executive Cockpit</a> &middot;
+      <a href="./inspector.html">OIF Forensic Web Studio</a>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var buttons = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".embodiment-card"));
+  var svgRows = Array.prototype.slice.call(document.querySelectorAll(".svg-bar-row"));
+  var statusEl = document.getElementById("filterStatus");
+
+  function applyFilter(category) {
+    var visible = 0;
+    cards.forEach(function (card) {
+      var match = category === "all" || card.getAttribute("data-category") === category;
+      if (match) {
+        card.classList.remove("hidden");
+        visible += 1;
+      } else {
+        card.classList.add("hidden");
+      }
+    });
+    svgRows.forEach(function (row) {
+      var match = category === "all" || row.getAttribute("data-category") === category;
+      if (match) {
+        row.classList.remove("dimmed");
+      } else {
+        row.classList.add("dimmed");
+      }
+    });
+    buttons.forEach(function (btn) {
+      if (btn.getAttribute("data-filter") === category) {
+        btn.classList.add("active");
+        btn.setAttribute("aria-pressed", "true");
+      } else {
+        btn.classList.remove("active");
+        btn.setAttribute("aria-pressed", "false");
+      }
+    });
+    if (statusEl) {
+      statusEl.textContent = "Showing " + visible + " of " + cards.length + " tracks";
+    }
+  }
+
+  buttons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      applyFilter(btn.getAttribute("data-filter") || "all");
+    });
+  });
+
+  applyFilter("all");
+})();
+</script>
+</body>
+</html>

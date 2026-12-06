@@ -6,8 +6,8 @@ TARGET := libgpai_rt.so
 
 all: $(TARGET)
 
-$(TARGET): gpai_rt.c gpai_rt.h
-	$(CC) $(CFLAGS) -o $@ gpai_rt.c $(LDFLAGS)
+$(TARGET): gpai_rt.c gpai_rt.h gpai_rt_zmp.c gpai_rt_zmp.h
+	$(CC) $(CFLAGS) -o $@ gpai_rt.c gpai_rt_zmp.c $(LDFLAGS)
 
 clean:
 	rm -f $(TARGET)

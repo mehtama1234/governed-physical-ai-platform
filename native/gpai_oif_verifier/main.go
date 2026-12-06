@@ -531,7 +531,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "usage: gpai-oif-verify [--pubkey <pub.pem>] <bundle.tar.gz> | diff-policy ... | envelope-diff ...")
 		os.Exit(2)
 	}
-	res := verifyBundle(flag.Arg(0), *pubkey)
+	res := verifyOIFv2Bundle(flag.Arg(0), *pubkey)
 	out, _ := json.MarshalIndent(res, "", "  ")
 	fmt.Println(string(out))
 	if !res.Verified {

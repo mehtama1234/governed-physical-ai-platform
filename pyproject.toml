@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "governed-physical-ai-platform"
-version = "30.0.0"
+version = "35.0.0"
 description = "Production SDK, zero-Python single-binary CI gate, and Open Incident Format (OIF-v1) verification platform for Governed Physical AI & Autonomy."
 readme = "README.md"
 license = { file = "LICENSE" }

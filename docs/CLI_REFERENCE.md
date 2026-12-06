@@ -1,6 +1,6 @@
 # GPAI CLI Reference
 
-> Auto-generated directly from `gpai.cli.build_parser()` (version `30.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
+> Auto-generated directly from `gpai.cli.build_parser()` (version `35.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
 
 Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m gpai <command> [options]`.
 
@@ -25,7 +25,9 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 |---|---|---|
 | `gpai bicycle2d` | Run 2D Kinematic Bicycle-Model 3-Way Bit-Exact Parity (Py==C99==Rust) & 2D Formal Prover | `--iterations` |
 | `gpai arm6dof` | Run 6-DOF Manipulator 4-Way Bit-Exact Shield Parity (Py==C99==Rust==Go) & 6-DOF Formal Prover | `--iterations` |
+| `gpai humanoid-zmp` | Run Humanoid/Quadruped Whole-Body ZMP 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Prover | `--iterations` |
 | `gpai self-play-bridge` | Run 123D Self-Play RL -> OIF-v1 -> N-Version Shield -> PR Gate bridge | `--root`, `--output-dir` |
+| `gpai mujoco-bridge` | Run MuJoCo / Isaac Sim 4-stream trajectory-to-OIF-v2 live recorder demo | `--steps` |
 | `gpai plants-bench` | Run Multi-Industry Nonlinear Plant Suite (CSTR Reactor, Grid Battery, Quadrotor) | `--steps` |
 | `gpai sim3d` | Run 3D URDF Rigid-Body Physics + Human-Entry CBF + OpenUSD Export (ADR-016) | `--steps`, `--usd-out` |
 | `gpai usd-validate` | Run USDCraft v2 simulation-free physics-typed OpenUSD stability & validation gate | `--spec` |
@@ -51,6 +53,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai qualify` | Run live end-to-end HIL qualification & build cockpit | `--output-dir`, `--site-dir`, `--steps` |
 | `gpai verify` | Verify generated cockpit and release readiness artifacts | `--site-dir`, `--artifacts-dir` |
 | `gpai benchmark` | Run full-stack industrial benchmark suite | `--root`, `--output` |
+| `gpai benchmark-portal` | Generate zero-CDN Multi-Embodiment Benchmark Portal HTML (site/benchmarks.html) | `--output` |
 | `gpai soak` | Run continuous load/soak test verifying 0 FD/thread leaks | `--steps` |
 | `gpai chaos` | Run compound multi-fault chaos suite | `--storm-steps`, `--seed` |
 | `gpai drills` | Execute all 4 operational incident runbook drills | *(none)* |
@@ -69,6 +72,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai redteam` | Run Evolutionary Adversarial Red-Team Engine (ADR-014) | `--generations`, `--population`, `--seed`, `--output-dir` |
 | `gpai evolve` | Run Closed-Loop Non-Compensatory Self-Improvement Cycle (ADR-015) | `--seeds`, `--output` |
 | `gpai harness-improve` | Run USDCraft-v2 Self-Improving Safety Harness Compiler with zero-regression gate | *(none)* |
+| `gpai fleet-immunity` | Run 5-site Federated Fleet Immunity & Byzantine-resistant patch consensus demo | *(none)* |
 | `gpai vla-audit` | Run Foundation VLA Horizon Shield, Firewall & World-Model Audit (v6.0.0) | *(none)* |
 | `gpai edge-cert` | Run 1 kHz Hard-RT WCET, PROFIsafe & TPM 2.0 Edge Certification (v7.0.0) | `--root` |
 | `gpai fleet-os` | Run 100-Agent Multi-Embodiment, Shadow-Canary & Multi-Site Mesh Audit (v8.0.0) | *(none)* |
