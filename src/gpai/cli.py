@@ -1055,11 +1055,47 @@ def _cmd_sidecar_bench(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_space_rpo_shield(args: argparse.Namespace) -> int:
+    from gpai.robotics.space_rpo import prove_space_rpo_invariance, verify_space_rpo_3way_parity
+
+    parity = verify_space_rpo_3way_parity(iterations=args.iterations)
+    formal_rpo = prove_space_rpo_invariance()
+    ok = (parity["disagreements"] == 0) and bool(formal_rpo["certified"])
+    print(json.dumps({"parity": parity, "formal_space_rpo": formal_rpo, "passed": ok, "physical_execution_authorized": False}, indent=2))
+    return 0 if ok else 1
+
+
+def _cmd_fuzz_shields(args: argparse.Namespace) -> int:
+    from gpai.redteam.safety_fuzzer import run_safety_fuzzing_campaign
+
+    rep = run_safety_fuzzing_campaign(iterations_per_target=args.iterations, seed=args.seed)
+    print(json.dumps(rep, indent=2))
+    ok = (
+        int(rep.get("total_crashes", 1)) == 0
+        and int(rep.get("total_fail_open", 1)) == 0
+        and bool(rep.get("all_outputs_finite", False))
+    )
+    return 0 if ok else 1
+
+
+def _cmd_chaos_resilience(args: argparse.Namespace) -> int:
+    from gpai.systems.chaos_resilience import run_chaos_resilience_suite
+
+    rep = run_chaos_resilience_suite(concurrency=args.concurrency, seed=args.seed)
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_pillars_passed", False))
+        and int(rep.get("total_fail_open", 1)) == 0
+        and bool(rep.get("bundle_verified", False))
+    )
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init")),
-    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "auv-shield", "surgical-shield", "self-play-bridge", "mujoco-bridge", "sim2real-stress", "plants-bench", "sim3d", "usd-validate", "sandbox")),
-    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "proof-export", "conformal-calibrate", "cert-dossier", "vla-firewall", "nversion", "attest", "security", "sbom", "compliance")),
-    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "soak", "chaos", "drills", "edge-bench", "hil-bench", "sidecar-bench", "dossier", "blackbox", "shift", "serve")),
+    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "auv-shield", "surgical-shield", "space-rpo-shield", "self-play-bridge", "mujoco-bridge", "sim2real-stress", "plants-bench", "sim3d", "usd-validate", "sandbox")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "proof-export", "conformal-calibrate", "cert-dossier", "vla-firewall", "fuzz-shields", "nversion", "attest", "security", "sbom", "compliance")),
+    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "fleet-kms", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
 
@@ -1448,6 +1484,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_sb = sub.add_parser("sidecar-bench", help="Run Zero-Dep Live Safety Sidecar (HTTP/JSON + OpenAPI 3.1 + Prometheus) loopback benchmark")
     p_sb.add_argument("--requests", type=int, default=25)
     p_sb.set_defaults(func=_cmd_sidecar_bench)
+
+    p_rpo = sub.add_parser("space-rpo-shield", help="Run Orbital / Space RPO Docking 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover")
+    p_rpo.add_argument("--iterations", type=int, default=5000)
+    p_rpo.set_defaults(func=_cmd_space_rpo_shield)
+
+    p_fz = sub.add_parser("fuzz-shields", help="Run Boundary-Guided Adversarial Safety Fuzzer & Corpus Minimizer across shields & VLA Firewall")
+    p_fz.add_argument("--iterations", type=int, default=400)
+    p_fz.add_argument("--seed", type=int, default=60)
+    p_fz.set_defaults(func=_cmd_fuzz_shields)
+
+    p_cr = sub.add_parser("chaos-resilience", help="Run Compound Hardware-Fault Chaos & Sidecar/HIL/KMS Resilience Suite with signed OIF-v2 export")
+    p_cr.add_argument("--concurrency", type=int, default=8)
+    p_cr.add_argument("--seed", type=int, default=60)
+    p_cr.set_defaults(func=_cmd_chaos_resilience)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

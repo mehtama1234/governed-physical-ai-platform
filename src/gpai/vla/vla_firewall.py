@@ -105,11 +105,11 @@ def _sanitize_for_canonical(val: Any) -> Any:
 
 
 def _l2_distance(a: Sequence[float], b: Sequence[float]) -> float:
-    return math.sqrt(sum((float(x) - float(y)) ** 2 for x, y in zip(a, b)))
+    return math.hypot(*(float(x) - float(y) for x, y in zip(a, b)))
 
 
 def _l2_norm(v: Sequence[float]) -> float:
-    return math.sqrt(sum(float(x) ** 2 for x in v))
+    return math.hypot(*(float(x) for x in v))
 
 
 def _vec_sub(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]:

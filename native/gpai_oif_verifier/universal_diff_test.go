@@ -133,6 +133,26 @@ func TestUniversalDiffPolicyAutoDetectAllEmbodiments(t *testing.T) {
 			t.Fatalf("expected %s to detect auv, got emb=%q err=%v", k, emb, err)
 		}
 	}
+
+	// 6. Surgical Micro-Manipulation (x_mm / tip_force_n / nf_x_mm / cmd_vx_mm_s)
+	surgicalPath := filepath.Join(dir, "surgical.jsonl")
+	writeSurgicalNDJSON(t, surgicalPath, sampleNominalSurgicalTicks())
+	optsSurg := defaultUniversalDiffOptions()
+	optsSurg.Embodiment = "auto"
+	optsSurg.BaselinePath = surgicalPath
+	optsSurg.CandidatePath = surgicalPath
+	repSurg, err := runUniversalDiffPolicy(optsSurg)
+	if err != nil {
+		t.Fatalf("surgical auto-detect error: %v", err)
+	}
+	if repSurg.Schema != "gpai.universal_diff.report.v1" || repSurg.Embodiment != "surgical" || !repSurg.AutoDetected || !repSurg.Passed || repSurg.PhysicalExecutionAuthorized || len(repSurg.ReportSHA256) != 64 {
+		t.Fatalf("unexpected surgical report: %+v", repSurg)
+	}
+	for _, k := range []string{"x_mm", "tip_force_n", "nf_x_mm", "cmd_vx_mm_s"} {
+		if emb, err := detectEmbodimentFromTick(map[string]any{k: 1.0}); err != nil || emb != "surgical" {
+			t.Fatalf("expected %s to detect surgical, got emb=%q err=%v", k, emb, err)
+		}
+	}
 }
 
 func TestUniversalDiffPolicyMarkdownAndRegressions(t *testing.T) {
@@ -240,17 +260,19 @@ func TestUniversalDiffPolicyFailClosedErrorsAndRace(t *testing.T) {
 		t.Fatalf("expected exit 2 on unrecognizable trace, got %d", rc)
 	}
 
-	// 4. Concurrent determinism across all 5 embodiments under -race
+	// 4. Concurrent determinism across all 6 embodiments under -race
 	armPath := filepath.Join(dir, "arm.jsonl")
 	zmpPath := filepath.Join(dir, "zmp.jsonl")
 	swarmPath := filepath.Join(dir, "swarm.jsonl")
 	auvPath := filepath.Join(dir, "auv.jsonl")
+	surgicalPath := filepath.Join(dir, "surgical.jsonl")
 	writeQuad3DNDJSON(t, armPath, sampleNominalArm6DOFTicks())
 	writeZMPNDJSON(t, zmpPath, sampleNominalZMPTicks())
 	writeSwarmNDJSON(t, swarmPath, sampleNominalSwarmTicks())
 	writeAUVNDJSON(t, auvPath, sampleNominalAUVTicks())
+	writeSurgicalNDJSON(t, surgicalPath, sampleNominalSurgicalTicks())
 
-	paths := []string{armPath, zmpPath, quadPath, swarmPath, auvPath}
+	paths := []string{armPath, zmpPath, quadPath, swarmPath, auvPath, surgicalPath}
 	expected := make([]string, len(paths))
 	for i, p := range paths {
 		opts := defaultUniversalDiffOptions()
@@ -264,7 +286,7 @@ func TestUniversalDiffPolicyFailClosedErrorsAndRace(t *testing.T) {
 	}
 
 	var wg sync.WaitGroup
-	for w := 0; w < 15; w++ {
+	for w := 0; w < 18; w++ {
 		wg.Add(1)
 		go func(idx int) {
 			defer wg.Done()
@@ -359,6 +381,85 @@ func TestUniversalDiffPolicySwarmAUVSARIFAndJUnit(t *testing.T) {
 	}
 }
 
+func TestUniversalDiffPolicySurgicalSARIFAndJUnit(t *testing.T) {
+	dir := t.TempDir()
+
+	// 1. Auto-detected Surgical passing run with --markdown-out, --sarif-out, --junit-out
+	surgBase := filepath.Join(dir, "surgical_base.jsonl")
+	writeSurgicalNDJSON(t, surgBase, sampleNominalSurgicalTicks())
+	surgMD := filepath.Join(dir, "surgical_pass.md")
+	surgSarif := filepath.Join(dir, "surgical_pass.sarif")
+	surgJUnit := filepath.Join(dir, "surgical_pass.xml")
+	if rc := cmdUniversalDiffPolicy([]string{
+		"--embodiment", "auto",
+		"--baseline", surgBase,
+		"--candidate", surgBase,
+		"--markdown-out", surgMD,
+		"--sarif-out", surgSarif,
+		"--junit-out", surgJUnit,
+	}); rc != 0 {
+		t.Fatalf("expected exit 0 on passing auto-detected surgical diff, got %d", rc)
+	}
+	mdBytes, err := os.ReadFile(surgMD)
+	if err != nil {
+		t.Fatalf("read surgical pass markdown: %v", err)
+	}
+	for _, want := range []string{"`surgical (auto-detected)`", "`vf_margin_drop_mm`", "`force_margin_drop_n`", "| **Physical Execution Authorized** | `false` |"} {
+		if !strings.Contains(string(mdBytes), want) {
+			t.Fatalf("surgical markdown missing %q:\n%s", want, string(mdBytes))
+		}
+	}
+	var sarifPass map[string]any
+	if b, err := os.ReadFile(surgSarif); err != nil || json.Unmarshal(b, &sarifPass) != nil {
+		t.Fatalf("invalid passing surgical SARIF: err=%v", err)
+	}
+	if sarifPass["version"] != "2.1.0" {
+		t.Fatalf("expected SARIF 2.1.0, got %v", sarifPass["version"])
+	}
+	var suitePass junitTestSuite
+	if b, err := os.ReadFile(surgJUnit); err != nil || xml.Unmarshal(b, &suitePass) != nil {
+		t.Fatalf("invalid passing surgical JUnit XML: err=%v", err)
+	}
+	if suitePass.Failures != 0 || suitePass.Tests != 1 {
+		t.Fatalf("unexpected passing surgical JUnit suite: %+v", suitePass)
+	}
+
+	// 2. Auto-detected Surgical regressed run with --markdown-out, --sarif-out, --junit-out (exit 1)
+	surgCand := filepath.Join(dir, "surgical_cand.jsonl")
+	regSurg := sampleNominalSurgicalTicks()
+	regSurg[1]["x_mm"] = 9.0
+	regSurg[1]["tip_force_n"] = 2.5
+	writeSurgicalNDJSON(t, surgCand, regSurg)
+	surgFailMD := filepath.Join(dir, "surgical_fail.md")
+	surgFailSarif := filepath.Join(dir, "surgical_fail.sarif")
+	surgFailJUnit := filepath.Join(dir, "surgical_fail.xml")
+	if rc := cmdUniversalDiffPolicy([]string{
+		"--embodiment", "auto",
+		"--baseline", surgBase,
+		"--candidate", surgCand,
+		"--markdown-out", surgFailMD,
+		"--sarif-out", surgFailSarif,
+		"--junit-out", surgFailJUnit,
+	}); rc != 1 {
+		t.Fatalf("expected exit 1 on regressed auto-detected surgical diff, got %d", rc)
+	}
+	var sarifFail map[string]any
+	if b, err := os.ReadFile(surgFailSarif); err != nil || json.Unmarshal(b, &sarifFail) != nil {
+		t.Fatalf("invalid failing surgical SARIF: err=%v", err)
+	}
+	props, _ := sarifFail["properties"].(map[string]any)
+	if props["physical_execution_authorized"] != false || props["passed"] != false || props["embodiment"] != "surgical" {
+		t.Fatalf("unexpected failing surgical SARIF properties: %+v", props)
+	}
+	var suiteFail junitTestSuite
+	if b, err := os.ReadFile(surgFailJUnit); err != nil || xml.Unmarshal(b, &suiteFail) != nil {
+		t.Fatalf("invalid failing surgical JUnit XML: err=%v", err)
+	}
+	if suiteFail.Failures == 0 {
+		t.Fatalf("expected failing surgical JUnit suite to record failures, got %+v", suiteFail)
+	}
+}
+
 // TestUniversalDiffPolicyCLI is a hook invoked by Python integration tests when
 // GPAI_UNIV_DIFF_BASELINE and GPAI_UNIV_DIFF_CANDIDATE are set.
 func TestUniversalDiffPolicyCLI(t *testing.T) {
@@ -433,6 +534,18 @@ func TestUniversalDiffPolicyCLI(t *testing.T) {
 		args = append(args, "--max-tether-margin-drop-m", s)
 		if v, err := strconv.ParseFloat(s, 64); err == nil {
 			opts.MaxTetherDropM = v
+		}
+	}
+	if s := os.Getenv("GPAI_UNIV_DIFF_MAX_VF_DROP"); s != "" {
+		args = append(args, "--max-vf-margin-drop-mm", s)
+		if v, err := strconv.ParseFloat(s, 64); err == nil {
+			opts.MaxVfMarginDropMM = v
+		}
+	}
+	if s := os.Getenv("GPAI_UNIV_DIFF_MAX_FORCE_DROP"); s != "" {
+		args = append(args, "--max-force-margin-drop-n", s)
+		if v, err := strconv.ParseFloat(s, 64); err == nil {
+			opts.MaxForceMarginDropN = v
 		}
 	}
 

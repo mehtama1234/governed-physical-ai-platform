@@ -105,8 +105,10 @@ from gpai.qualification.benchmark_portal import (
     get_v40_benchmark_portal_data,
     get_v50_benchmark_portal_data,
     get_v55_benchmark_portal_data,
+    get_v60_benchmark_portal_data,
     write_benchmark_portal_html,
 )
+from gpai.redteam.safety_fuzzer import run_safety_fuzzing_campaign
 from gpai.robotics.auv_3d import (
     AUV3DConfig,
     AUV3DInput,
@@ -147,6 +149,15 @@ from gpai.robotics.quadrotor_3d import (
     prove_quadrotor_3d_invariance,
     verify_quadrotor_3d_3way_parity,
 )
+from gpai.robotics.space_rpo import (
+    SpaceRPOConfig,
+    SpaceRPOInput,
+    SpaceRPONVersionVoter,
+    SpaceRPOOutput,
+    export_space_rpo_incident_bundle,
+    prove_space_rpo_invariance,
+    verify_space_rpo_3way_parity,
+)
 from gpai.robotics.surgical_arm import (
     SurgicalConfig,
     SurgicalInput,
@@ -168,6 +179,7 @@ from gpai.robotics.swarm_cbf import (
 from gpai.robotics.ros2_live_proxy import ROS2CommandMessage, ROS2ProxyConfig, ROS2SafetyProxy
 from gpai.sim.mujoco_bridge import MuJoCoBridgeConfig, MuJoCoOIFRecorder, run_mujoco_bridge_demo
 from gpai.sim.sim2real_stress import run_sim2real_stress_campaign
+from gpai.systems.chaos_resilience import run_chaos_resilience_suite
 from gpai.systems.edge_flight_recorder import run_edge_flight_recorder_benchmark
 from gpai.systems.hil_gateway import HILGatewaySession, run_hil_gateway_benchmark
 from gpai.systems.safety_sidecar import SafetySidecarServer, run_safety_sidecar_benchmark
@@ -244,6 +256,10 @@ __all__ = [
     "SignedCRL",
     "SignedFleetPatch",
     "SiteNode",
+    "SpaceRPOConfig",
+    "SpaceRPOInput",
+    "SpaceRPONVersionVoter",
+    "SpaceRPOOutput",
     "SplitConformalCalibrator",
     "StaticValidationDiagnostic",
     "SurgicalConfig",
@@ -277,11 +293,13 @@ __all__ = [
     "export_oif_v2_bundle",
     "export_quadrotor_3d_incident_bundle",
     "export_smtlib2_obligation",
+    "export_space_rpo_incident_bundle",
     "export_surgical_incident_bundle",
     "export_swarm_incident_bundle",
     "get_v40_benchmark_portal_data",
     "get_v50_benchmark_portal_data",
     "get_v55_benchmark_portal_data",
+    "get_v60_benchmark_portal_data",
     "ingest_123d_to_oif",
     "ingest_csv_to_oif",
     "ingest_lerobot_to_oif",
@@ -297,10 +315,12 @@ __all__ = [
     "prove_bicycle2d_invariance",
     "prove_humanoid_zmp_invariance",
     "prove_quadrotor_3d_invariance",
+    "prove_space_rpo_invariance",
     "prove_surgical_invariance",
     "prove_swarm_invariance",
     "run_adversarial_self_audit",
     "run_certification_dossier_demo",
+    "run_chaos_resilience_suite",
     "run_conformal_calibration_demo",
     "run_edge_flight_recorder_benchmark",
     "run_fleet_immunity_demo",
@@ -310,6 +330,7 @@ __all__ = [
     "run_mujoco_bridge_demo",
     "run_multi_industry_plant_benchmark",
     "run_near_miss_regression_suite",
+    "run_safety_fuzzing_campaign",
     "run_safety_sidecar_benchmark",
     "run_self_play_governance_bridge",
     "run_sim2real_stress_campaign",
@@ -327,8 +348,9 @@ __all__ = [
     "verify_oif_v2_bundle",
     "verify_quadrotor_3d_3way_parity",
     "verify_robot_cert_chain",
+    "verify_space_rpo_3way_parity",
     "verify_surgical_3way_parity",
     "verify_swarm_3way_parity",
     "write_benchmark_portal_html",
 ]
-__version__ = "55.0.0"
+__version__ = "60.0.0"

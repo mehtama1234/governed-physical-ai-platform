@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [60.0.0] — 2026-12-06
+
+### Autonomous Fleet Production Ops: Orbital RPO 9th Embodiment, Adversarial Safety Fuzzer, Compound Chaos Resilience & Complete Universal Go CI (5-Workstream Parallel Release)
+- **WS1 — Native Go Surgical Policy-Diff & Full Universal Router (`native/gpai_oif_verifier/surgical_diff.go`, `universal_diff.go`):** Added zero-dependency Go `surgical-diff` and upgraded `universal-diff` to auto-detect all 6 trace embodiments (`6dof`, `zmp`, `quad3d`, `swarm`, `auv`, `surgical`) with JSON, PR Markdown, SARIF v2.1.0, and JUnit XML output.
+- **WS2 — Orbital / Space Rendezvous & Docking (RPO) 4-Way Bit-Exact Shield (`gpai space-rpo-shield`):** Added the 9th embodiment domain (NASA-STD-8719 / ECSS: spherical Keep-Out-Zone CBF, approach-corridor cone CBF, plume throttling, low-fuel CAM retreat) across Python, C99, Rust, and Go with **0/5,000** disagreements, **10/10** Go golden vectors, and `598/598` certified interval cells.
+- **WS3 — Boundary-Guided Adversarial Safety Fuzzer & Corpus Minimizer (`src/gpai/redteam/safety_fuzzer.py`, `gpai fuzz-shields`):** Seeded hostile IEEE-754 (`NaN`/`Inf`/`1e308`/subnormals), clock-rollback, and compound-fault fuzzer across 6 targets (`2,400` fuzzed inputs, `0` crashes, `0` fail-open, 45 delta-minimized reproducers; hardened `VLAFirewall` L2 norms with `math.hypot`).
+- **WS4 — Compound Hardware-Fault Chaos & Sidecar/HIL/KMS Resilience Suite (`src/gpai/systems/chaos_resilience.py`, `gpai chaos-resilience`):** Live 3-pillar compound chaos across C99 HIL (`can_fd`/`ethercat_pdo`), Zero-Trust Fleet KMS, and concurrent loopback Sidecar bursts with `0` fail-open and Ed25519-signed OIF-v2 verification.
+- **WS5 — Unified 9-Embodiment Offline Portal v60 & External Pilot @ `v55.0.0` (`site/benchmarks.html`):** Upgraded zero-CDN benchmark portal to 9 embodiments + Safety Fuzzer & Chaos Resilience scorecards, and upgraded `gpai-external-pilot-demo` to `v55.0.0` (CI green).
+
 ## [55.0.0] — 2026-12-06
 
 ### Full-Stack Assurance: Live Safety Sidecar, Conformal Calibration, Surgical 8th Embodiment & Universal SARIF CI (5-Workstream Parallel Release)
