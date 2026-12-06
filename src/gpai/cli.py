@@ -955,12 +955,39 @@ def _cmd_hil_bench(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_swarm_shield(args: argparse.Namespace) -> int:
+    from gpai.robotics.swarm_cbf import prove_swarm_invariance, verify_swarm_3way_parity
+
+    parity = verify_swarm_3way_parity(iterations=args.iterations)
+    formal_sw = prove_swarm_invariance()
+    ok = (parity["disagreements"] == 0) and bool(formal_sw["certified"])
+    print(json.dumps({"parity": parity, "formal_swarm": formal_sw, "passed": ok, "physical_execution_authorized": False}, indent=2))
+    return 0 if ok else 1
+
+
+def _cmd_cert_dossier(args: argparse.Namespace) -> int:
+    from gpai.compliance.cert_dossier import run_certification_dossier_demo
+
+    rep = run_certification_dossier_demo(output_dir=args.output_dir)
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("certification_ready", False)) and bool(rep.get("negative_tests_all_passed", False))
+    return 0 if ok else 1
+
+
+def _cmd_fleet_kms(_args: argparse.Namespace) -> int:
+    from gpai.mesh.zero_trust_kms import run_zero_trust_kms_demo
+
+    rep = run_zero_trust_kms_demo()
+    print(json.dumps(rep, indent=2))
+    return 0 if bool(rep.get("all_checks_passed", False)) and int(rep.get("fail_open_count", 1)) == 0 else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init")),
-    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "self-play-bridge", "mujoco-bridge", "plants-bench", "sim3d", "usd-validate", "sandbox")),
-    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "proof-export", "nversion", "attest", "security", "sbom", "compliance")),
+    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "self-play-bridge", "mujoco-bridge", "plants-bench", "sim3d", "usd-validate", "sandbox")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "proof-export", "cert-dossier", "nversion", "attest", "security", "sbom", "compliance")),
     ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "soak", "chaos", "drills", "edge-bench", "hil-bench", "dossier", "blackbox", "shift", "serve")),
-    ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
+    ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "fleet-kms", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
 
 
@@ -1313,6 +1340,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_hb.add_argument("--fault-step", type=int, default=1200)
     p_hb.add_argument("--protocol", choices=("can_fd", "ethercat_pdo"), default="can_fd")
     p_hb.set_defaults(func=_cmd_hil_bench)
+
+    p_sw = sub.add_parser("swarm-shield", help="Run Multi-Robot Swarm Deconfliction 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Prover")
+    p_sw.add_argument("--iterations", type=int, default=5000)
+    p_sw.set_defaults(func=_cmd_swarm_shield)
+
+    p_cd = sub.add_parser("cert-dossier", help="Compile fail-closed ISO 26262 / ISO 10218 / DO-178C / EU AI Act Certification Dossier")
+    p_cd.add_argument("--output-dir", type=Path, default=None)
+    p_cd.set_defaults(func=_cmd_cert_dossier)
+
+    p_fk = sub.add_parser("fleet-kms", help="Run Zero-Trust Fleet KMS 3-tier Ed25519 cert-chain, CRL revocation & key-rotation demo")
+    p_fk.set_defaults(func=_cmd_fleet_kms)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

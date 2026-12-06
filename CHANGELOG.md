@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [45.0.0] — 2026-12-05
+
+### Multi-Agent Swarm Governance, Standards-Grade Certification & Zero-Trust Fleet KMS (5-Workstream Parallel Release)
+- **WS1 — Native Go Quadrotor 3D Policy-Diff & Universal 5-Embodiment Router (`native/gpai_oif_verifier/quad3d_diff.go`, `universal_diff.go`):** Completed 100% embodiment coverage in zero-Python Go (`quad3d-diff` + auto-detecting `universal-diff --embodiment auto|6dof|zmp|quad3d` with GitHub PR Markdown review table output `--markdown-out`).
+- **WS2 — Multi-Robot Swarm Deconfliction 4-Way Bit-Exact Shield (`gpai swarm-shield`):** Extended 4-way bit-exact parity (`Python == C99 == Rust == Go`) to N-agent pairwise CBF collision avoidance with dead-neighbor static-obstacle inflation, right-hand-rule tie-breaking, **0/5,000** disagreements, **9/9** Go golden vectors, and `752/752` certified interval reachability cells.
+- **WS3 — Automated Standards-Grade Certification Dossier Compiler (`src/gpai/compliance/cert_dossier.py`, `gpai cert-dossier`):** Compiles 16 live SHA-256-pinned evidence records into a GSN/SACM Regulatory Traceability Matrix across **ISO 26262**, **ISO 10218 / ISO/TS 15066**, **DO-178C / ASTM F3269**, and **EU AI Act**, failing closed on any missing, unverified, or tampered evidence hash.
+- **WS4 — Zero-Trust Fleet KMS, Ed25519 Cert Chains & CRL Revocation (`src/gpai/mesh/zero_trust_kms.py`, `gpai fleet-kms`):** 3-tier Root → Site Intermediate → Robot Leaf Ed25519 certificate hierarchy with monotonically versioned signed CRLs, cascading intermediate/leaf revocation, zero-downtime `v1 → v2` key rotation, and `0` fail-open ticks.
+- **WS5 — 3D Aerial/Swarm Forensic Web Studio & Live External Pilot Upgrade (`site/inspector.html`):** Upgraded zero-CDN Forensic Studio with interactive 3D Isometric Quadrotor + Multi-Robot Swarm Canvas modes, 1-click signed Quadrotor 3D sample, and unified relative navigation (`index.html` ↔ `inspector.html` ↔ `benchmarks.html`), plus upgraded `gpai-external-pilot-demo` to `v40.0.0` (8/8 CI green).
+
 ## [40.0.0] — 2026-12-05
 
 ### Hardware-Ready Assurance, Formal Proofs & Aerial Multi-Embodiment (5-Workstream Parallel Release)

@@ -528,13 +528,19 @@ func main() {
 	if len(os.Args) > 1 && os.Args[1] == "zmp-diff" {
 		os.Exit(cmdZMPDiffPolicy(os.Args[2:]))
 	}
+	if len(os.Args) > 1 && os.Args[1] == "quad3d-diff" {
+		os.Exit(cmdQuad3DDiffPolicy(os.Args[2:]))
+	}
+	if len(os.Args) > 1 && os.Args[1] == "universal-diff" {
+		os.Exit(cmdUniversalDiffPolicy(os.Args[2:]))
+	}
 	if len(os.Args) > 1 && os.Args[1] == "verify-stream" {
 		os.Exit(cmdVerifyOIFv2Stream(os.Args[2:]))
 	}
 	pubkey := flag.String("pubkey", "", "Optional path to external Ed25519 public key PEM")
 	flag.Parse()
 	if flag.NArg() != 1 {
-		fmt.Fprintln(os.Stderr, "usage: gpai-oif-verify [--pubkey <pub.pem>] <bundle.tar.gz> | diff-policy ... | zmp-diff ... | verify-stream ... | envelope-diff ...")
+		fmt.Fprintln(os.Stderr, "usage: gpai-oif-verify [--pubkey <pub.pem>] <bundle.tar.gz> | diff-policy ... | zmp-diff ... | quad3d-diff ... | universal-diff ... | verify-stream ... | envelope-diff ...")
 		os.Exit(2)
 	}
 	res := verifyOIFv2Bundle(flag.Arg(0), *pubkey)

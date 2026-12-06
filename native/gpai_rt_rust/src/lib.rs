@@ -1108,3 +1108,6 @@ pub use zmp::*;
 
 pub mod quad3d;
 pub use quad3d::*;
+
+pub mod swarm;
+pub use swarm::*;

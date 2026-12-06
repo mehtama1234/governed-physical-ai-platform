@@ -1,6 +1,6 @@
 # GPAI CLI Reference
 
-> Auto-generated directly from `gpai.cli.build_parser()` (version `40.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
+> Auto-generated directly from `gpai.cli.build_parser()` (version `45.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
 
 Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m gpai <command> [options]`.
 
@@ -27,6 +27,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai arm6dof` | Run 6-DOF Manipulator 4-Way Bit-Exact Shield Parity (Py==C99==Rust==Go) & 6-DOF Formal Prover | `--iterations` |
 | `gpai humanoid-zmp` | Run Humanoid/Quadruped Whole-Body ZMP 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Prover | `--iterations` |
 | `gpai quad3d` | Run Quadrotor 3D Aerial CBF 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover | `--iterations` |
+| `gpai swarm-shield` | Run Multi-Robot Swarm Deconfliction 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Prover | `--iterations` |
 | `gpai self-play-bridge` | Run 123D Self-Play RL -> OIF-v1 -> N-Version Shield -> PR Gate bridge | `--root`, `--output-dir` |
 | `gpai mujoco-bridge` | Run MuJoCo / Isaac Sim 4-stream trajectory-to-OIF-v2 live recorder demo | `--steps` |
 | `gpai plants-bench` | Run Multi-Industry Nonlinear Plant Suite (CSTR Reactor, Grid Battery, Quadrotor) | `--steps` |
@@ -42,6 +43,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai doctor` | Run pre-flight systems diagnostics across facades, native parity & evidence | `--root`, `--format` |
 | `gpai formal` | Run Interval-Arithmetic Formal Reachability Prover & emit certificate | `--grid`, `--output` |
 | `gpai proof-export` | Emit & audit machine-checkable SMT-LIB2 and Lean 4 safety certificates across all 5 embodiments | `--output-dir` |
+| `gpai cert-dossier` | Compile fail-closed ISO 26262 / ISO 10218 / DO-178C / EU AI Act Certification Dossier | `--output-dir` |
 | `gpai nversion` | Run 3-way differential fuzzing across Python, C99 & Rust safety kernels | `--iterations`, `--seed` |
 | `gpai attest` | Run Ed25519 Measured-Boot Attestation self-check (ADR-012) | `--root` |
 | `gpai security` | Run PII & secret CI scan across production directories | `--root` |
@@ -76,6 +78,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai evolve` | Run Closed-Loop Non-Compensatory Self-Improvement Cycle (ADR-015) | `--seeds`, `--output` |
 | `gpai harness-improve` | Run USDCraft-v2 Self-Improving Safety Harness Compiler with zero-regression gate | *(none)* |
 | `gpai fleet-immunity` | Run 5-site Federated Fleet Immunity & Byzantine-resistant patch consensus demo | *(none)* |
+| `gpai fleet-kms` | Run Zero-Trust Fleet KMS 3-tier Ed25519 cert-chain, CRL revocation & key-rotation demo | *(none)* |
 | `gpai vla-audit` | Run Foundation VLA Horizon Shield, Firewall & World-Model Audit (v6.0.0) | *(none)* |
 | `gpai edge-cert` | Run 1 kHz Hard-RT WCET, PROFIsafe & TPM 2.0 Edge Certification (v7.0.0) | `--root` |
 | `gpai fleet-os` | Run 100-Agent Multi-Embodiment, Shadow-Canary & Multi-Site Mesh Audit (v8.0.0) | *(none)* |

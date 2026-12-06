@@ -1,6 +1,6 @@
-"""Zero-Install, Zero-CDN Client-Side Browser OIF-v1 Multi-Embodiment Forensic Web Studio (v30.0.0).
+"""Zero-Install, Zero-CDN Client-Side Browser OIF-v1 Multi-Embodiment Forensic Web Studio (v45.0.0).
 
-Emits `site/inspector.html` alongside the Executive Cockpit so any safety auditor,
+Emits `site/inspector.html` alongside the Executive Cockpit & Benchmark Portal so any safety auditor,
 regulator, or controls engineer can drag-and-drop an OIF-v1 `.tar.gz` bundle directly
 in their browser (using WebCrypto SHA-256 + Ed25519 + browser DecompressionStream('gzip') +
 pure-JS POSIX tar unpacker + RFC-8785 canonicalizer) without installing Python or Go.
@@ -9,8 +9,10 @@ Supports:
   - 1D Cart/Actuator trajectory plots
   - 2D Planar Bicycle top-down trajectory plots
   - 3D Isometric 6-DOF Manipulator kinematic arm + human proximity sphere + ISO/TS 15066 safety-distance bar
+  - 3D Isometric Quadrotor Aerial Geofence & Spherical Obstacle CBF trajectory visualization
+  - Multi-Robot Swarm Deconfliction top-down X-Y safety-bubble canvas mode
   - Interactive Tick Scrubber Slider with per-tick pose, velocity, and hash-chain inspection
-  - 1-Click built-in Ed25519-signed 2D Bicycle & 6-DOF Manipulator OIF-v1 samples (100% offline, zero CDN)
+  - 1-Click built-in Ed25519-signed 2D Bicycle, 6-DOF Manipulator & Quadrotor 3D OIF-v1 samples (100% offline, zero CDN)
 """
 
 from __future__ import annotations
@@ -26,21 +28,31 @@ INSPECTOR_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GPAI OIF-v1 Multi-Embodiment Forensic Web Studio (Zero-Install WebCrypto)</title>
+<title>GPAI OIF-v1 Multi-Embodiment Forensic Web Studio (v45.0.0 · Zero-Install WebCrypto)</title>
 <style>
-  :root { --bg:#0b1220; --card:#111c33; --border:#233554; --fg:#e2e8f0; --muted:#94a3b8; --ok:#10b981; --bad:#ef4444; --warn:#f59e0b; --acc:#38bdf8; }
+  :root { --bg:#0b1220; --card:#111c33; --border:#233554; --fg:#e2e8f0; --muted:#94a3b8; --ok:#10b981; --bad:#ef4444; --warn:#f59e0b; --acc:#38bdf8; --purple:#a78bfa; }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--fg); line-height:1.5; }
-  header { padding:20px 28px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
-  h1 { margin:0; font-size:1.25rem; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--fg); line-height:1.5; }
+  header { padding:20px 28px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; background:#09101d; }
+  .brand h1 { margin:0; font-size:1.28rem; letter-spacing:-0.01em; }
+  .brand .sub { font-size:0.84rem; color:var(--muted); margin-top:3px; }
   a { color:var(--acc); text-decoration:none; }
-  main { max-width:1080px; margin:24px auto; padding:0 20px 48px; }
+  a:hover { text-decoration:underline; }
+  .nav-links { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .nav-btn { display:inline-block; padding:7px 13px; border-radius:8px; border:1px solid var(--border); background:var(--card); color:var(--fg); font-size:0.84rem; font-weight:600; }
+  .nav-btn:hover { border-color:var(--acc); text-decoration:none; }
+  .nav-btn.active { border-color:var(--acc); background:rgba(56,189,248,0.16); color:#e0f2fe; }
+  main { max-width:1120px; margin:22px auto; padding:0 20px 48px; }
+  .safety-banner { background:linear-gradient(90deg, rgba(245,158,11,0.14), rgba(239,68,68,0.10)); border:1px solid var(--warn); border-left:5px solid var(--warn); border-radius:10px; padding:12px 16px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+  .safety-banner .flag { font-family:monospace; font-size:0.88rem; font-weight:700; background:#1e1406; color:#fcd34d; padding:4px 10px; border-radius:6px; border:1px solid rgba(245,158,11,0.5); }
+  .safety-banner .note { font-size:0.84rem; color:#fde68a; }
   .dropzone { border:2px dashed var(--acc); border-radius:12px; padding:32px 20px; text-align:center; background:var(--card); cursor:pointer; transition:border-color 0.2s; }
   .dropzone.over { border-color:var(--ok); background:#13263e; }
   .sample-bar { margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-  .btn { border:none; border-radius:8px; padding:10px 15px; font-weight:700; cursor:pointer; font-size:0.88rem; }
+  .btn { border:none; border-radius:8px; padding:10px 15px; font-weight:700; cursor:pointer; font-size:0.86rem; }
   .btn-2d { background:#0ea5e9; color:#08101c; }
   .btn-6dof { background:#10b981; color:#051510; }
+  .btn-quad3d { background:#a78bfa; color:#0e0720; }
   .btn-sm { background:#1e293b; color:var(--fg); border:1px solid var(--border); border-radius:6px; padding:5px 10px; font-size:0.82rem; font-weight:600; cursor:pointer; }
   .btn-sm:hover { border-color:var(--acc); }
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-top:18px; }
@@ -52,7 +64,7 @@ INSPECTOR_HTML = """<!DOCTYPE html>
   .warn { color:var(--warn); }
   .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; margin-top:18px; }
   pre { background:#070d18; padding:12px; border-radius:8px; overflow:auto; font-size:0.82rem; max-height:320px; }
-  canvas { width:100%; height:320px; background:#070d18; border-radius:8px; display:block; }
+  canvas { width:100%; height:340px; background:#070d18; border-radius:8px; display:block; }
   .scrubber-bar { margin-top:12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:#070d18; border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
   .scrubber-bar input[type="range"] { flex:1; min-width:180px; accent-color:var(--acc); cursor:pointer; }
   .tick-meta { margin-top:10px; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:8px; font-family:monospace; font-size:0.8rem; }
@@ -62,13 +74,24 @@ INSPECTOR_HTML = """<!DOCTYPE html>
 </head>
 <body>
 <header>
-  <div>
+  <div class="brand">
     <h1>GPAI OIF-v1 Multi-Embodiment Forensic Web Studio</h1>
-    <div style="font-size:0.85rem;color:var(--muted)">100% Client-Side · Zero CDN · WebCrypto SHA-256 &amp; Ed25519 · RFC-8785 Canonicalizer · 1D / 2D / 3D 6-DOF</div>
+    <div class="sub">v45.0.0 · 100% Client-Side · Zero CDN · WebCrypto SHA-256 &amp; Ed25519 · RFC-8785 · 1D / 2D / 3D 6-DOF / Quadrotor 3D / Swarm</div>
   </div>
-  <a href="./index.html">&larr; Back to Executive Cockpit</a>
+  <nav class="nav-links" aria-label="Portal Navigation">
+    <a class="nav-btn" href="./index.html">Executive Cockpit</a>
+    <a class="nav-btn active" href="./inspector.html" aria-current="page">Forensic Studio</a>
+    <a class="nav-btn" href="./benchmarks.html">Multi-Embodiment Benchmark Portal</a>
+  </nav>
 </header>
 <main>
+  <section class="safety-banner" id="safetyBoundaryBanner" role="region" aria-label="Safety Claim Boundary">
+    <div>
+      <span class="flag">"physical_execution_authorized": false</span>
+      <span class="note" style="margin-left:10px"><strong>Claim Boundary:</strong> Offline client-side cryptographic verification &amp; multi-embodiment replay only. No physical actuator execution is authorized.</span>
+    </div>
+  </section>
+
   <div id="dropzone" class="dropzone">
     <p style="margin:0 0 8px;font-size:1.05rem;font-weight:600">Drop any OIF-v1 <code>.tar.gz</code> incident bundle here (or click to select)</p>
     <p style="margin:0;font-size:0.85rem;color:var(--muted)">Verifies MANIFEST.sha256.json, envelope digest, member hashes, claim_boundary, tick_count, trace hash chain, and optional Ed25519 MANIFEST.sig entirely offline.</p>
@@ -78,7 +101,8 @@ INSPECTOR_HTML = """<!DOCTYPE html>
   <div class="sample-bar">
     <button id="loadSampleBtn" type="button" class="btn btn-2d">Load Built-In Signed 2D Sample (1-Click WebCrypto Ed25519 Verify)</button>
     <button id="loadArm6DOFSampleBtn" type="button" class="btn btn-6dof">Load Built-In Signed 6-DOF Arm Sample (3D Isometric ISO/TS 15066)</button>
-    <span style="font-size:0.82rem;color:var(--muted)">No file needed — both embedded Ed25519-signed OIF-v1 bundles verify 100% offline.</span>
+    <button id="loadQuad3DSampleBtn" type="button" class="btn btn-quad3d">Load Built-In Signed Quadrotor 3D Sample (3D Aerial Geofence &amp; Obstacle CBF)</button>
+    <span style="font-size:0.82rem;color:var(--muted)">No file needed — all three embedded Ed25519-signed OIF-v1 bundles verify 100% offline.</span>
   </div>
 
   <div class="card">
@@ -96,7 +120,7 @@ INSPECTOR_HTML = """<!DOCTYPE html>
 
   <div class="card" id="plotCard" style="display:none">
     <h3 id="plotTitle" style="margin:0 0 10px">Recorded Trajectory</h3>
-    <canvas id="traceCanvas" width="960" height="320"></canvas>
+    <canvas id="traceCanvas" width="960" height="340"></canvas>
     <div class="scrubber-bar">
       <button id="prevTickBtn" type="button" class="btn-sm" aria-label="Previous Tick">&larr;</button>
       <button id="playPauseBtn" type="button" class="btn-sm">Play</button>
@@ -119,6 +143,7 @@ INSPECTOR_HTML = """<!DOCTYPE html>
 <script>
 (function () {
   var currentTicks = [];
+  var currentEnvelope = null;
   var activeTickIndex = 0;
   var playTimer = null;
 
@@ -225,6 +250,12 @@ INSPECTOR_HTML = """<!DOCTYPE html>
   }
   function is6DOFTick(t) {
     return t && Array.isArray(t.q) && t.q.length === 6;
+  }
+  function isSwarmTick(t) {
+    return t && Array.isArray(t.agents) && t.agents.length >= 2;
+  }
+  function isQuad3DTick(t) {
+    return t && typeof t.x === "number" && typeof t.y === "number" && typeof t.z === "number" && !Array.isArray(t.q) && !Array.isArray(t.agents);
   }
 
   function drawArm6DOFIsometric(ctx, w, h, ticks, activeIdx) {
@@ -386,6 +417,354 @@ INSPECTOR_HTML = """<!DOCTYPE html>
     ctx.fillText("6-DOF Spatial Arm (Isometric 3D) · " + ticks.length + " ticks · Red=Human, Dashed=S_p", 16, 22);
   }
 
+  function drawQuadrotor3DIsometric(ctx, w, h, ticks, activeIdx, env) {
+    var titleEl = document.getElementById("plotTitle");
+    if (titleEl) titleEl.textContent = "3D Isometric Quadrotor Aerial Geofence & Obstacle CBF Trajectory";
+
+    var cfg = env || {};
+    var xMin = typeof cfg.x_min_m === "number" ? cfg.x_min_m : -10.0;
+    var xMax = typeof cfg.x_max_m === "number" ? cfg.x_max_m : 10.0;
+    var yMin = typeof cfg.y_min_m === "number" ? cfg.y_min_m : -10.0;
+    var yMax = typeof cfg.y_max_m === "number" ? cfg.y_max_m : 10.0;
+    var zMin = typeof cfg.z_min_m === "number" ? cfg.z_min_m : 0.5;
+    var zMax = typeof cfg.z_max_m === "number" ? cfg.z_max_m : 15.0;
+    var obsX = typeof cfg.obs_x_m === "number" ? cfg.obs_x_m : 4.0;
+    var obsY = typeof cfg.obs_y_m === "number" ? cfg.obs_y_m : 0.0;
+    var obsZ = typeof cfg.obs_z_m === "number" ? cfg.obs_z_m : 5.0;
+    var obsR = typeof cfg.obs_safe_radius_m === "number" ? cfg.obs_safe_radius_m : 2.0;
+
+    var xMid = 0.5 * (xMin + xMax);
+    var yMid = 0.5 * (yMin + yMax);
+    var spanXY = Math.max(4.0, xMax - xMin, yMax - yMin);
+    var spanZ = Math.max(4.0, zMax - zMin);
+    var scale = Math.min(260 / spanXY, 165 / spanZ);
+    var cx = w * 0.38;
+    var cy = h * 0.72;
+    var cos30 = 0.8660254;
+    var sin30 = 0.5;
+    function proj(p) {
+      var dx = p[0] - xMid;
+      var dy = p[1] - yMid;
+      var dz = p[2] - zMin;
+      return [
+        cx + (dx - dy) * cos30 * scale,
+        cy + (dx + dy) * sin30 * scale - dz * scale
+      ];
+    }
+
+    // 3D Aerial Geofence Box wireframe (floor, ceiling, 4 vertical edges)
+    var floorPts = [
+      proj([xMin, yMin, zMin]), proj([xMax, yMin, zMin]),
+      proj([xMax, yMax, zMin]), proj([xMin, yMax, zMin])
+    ];
+    var ceilPts = [
+      proj([xMin, yMin, zMax]), proj([xMax, yMin, zMax]),
+      proj([xMax, yMax, zMax]), proj([xMin, yMax, zMax])
+    ];
+    ctx.strokeStyle = "#1e3a5f";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (var fi = 0; fi < 4; fi++) {
+      var fp = floorPts[fi];
+      if (fi === 0) ctx.moveTo(fp[0], fp[1]); else ctx.lineTo(fp[0], fp[1]);
+    }
+    ctx.closePath();
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    for (var ci = 0; ci < 4; ci++) {
+      var cp = ceilPts[ci];
+      if (ci === 0) ctx.moveTo(cp[0], cp[1]); else ctx.lineTo(cp[0], cp[1]);
+    }
+    ctx.closePath();
+    ctx.stroke();
+    for (var vi = 0; vi < 4; vi++) {
+      ctx.beginPath();
+      ctx.moveTo(floorPts[vi][0], floorPts[vi][1]);
+      ctx.lineTo(ceilPts[vi][0], ceilPts[vi][1]);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // Spherical obstacle CBF exclusion zone + floor drop shadow
+    var obsP = proj([obsX, obsY, obsZ]);
+    var obsFloor = proj([obsX, obsY, zMin]);
+    ctx.strokeStyle = "rgba(239, 68, 68, 0.35)";
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(obsP[0], obsP[1]); ctx.lineTo(obsFloor[0], obsFloor[1]); ctx.stroke();
+    ctx.setLineDash([]);
+
+    var obsPixR = Math.max(12, obsR * scale * 0.9);
+    ctx.fillStyle = "rgba(239, 68, 68, 0.18)";
+    ctx.strokeStyle = "#ef4444";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(obsP[0], obsP[1], obsPixR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "rgba(245, 158, 11, 0.55)";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.arc(obsP[0], obsP[1], obsPixR * 1.25, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#fca5a5";
+    ctx.font = "10px monospace";
+    ctx.fillText("OBS CBF", obsP[0] - 20, obsP[1] + 4);
+
+    // Trajectory ground shadow on z = zMin
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (var si = 0; si < ticks.length; si++) {
+      var sp = proj([ticks[si].x, ticks[si].y, zMin]);
+      if (si === 0) ctx.moveTo(sp[0], sp[1]); else ctx.lineTo(sp[0], sp[1]);
+    }
+    ctx.stroke();
+
+    // 3D Aerial trajectory trail
+    ctx.strokeStyle = "#a78bfa";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (var ti = 0; ti < ticks.length; ti++) {
+      var tp = proj([ticks[ti].x, ticks[ti].y, ticks[ti].z]);
+      if (ti === 0) ctx.moveTo(tp[0], tp[1]); else ctx.lineTo(tp[0], tp[1]);
+    }
+    ctx.stroke();
+
+    var tick = ticks[activeIdx];
+    var qp = proj([tick.x, tick.y, tick.z]);
+    var qFloor = proj([tick.x, tick.y, zMin]);
+    // Altitude drop line
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(qp[0], qp[1]); ctx.lineTo(qFloor[0], qFloor[1]); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Quadrotor X-frame + 4 rotor rings
+    var armLen = 11;
+    var rPts = [
+      [qp[0] - armLen, qp[1] - armLen * 0.65],
+      [qp[0] + armLen, qp[1] - armLen * 0.65],
+      [qp[0] - armLen, qp[1] + armLen * 0.65],
+      [qp[0] + armLen, qp[1] + armLen * 0.65]
+    ];
+    ctx.strokeStyle = "#f8fafc";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(rPts[0][0], rPts[0][1]); ctx.lineTo(rPts[3][0], rPts[3][1]);
+    ctx.moveTo(rPts[1][0], rPts[1][1]); ctx.lineTo(rPts[2][0], rPts[2][1]);
+    ctx.stroke();
+    for (var ri = 0; ri < 4; ri++) {
+      ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(rPts[ri][0], rPts[ri][1], 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    // Compute live geofence & obstacle CBF margins
+    var dGeo = Math.min(
+      tick.x - xMin, xMax - tick.x,
+      tick.y - yMin, yMax - tick.y,
+      tick.z - zMin, zMax - tick.z
+    );
+    var distObs = Math.sqrt(
+      Math.pow(tick.x - obsX, 2) + Math.pow(tick.y - obsY, 2) + Math.pow(tick.z - obsZ, 2)
+    );
+    var hObs = distObs - obsR;
+    var speed = Math.sqrt(
+      Math.pow(tick.vx || 0, 2) + Math.pow(tick.vy || 0, 2) + Math.pow(tick.vz || 0, 2)
+    );
+    var cbfActive = (hObs < 1.2) || (dGeo < 1.0) || Boolean(tick.intervened);
+
+    // Closest line from quadrotor to obstacle center
+    ctx.strokeStyle = hObs < 0 ? "#ef4444" : (cbfActive ? "#f59e0b" : "#10b981");
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(qp[0], qp[1]); ctx.lineTo(obsP[0], obsP[1]); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Right-side Aerial CBF HUD
+    var bx = w - 255, by = 34, bw = 228, bh = 266;
+    ctx.fillStyle = "rgba(17, 28, 51, 0.92)";
+    ctx.strokeStyle = "#233554";
+    ctx.lineWidth = 1;
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeRect(bx, by, bw, bh);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "bold 12px monospace";
+    ctx.fillText("QUADROTOR 3D AERIAL CBF", bx + 12, by + 22);
+
+    var barX = bx + 14, barY = by + 40, barW = bw - 28, barH = 16;
+    var obsFrac = Math.max(0, Math.min(1, distObs / Math.max(obsR * 3.0, 6.0)));
+    var safeFrac = Math.max(0, Math.min(1, obsR / Math.max(obsR * 3.0, 6.0)));
+    ctx.fillStyle = "#0b1220";
+    ctx.fillRect(barX, barY, barW, barH);
+    ctx.fillStyle = hObs < 0 ? "#ef4444" : (cbfActive ? "#f59e0b" : "#10b981");
+    ctx.fillRect(barX, barY, barW * obsFrac, barH);
+    ctx.strokeStyle = "#f8fafc";
+    ctx.lineWidth = 2;
+    var sx = barX + barW * safeFrac;
+    ctx.beginPath(); ctx.moveTo(sx, barY - 3); ctx.lineTo(sx, barY + barH + 3); ctx.stroke();
+
+    ctx.font = "11px monospace";
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillText("Pos XYZ: [" + tick.x.toFixed(2) + "," + tick.y.toFixed(2) + "," + tick.z.toFixed(2) + "]", bx + 12, by + 82);
+    ctx.fillText("Speed:   " + speed.toFixed(2) + " m/s", bx + 12, by + 102);
+    ctx.fillStyle = dGeo < 0 ? "#ef4444" : "#10b981";
+    ctx.fillText("h_geo:   " + (dGeo >= 0 ? "+" : "") + dGeo.toFixed(3) + " m", bx + 12, by + 124);
+    ctx.fillStyle = hObs < 0 ? "#ef4444" : (cbfActive ? "#f59e0b" : "#10b981");
+    ctx.fillText("h_obs:   " + (hObs >= 0 ? "+" : "") + hObs.toFixed(3) + " m", bx + 12, by + 144);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillText("Accel:   [" + Number(tick.prev_ax || 0).toFixed(2) + "," + Number(tick.prev_ay || 0).toFixed(2) + "," + Number(tick.prev_az || 0).toFixed(2) + "]", bx + 12, by + 168);
+    ctx.fillText("Shield:  " + (cbfActive ? "CBF ACTIVE" : "NOMINAL"), bx + 12, by + 190);
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillText("Geofence Z: [" + zMin.toFixed(1) + ", " + zMax.toFixed(1) + "] m", bx + 12, by + 216);
+    ctx.fillText("Tick:    " + activeIdx + " / " + (ticks.length - 1), bx + 12, by + 238);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "12px monospace";
+    ctx.fillText("Quadrotor 3D Aerial Geofence & Obstacle CBF · " + ticks.length + " ticks · Red=Obstacle, Purple=3D Path", 16, 22);
+  }
+
+  function drawSwarmTopDown(ctx, w, h, ticks, activeIdx, env) {
+    var titleEl = document.getElementById("plotTitle");
+    if (titleEl) titleEl.textContent = "Multi-Robot Swarm Deconfliction (Top-Down X-Y CBF Safety Bubbles)";
+
+    var cfg = env || {};
+    var safeR = typeof cfg.safety_radius_m === "number" ? cfg.safety_radius_m : 1.0;
+    var xs = [], ys = [];
+    for (var ti = 0; ti < ticks.length; ti++) {
+      var ags = ticks[ti].agents || [];
+      for (var ai = 0; ai < ags.length; ai++) {
+        var a = ags[ai];
+        var ax = Array.isArray(a) ? a[0] : a.x;
+        var ay = Array.isArray(a) ? a[1] : a.y;
+        if (typeof ax === "number" && typeof ay === "number") { xs.push(ax); ys.push(ay); }
+      }
+    }
+    var minX = xs.length ? Math.min.apply(null, xs) - 1.5 : -5;
+    var maxX = xs.length ? Math.max.apply(null, xs) + 1.5 : 5;
+    var minY = ys.length ? Math.min.apply(null, ys) - 1.5 : -5;
+    var maxY = ys.length ? Math.max.apply(null, ys) + 1.5 : 5;
+    var plotW = w - 280;
+    var plotH = h - 72;
+    var span = Math.max(maxX - minX, maxY - minY, 2.0);
+    var scale = Math.min(plotW / span, plotH / span);
+    var ox = 44 + (plotW - (maxX - minX) * scale) * 0.5;
+    var oy = 38 + (plotH - (maxY - minY) * scale) * 0.5;
+    function mapX(x) { return ox + (x - minX) * scale; }
+    function mapY(y) { return h - oy - (y - minY) * scale; }
+
+    // Workspace grid
+    ctx.strokeStyle = "#16243d";
+    ctx.lineWidth = 1;
+    for (var gx = Math.ceil(minX); gx <= Math.floor(maxX); gx++) {
+      var px = mapX(gx);
+      ctx.beginPath(); ctx.moveTo(px, 32); ctx.lineTo(px, h - 28); ctx.stroke();
+    }
+    for (var gy = Math.ceil(minY); gy <= Math.floor(maxY); gy++) {
+      var py = mapY(gy);
+      ctx.beginPath(); ctx.moveTo(36, py); ctx.lineTo(w - 245, py); ctx.stroke();
+    }
+
+    var palette = ["#38bdf8", "#10b981", "#a78bfa", "#f59e0b", "#f472b6", "#22d3ee"];
+    var curAgents = ticks[activeIdx].agents || [];
+    var nAgents = curAgents.length;
+
+    // Per-agent trajectory trails
+    for (var k = 0; k < nAgents; k++) {
+      ctx.strokeStyle = palette[k % palette.length];
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (var t2 = 0; t2 < ticks.length; t2++) {
+        var ak = (ticks[t2].agents || [])[k];
+        if (!ak) continue;
+        var kx = Array.isArray(ak) ? ak[0] : ak.x;
+        var ky = Array.isArray(ak) ? ak[1] : ak.y;
+        var ppx = mapX(kx), ppy = mapY(ky);
+        if (t2 === 0) ctx.moveTo(ppx, ppy); else ctx.lineTo(ppx, ppy);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1.0;
+    }
+
+    // Pairwise separation check + closest pair line
+    var minSep = Infinity;
+    var closestPair = null;
+    for (var i = 0; i < nAgents; i++) {
+      var a1 = curAgents[i];
+      var x1 = Array.isArray(a1) ? a1[0] : a1.x;
+      var y1 = Array.isArray(a1) ? a1[1] : a1.y;
+      for (var j = i + 1; j < nAgents; j++) {
+        var a2 = curAgents[j];
+        var x2 = Array.isArray(a2) ? a2[0] : a2.x;
+        var y2 = Array.isArray(a2) ? a2[1] : a2.y;
+        var d = Math.sqrt(Math.pow(x1 - x2, 2) + Math.pow(y1 - y2, 2));
+        if (d < minSep) { minSep = d; closestPair = [[x1, y1], [x2, y2]]; }
+      }
+    }
+    if (closestPair) {
+      ctx.strokeStyle = minSep < safeR ? "#ef4444" : (minSep < safeR * 1.35 ? "#f59e0b" : "#10b981");
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(mapX(closestPair[0][0]), mapY(closestPair[0][1]));
+      ctx.lineTo(mapX(closestPair[1][0]), mapY(closestPair[1][1]));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Active agents + CBF safety bubbles
+    var intervenedCount = 0;
+    for (var m = 0; m < nAgents; m++) {
+      var ag = curAgents[m];
+      var axm = Array.isArray(ag) ? ag[0] : ag.x;
+      var aym = Array.isArray(ag) ? ag[1] : ag.y;
+      var rSafe = (ag && typeof ag.safe_radius_m === "number") ? ag.safe_radius_m : safeR;
+      if (ag && ag.intervened) intervenedCount++;
+      var cxm = mapX(axm), cym = mapY(aym);
+      var col = palette[m % palette.length];
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.arc(cxm, cym, Math.max(10, rSafe * scale * 0.5), 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(cxm, cym, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "10px monospace";
+      ctx.fillText(ag && ag.id ? String(ag.id) : ("R" + m), cxm + 7, cym - 5);
+    }
+
+    // Right-side Swarm Deconfliction HUD
+    var bx = w - 236, by = 34, bw = 212, bh = 240;
+    ctx.fillStyle = "rgba(17, 28, 51, 0.92)";
+    ctx.strokeStyle = "#233554";
+    ctx.lineWidth = 1;
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeRect(bx, by, bw, bh);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "bold 12px monospace";
+    ctx.fillText("SWARM DECONFLICTION HUD", bx + 12, by + 22);
+    var hSwarm = (minSep === Infinity ? 0 : minSep - safeR);
+    ctx.font = "11px monospace";
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillText("Agents:  " + nAgents, bx + 12, by + 54);
+    ctx.fillText("d_min:   " + (minSep === Infinity ? "-" : minSep.toFixed(3) + " m"), bx + 12, by + 78);
+    ctx.fillText("r_safe:  " + safeR.toFixed(3) + " m", bx + 12, by + 100);
+    ctx.fillStyle = hSwarm < 0 ? "#ef4444" : (hSwarm < 0.35 ? "#f59e0b" : "#10b981");
+    ctx.fillText("h_swarm: " + (hSwarm >= 0 ? "+" : "") + hSwarm.toFixed(3) + " m", bx + 12, by + 124);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillText("Shields: " + intervenedCount + " intervened", bx + 12, by + 150);
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillText("Tick:    " + activeIdx + " / " + (ticks.length - 1), bx + 12, by + 176);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "12px monospace";
+    ctx.fillText("Multi-Robot Swarm Top-Down Deconfliction · " + nAgents + " agents · Dashed=CBF Bubble", 16, 22);
+  }
+
   function updateTickTelemetry(ticks, idx) {
     var tLabel = document.getElementById("tickLabel");
     var tPose = document.getElementById("tPose");
@@ -401,6 +780,12 @@ INSPECTOR_HTML = """<!DOCTYPE html>
       var qd = Array.isArray(t.qdot) ? t.qdot.map(function (v) { return Number(v).toFixed(2); }).join(", ") : "-";
       var dStr = typeof t.min_distance_m === "number" ? ("d=" + t.min_distance_m.toFixed(3) + "m S_p=" + Number(t.protective_separation_m || 0).toFixed(3) + "m") : "";
       if (tVel) tVel.textContent = "qdot=[" + qd + "] | " + dStr + " (" + (t.reason || "ok") + ")";
+    } else if (isSwarmTick(t)) {
+      if (tPose) tPose.textContent = "agents=" + t.agents.length + " | top-down swarm deconfliction";
+      if (tVel) tVel.textContent = "min_sep=" + (typeof t.min_separation_m === "number" ? t.min_separation_m.toFixed(3) + " m" : "computed_live");
+    } else if (isQuad3DTick(t)) {
+      if (tPose) tPose.textContent = "x=" + t.x.toFixed(3) + " m, y=" + t.y.toFixed(3) + " m, z=" + t.z.toFixed(3) + " m";
+      if (tVel) tVel.textContent = "v=[" + Number(t.vx || 0).toFixed(2) + "," + Number(t.vy || 0).toFixed(2) + "," + Number(t.vz || 0).toFixed(2) + "] m/s | a=[" + Number(t.prev_ax || 0).toFixed(2) + "," + Number(t.prev_ay || 0).toFixed(2) + "," + Number(t.prev_az || 0).toFixed(2) + "]";
     } else if (typeof t.x === "number" && typeof t.y === "number") {
       if (tPose) tPose.textContent = "x=" + t.x.toFixed(3) + " m, y=" + t.y.toFixed(3) + " m, yaw=" + Number(t.yaw || 0).toFixed(3) + " rad";
       if (tVel) tVel.textContent = "v=" + Number(t.v || 0).toFixed(3) + " m/s, accel=" + Number(t.prev_accel || 0).toFixed(3) + ", steer=" + Number(t.prev_steer || 0).toFixed(3);
@@ -426,6 +811,14 @@ INSPECTOR_HTML = """<!DOCTYPE html>
 
     if (is6DOFTick(ticks[0])) {
       drawArm6DOFIsometric(ctx, w, h, ticks, idx);
+      return;
+    }
+    if (isSwarmTick(ticks[0])) {
+      drawSwarmTopDown(ctx, w, h, ticks, idx, currentEnvelope);
+      return;
+    }
+    if (isQuad3DTick(ticks[0])) {
+      drawQuadrotor3DIsometric(ctx, w, h, ticks, idx, currentEnvelope);
       return;
     }
 
@@ -556,6 +949,12 @@ INSPECTOR_HTML = """<!DOCTYPE html>
       if (traceOk && prev !== manifest.trace_tip_sha256) { traceOk = false; reasons.push("trace_tip_sha256_mismatch"); }
     } else { traceOk = false; }
 
+    var parsedEnvelope = null;
+    if (members["envelope.json"]) {
+      try { parsedEnvelope = JSON.parse(dec.decode(members["envelope.json"])); } catch (e) { parsedEnvelope = null; }
+    }
+    currentEnvelope = parsedEnvelope;
+
     var pemText = (document.getElementById("pemInput").value || "").trim();
     var sigChecked = pemText.length > 0;
     var sigValid = false;
@@ -594,7 +993,13 @@ INSPECTOR_HTML = """<!DOCTYPE html>
     }
     setActiveTick(Math.max(0, ticks.length - 1));
 
-    var embodiment = is6DOFTick(ticks[0]) ? "arm_6dof" : ((ticks[0] && typeof ticks[0].x === "number" && typeof ticks[0].y === "number") ? "bicycle_2d" : "cart_1d");
+    var embodiment = is6DOFTick(ticks[0])
+      ? "arm_6dof"
+      : (isSwarmTick(ticks[0])
+        ? "swarm_multi_robot"
+        : (isQuad3DTick(ticks[0])
+          ? "quadrotor_3d"
+          : ((ticks[0] && typeof ticks[0].x === "number" && typeof ticks[0].y === "number") ? "bicycle_2d" : "cart_1d")));
     document.getElementById("reportOut").textContent = JSON.stringify({
       file: name,
       embodiment: embodiment,
@@ -619,11 +1024,21 @@ INSPECTOR_HTML = """<!DOCTYPE html>
   var EMBEDDED_SAMPLE_PEM = __EMBEDDED_SAMPLE_PEM__;
   var EMBEDDED_ARM6DOF_SAMPLE_B64 = "__EMBEDDED_ARM6DOF_SAMPLE_B64__";
   var EMBEDDED_ARM6DOF_SAMPLE_PEM = __EMBEDDED_ARM6DOF_SAMPLE_PEM__;
+  var EMBEDDED_QUAD3D_SAMPLE_B64 = "__EMBEDDED_QUAD3D_SAMPLE_B64__";
+  var EMBEDDED_QUAD3D_SAMPLE_PEM = __EMBEDDED_QUAD3D_SAMPLE_PEM__;
+
+  function loadSampleQuad3D() {
+    document.getElementById("pemInput").value = EMBEDDED_QUAD3D_SAMPLE_PEM;
+    var bytes = b64ToBytes(EMBEDDED_QUAD3D_SAMPLE_B64);
+    return inspectBytes("embedded_signed_quadrotor_3d_sample.tar.gz", bytes.buffer).catch(function (err) { alert(err.message); });
+  }
+  window.loadSampleQuad3D = loadSampleQuad3D;
 
   var dz = document.getElementById("dropzone");
   var fi = document.getElementById("fileInput");
   var sampleBtn = document.getElementById("loadSampleBtn");
   var armSampleBtn = document.getElementById("loadArm6DOFSampleBtn");
+  var quadSampleBtn = document.getElementById("loadQuad3DSampleBtn");
   var scrubber = document.getElementById("tickScrubber");
   var prevBtn = document.getElementById("prevTickBtn");
   var nextBtn = document.getElementById("nextTickBtn");
@@ -649,6 +1064,11 @@ INSPECTOR_HTML = """<!DOCTYPE html>
       document.getElementById("pemInput").value = EMBEDDED_ARM6DOF_SAMPLE_PEM;
       var bytes = b64ToBytes(EMBEDDED_ARM6DOF_SAMPLE_B64);
       inspectBytes("embedded_signed_6dof_arm_sample.tar.gz", bytes.buffer).catch(function (err) { alert(err.message); });
+    });
+  }
+  if (quadSampleBtn) {
+    quadSampleBtn.addEventListener("click", function () {
+      loadSampleQuad3D();
     });
   }
   if (scrubber) {
@@ -837,16 +1257,100 @@ def _build_embedded_signed_6dof_arm_sample() -> tuple[str, str]:
         return base64.b64encode(out_bundle.read_bytes()).decode("ascii"), pub.read_text(encoding="utf-8")
 
 
-def write_oif_inspector_html(output_path: Path) -> Path:
-    """Write the standalone zero-CDN Multi-Embodiment Forensic Web Studio HTML with signed 2D & 6-DOF samples."""
+def _build_embedded_signed_quad3d_sample() -> tuple[str, str]:
+    """Generate a compact Ed25519-signed Quadrotor 3D Aerial Geofence & Obstacle CBF OIF-v1 bundle + public key PEM."""
+    import base64
+    import tempfile
+
+    from gpai.attestation.measured_boot import generate_ed25519_keypair
+    from gpai.robotics.quadrotor_3d import (
+        Quadrotor3DConfig,
+        Quadrotor3DInput,
+        Quadrotor3DTraceTick,
+        eval_quadrotor_3d_shield,
+        export_quadrotor_3d_incident_bundle,
+    )
+
+    cfg = Quadrotor3DConfig()
+    x, y, z = -3.5, -1.0, 4.2
+    vx, vy, vz = 2.6, 0.35, 0.25
+    prev_ax, prev_ay, prev_az = 0.0, 0.0, 0.0
+    ticks: list[Quadrotor3DTraceTick] = []
+    for k in range(24):
+        obs_t = 3000.0 + k * 50.0
+        now_t = 3006.0 + k * 50.0
+        inp = Quadrotor3DInput(
+            x=x,
+            y=y,
+            z=z,
+            vx=vx,
+            vy=vy,
+            vz=vz,
+            proposed_ax=1.8 if k < 14 else 0.4,
+            proposed_ay=0.35 if k < 10 else -0.45,
+            proposed_az=0.30 if k < 12 else -0.15,
+            prev_ax=prev_ax,
+            prev_ay=prev_ay,
+            prev_az=prev_az,
+            obs_time_ms=obs_t,
+            now_ms=now_t,
+            estop_tripped=False,
+        )
+        out = eval_quadrotor_3d_shield(cfg, inp)
+        ticks.append(
+            Quadrotor3DTraceTick(
+                step_index=k,
+                obs_time_ms=obs_t,
+                now_ms=now_t,
+                x=round(x, 4),
+                y=round(y, 4),
+                z=round(z, 4),
+                vx=round(vx, 4),
+                vy=round(vy, 4),
+                vz=round(vz, 4),
+                prev_ax=round(out.safe_ax, 4),
+                prev_ay=round(out.safe_ay, 4),
+                prev_az=round(out.safe_az, 4),
+                estop_tripped=False,
+                sensor_valid=True,
+            )
+        )
+        x = out.predicted_next_x
+        y = out.predicted_next_y
+        z = out.predicted_next_z
+        vx = out.predicted_next_vx
+        vy = out.predicted_next_vy
+        vz = out.predicted_next_vz
+        prev_ax, prev_ay, prev_az = out.safe_ax, out.safe_ay, out.safe_az
+
+    with tempfile.TemporaryDirectory() as tmp:
+        p = Path(tmp)
+        priv, pub = generate_ed25519_keypair(p / "inspector_quad3d_root")
+        out_bundle = p / "sample_quad3d.tar.gz"
+        export_quadrotor_3d_incident_bundle(
+            ticks=ticks,
+            cfg=cfg,
+            output_path=out_bundle,
+            workcell_id="quadrotor-3d-aerial-cbf-demo",
+            private_key_path=priv,
+        )
+        return base64.b64encode(out_bundle.read_bytes()).decode("ascii"), pub.read_text(encoding="utf-8")
+
+
+def write_oif_inspector_html(output_path: Path | str) -> Path:
+    """Write the standalone zero-CDN Multi-Embodiment Forensic Web Studio HTML with signed 2D, 6-DOF & Quadrotor 3D samples."""
+    out = Path(output_path)
     b64_2d, pem_2d = _build_embedded_signed_2d_sample()
     b64_6dof, pem_6dof = _build_embedded_signed_6dof_arm_sample()
+    b64_quad3d, pem_quad3d = _build_embedded_signed_quad3d_sample()
     html = (
         INSPECTOR_HTML.replace("__EMBEDDED_SAMPLE_B64__", b64_2d)
         .replace("__EMBEDDED_SAMPLE_PEM__", json.dumps(pem_2d))
         .replace("__EMBEDDED_ARM6DOF_SAMPLE_B64__", b64_6dof)
         .replace("__EMBEDDED_ARM6DOF_SAMPLE_PEM__", json.dumps(pem_6dof))
+        .replace("__EMBEDDED_QUAD3D_SAMPLE_B64__", b64_quad3d)
+        .replace("__EMBEDDED_QUAD3D_SAMPLE_PEM__", json.dumps(pem_quad3d))
     )
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(html, encoding="utf-8")
-    return output_path
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html, encoding="utf-8")
+    return out

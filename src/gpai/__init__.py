@@ -107,6 +107,18 @@ from gpai.robotics.humanoid_zmp import (
     prove_humanoid_zmp_invariance,
     verify_humanoid_zmp_3way_parity,
 )
+from gpai.compliance.cert_dossier import (
+    CertificationDossier,
+    compile_certification_dossier,
+    run_certification_dossier_demo,
+)
+from gpai.mesh.zero_trust_kms import (
+    FleetKMSManager,
+    RootCA,
+    SignedCRL,
+    run_zero_trust_kms_demo,
+    verify_robot_cert_chain,
+)
 from gpai.robotics.quadrotor_3d import (
     Quadrotor3DConfig,
     Quadrotor3DInput,
@@ -115,6 +127,15 @@ from gpai.robotics.quadrotor_3d import (
     export_quadrotor_3d_incident_bundle,
     prove_quadrotor_3d_invariance,
     verify_quadrotor_3d_3way_parity,
+)
+from gpai.robotics.swarm_cbf import (
+    SwarmConfig,
+    SwarmInput,
+    SwarmNVersionVoter,
+    SwarmOutput,
+    export_swarm_incident_bundle,
+    prove_swarm_invariance,
+    verify_swarm_3way_parity,
 )
 from gpai.robotics.ros2_live_proxy import ROS2CommandMessage, ROS2ProxyConfig, ROS2SafetyProxy
 from gpai.sim.mujoco_bridge import MuJoCoBridgeConfig, MuJoCoOIFRecorder, run_mujoco_bridge_demo
@@ -133,12 +154,14 @@ __all__ = [
     "Bicycle2DOutput",
     "Bicycle2DTraceTick",
     "BundleVerificationError",
+    "CertificationDossier",
     "CompiledPartSolverSettings",
     "EnvelopeBlockedError",
     "EnvelopeChangeReport",
     "FailureCase",
     "FleetImmunityFederation",
     "FleetImmunityReport",
+    "FleetKMSManager",
     "GPAIClient",
     "GPAIError",
     "GSNSafetyCaseDelta",
@@ -168,19 +191,26 @@ __all__ = [
     "ROS2ProxyConfig",
     "ROS2SafetyProxy",
     "RegressionSuiteReport",
+    "RootCA",
     "SanitizationResult",
     "SelfAuditReport",
     "SelfPlayBridgeReport",
     "ShieldedDecision",
     "ShieldedPolicy",
+    "SignedCRL",
     "SignedFleetPatch",
     "SiteNode",
     "StaticValidationDiagnostic",
+    "SwarmConfig",
+    "SwarmInput",
+    "SwarmNVersionVoter",
+    "SwarmOutput",
     "SynthesizedInvariant",
     "TraceTick",
     "USDCraftValidationReport",
     "__version__",
     "audit_proof_bundle",
+    "compile_certification_dossier",
     "diff_policies_on_bundle",
     "diff_precomputed_outputs_on_bundle",
     "evaluate_envelope_change",
@@ -192,6 +222,7 @@ __all__ = [
     "export_oif_v2_bundle",
     "export_quadrotor_3d_incident_bundle",
     "export_smtlib2_obligation",
+    "export_swarm_incident_bundle",
     "get_v40_benchmark_portal_data",
     "ingest_123d_to_oif",
     "ingest_csv_to_oif",
@@ -207,7 +238,9 @@ __all__ = [
     "prove_bicycle2d_invariance",
     "prove_humanoid_zmp_invariance",
     "prove_quadrotor_3d_invariance",
+    "prove_swarm_invariance",
     "run_adversarial_self_audit",
+    "run_certification_dossier_demo",
     "run_edge_flight_recorder_benchmark",
     "run_fleet_immunity_demo",
     "run_formal_proof_export_suite",
@@ -217,6 +250,7 @@ __all__ = [
     "run_multi_industry_plant_benchmark",
     "run_near_miss_regression_suite",
     "run_self_play_governance_bridge",
+    "run_zero_trust_kms_demo",
     "sanitize_incident_bundle",
     "scaffold_project",
     "shield_policy",
@@ -227,6 +261,8 @@ __all__ = [
     "verify_incident_bundle",
     "verify_oif_v2_bundle",
     "verify_quadrotor_3d_3way_parity",
+    "verify_robot_cert_chain",
+    "verify_swarm_3way_parity",
     "write_benchmark_portal_html",
 ]
-__version__ = "40.0.0"
+__version__ = "45.0.0"
