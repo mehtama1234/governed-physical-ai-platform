@@ -1,6 +1,6 @@
 # GPAI CLI Reference
 
-> Auto-generated directly from `gpai.cli.build_parser()` (version `60.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
+> Auto-generated directly from `gpai.cli.build_parser()` (version `65.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
 
 Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m gpai <command> [options]`.
 
@@ -33,6 +33,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai space-rpo-shield` | Run Orbital / Space RPO Docking 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover | `--iterations` |
 | `gpai self-play-bridge` | Run 123D Self-Play RL -> OIF-v1 -> N-Version Shield -> PR Gate bridge | `--root`, `--output-dir` |
 | `gpai mujoco-bridge` | Run MuJoCo / Isaac Sim 4-stream trajectory-to-OIF-v2 live recorder demo | `--steps` |
+| `gpai counterfactual-replay` | Run Deterministic Multi-Embodiment Digital Twin Counterfactual Replay & signed OIF-v2 demo | *(none)* |
 | `gpai sim2real-stress` | Run 5-Axis Adversarial Sim-to-Real Domain-Randomization Stress Campaign across embodiments | `--seed` |
 | `gpai plants-bench` | Run Multi-Industry Nonlinear Plant Suite (CSTR Reactor, Grid Battery, Quadrotor) | `--steps` |
 | `gpai sim3d` | Run 3D URDF Rigid-Body Physics + Human-Entry CBF + OpenUSD Export (ADR-016) | `--steps`, `--usd-out` |
@@ -49,8 +50,10 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai proof-export` | Emit & audit machine-checkable SMT-LIB2 and Lean 4 safety certificates across all 5 embodiments | `--output-dir` |
 | `gpai conformal-calibrate` | Run Split-Conformal & Adaptive Conformal (ACI) Safety Margin Calibration Suite | `--alpha`, `--seed` |
 | `gpai cert-dossier` | Compile fail-closed ISO 26262 / ISO 10218 / DO-178C / EU AI Act Certification Dossier | `--output-dir` |
+| `gpai zkp-audit` | Run Privacy-Preserving Selective-Disclosure Merkle Audit Proof & tamper-rejection demo | *(none)* |
 | `gpai vla-firewall` | Run VLA Foundation-Model 4-Layer Action-Chunk Safety Firewall & signed OIF-v2 demo | *(none)* |
 | `gpai fuzz-shields` | Run Boundary-Guided Adversarial Safety Fuzzer & Corpus Minimizer across shields & VLA Firewall | `--iterations`, `--seed` |
+| `gpai root-cause` | Run Autonomous Forensic Incident Root-Cause Analyzer & zero-regression patch synthesizer demo | *(none)* |
 | `gpai nversion` | Run 3-way differential fuzzing across Python, C99 & Rust safety kernels | `--iterations`, `--seed` |
 | `gpai attest` | Run Ed25519 Measured-Boot Attestation self-check (ADR-012) | `--root` |
 | `gpai security` | Run PII & secret CI scan across production directories | `--root` |

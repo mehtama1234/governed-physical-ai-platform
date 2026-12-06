@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [65.0.0] — 2026-12-06
+
+### Verifiable Physical-AI OS: WebAssembly Verifier, Selective-Disclosure Audit Proofs, Counterfactual Digital-Twin Replay & Autonomous Root-Cause Forensics (5-Workstream Parallel Release)
+- **WS1 — Native Go Orbital RPO Policy-Diff + WebAssembly (`wasm`) Verifier (`native/gpai_oif_verifier/rpo_diff.go`, `universal_diff.go`, `wasm_entry.go`):** Completed **9/9 embodiment coverage** in `universal-diff` (`auto|6dof|zmp|quad3d|swarm|auv|surgical|rpo`) and added a `//go:build js && wasm` WebAssembly verifier entrypoint compiling the exact zero-dependency Go OIF-v2 verifier & shield to `\x00asm` client-side WASM.
+- **WS2 — Counterfactual Digital-Twin "What-If" Replay Engine (`src/gpai/sim/counterfactual_replay.py`, `gpai counterfactual-replay`):** Deterministic baseline-vs-counterfactual replay across 6 embodiments computing causal first-divergence tick, hazards prevented (`18` Quadrotor 3D + `8` Orbital RPO), negative regression detection, and Ed25519-signed OIF-v2 Counterfactual Evidence Bundles.
+- **WS3 — Privacy-Preserving Selective-Disclosure Merkle Audit Proofs (`src/gpai/compliance/selective_disclosure.py`, `gpai zkp-audit`):** Salted RFC-8785 Merkle commitment trees + Ed25519 signatures allowing operators to prove regulator safety invariants with `0` proprietary leakage and `100%` fail-closed tamper rejection.
+- **WS4 — Autonomous Forensic Incident Root-Cause Analyzer & Patch Synthesizer (`src/gpai/redteam/root_cause_analyzer.py`, `gpai root-cause`):** Deterministic attribution across all 5 physical-AI failure classes (`5/5` accuracy), multi-fault severity ranking, and automated safety-patch synthesis with closed-loop zero-regression verification.
+- **WS5 — Unified v65 Assurance OS Portal, External Pilot @ `v60.0.0` & Flagship `README.md` (`site/benchmarks.html`, `README.md`):** Upgraded zero-CDN benchmark portal (`76 KB`, 25 tracks) with all 4 `v65` OS scorecards, refreshed `README.md` with the 9-embodiment Verifiable Physical-AI OS matrix, and upgraded `gpai-external-pilot-demo` to `v60.0.0` (CI green).
+
 ## [60.0.0] — 2026-12-06
 
 ### Autonomous Fleet Production Ops: Orbital RPO 9th Embodiment, Adversarial Safety Fuzzer, Compound Chaos Resilience & Complete Universal Go CI (5-Workstream Parallel Release)

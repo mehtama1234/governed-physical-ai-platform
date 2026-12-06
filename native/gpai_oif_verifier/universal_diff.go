@@ -1,12 +1,12 @@
-// Universal Multi-Embodiment Policy-Diff Router & GitHub PR Markdown/SARIF/JUnit Generator (GPAI v60.0.0).
+// Universal Multi-Embodiment Policy-Diff Router & GitHub PR Markdown/SARIF/JUnit Generator (GPAI v65.0.0).
 //
 // Auto-detects or routes 6-DOF Manipulator (`6dof`), Humanoid ZMP (`zmp`),
 // Quadrotor 3D (`quad3d`), Multi-Robot Swarm (`swarm`), Subsea AUV 3D (`auv`),
-// and Surgical Micro-Manipulation (`surgical`) baseline vs. candidate policy
-// traces through their native bit-exact Go safety shields, emitting a
-// deterministic RFC-8785 JCS `gpai.universal_diff.report.v1` JSON report plus
-// optional GitHub PR Markdown review table, SARIF v2.1.0 JSON, and JUnit XML
-// CI reports. Always enforces `physical_execution_authorized: false`.
+// Surgical Micro-Manipulation (`surgical`), and Orbital / Space RPO (`rpo`)
+// baseline vs. candidate policy traces through their native bit-exact Go safety
+// shields, emitting a deterministic RFC-8785 JCS `gpai.universal_diff.report.v1`
+// JSON report plus optional GitHub PR Markdown review table, SARIF v2.1.0 JSON,
+// and JUnit XML CI reports. Always enforces `physical_execution_authorized: false`.
 package main
 
 import (
@@ -24,24 +24,26 @@ import (
 
 // UniversalDiffOptions configures a multi-embodiment policy-diff evaluation.
 type UniversalDiffOptions struct {
-	Embodiment            string
-	BaselinePath          string
-	CandidatePath         string
-	MarkdownOutPath       string
-	SarifOutPath          string
-	JunitOutPath          string
-	MaxDeltaInterventions int
-	MaxZmpMarginDropM     float64
-	MaxFricMarginDropN    float64
-	MaxGeofenceDropM      float64
-	MaxObstacleDropM      float64
-	MaxBarrierDropM       float64
-	MaxMinSepDropM        float64
-	MaxBrakingMarginDropM float64
-	MaxSeabedDropM        float64
-	MaxTetherDropM        float64
-	MaxVfMarginDropMM     float64
-	MaxForceMarginDropN   float64
+	Embodiment             string
+	BaselinePath           string
+	CandidatePath          string
+	MarkdownOutPath        string
+	SarifOutPath           string
+	JunitOutPath           string
+	MaxDeltaInterventions  int
+	MaxZmpMarginDropM      float64
+	MaxFricMarginDropN     float64
+	MaxGeofenceDropM       float64
+	MaxObstacleDropM       float64
+	MaxBarrierDropM        float64
+	MaxMinSepDropM         float64
+	MaxBrakingMarginDropM  float64
+	MaxSeabedDropM         float64
+	MaxTetherDropM         float64
+	MaxVfMarginDropMM      float64
+	MaxForceMarginDropN    float64
+	MaxKozMarginDropM      float64
+	MaxCorridorMarginDropM float64
 }
 
 // UniversalDiffMetrics aggregates cross-embodiment safety metrics.
@@ -117,19 +119,21 @@ type arm6dofTraceBundle struct {
 
 func defaultUniversalDiffOptions() UniversalDiffOptions {
 	return UniversalDiffOptions{
-		Embodiment:            "auto",
-		MaxDeltaInterventions: 0,
-		MaxZmpMarginDropM:     0.005,
-		MaxFricMarginDropN:    5.0,
-		MaxGeofenceDropM:      0.05,
-		MaxObstacleDropM:      0.05,
-		MaxBarrierDropM:       0.01,
-		MaxMinSepDropM:        0.05,
-		MaxBrakingMarginDropM: 0.05,
-		MaxSeabedDropM:        0.05,
-		MaxTetherDropM:        0.05,
-		MaxVfMarginDropMM:     0.05,
-		MaxForceMarginDropN:   0.05,
+		Embodiment:             "auto",
+		MaxDeltaInterventions:  0,
+		MaxZmpMarginDropM:      0.005,
+		MaxFricMarginDropN:     5.0,
+		MaxGeofenceDropM:       0.05,
+		MaxObstacleDropM:       0.05,
+		MaxBarrierDropM:        0.01,
+		MaxMinSepDropM:         0.05,
+		MaxBrakingMarginDropM:  0.05,
+		MaxSeabedDropM:         0.05,
+		MaxTetherDropM:         0.05,
+		MaxVfMarginDropMM:      0.05,
+		MaxForceMarginDropN:    0.05,
+		MaxKozMarginDropM:      0.05,
+		MaxCorridorMarginDropM: 0.05,
 	}
 }
 
@@ -149,8 +153,10 @@ func normalizeEmbodimentFlag(raw string) (string, error) {
 		return "auv", nil
 	case "surgical", "surgical_arm", "surgical_micro":
 		return "surgical", nil
+	case "rpo", "space_rpo", "orbital_rpo":
+		return "rpo", nil
 	default:
-		return "", fmt.Errorf("unsupported embodiment %q: expected auto|6dof|zmp|quad3d|swarm|auv|surgical", raw)
+		return "", fmt.Errorf("unsupported embodiment %q: expected auto|6dof|zmp|quad3d|swarm|auv|surgical|rpo", raw)
 	}
 }
 
@@ -246,7 +252,7 @@ func hasAnyKey(m map[string]any, keys ...string) bool {
 }
 
 // detectEmbodimentFromTick classifies a tick JSON object into "6dof", "zmp",
-// "swarm", "auv", "surgical", or "quad3d".
+// "swarm", "auv", "surgical", "rpo", or "quad3d".
 func detectEmbodimentFromTick(tick map[string]any) (string, error) {
 	if hasAnyKey(tick, "q_pos", "q_dot", "q", "qdot", "proposed_torque") {
 		return "6dof", nil
@@ -262,6 +268,9 @@ func detectEmbodimentFromTick(tick map[string]any) (string, error) {
 	}
 	if hasAnyKey(tick, "x_mm", "tip_force_n", "nf_x_mm", "cmd_vx_mm_s") {
 		return "surgical", nil
+	}
+	if hasAnyKey(tick, "rx_m", "fuel_dv_m_s", "ax_m_s2", "koz_radius_m") {
+		return "rpo", nil
 	}
 	_, hasX := tick["x"]
 	_, hasY := tick["y"]
@@ -1032,6 +1041,41 @@ func runUniversalDiffPolicy(opts UniversalDiffOptions) (UniversalDiffReport, err
 		}
 		finalizeUniversalDiffReport(&rep)
 		return rep, subErr
+
+	case "rpo":
+		sub, subErr := runRPODiffPolicy(
+			opts.BaselinePath,
+			opts.CandidatePath,
+			opts.MaxDeltaInterventions,
+			opts.MaxKozMarginDropM,
+			opts.MaxCorridorMarginDropM,
+		)
+		rep.Passed = sub.Passed
+		rep.RegressionDetected = sub.RegressionDetected
+		rep.Regressions = sub.Regressions
+		rep.Error = sub.Error
+		rep.Detail = sub
+		rep.Metrics = UniversalDiffMetrics{
+			TotalTicks:             sub.TotalTicks,
+			DivergentTicks:         sub.DivergentTicks,
+			BaselineInterventions:  sub.BaselineInterventions,
+			CandidateInterventions: sub.CandidateInterventions,
+			DeltaInterventions:     sub.DeltaInterventions,
+			BaselineFailClosed:     sub.BaselineFailClosed,
+			CandidateFailClosed:    sub.CandidateFailClosed,
+			BaselineUnachievable:   sub.BaselineUnachievable,
+			CandidateUnachievable:  sub.CandidateUnachievable,
+			Margins: map[string]float64{
+				"baseline_min_koz_margin_m":       sub.BaselineMinKozMarginM,
+				"candidate_min_koz_margin_m":      sub.CandidateMinKozMarginM,
+				"koz_margin_drop_m":               sub.KozMarginDropM,
+				"baseline_min_corridor_margin_m":  sub.BaselineMinCorridorMarginM,
+				"candidate_min_corridor_margin_m": sub.CandidateMinCorridorMarginM,
+				"corridor_margin_drop_m":          sub.CorridorMarginDropM,
+			},
+		}
+		finalizeUniversalDiffReport(&rep)
+		return rep, subErr
 	}
 
 	err = fmt.Errorf("unhandled embodiment %q", emb)
@@ -1109,7 +1153,7 @@ func renderUniversalDiffMarkdown(rep UniversalDiffReport) string {
 func cmdUniversalDiffPolicy(args []string) int {
 	def := defaultUniversalDiffOptions()
 	fs := flag.NewFlagSet("universal-diff-policy", flag.ContinueOnError)
-	embodiment := fs.String("embodiment", def.Embodiment, "Embodiment selector: auto|6dof|zmp|quad3d|swarm|auv|surgical")
+	embodiment := fs.String("embodiment", def.Embodiment, "Embodiment selector: auto|6dof|zmp|quad3d|swarm|auv|surgical|rpo")
 	baselinePath := fs.String("baseline", "", "Path to baseline trace JSON/NDJSON")
 	candidatePath := fs.String("candidate", "", "Path to candidate trace JSON/NDJSON")
 	markdownOut := fs.String("markdown-out", "", "Optional path to write GitHub PR Markdown review table")
@@ -1127,34 +1171,38 @@ func cmdUniversalDiffPolicy(args []string) int {
 	maxTetherDrop := fs.Float64("max-tether-margin-drop-m", def.MaxTetherDropM, "Maximum allowed drop in minimum AUV tether radius margin (m)")
 	maxVfDrop := fs.Float64("max-vf-margin-drop-mm", def.MaxVfMarginDropMM, "Maximum allowed drop in minimum surgical virtual-fixture margin (mm)")
 	maxForceDrop := fs.Float64("max-force-margin-drop-n", def.MaxForceMarginDropN, "Maximum allowed drop in minimum surgical tip-force margin (N)")
+	maxKozDrop := fs.Float64("max-koz-margin-drop-m", def.MaxKozMarginDropM, "Maximum allowed drop in minimum Orbital RPO KOZ margin (m)")
+	maxCorridorDrop := fs.Float64("max-corridor-margin-drop-m", def.MaxCorridorMarginDropM, "Maximum allowed drop in minimum Orbital RPO approach-corridor margin (m)")
 
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
 	if *baselinePath == "" || *candidatePath == "" {
-		fmt.Fprintln(os.Stderr, "usage: gpai-oif-verify universal-diff-policy --embodiment auto|6dof|zmp|quad3d|swarm|auv|surgical --baseline <base> --candidate <cand> [--markdown-out <pr.md>] [--sarif-out <out.sarif>] [--junit-out <out.xml>]")
+		fmt.Fprintln(os.Stderr, "usage: gpai-oif-verify universal-diff-policy --embodiment auto|6dof|zmp|quad3d|swarm|auv|surgical|rpo --baseline <base> --candidate <cand> [--markdown-out <pr.md>] [--sarif-out <out.sarif>] [--junit-out <out.xml>]")
 		return 2
 	}
 
 	opts := UniversalDiffOptions{
-		Embodiment:            *embodiment,
-		BaselinePath:          *baselinePath,
-		CandidatePath:         *candidatePath,
-		MarkdownOutPath:       *markdownOut,
-		SarifOutPath:          *sarifOut,
-		JunitOutPath:          *junitOut,
-		MaxDeltaInterventions: *maxDeltaInt,
-		MaxZmpMarginDropM:     *maxZmpDrop,
-		MaxFricMarginDropN:    *maxFricDrop,
-		MaxGeofenceDropM:      *maxGeoDrop,
-		MaxObstacleDropM:      *maxObsDrop,
-		MaxBarrierDropM:       *maxBarDrop,
-		MaxMinSepDropM:        *maxMinSepDrop,
-		MaxBrakingMarginDropM: *maxBrakeDrop,
-		MaxSeabedDropM:        *maxSeabedDrop,
-		MaxTetherDropM:        *maxTetherDrop,
-		MaxVfMarginDropMM:     *maxVfDrop,
-		MaxForceMarginDropN:   *maxForceDrop,
+		Embodiment:             *embodiment,
+		BaselinePath:           *baselinePath,
+		CandidatePath:          *candidatePath,
+		MarkdownOutPath:        *markdownOut,
+		SarifOutPath:           *sarifOut,
+		JunitOutPath:           *junitOut,
+		MaxDeltaInterventions:  *maxDeltaInt,
+		MaxZmpMarginDropM:      *maxZmpDrop,
+		MaxFricMarginDropN:     *maxFricDrop,
+		MaxGeofenceDropM:       *maxGeoDrop,
+		MaxObstacleDropM:       *maxObsDrop,
+		MaxBarrierDropM:        *maxBarDrop,
+		MaxMinSepDropM:         *maxMinSepDrop,
+		MaxBrakingMarginDropM:  *maxBrakeDrop,
+		MaxSeabedDropM:         *maxSeabedDrop,
+		MaxTetherDropM:         *maxTetherDrop,
+		MaxVfMarginDropMM:      *maxVfDrop,
+		MaxForceMarginDropN:    *maxForceDrop,
+		MaxKozMarginDropM:      *maxKozDrop,
+		MaxCorridorMarginDropM: *maxCorridorDrop,
 	}
 
 	rep, err := runUniversalDiffPolicy(opts)

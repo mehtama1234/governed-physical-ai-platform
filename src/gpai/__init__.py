@@ -106,7 +106,15 @@ from gpai.qualification.benchmark_portal import (
     get_v50_benchmark_portal_data,
     get_v55_benchmark_portal_data,
     get_v60_benchmark_portal_data,
+    get_v65_benchmark_portal_data,
     write_benchmark_portal_html,
+)
+from gpai.redteam.root_cause_analyzer import (
+    ProposedSafetyPatch,
+    RootCauseAttribution,
+    analyze_incident_root_cause,
+    run_root_cause_forensics_demo,
+    synthesize_and_verify_patch,
 )
 from gpai.redteam.safety_fuzzer import run_safety_fuzzing_campaign
 from gpai.robotics.auv_3d import (
@@ -132,6 +140,14 @@ from gpai.compliance.cert_dossier import (
     CertificationDossier,
     compile_certification_dossier,
     run_certification_dossier_demo,
+)
+from gpai.compliance.selective_disclosure import (
+    SelectiveDisclosureCommitment,
+    SelectiveDisclosureProof,
+    create_selective_disclosure_commitment,
+    create_selective_disclosure_proof,
+    run_selective_disclosure_audit_demo,
+    verify_selective_disclosure_proof,
 )
 from gpai.mesh.zero_trust_kms import (
     FleetKMSManager,
@@ -177,6 +193,12 @@ from gpai.robotics.swarm_cbf import (
     verify_swarm_3way_parity,
 )
 from gpai.robotics.ros2_live_proxy import ROS2CommandMessage, ROS2ProxyConfig, ROS2SafetyProxy
+from gpai.sim.counterfactual_replay import (
+    CounterfactualReplayEngine,
+    CounterfactualReplayReport,
+    replay_counterfactual_trajectory,
+    run_counterfactual_replay_demo,
+)
 from gpai.sim.mujoco_bridge import MuJoCoBridgeConfig, MuJoCoOIFRecorder, run_mujoco_bridge_demo
 from gpai.sim.sim2real_stress import run_sim2real_stress_campaign
 from gpai.systems.chaos_resilience import run_chaos_resilience_suite
@@ -211,6 +233,8 @@ __all__ = [
     "BundleVerificationError",
     "CertificationDossier",
     "CompiledPartSolverSettings",
+    "CounterfactualReplayEngine",
+    "CounterfactualReplayReport",
     "EnvelopeBlockedError",
     "EnvelopeChangeReport",
     "FailureCase",
@@ -238,6 +262,7 @@ __all__ = [
     "PolicyRegressionError",
     "ProofArtifact",
     "ProofAuditReport",
+    "ProposedSafetyPatch",
     "Quadrotor3DConfig",
     "Quadrotor3DInput",
     "Quadrotor3DNVersionVoter",
@@ -247,8 +272,11 @@ __all__ = [
     "ROS2SafetyProxy",
     "RegressionSuiteReport",
     "RootCA",
+    "RootCauseAttribution",
     "SafetySidecarServer",
     "SanitizationResult",
+    "SelectiveDisclosureCommitment",
+    "SelectiveDisclosureProof",
     "SelfAuditReport",
     "SelfPlayBridgeReport",
     "ShieldedDecision",
@@ -278,8 +306,11 @@ __all__ = [
     "VLAFirewallConfig",
     "VLAFirewallVerdict",
     "__version__",
+    "analyze_incident_root_cause",
     "audit_proof_bundle",
     "compile_certification_dossier",
+    "create_selective_disclosure_commitment",
+    "create_selective_disclosure_proof",
     "diff_policies_on_bundle",
     "diff_precomputed_outputs_on_bundle",
     "evaluate_envelope_change",
@@ -300,6 +331,7 @@ __all__ = [
     "get_v50_benchmark_portal_data",
     "get_v55_benchmark_portal_data",
     "get_v60_benchmark_portal_data",
+    "get_v65_benchmark_portal_data",
     "ingest_123d_to_oif",
     "ingest_csv_to_oif",
     "ingest_lerobot_to_oif",
@@ -318,10 +350,12 @@ __all__ = [
     "prove_space_rpo_invariance",
     "prove_surgical_invariance",
     "prove_swarm_invariance",
+    "replay_counterfactual_trajectory",
     "run_adversarial_self_audit",
     "run_certification_dossier_demo",
     "run_chaos_resilience_suite",
     "run_conformal_calibration_demo",
+    "run_counterfactual_replay_demo",
     "run_edge_flight_recorder_benchmark",
     "run_fleet_immunity_demo",
     "run_formal_proof_export_suite",
@@ -330,8 +364,10 @@ __all__ = [
     "run_mujoco_bridge_demo",
     "run_multi_industry_plant_benchmark",
     "run_near_miss_regression_suite",
+    "run_root_cause_forensics_demo",
     "run_safety_fuzzing_campaign",
     "run_safety_sidecar_benchmark",
+    "run_selective_disclosure_audit_demo",
     "run_self_play_governance_bridge",
     "run_sim2real_stress_campaign",
     "run_vla_firewall_demo",
@@ -339,6 +375,7 @@ __all__ = [
     "sanitize_incident_bundle",
     "scaffold_project",
     "shield_policy",
+    "synthesize_and_verify_patch",
     "validate_physics_typed_asset",
     "verify_arm6dof_3way_parity",
     "verify_auv_3d_3way_parity",
@@ -348,9 +385,10 @@ __all__ = [
     "verify_oif_v2_bundle",
     "verify_quadrotor_3d_3way_parity",
     "verify_robot_cert_chain",
+    "verify_selective_disclosure_proof",
     "verify_space_rpo_3way_parity",
     "verify_surgical_3way_parity",
     "verify_swarm_3way_parity",
     "write_benchmark_portal_html",
 ]
-__version__ = "60.0.0"
+__version__ = "65.0.0"

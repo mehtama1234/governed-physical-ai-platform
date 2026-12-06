@@ -153,6 +153,26 @@ func TestUniversalDiffPolicyAutoDetectAllEmbodiments(t *testing.T) {
 			t.Fatalf("expected %s to detect surgical, got emb=%q err=%v", k, emb, err)
 		}
 	}
+
+	// 7. Orbital / Space RPO (rx_m / fuel_dv_m_s / ax_m_s2 / koz_radius_m)
+	rpoPath := filepath.Join(dir, "rpo.jsonl")
+	writeRPONDJSON(t, rpoPath, sampleNominalRPOTicks())
+	optsRPO := defaultUniversalDiffOptions()
+	optsRPO.Embodiment = "auto"
+	optsRPO.BaselinePath = rpoPath
+	optsRPO.CandidatePath = rpoPath
+	repRPO, err := runUniversalDiffPolicy(optsRPO)
+	if err != nil {
+		t.Fatalf("rpo auto-detect error: %v", err)
+	}
+	if repRPO.Schema != "gpai.universal_diff.report.v1" || repRPO.Embodiment != "rpo" || !repRPO.AutoDetected || !repRPO.Passed || repRPO.PhysicalExecutionAuthorized || len(repRPO.ReportSHA256) != 64 {
+		t.Fatalf("unexpected rpo report: %+v", repRPO)
+	}
+	for _, k := range []string{"rx_m", "fuel_dv_m_s", "ax_m_s2", "koz_radius_m"} {
+		if emb, err := detectEmbodimentFromTick(map[string]any{k: 1.0}); err != nil || emb != "rpo" {
+			t.Fatalf("expected %s to detect rpo, got emb=%q err=%v", k, emb, err)
+		}
+	}
 }
 
 func TestUniversalDiffPolicyMarkdownAndRegressions(t *testing.T) {
@@ -460,6 +480,92 @@ func TestUniversalDiffPolicySurgicalSARIFAndJUnit(t *testing.T) {
 	}
 }
 
+func TestUniversalDiffPolicyRPOSARIFAndJUnit(t *testing.T) {
+	dir := t.TempDir()
+	rpoBase := filepath.Join(dir, "rpo_base.jsonl")
+	writeRPONDJSON(t, rpoBase, sampleNominalRPOTicks())
+
+	// 1. Auto-detected RPO passing run with --markdown-out, --sarif-out, --junit-out (exit 0)
+	rpoMD := filepath.Join(dir, "rpo_pass.md")
+	rpoSarif := filepath.Join(dir, "rpo_pass.sarif")
+	rpoJUnit := filepath.Join(dir, "rpo_pass.xml")
+	if rc := cmdUniversalDiffPolicy([]string{
+		"--embodiment", "auto",
+		"--baseline", rpoBase,
+		"--candidate", rpoBase,
+		"--markdown-out", rpoMD,
+		"--sarif-out", rpoSarif,
+		"--junit-out", rpoJUnit,
+	}); rc != 0 {
+		t.Fatalf("expected exit 0 on passing auto-detected rpo diff, got %d", rc)
+	}
+	mdPassBytes, err := os.ReadFile(rpoMD)
+	if err != nil {
+		t.Fatalf("read rpo pass markdown: %v", err)
+	}
+	for _, want := range []string{
+		"**PASS**",
+		"`rpo (auto-detected)`",
+		"`koz_margin_drop_m`",
+		"`corridor_margin_drop_m`",
+		"| **Physical Execution Authorized** | `false` |",
+	} {
+		if !strings.Contains(string(mdPassBytes), want) {
+			t.Fatalf("rpo pass markdown missing %q:\n%s", want, string(mdPassBytes))
+		}
+	}
+	var sarifPass map[string]any
+	if b, err := os.ReadFile(rpoSarif); err != nil || json.Unmarshal(b, &sarifPass) != nil {
+		t.Fatalf("invalid passing rpo SARIF: err=%v", err)
+	}
+	propsPass, _ := sarifPass["properties"].(map[string]any)
+	if propsPass["physical_execution_authorized"] != false || propsPass["passed"] != true || propsPass["embodiment"] != "rpo" {
+		t.Fatalf("unexpected passing rpo SARIF properties: %+v", propsPass)
+	}
+	var suitePass junitTestSuite
+	if b, err := os.ReadFile(rpoJUnit); err != nil || xml.Unmarshal(b, &suitePass) != nil {
+		t.Fatalf("invalid passing rpo JUnit XML: err=%v", err)
+	}
+	if suitePass.Failures != 0 || suitePass.Tests != 1 {
+		t.Fatalf("unexpected passing rpo JUnit suite: %+v", suitePass)
+	}
+
+	// 2. Auto-detected RPO regressed run with --markdown-out, --sarif-out, --junit-out (exit 1)
+	rpoCand := filepath.Join(dir, "rpo_cand.jsonl")
+	regRPO := sampleNominalRPOTicks()
+	regRPO[1]["rx_m"] = 38.0
+	regRPO[1]["ry_m"] = 5.0
+	writeRPONDJSON(t, rpoCand, regRPO)
+	rpoFailMD := filepath.Join(dir, "rpo_fail.md")
+	rpoFailSarif := filepath.Join(dir, "rpo_fail.sarif")
+	rpoFailJUnit := filepath.Join(dir, "rpo_fail.xml")
+	if rc := cmdUniversalDiffPolicy([]string{
+		"--embodiment", "auto",
+		"--baseline", rpoBase,
+		"--candidate", rpoCand,
+		"--markdown-out", rpoFailMD,
+		"--sarif-out", rpoFailSarif,
+		"--junit-out", rpoFailJUnit,
+	}); rc != 1 {
+		t.Fatalf("expected exit 1 on regressed auto-detected rpo diff, got %d", rc)
+	}
+	var sarifFail map[string]any
+	if b, err := os.ReadFile(rpoFailSarif); err != nil || json.Unmarshal(b, &sarifFail) != nil {
+		t.Fatalf("invalid failing rpo SARIF: err=%v", err)
+	}
+	propsFail, _ := sarifFail["properties"].(map[string]any)
+	if propsFail["physical_execution_authorized"] != false || propsFail["passed"] != false || propsFail["embodiment"] != "rpo" {
+		t.Fatalf("unexpected failing rpo SARIF properties: %+v", propsFail)
+	}
+	var suiteFail junitTestSuite
+	if b, err := os.ReadFile(rpoFailJUnit); err != nil || xml.Unmarshal(b, &suiteFail) != nil {
+		t.Fatalf("invalid failing rpo JUnit XML: err=%v", err)
+	}
+	if suiteFail.Failures == 0 {
+		t.Fatalf("expected failing rpo JUnit suite to record failures, got %+v", suiteFail)
+	}
+}
+
 // TestUniversalDiffPolicyCLI is a hook invoked by Python integration tests when
 // GPAI_UNIV_DIFF_BASELINE and GPAI_UNIV_DIFF_CANDIDATE are set.
 func TestUniversalDiffPolicyCLI(t *testing.T) {
@@ -546,6 +652,18 @@ func TestUniversalDiffPolicyCLI(t *testing.T) {
 		args = append(args, "--max-force-margin-drop-n", s)
 		if v, err := strconv.ParseFloat(s, 64); err == nil {
 			opts.MaxForceMarginDropN = v
+		}
+	}
+	if s := os.Getenv("GPAI_UNIV_DIFF_MAX_KOZ_DROP"); s != "" {
+		args = append(args, "--max-koz-margin-drop-m", s)
+		if v, err := strconv.ParseFloat(s, 64); err == nil {
+			opts.MaxKozMarginDropM = v
+		}
+	}
+	if s := os.Getenv("GPAI_UNIV_DIFF_MAX_CORRIDOR_DROP"); s != "" {
+		args = append(args, "--max-corridor-margin-drop-m", s)
+		if v, err := strconv.ParseFloat(s, 64); err == nil {
+			opts.MaxCorridorMarginDropM = v
 		}
 	}
 

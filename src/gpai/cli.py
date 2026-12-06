@@ -1091,10 +1091,45 @@ def _cmd_chaos_resilience(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_counterfactual_replay(_args: argparse.Namespace) -> int:
+    from gpai.sim.counterfactual_replay import run_counterfactual_replay_demo
+
+    rep = run_counterfactual_replay_demo()
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_checks_passed", False)) and bool(rep.get("bundle_verified", False))
+    return 0 if ok else 1
+
+
+def _cmd_zkp_audit(_args: argparse.Namespace) -> int:
+    from gpai.compliance.selective_disclosure import run_selective_disclosure_audit_demo
+
+    rep = run_selective_disclosure_audit_demo()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_checks_passed", False))
+        and bool(rep.get("zero_proprietary_leakage", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+    )
+    return 0 if ok else 1
+
+
+def _cmd_root_cause(_args: argparse.Namespace) -> int:
+    from gpai.redteam.root_cause_analyzer import run_root_cause_forensics_demo
+
+    rep = run_root_cause_forensics_demo()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        float(rep.get("attribution_accuracy", 0.0)) == 1.0
+        and bool(rep.get("all_patches_verified", False))
+        and bool(rep.get("zero_regressions", False))
+    )
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init")),
-    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "auv-shield", "surgical-shield", "space-rpo-shield", "self-play-bridge", "mujoco-bridge", "sim2real-stress", "plants-bench", "sim3d", "usd-validate", "sandbox")),
-    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "proof-export", "conformal-calibrate", "cert-dossier", "vla-firewall", "fuzz-shields", "nversion", "attest", "security", "sbom", "compliance")),
+    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "auv-shield", "surgical-shield", "space-rpo-shield", "self-play-bridge", "mujoco-bridge", "counterfactual-replay", "sim2real-stress", "plants-bench", "sim3d", "usd-validate", "sandbox")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "proof-export", "conformal-calibrate", "cert-dossier", "zkp-audit", "vla-firewall", "fuzz-shields", "root-cause", "nversion", "attest", "security", "sbom", "compliance")),
     ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "fleet-kms", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
@@ -1498,6 +1533,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_cr.add_argument("--concurrency", type=int, default=8)
     p_cr.add_argument("--seed", type=int, default=60)
     p_cr.set_defaults(func=_cmd_chaos_resilience)
+
+    p_cfr = sub.add_parser("counterfactual-replay", help="Run Deterministic Multi-Embodiment Digital Twin Counterfactual Replay & signed OIF-v2 demo")
+    p_cfr.set_defaults(func=_cmd_counterfactual_replay)
+
+    p_zkp = sub.add_parser("zkp-audit", help="Run Privacy-Preserving Selective-Disclosure Merkle Audit Proof & tamper-rejection demo")
+    p_zkp.set_defaults(func=_cmd_zkp_audit)
+
+    p_rca = sub.add_parser("root-cause", help="Run Autonomous Forensic Incident Root-Cause Analyzer & zero-regression patch synthesizer demo")
+    p_rca.set_defaults(func=_cmd_root_cause)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

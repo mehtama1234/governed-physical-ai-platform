@@ -95,6 +95,40 @@ See [docs/CLI_REFERENCE.md](docs/CLI_REFERENCE.md) for every command and flag.
 
 ---
 
+## 9-Embodiment 4-Way Bit-Exact Shield Matrix & Verifiable Physical-AI OS (`v65.0.0`)
+
+GPAI scales from single-axis industrial workcells to orbital spacecraft across **9 verified embodiments** backed by bit-exact multi-language safety kernels (`Python == C99 == Rust == Go`), formal reachability / SMT-LIB2 / Lean 4 certificates, and a zero-CDN offline assurance stack (`physical_execution_authorized: false`).
+
+### 9-Embodiment Safety Shield Matrix
+
+| # | Embodiment | Safety Envelope & Standard | Runtime Parity & Verification |
+|---|---|---|---|
+| **1** | **1D Workcell** | ActionGateway bounds, freshness, E-Stop, 1D CBF | 3-Way Bit-Exact (`Py == C99 == Rust`) · 100,000 cases (0 mismatches) + Interval Prover |
+| **2** | **2D Ackermann (Kinematic Bicycle)** | Planar corridor & longitudinal stop-margin gating | 4-Way Parity + Exact `Go == Python` on real nuPlan, F1TENTH Monza & 153 km/h TUM Berlin 2019 |
+| **3** | **6-DOF Arm (Manipulator)** | ISO/TS 15066 Speed & Separation Monitoring (SSM) | 4-Way Bit-Exact (`Py == C99 == Rust == Go`) · 5,000 cases + 1,440/1,440 interval cells |
+| **4** | **Humanoid ZMP / Quadruped** | Whole-body Zero-Moment Point (ZMP) polygon & Coulomb friction cone | 4-Way Bit-Exact (`Py == C99 == Rust == Go`) · Fail-closed stance-phase intervention |
+| **5** | **Quadrotor 3D** | 3D aerial geofence, spherical obstacle CBF, tilt/thrust clamping | 4-Way Bit-Exact (`Py == C99 == Rust == Go`) · 5,000 cases + 1,024/1,024 reachability cells |
+| **6** | **Swarm CBF** | Pairwise reciprocal deconfliction CBF + dead-neighbor inflation | 4-Way Bit-Exact (`Py == C99 == Rust == Go`) · 0/5,000 disagreements + 752/752 interval cells |
+| **7** | **Subsea AUV 3D** | Depth envelope, seabed clearance, tether-radius CBF & current rejection | 4-Way Bit-Exact (`Py == C99 == Rust == Go`) · 0/5,000 disagreements |
+| **8** | **Surgical Micro-Manipulation** | IEC 60601 / ISO 13482 sub-mm Virtual Fixture CBF, tip force cap, tremor suppression | 4-Way Bit-Exact (`Py == C99 == Rust == Go`) · 0/5,000 disagreements (0.25 mm / 2.5 N cap) |
+| **9** | **Orbital Space RPO** | NASA-STD-8719 / ECSS Keep-Out-Zone (KOZ) + Approach-Cone CBF + low-fuel CAM retreat | 4-Way Bit-Exact (`Py == C99 == Rust == Go`) · 0/5,000 disagreements |
+
+### Verifiable Physical-AI OS Enterprise Assurance Stack
+
+| Assurance Pillar | Verified Capability & Claim Boundary (`physical_execution_authorized: false`) |
+|---|---|
+| **WASM / Go SARIF CI Gate** | Zero-Python single-binary Go verifier + client-side WebAssembly (`GOOS=js GOARCH=wasm`) with **9/9 embodiment Go diff coverage** and SARIF 2.1.0 CI reporting |
+| **VLA Foundation-Model Firewall** | 4-layer deterministic action-chunk firewall blocking prompt injection, hallucinated pose jumps, jerk spikes, and confidence collapse (`0` escapes) |
+| **Conformal Calibration (Split + ACI)** | Distribution-free `1 - alpha` finite-sample coverage guarantee + Adaptive Conformal Inference (ACI) distribution-shift fail-closed inflation (`0` fail-open) |
+| **Zero-Dep Live Safety Sidecar** | Pure-stdlib HTTP/JSON live sidecar with OpenAPI 3.1 schema and Prometheus `/metrics` (`0` fail-open under malformed payloads/timeouts) |
+| **Selective-Disclosure Merkle Proofs** | Privacy-preserving SHA-256 Merkle inclusion proofs for external regulators with **`0` proprietary leakage** and fail-closed tamper rejection |
+| **Counterfactual Digital-Twin Replay** | Deterministic what-if hazard-prevention delta evaluation emitting cryptographically signed **OIF-v2** evidence bundles |
+| **Autonomous Root-Cause Forensics** | Deterministic **5/5 fault-class attribution** + zero-regression patch synthesis gated against the full incident corpus |
+| **Zero-Trust Fleet KMS & Chaos HIL** | 3-tier Ed25519 cert chains with CRL revocation, zero-downtime key rotation, zero-heap C99 HIL Gateway (CAN-FD/EtherCAT `p99 < 50 µs`), and compound chaos resilience (`0` fail-open) |
+| **Standards Cert Dossier & Formal Proofs** | Cross-standard traceability across **ISO 26262 / ISO 10218 / DO-178C / EU AI Act** (14 reqs, 16 SHA-256 records), SMT-LIB2 & Lean 4 certificates, and 2,400+ mutation Adversarial Safety Fuzzer (`0` crashes) |
+
+---
+
 ## 5-Layer Architecture
 
 ```text
