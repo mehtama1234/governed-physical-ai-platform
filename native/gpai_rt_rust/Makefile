@@ -5,7 +5,7 @@ TARGET := libgpai_rt_rust.so
 
 all: $(TARGET)
 
-$(TARGET): src/lib.rs
+$(TARGET): src/lib.rs src/zmp.rs src/quad3d.rs
 	$(RUSTC) $(RUSTFLAGS) src/lib.rs -o $@
 
 clean:

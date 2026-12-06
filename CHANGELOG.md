@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [40.0.0] — 2026-12-05
+
+### Hardware-Ready Assurance, Formal Proofs & Aerial Multi-Embodiment (5-Workstream Parallel Release)
+- **WS1 — Native Go Humanoid ZMP Policy-Diff & Streaming OIF-v2 Verifier (`native/gpai_oif_verifier/zmp_diff.go`, `oif_v2_stream.go`):** Added zero-dependency Go `zmp-diff` regression gate and O(1)-memory streaming NDJSON OIF-v2 telemetry verifier (`verify-stream`) with rolling RFC-8785 hash-chain & Ed25519 checkpoint verification.
+- **WS2 — Quadrotor 3D Aerial CBF 4-Way Bit-Exact Shield (`gpai quad3d`):** Extended 4-way bit-exact parity (`Python == C99 == Rust == Go`) to 3D aerial robotics (geofence CBF, spherical obstacle CBF, tilt/thrust saturation, status 7 fail-closed) with **0/5,000** disagreements, **11/11** Go golden vectors, and `496/496` certified interval reachability cells.
+- **WS3 — Machine-Checkable Formal Proof Export (`src/gpai/formal/proof_export.py`, `gpai proof-export`):** Emits deterministic SMT-LIB2 (`.smt2`) and Lean 4 (`.lean`, zero `sorry`/`axiom`/`admit`) safety certificates across all 5 embodiments with offline S-expression/syntax audit and adversarial unsafe-config counterexample refutation.
+- **WS4 — Zero-Heap C99 HIL Gateway (`native/gpai_rt_edge/gpai_rt_hil.c`, `src/gpai/systems/hil_gateway.py`, `gpai hil-bench`):** Deterministic CAN-FD (64B) & EtherCAT PDO (48B) wire framing with CRC-16-CCITT, dual-channel heartbeat, `< 50 µs` p99 WCET (`0.85 µs` measured), zero heap symbols (`nm -u`), and Ed25519-signed OIF-v2 black-box export verified by Python and native Go.
+- **WS5 — Unified Offline Cockpit & Cross-Portfolio Assurance (`site/benchmarks.html`):** Upgraded zero-CDN benchmark portal with Quadrotor 3D, Formal Proof, and HIL Gateway scorecards + unified relative navigation (`index.html` ↔ `inspector.html` ↔ `benchmarks.html`), plus runnable `v40` multi-embodiment examples in `physical-ai-lab` and `robot-autonomy-lab`.
+
 ## [35.0.0] — 2026-12-05
 
 ### Field-Ready Fleet & Open Benchmark Ecosystem (5-Workstream Parallel Release)

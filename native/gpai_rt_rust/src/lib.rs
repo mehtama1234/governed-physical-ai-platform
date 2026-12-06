@@ -1105,3 +1105,6 @@ pub unsafe extern "C" fn gpai_rt_rust_arm6dof_abi_sizes(out3: *mut i32) {
 
 pub mod zmp;
 pub use zmp::*;
+
+pub mod quad3d;
+pub use quad3d::*;

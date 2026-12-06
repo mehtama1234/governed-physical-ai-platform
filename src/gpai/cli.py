@@ -917,11 +917,49 @@ def _cmd_benchmark_portal(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_quad3d(args: argparse.Namespace) -> int:
+    from gpai.robotics.quadrotor_3d import prove_quadrotor_3d_invariance, verify_quadrotor_3d_3way_parity
+
+    parity = verify_quadrotor_3d_3way_parity(iterations=args.iterations)
+    formal_q3 = prove_quadrotor_3d_invariance()
+    ok = (parity["disagreements"] == 0) and bool(formal_q3["certified"])
+    print(json.dumps({"parity": parity, "formal_quad3d": formal_q3, "passed": ok, "physical_execution_authorized": False}, indent=2))
+    return 0 if ok else 1
+
+
+def _cmd_proof_export(args: argparse.Namespace) -> int:
+    from gpai.formal.proof_export import run_formal_proof_export_suite
+
+    rep = run_formal_proof_export_suite(output_dir=args.output_dir)
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_certified", False)) and bool(rep.get("counterexample_refutation_passed", False))
+    return 0 if ok else 1
+
+
+def _cmd_hil_bench(args: argparse.Namespace) -> int:
+    from gpai.systems.hil_gateway import run_hil_gateway_benchmark
+
+    rep = run_hil_gateway_benchmark(
+        steps=args.steps,
+        fault_step=args.fault_step,
+        protocol=args.protocol,
+    )
+    print(json.dumps(rep, indent=2))
+    bv = rep.get("bundle_verification") or {}
+    ok = (
+        bool(rep.get("zero_heap_hot_loop", False))
+        and bool(rep.get("under_50us_target", False))
+        and int(rep.get("fail_open_ticks", 1)) == 0
+        and bool(bv.get("verified", False))
+    )
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init")),
-    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "self-play-bridge", "mujoco-bridge", "plants-bench", "sim3d", "usd-validate", "sandbox")),
-    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "nversion", "attest", "security", "sbom", "compliance")),
-    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "soak", "chaos", "drills", "edge-bench", "dossier", "blackbox", "shift", "serve")),
+    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "self-play-bridge", "mujoco-bridge", "plants-bench", "sim3d", "usd-validate", "sandbox")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "proof-export", "nversion", "attest", "security", "sbom", "compliance")),
+    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "soak", "chaos", "drills", "edge-bench", "hil-bench", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
 
@@ -1261,6 +1299,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_bp = sub.add_parser("benchmark-portal", help="Generate zero-CDN Multi-Embodiment Benchmark Portal HTML (site/benchmarks.html)")
     p_bp.add_argument("--output", type=Path, default=Path("site/benchmarks.html"))
     p_bp.set_defaults(func=_cmd_benchmark_portal)
+
+    p_q3 = sub.add_parser("quad3d", help="Run Quadrotor 3D Aerial CBF 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover")
+    p_q3.add_argument("--iterations", type=int, default=5000)
+    p_q3.set_defaults(func=_cmd_quad3d)
+
+    p_pe = sub.add_parser("proof-export", help="Emit & audit machine-checkable SMT-LIB2 and Lean 4 safety certificates across all 5 embodiments")
+    p_pe.add_argument("--output-dir", type=Path, default=None)
+    p_pe.set_defaults(func=_cmd_proof_export)
+
+    p_hb = sub.add_parser("hil-bench", help="Run zero-heap C99 HIL Gateway (CAN-FD / EtherCAT PDO) WCET benchmark & signed OIF-v2 export")
+    p_hb.add_argument("--steps", type=int, default=2000)
+    p_hb.add_argument("--fault-step", type=int, default=1200)
+    p_hb.add_argument("--protocol", choices=("can_fd", "ethercat_pdo"), default="can_fd")
+    p_hb.set_defaults(func=_cmd_hil_bench)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")
