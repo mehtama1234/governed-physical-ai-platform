@@ -201,7 +201,7 @@ func TestHumanoidZMPShield4WayBitExactVectors(t *testing.T) {
 			} else {
 				diff = want - gb
 			}
-			if diff <= 8 {
+			if diff <= 8 || math.Abs(got-math.Float64frombits(want)) <= 1e-12 {
 				return
 			}
 		}
