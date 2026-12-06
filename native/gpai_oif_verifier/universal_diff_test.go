@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"encoding/xml"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -91,6 +92,46 @@ func TestUniversalDiffPolicyAutoDetectAllEmbodiments(t *testing.T) {
 	embObs, err := detectEmbodimentFromTick(map[string]any{"obs_x": 4.0})
 	if err != nil || embObs != "quad3d" {
 		t.Fatalf("expected obs_x to detect quad3d, got emb=%q err=%v", embObs, err)
+	}
+
+	// 4. Multi-Robot Swarm (neighbor_px / cmd_vx / neighbor_alive)
+	swarmPath := filepath.Join(dir, "swarm.jsonl")
+	writeSwarmNDJSON(t, swarmPath, sampleNominalSwarmTicks())
+	optsSwarm := defaultUniversalDiffOptions()
+	optsSwarm.Embodiment = "auto"
+	optsSwarm.BaselinePath = swarmPath
+	optsSwarm.CandidatePath = swarmPath
+	repSwarm, err := runUniversalDiffPolicy(optsSwarm)
+	if err != nil {
+		t.Fatalf("swarm auto-detect error: %v", err)
+	}
+	if repSwarm.Schema != "gpai.universal_diff.report.v1" || repSwarm.Embodiment != "swarm" || !repSwarm.AutoDetected || !repSwarm.Passed || repSwarm.PhysicalExecutionAuthorized || len(repSwarm.ReportSHA256) != 64 {
+		t.Fatalf("unexpected swarm report: %+v", repSwarm)
+	}
+	for _, k := range []string{"neighbor_x", "cmd_vx", "neighbor_alive"} {
+		if emb, err := detectEmbodimentFromTick(map[string]any{k: 1.0}); err != nil || emb != "swarm" {
+			t.Fatalf("expected %s to detect swarm, got emb=%q err=%v", k, emb, err)
+		}
+	}
+
+	// 5. Subsea AUV 3D (depth_z / seabed_z_m / cur_x)
+	auvPath := filepath.Join(dir, "auv.jsonl")
+	writeAUVNDJSON(t, auvPath, sampleNominalAUVTicks())
+	optsAUV := defaultUniversalDiffOptions()
+	optsAUV.Embodiment = "auto"
+	optsAUV.BaselinePath = auvPath
+	optsAUV.CandidatePath = auvPath
+	repAUV, err := runUniversalDiffPolicy(optsAUV)
+	if err != nil {
+		t.Fatalf("auv auto-detect error: %v", err)
+	}
+	if repAUV.Schema != "gpai.universal_diff.report.v1" || repAUV.Embodiment != "auv" || !repAUV.AutoDetected || !repAUV.Passed || repAUV.PhysicalExecutionAuthorized || len(repAUV.ReportSHA256) != 64 {
+		t.Fatalf("unexpected auv report: %+v", repAUV)
+	}
+	for _, k := range []string{"depth_z", "seabed_z_m", "cur_x"} {
+		if emb, err := detectEmbodimentFromTick(map[string]any{k: 1.0}); err != nil || emb != "auv" {
+			t.Fatalf("expected %s to detect auv, got emb=%q err=%v", k, emb, err)
+		}
 	}
 }
 
@@ -199,13 +240,17 @@ func TestUniversalDiffPolicyFailClosedErrorsAndRace(t *testing.T) {
 		t.Fatalf("expected exit 2 on unrecognizable trace, got %d", rc)
 	}
 
-	// 4. Concurrent determinism across all 3 embodiments under -race
+	// 4. Concurrent determinism across all 5 embodiments under -race
 	armPath := filepath.Join(dir, "arm.jsonl")
 	zmpPath := filepath.Join(dir, "zmp.jsonl")
+	swarmPath := filepath.Join(dir, "swarm.jsonl")
+	auvPath := filepath.Join(dir, "auv.jsonl")
 	writeQuad3DNDJSON(t, armPath, sampleNominalArm6DOFTicks())
 	writeZMPNDJSON(t, zmpPath, sampleNominalZMPTicks())
+	writeSwarmNDJSON(t, swarmPath, sampleNominalSwarmTicks())
+	writeAUVNDJSON(t, auvPath, sampleNominalAUVTicks())
 
-	paths := []string{armPath, zmpPath, quadPath}
+	paths := []string{armPath, zmpPath, quadPath, swarmPath, auvPath}
 	expected := make([]string, len(paths))
 	for i, p := range paths {
 		opts := defaultUniversalDiffOptions()
@@ -219,7 +264,7 @@ func TestUniversalDiffPolicyFailClosedErrorsAndRace(t *testing.T) {
 	}
 
 	var wg sync.WaitGroup
-	for w := 0; w < 9; w++ {
+	for w := 0; w < 15; w++ {
 		wg.Add(1)
 		go func(idx int) {
 			defer wg.Done()
@@ -234,6 +279,84 @@ func TestUniversalDiffPolicyFailClosedErrorsAndRace(t *testing.T) {
 		}(w)
 	}
 	wg.Wait()
+}
+
+func TestUniversalDiffPolicySwarmAUVSARIFAndJUnit(t *testing.T) {
+	dir := t.TempDir()
+
+	// 1. Auto-detected AUV passing run with --markdown-out, --sarif-out, --junit-out
+	auvBase := filepath.Join(dir, "auv_base.jsonl")
+	writeAUVNDJSON(t, auvBase, sampleNominalAUVTicks())
+	auvMD := filepath.Join(dir, "auv_pass.md")
+	auvSarif := filepath.Join(dir, "auv_pass.sarif")
+	auvJUnit := filepath.Join(dir, "auv_pass.xml")
+	if rc := cmdUniversalDiffPolicy([]string{
+		"--embodiment", "auto",
+		"--baseline", auvBase,
+		"--candidate", auvBase,
+		"--markdown-out", auvMD,
+		"--sarif-out", auvSarif,
+		"--junit-out", auvJUnit,
+	}); rc != 0 {
+		t.Fatalf("expected exit 0 on passing auto-detected auv diff, got %d", rc)
+	}
+	mdBytes, err := os.ReadFile(auvMD)
+	if err != nil {
+		t.Fatalf("read auv pass markdown: %v", err)
+	}
+	for _, want := range []string{"`auv (auto-detected)`", "`seabed_margin_drop_m`", "`tether_margin_drop_m`", "| **Physical Execution Authorized** | `false` |"} {
+		if !strings.Contains(string(mdBytes), want) {
+			t.Fatalf("auv markdown missing %q:\n%s", want, string(mdBytes))
+		}
+	}
+	var sarifPass map[string]any
+	if b, err := os.ReadFile(auvSarif); err != nil || json.Unmarshal(b, &sarifPass) != nil {
+		t.Fatalf("invalid passing auv SARIF: err=%v", err)
+	}
+	if sarifPass["version"] != "2.1.0" {
+		t.Fatalf("expected SARIF 2.1.0, got %v", sarifPass["version"])
+	}
+	var suitePass junitTestSuite
+	if b, err := os.ReadFile(auvJUnit); err != nil || xml.Unmarshal(b, &suitePass) != nil {
+		t.Fatalf("invalid passing auv JUnit XML: err=%v", err)
+	}
+	if suitePass.Failures != 0 || suitePass.Tests != 1 {
+		t.Fatalf("unexpected passing auv JUnit suite: %+v", suitePass)
+	}
+
+	// 2. Auto-detected Swarm regressed run with --sarif-out and --junit-out (exit 1)
+	swarmBase := filepath.Join(dir, "swarm_base.jsonl")
+	swarmCand := filepath.Join(dir, "swarm_cand.jsonl")
+	writeSwarmNDJSON(t, swarmBase, sampleNominalSwarmTicks())
+	regSwarm := sampleNominalSwarmTicks()
+	regSwarm[1]["cmd_vx"] = 2.5 // exceeds max_speed=2.0 -> fail-closed regression
+	writeSwarmNDJSON(t, swarmCand, regSwarm)
+	swarmSarif := filepath.Join(dir, "swarm_fail.sarif")
+	swarmJUnit := filepath.Join(dir, "swarm_fail.xml")
+	if rc := cmdUniversalDiffPolicy([]string{
+		"--embodiment", "auto",
+		"--baseline", swarmBase,
+		"--candidate", swarmCand,
+		"--sarif-out", swarmSarif,
+		"--junit-out", swarmJUnit,
+	}); rc != 1 {
+		t.Fatalf("expected exit 1 on regressed auto-detected swarm diff, got %d", rc)
+	}
+	var sarifFail map[string]any
+	if b, err := os.ReadFile(swarmSarif); err != nil || json.Unmarshal(b, &sarifFail) != nil {
+		t.Fatalf("invalid failing swarm SARIF: err=%v", err)
+	}
+	props, _ := sarifFail["properties"].(map[string]any)
+	if props["physical_execution_authorized"] != false || props["passed"] != false || props["embodiment"] != "swarm" {
+		t.Fatalf("unexpected failing swarm SARIF properties: %+v", props)
+	}
+	var suiteFail junitTestSuite
+	if b, err := os.ReadFile(swarmJUnit); err != nil || xml.Unmarshal(b, &suiteFail) != nil {
+		t.Fatalf("invalid failing swarm JUnit XML: err=%v", err)
+	}
+	if suiteFail.Failures == 0 {
+		t.Fatalf("expected failing swarm JUnit suite to record failures, got %+v", suiteFail)
+	}
 }
 
 // TestUniversalDiffPolicyCLI is a hook invoked by Python integration tests when
@@ -251,6 +374,8 @@ func TestUniversalDiffPolicyCLI(t *testing.T) {
 		opts.Embodiment = emb
 	}
 	mdOut := os.Getenv("GPAI_UNIV_DIFF_MD_OUT")
+	sarifOut := os.Getenv("GPAI_UNIV_DIFF_SARIF_OUT")
+	junitOut := os.Getenv("GPAI_UNIV_DIFF_JUNIT_OUT")
 	jsonOut := os.Getenv("GPAI_UNIV_DIFF_JSON_OUT")
 	exitOut := os.Getenv("GPAI_UNIV_DIFF_EXIT_OUT")
 
@@ -261,6 +386,12 @@ func TestUniversalDiffPolicyCLI(t *testing.T) {
 	}
 	if mdOut != "" {
 		args = append(args, "--markdown-out", mdOut)
+	}
+	if sarifOut != "" {
+		args = append(args, "--sarif-out", sarifOut)
+	}
+	if junitOut != "" {
+		args = append(args, "--junit-out", junitOut)
 	}
 	if s := os.Getenv("GPAI_UNIV_DIFF_MAX_DELTA_INT"); s != "" {
 		args = append(args, "--max-delta-interventions", s)
@@ -278,6 +409,30 @@ func TestUniversalDiffPolicyCLI(t *testing.T) {
 		args = append(args, "--max-obstacle-margin-drop-m", s)
 		if v, err := strconv.ParseFloat(s, 64); err == nil {
 			opts.MaxObstacleDropM = v
+		}
+	}
+	if s := os.Getenv("GPAI_UNIV_DIFF_MAX_MIN_SEP_DROP"); s != "" {
+		args = append(args, "--max-min-sep-drop-m", s)
+		if v, err := strconv.ParseFloat(s, 64); err == nil {
+			opts.MaxMinSepDropM = v
+		}
+	}
+	if s := os.Getenv("GPAI_UNIV_DIFF_MAX_BRAKE_DROP"); s != "" {
+		args = append(args, "--max-braking-margin-drop-m", s)
+		if v, err := strconv.ParseFloat(s, 64); err == nil {
+			opts.MaxBrakingMarginDropM = v
+		}
+	}
+	if s := os.Getenv("GPAI_UNIV_DIFF_MAX_SEABED_DROP"); s != "" {
+		args = append(args, "--max-seabed-margin-drop-m", s)
+		if v, err := strconv.ParseFloat(s, 64); err == nil {
+			opts.MaxSeabedDropM = v
+		}
+	}
+	if s := os.Getenv("GPAI_UNIV_DIFF_MAX_TETHER_DROP"); s != "" {
+		args = append(args, "--max-tether-margin-drop-m", s)
+		if v, err := strconv.ParseFloat(s, 64); err == nil {
+			opts.MaxTetherDropM = v
 		}
 	}
 

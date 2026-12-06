@@ -534,6 +534,9 @@ func main() {
 	if len(os.Args) > 1 && os.Args[1] == "swarm-diff" {
 		os.Exit(cmdSwarmDiffPolicy(os.Args[2:]))
 	}
+	if len(os.Args) > 1 && os.Args[1] == "auv-diff" {
+		os.Exit(cmdAUVDiffPolicy(os.Args[2:]))
+	}
 	if len(os.Args) > 1 && os.Args[1] == "universal-diff" {
 		os.Exit(cmdUniversalDiffPolicy(os.Args[2:]))
 	}
@@ -543,7 +546,7 @@ func main() {
 	pubkey := flag.String("pubkey", "", "Optional path to external Ed25519 public key PEM")
 	flag.Parse()
 	if flag.NArg() != 1 {
-		fmt.Fprintln(os.Stderr, "usage: gpai-oif-verify [--pubkey <pub.pem>] <bundle.tar.gz> | diff-policy ... | zmp-diff ... | quad3d-diff ... | swarm-diff ... | universal-diff ... | verify-stream ... | envelope-diff ...")
+		fmt.Fprintln(os.Stderr, "usage: gpai-oif-verify [--pubkey <pub.pem>] <bundle.tar.gz> | diff-policy ... | zmp-diff ... | quad3d-diff ... | swarm-diff ... | auv-diff ... | universal-diff ... | verify-stream ... | envelope-diff ...")
 		os.Exit(2)
 	}
 	res := verifyOIFv2Bundle(flag.Arg(0), *pubkey)

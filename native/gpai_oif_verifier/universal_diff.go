@@ -1,10 +1,11 @@
-// Universal Multi-Embodiment Policy-Diff Router & GitHub PR Markdown Generator (GPAI v45.0.0).
+// Universal Multi-Embodiment Policy-Diff Router & GitHub PR Markdown/SARIF/JUnit Generator (GPAI v55.0.0).
 //
-// Auto-detects or routes 6-DOF Manipulator (`6dof`), Humanoid ZMP (`zmp`), and
-// Quadrotor 3D (`quad3d`) baseline vs. candidate policy traces through their
-// native bit-exact Go safety shields, emitting a deterministic RFC-8785 JCS
-// `gpai.universal_diff.report.v1` JSON report and optional GitHub PR Markdown
-// review table. Always enforces `physical_execution_authorized: false`.
+// Auto-detects or routes 6-DOF Manipulator (`6dof`), Humanoid ZMP (`zmp`),
+// Quadrotor 3D (`quad3d`), Multi-Robot Swarm (`swarm`), and Subsea AUV 3D (`auv`)
+// baseline vs. candidate policy traces through their native bit-exact Go safety
+// shields, emitting a deterministic RFC-8785 JCS `gpai.universal_diff.report.v1`
+// JSON report plus optional GitHub PR Markdown review table, SARIF v2.1.0 JSON,
+// and JUnit XML CI reports. Always enforces `physical_execution_authorized: false`.
 package main
 
 import (
@@ -26,12 +27,18 @@ type UniversalDiffOptions struct {
 	BaselinePath          string
 	CandidatePath         string
 	MarkdownOutPath       string
+	SarifOutPath          string
+	JunitOutPath          string
 	MaxDeltaInterventions int
 	MaxZmpMarginDropM     float64
 	MaxFricMarginDropN    float64
 	MaxGeofenceDropM      float64
 	MaxObstacleDropM      float64
 	MaxBarrierDropM       float64
+	MaxMinSepDropM        float64
+	MaxBrakingMarginDropM float64
+	MaxSeabedDropM        float64
+	MaxTetherDropM        float64
 }
 
 // UniversalDiffMetrics aggregates cross-embodiment safety metrics.
@@ -114,6 +121,10 @@ func defaultUniversalDiffOptions() UniversalDiffOptions {
 		MaxGeofenceDropM:      0.05,
 		MaxObstacleDropM:      0.05,
 		MaxBarrierDropM:       0.01,
+		MaxMinSepDropM:        0.05,
+		MaxBrakingMarginDropM: 0.05,
+		MaxSeabedDropM:        0.05,
+		MaxTetherDropM:        0.05,
 	}
 }
 
@@ -127,8 +138,12 @@ func normalizeEmbodimentFlag(raw string) (string, error) {
 		return "zmp", nil
 	case "quad3d", "quadrotor_3d", "quadrotor3d":
 		return "quad3d", nil
+	case "swarm", "swarm_cbf", "swarm2d":
+		return "swarm", nil
+	case "auv", "auv_3d", "auv3d":
+		return "auv", nil
 	default:
-		return "", fmt.Errorf("unsupported embodiment %q: expected auto|6dof|zmp|quad3d", raw)
+		return "", fmt.Errorf("unsupported embodiment %q: expected auto|6dof|zmp|quad3d|swarm|auv", raw)
 	}
 }
 
@@ -223,13 +238,20 @@ func hasAnyKey(m map[string]any, keys ...string) bool {
 	return false
 }
 
-// detectEmbodimentFromTick classifies a tick JSON object into "6dof", "zmp", or "quad3d".
+// detectEmbodimentFromTick classifies a tick JSON object into "6dof", "zmp",
+// "swarm", "auv", or "quad3d".
 func detectEmbodimentFromTick(tick map[string]any) (string, error) {
 	if hasAnyKey(tick, "q_pos", "q_dot", "q", "qdot", "proposed_torque") {
 		return "6dof", nil
 	}
 	if hasAnyKey(tick, "com_x", "proposed_fz", "com_y", "proposed_fx") {
 		return "zmp", nil
+	}
+	if hasAnyKey(tick, "neighbor_x", "neighbor_px", "neighbor_py", "neighbor_vx", "neighbor_vy", "cmd_vx", "cmd_vy", "neighbor_alive", "num_neighbors") {
+		return "swarm", nil
+	}
+	if hasAnyKey(tick, "depth_z", "seabed_z_m", "cur_x", "cur_y", "cur_z") {
+		return "auv", nil
 	}
 	_, hasX := tick["x"]
 	_, hasY := tick["y"]
@@ -892,6 +914,79 @@ func runUniversalDiffPolicy(opts UniversalDiffOptions) (UniversalDiffReport, err
 		}
 		finalizeUniversalDiffReport(&rep)
 		return rep, subErr
+
+	case "swarm":
+		sub, subErr := runSwarmDiffPolicy(
+			opts.BaselinePath,
+			opts.CandidatePath,
+			opts.MaxDeltaInterventions,
+			opts.MaxMinSepDropM,
+			opts.MaxBrakingMarginDropM,
+		)
+		rep.Passed = sub.Passed
+		rep.RegressionDetected = sub.RegressionDetected
+		rep.Regressions = sub.Regressions
+		rep.Error = sub.Error
+		rep.Detail = sub
+		rep.Metrics = UniversalDiffMetrics{
+			TotalTicks:             sub.TotalTicks,
+			DivergentTicks:         sub.DivergentTicks,
+			BaselineInterventions:  sub.BaselineInterventions,
+			CandidateInterventions: sub.CandidateInterventions,
+			DeltaInterventions:     sub.DeltaInterventions,
+			BaselineFailClosed:     sub.BaselineFailClosed,
+			CandidateFailClosed:    sub.CandidateFailClosed,
+			BaselineUnachievable:   sub.BaselineUnachievable,
+			CandidateUnachievable:  sub.CandidateUnachievable,
+			Margins: map[string]float64{
+				"baseline_min_sep_margin_m":     sub.BaselineMinSepMarginM,
+				"candidate_min_sep_margin_m":    sub.CandidateMinSepMarginM,
+				"min_sep_margin_drop_m":         sub.MinSepMarginDropM,
+				"baseline_min_braking_margin_m": sub.BaselineMinBrakingMarginM,
+				"candidate_min_braking_margin_m": sub.CandidateMinBrakingMarginM,
+				"braking_margin_drop_m":         sub.BrakingMarginDropM,
+			},
+		}
+		finalizeUniversalDiffReport(&rep)
+		return rep, subErr
+
+	case "auv":
+		sub, subErr := runAUVDiffPolicy(
+			opts.BaselinePath,
+			opts.CandidatePath,
+			opts.MaxDeltaInterventions,
+			opts.MaxSeabedDropM,
+			opts.MaxTetherDropM,
+		)
+		rep.Passed = sub.Passed
+		rep.RegressionDetected = sub.RegressionDetected
+		rep.Regressions = sub.Regressions
+		rep.Error = sub.Error
+		rep.Detail = sub
+		rep.Metrics = UniversalDiffMetrics{
+			TotalTicks:             sub.TotalTicks,
+			DivergentTicks:         sub.DivergentTicks,
+			BaselineInterventions:  sub.BaselineInterventions,
+			CandidateInterventions: sub.CandidateInterventions,
+			DeltaInterventions:     sub.DeltaInterventions,
+			BaselineFailClosed:     sub.BaselineFailClosed,
+			CandidateFailClosed:    sub.CandidateFailClosed,
+			BaselineUnachievable:   sub.BaselineUnachievable,
+			CandidateUnachievable:  sub.CandidateUnachievable,
+			Margins: map[string]float64{
+				"baseline_min_depth_margin_m":   sub.BaselineMinDepthMarginM,
+				"candidate_min_depth_margin_m":  sub.CandidateMinDepthMarginM,
+				"depth_margin_drop_m":           sub.DepthMarginDropM,
+				"baseline_min_seabed_margin_m":  sub.BaselineMinSeabedMarginM,
+				"candidate_min_seabed_margin_m": sub.CandidateMinSeabedMarginM,
+				"seabed_margin_drop_m":          sub.SeabedMarginDropM,
+				"baseline_min_tether_margin_m":  sub.BaselineMinTetherMarginM,
+				"candidate_min_tether_margin_m": sub.CandidateMinTetherMarginM,
+				"tether_margin_drop_m":          sub.TetherMarginDropM,
+			},
+		}
+		finalizeUniversalDiffReport(&rep)
+		return rep, subErr
 	}
 
 	err = fmt.Errorf("unhandled embodiment %q", emb)
@@ -969,22 +1064,28 @@ func renderUniversalDiffMarkdown(rep UniversalDiffReport) string {
 func cmdUniversalDiffPolicy(args []string) int {
 	def := defaultUniversalDiffOptions()
 	fs := flag.NewFlagSet("universal-diff-policy", flag.ContinueOnError)
-	embodiment := fs.String("embodiment", def.Embodiment, "Embodiment selector: auto|6dof|zmp|quad3d")
+	embodiment := fs.String("embodiment", def.Embodiment, "Embodiment selector: auto|6dof|zmp|quad3d|swarm|auv")
 	baselinePath := fs.String("baseline", "", "Path to baseline trace JSON/NDJSON")
 	candidatePath := fs.String("candidate", "", "Path to candidate trace JSON/NDJSON")
 	markdownOut := fs.String("markdown-out", "", "Optional path to write GitHub PR Markdown review table")
+	sarifOut := fs.String("sarif-out", "", "Optional path to write SARIF v2.1.0 JSON report")
+	junitOut := fs.String("junit-out", "", "Optional path to write JUnit XML report")
 	maxDeltaInt := fs.Int("max-delta-interventions", def.MaxDeltaInterventions, "Maximum allowed increase in shield interventions")
 	maxZmpDrop := fs.Float64("max-zmp-margin-drop-m", def.MaxZmpMarginDropM, "Maximum allowed drop in minimum ZMP margin (m)")
 	maxFricDrop := fs.Float64("max-fric-margin-drop-n", def.MaxFricMarginDropN, "Maximum allowed drop in minimum friction margin (N)")
 	maxGeoDrop := fs.Float64("max-geofence-margin-drop-m", def.MaxGeofenceDropM, "Maximum allowed drop in minimum geofence margin (m)")
 	maxObsDrop := fs.Float64("max-obstacle-margin-drop-m", def.MaxObstacleDropM, "Maximum allowed drop in minimum obstacle margin (m)")
 	maxBarDrop := fs.Float64("max-barrier-margin-drop-m", def.MaxBarrierDropM, "Maximum allowed drop in minimum 6-DOF barrier margin (m)")
+	maxMinSepDrop := fs.Float64("max-min-sep-drop-m", def.MaxMinSepDropM, "Maximum allowed drop in minimum swarm separation margin (m)")
+	maxBrakeDrop := fs.Float64("max-braking-margin-drop-m", def.MaxBrakingMarginDropM, "Maximum allowed drop in minimum swarm braking margin (m)")
+	maxSeabedDrop := fs.Float64("max-seabed-margin-drop-m", def.MaxSeabedDropM, "Maximum allowed drop in minimum AUV seabed clearance margin (m)")
+	maxTetherDrop := fs.Float64("max-tether-margin-drop-m", def.MaxTetherDropM, "Maximum allowed drop in minimum AUV tether radius margin (m)")
 
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
 	if *baselinePath == "" || *candidatePath == "" {
-		fmt.Fprintln(os.Stderr, "usage: gpai-oif-verify universal-diff-policy --embodiment auto|6dof|zmp|quad3d --baseline <base> --candidate <cand> [--markdown-out <pr.md>]")
+		fmt.Fprintln(os.Stderr, "usage: gpai-oif-verify universal-diff-policy --embodiment auto|6dof|zmp|quad3d|swarm|auv --baseline <base> --candidate <cand> [--markdown-out <pr.md>] [--sarif-out <out.sarif>] [--junit-out <out.xml>]")
 		return 2
 	}
 
@@ -993,12 +1094,18 @@ func cmdUniversalDiffPolicy(args []string) int {
 		BaselinePath:          *baselinePath,
 		CandidatePath:         *candidatePath,
 		MarkdownOutPath:       *markdownOut,
+		SarifOutPath:          *sarifOut,
+		JunitOutPath:          *junitOut,
 		MaxDeltaInterventions: *maxDeltaInt,
 		MaxZmpMarginDropM:     *maxZmpDrop,
 		MaxFricMarginDropN:    *maxFricDrop,
 		MaxGeofenceDropM:      *maxGeoDrop,
 		MaxObstacleDropM:      *maxObsDrop,
 		MaxBarrierDropM:       *maxBarDrop,
+		MaxMinSepDropM:        *maxMinSepDrop,
+		MaxBrakingMarginDropM: *maxBrakeDrop,
+		MaxSeabedDropM:        *maxSeabedDrop,
+		MaxTetherDropM:        *maxTetherDrop,
 	}
 
 	rep, err := runUniversalDiffPolicy(opts)
@@ -1009,6 +1116,18 @@ func cmdUniversalDiffPolicy(args []string) int {
 		md := renderUniversalDiffMarkdown(rep)
 		if writeErr := os.WriteFile(*markdownOut, []byte(md), 0o644); writeErr != nil {
 			fmt.Fprintf(os.Stderr, "write markdown %s: %v\n", *markdownOut, writeErr)
+			return 2
+		}
+	}
+	if *sarifOut != "" {
+		if writeErr := WriteSARIFv210Report(*sarifOut, rep.Embodiment, rep.Passed, rep.Regressions, rep.ReportSHA256, *baselinePath, *candidatePath); writeErr != nil {
+			fmt.Fprintf(os.Stderr, "write SARIF %s: %v\n", *sarifOut, writeErr)
+			return 2
+		}
+	}
+	if *junitOut != "" {
+		if writeErr := WriteJUnitXMLReport(*junitOut, rep.Embodiment, rep.Passed, rep.Regressions, rep.ReportSHA256); writeErr != nil {
+			fmt.Fprintf(os.Stderr, "write JUnit %s: %v\n", *junitOut, writeErr)
 			return 2
 		}
 	}

@@ -5,7 +5,7 @@
 #   curl -fsSL ... | GPAI_VERSION=v24.0.0 INSTALL_DIR=/usr/local/bin sh
 set -eu
 
-VERSION="${GPAI_VERSION:-v50.0.0}"
+VERSION="${GPAI_VERSION:-v55.0.0}"
 INSTALL_DIR="${INSTALL_DIR:-${HOME}/.local/bin}"
 REPO="mehtama1234/governed-physical-ai-platform"
 

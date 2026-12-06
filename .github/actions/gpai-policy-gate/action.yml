@@ -60,7 +60,7 @@ inputs:
   release-tag:
     description: "Release tag to fetch prebuilt gpai-oif-verify binary from when use-prebuilt-binary is true"
     required: false
-    default: "v50.0.0"
+    default: "v55.0.0"
 
 runs:
   using: "composite"

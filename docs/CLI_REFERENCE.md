@@ -1,6 +1,6 @@
 # GPAI CLI Reference
 
-> Auto-generated directly from `gpai.cli.build_parser()` (version `50.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
+> Auto-generated directly from `gpai.cli.build_parser()` (version `55.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
 
 Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m gpai <command> [options]`.
 
@@ -29,6 +29,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai quad3d` | Run Quadrotor 3D Aerial CBF 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover | `--iterations` |
 | `gpai swarm-shield` | Run Multi-Robot Swarm Deconfliction 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Prover | `--iterations` |
 | `gpai auv-shield` | Run Subsea/Maritime AUV 3D 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover | `--iterations` |
+| `gpai surgical-shield` | Run Surgical Micro-Manipulation 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover | `--iterations` |
 | `gpai self-play-bridge` | Run 123D Self-Play RL -> OIF-v1 -> N-Version Shield -> PR Gate bridge | `--root`, `--output-dir` |
 | `gpai mujoco-bridge` | Run MuJoCo / Isaac Sim 4-stream trajectory-to-OIF-v2 live recorder demo | `--steps` |
 | `gpai sim2real-stress` | Run 5-Axis Adversarial Sim-to-Real Domain-Randomization Stress Campaign across embodiments | `--seed` |
@@ -45,6 +46,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai doctor` | Run pre-flight systems diagnostics across facades, native parity & evidence | `--root`, `--format` |
 | `gpai formal` | Run Interval-Arithmetic Formal Reachability Prover & emit certificate | `--grid`, `--output` |
 | `gpai proof-export` | Emit & audit machine-checkable SMT-LIB2 and Lean 4 safety certificates across all 5 embodiments | `--output-dir` |
+| `gpai conformal-calibrate` | Run Split-Conformal & Adaptive Conformal (ACI) Safety Margin Calibration Suite | `--alpha`, `--seed` |
 | `gpai cert-dossier` | Compile fail-closed ISO 26262 / ISO 10218 / DO-178C / EU AI Act Certification Dossier | `--output-dir` |
 | `gpai vla-firewall` | Run VLA Foundation-Model 4-Layer Action-Chunk Safety Firewall & signed OIF-v2 demo | *(none)* |
 | `gpai nversion` | Run 3-way differential fuzzing across Python, C99 & Rust safety kernels | `--iterations`, `--seed` |
@@ -66,6 +68,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai drills` | Execute all 4 operational incident runbook drills | *(none)* |
 | `gpai edge-bench` | Run zero-heap C99 Edge Flight-Recorder WCET benchmark & signed OIF-v1 black-box dump | `--steps`, `--fault-step` |
 | `gpai hil-bench` | Run zero-heap C99 HIL Gateway (CAN-FD / EtherCAT PDO) WCET benchmark & signed OIF-v2 export | `--steps`, `--fault-step`, `--protocol` |
+| `gpai sidecar-bench` | Run Zero-Dep Live Safety Sidecar (HTTP/JSON + OpenAPI 3.1 + Prometheus) loopback benchmark | `--requests` |
 | `gpai dossier` | Generate or verify signed Regulatory Conformity Dossier (ADR-007) | `--root`, `--output`, `--verify` |
 | `gpai blackbox` | Export or verify tamper-evident Flight-Recorder Black-Box .tar.gz archive | `--root`, `--output`, `--verify` |
 | `gpai shift` | Execute Multi-Workcell Governed Shift & emit signed Handover Report | `--shift-id`, `--steps`, `--output-dir` |

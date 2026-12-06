@@ -96,9 +96,15 @@ from gpai.formal.proof_export import (
     export_smtlib2_obligation,
     run_formal_proof_export_suite,
 )
+from gpai.formal.conformal_calibrator import (
+    AdaptiveConformalTracker,
+    SplitConformalCalibrator,
+    run_conformal_calibration_demo,
+)
 from gpai.qualification.benchmark_portal import (
     get_v40_benchmark_portal_data,
     get_v50_benchmark_portal_data,
+    get_v55_benchmark_portal_data,
     write_benchmark_portal_html,
 )
 from gpai.robotics.auv_3d import (
@@ -141,6 +147,15 @@ from gpai.robotics.quadrotor_3d import (
     prove_quadrotor_3d_invariance,
     verify_quadrotor_3d_3way_parity,
 )
+from gpai.robotics.surgical_arm import (
+    SurgicalConfig,
+    SurgicalInput,
+    SurgicalNVersionVoter,
+    SurgicalOutput,
+    export_surgical_incident_bundle,
+    prove_surgical_invariance,
+    verify_surgical_3way_parity,
+)
 from gpai.robotics.swarm_cbf import (
     SwarmConfig,
     SwarmInput,
@@ -155,6 +170,7 @@ from gpai.sim.mujoco_bridge import MuJoCoBridgeConfig, MuJoCoOIFRecorder, run_mu
 from gpai.sim.sim2real_stress import run_sim2real_stress_campaign
 from gpai.systems.edge_flight_recorder import run_edge_flight_recorder_benchmark
 from gpai.systems.hil_gateway import HILGatewaySession, run_hil_gateway_benchmark
+from gpai.systems.safety_sidecar import SafetySidecarServer, run_safety_sidecar_benchmark
 from gpai.vla.vla_firewall import (
     VLAActionChunk,
     VLAFirewall,
@@ -169,6 +185,7 @@ __all__ = [
     "AUV3DInput",
     "AUV3DNVersionVoter",
     "AUV3DOutput",
+    "AdaptiveConformalTracker",
     "Arm6DOFConfig",
     "Arm6DOFInput",
     "Arm6DOFNVersionVoter",
@@ -218,6 +235,7 @@ __all__ = [
     "ROS2SafetyProxy",
     "RegressionSuiteReport",
     "RootCA",
+    "SafetySidecarServer",
     "SanitizationResult",
     "SelfAuditReport",
     "SelfPlayBridgeReport",
@@ -226,7 +244,12 @@ __all__ = [
     "SignedCRL",
     "SignedFleetPatch",
     "SiteNode",
+    "SplitConformalCalibrator",
     "StaticValidationDiagnostic",
+    "SurgicalConfig",
+    "SurgicalInput",
+    "SurgicalNVersionVoter",
+    "SurgicalOutput",
     "SwarmConfig",
     "SwarmInput",
     "SwarmNVersionVoter",
@@ -254,9 +277,11 @@ __all__ = [
     "export_oif_v2_bundle",
     "export_quadrotor_3d_incident_bundle",
     "export_smtlib2_obligation",
+    "export_surgical_incident_bundle",
     "export_swarm_incident_bundle",
     "get_v40_benchmark_portal_data",
     "get_v50_benchmark_portal_data",
+    "get_v55_benchmark_portal_data",
     "ingest_123d_to_oif",
     "ingest_csv_to_oif",
     "ingest_lerobot_to_oif",
@@ -272,9 +297,11 @@ __all__ = [
     "prove_bicycle2d_invariance",
     "prove_humanoid_zmp_invariance",
     "prove_quadrotor_3d_invariance",
+    "prove_surgical_invariance",
     "prove_swarm_invariance",
     "run_adversarial_self_audit",
     "run_certification_dossier_demo",
+    "run_conformal_calibration_demo",
     "run_edge_flight_recorder_benchmark",
     "run_fleet_immunity_demo",
     "run_formal_proof_export_suite",
@@ -283,6 +310,7 @@ __all__ = [
     "run_mujoco_bridge_demo",
     "run_multi_industry_plant_benchmark",
     "run_near_miss_regression_suite",
+    "run_safety_sidecar_benchmark",
     "run_self_play_governance_bridge",
     "run_sim2real_stress_campaign",
     "run_vla_firewall_demo",
@@ -299,7 +327,8 @@ __all__ = [
     "verify_oif_v2_bundle",
     "verify_quadrotor_3d_3way_parity",
     "verify_robot_cert_chain",
+    "verify_surgical_3way_parity",
     "verify_swarm_3way_parity",
     "write_benchmark_portal_html",
 ]
-__version__ = "50.0.0"
+__version__ = "55.0.0"

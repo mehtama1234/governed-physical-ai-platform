@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [55.0.0] — 2026-12-06
+
+### Full-Stack Assurance: Live Safety Sidecar, Conformal Calibration, Surgical 8th Embodiment & Universal SARIF CI (5-Workstream Parallel Release)
+- **WS1 — Native Go Subsea AUV Policy-Diff & Full Universal SARIF/JUnit Router (`native/gpai_oif_verifier/auv_diff.go`, `universal_diff.go`):** Added zero-dependency Go `auv-diff` and upgraded `universal-diff` to auto-detect all 5 trace embodiments (`6dof`, `zmp`, `quad3d`, `swarm`, `auv`) with unified JSON, PR Markdown, **SARIF v2.1.0**, and **JUnit XML** output.
+- **WS2 — Surgical / Medical Micro-Manipulation 4-Way Bit-Exact Shield (`gpai surgical-shield`):** Added the 8th embodiment domain (IEC 60601 / ISO 13482: sub-mm Virtual Fixture anatomical no-fly CBF, tip contact-force cap, tremor suppression) across Python, C99, Rust, and Go with **0/5,000** disagreements, **10/10** Go golden vectors, and `441/441` certified interval cells.
+- **WS3 — Split-Conformal & Adaptive Conformal (ACI) Safety Margin Calibrator (`src/gpai/formal/conformal_calibrator.py`, `gpai conformal-calibrate`):** Exact finite-sample `1 - alpha` Split-Conformal quantile calibration + Gibbs & Candès online ACI distribution-shift tracking with latched fail-closed explosion guard and SHA-256 certificates.
+- **WS4 — Zero-Dep Live Safety Sidecar + OpenAPI 3.1 & Prometheus (`src/gpai/systems/safety_sidecar.py`, `gpai sidecar-bench`):** Pure-stdlib `ThreadingHTTPServer` safety sidecar (`/v1/health`, `/openapi.json`, `/metrics`, `/v1/shield/evaluate`, `/v1/vla/firewall`) with `400`/`413` fail-closed guards (`p50 = 1.52 ms`, `0` fail-open).
+- **WS5 — Unified 8-Embodiment v55 Portal, External Pilot @ `v50.0.0` & Lab Examples (`site/benchmarks.html`):** Upgraded zero-CDN benchmark portal to 8 embodiments + Conformal Calibration & Live Safety Sidecar scorecards, upgraded `gpai-external-pilot-demo` to `v50.0.0` (CI green), and pushed `v55` VLA Firewall + Sim-to-Real examples to `physical-ai-lab` and `robot-autonomy-lab`.
+
 ## [50.0.0] — 2026-12-05
 
 ### Enterprise Physical-AI Assurance: VLA Firewall, Subsea AUV, SARIF CI & Sim-to-Real Qualification (5-Workstream Parallel Release)
