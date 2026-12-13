@@ -255,8 +255,10 @@ textarea{width:100%;min-height:88px;font:16px/1.4 var(--sans);color:var(--ink);b
   <h2 id="h-ev">Every number, <em>with the line it came from.</em></h2>
   <p class="lead">Solid means read from a file. Dashed means worked out from code. Hatched means not measured in this repo. Double means two files disagree.</p>
   <div class="legend" id="legend"></div>
-  <h3 style="margin-top:30px">Honesty catches</h3>
+  <h3 style="margin-top:30px">Open mismatches</h3>
   <div class="catch" id="catches"></div>
+  <h3 style="margin-top:26px">Corrected</h3>
+  <ul class="note" id="corrected" style="margin-top:8px;padding-left:1.1em"></ul>
   <div class="ev" id="evrows" role="table" aria-label="Claims and sources"></div>
 </section>
 
@@ -517,16 +519,20 @@ const EV=[
  ['HIL gateway p99 target (gate in code)','< 50 µs','sourced','src/gpai/systems/hil_gateway.py:1031'],
  ['HIL gateway p99, measured on hardware','—','unknown','no stored run in artifacts/ · not measured in this repo'],
  ['Physical execution authorised','false','sourced','artifacts/release_readiness.json:5 · README.md:10'],
- ['Release version','65.0.0','conflict','pyproject.toml:7 · src/gpai/__init__.py:394 vs README.md:5 badge v22.0.0'],
- ['Automated tests','810','conflict','810 test functions in tests/ (grep "def test_") vs README.md:94 "580+"'],
- ['Consumer-repo CI jobs','9','conflict','demo repo policy-gate.yml (8 jobs) + pr-nuplan-gate.yml:14 (1) vs README.md:14 "7/7"'],
+ ['Release version','65.0.0','sourced','pyproject.toml:7 · src/gpai/__init__.py:394 · README.md:5'],
+ ['Automated tests','816','worked out','test functions in tests/ (grep "def test_") · README.md:94 "800+"'],
+ ['Consumer-repo CI jobs','9','worked out','demo repo policy-gate.yml (8 jobs) + pr-nuplan-gate.yml:14 (1) · README.md:14'],
  ['Consumer-repo CI currently green','—','unknown','no CI run results in either repo']];
 document.getElementById('evrows').innerHTML=`<div class="r" role="row"><span class="h" role="columnheader">Claim</span><span class="h" role="columnheader">Value</span><span class="h" role="columnheader">Evidence</span><span class="h" role="columnheader">Source file:line</span></div>`+
  EV.map(e=>`<div class="r" role="row"><span class="claim" role="cell">${e[0]}</span><span class="val num ${e[2]==='unknown'?'unk':''}" role="cell">${e[1]}</span><span role="cell" title="${e[2]}">${evLine(e[2])}<span class="vh">${e[2]}</span></span><span class="src srccell" role="cell">${e[3]}</span></div>`).join('');
+document.getElementById('corrected').innerHTML=[
+ 'Release pins and badge now read v65.0.0 (README.md:5, 24, 29), matching pyproject.toml:7.',
+ 'The consumer demo line no longer claims "7/7 Green CI" (README.md:14).',
+ 'Test total reads "800+" (README.md:94).',
+ 'The browser inspector title reads v65.0.0 (site/inspector.html:6).'].map(t=>`<li>${t}</li>`).join('');
 document.getElementById('catches').innerHTML=[
- ['Version drift','The README badge and quickstart pin v22.0.0 (README.md:5, 24, 29); the package says 65.0.0 (pyproject.toml:7). The browser inspector title still reads v45.0.0 (site/inspector.html:6).'],
- ['CI count','README.md:14 says the consumer demo has "7/7 Green CI". Its workflows define 9 jobs, and its own README pins the action at v17.0.0 (README.md:6) while the workflows use v60.0.0 (policy-gate.yml:19).'],
- ['Test count','README.md:94 says "580+ automated tests"; tests/ holds 810 test functions. Understated, not wrong, but stale.']]
+ ['Demo pin drift','The consumer demo README pins the action at v17.0.0 (its README.md:6) while its workflows use v60.0.0 (policy-gate.yml:19). That repo is read-only from here.'],
+ ['CI run status','No CI run results are stored in either repository, so whether the 9 demo jobs pass is not known here.']]
  .map(c=>`<div><b>${c[0]}</b><p>${c[1]}</p></div>`).join('');
 
 /* ---------- APP ---------- */
@@ -596,7 +602,7 @@ const SL=[
  {eb:'Problem · 02',h:'Four ways physical AI stacks <em>fail today.</em>',b:'<ul><li>Safety treated as a soft reward term</li><li>Sim-to-real claims nobody verified</li><li>No lineage from sensor frame to actuator write</li><li>Cloud-tethered stacks on air-gapped floors</li></ul>',src:'docs/VISION.md:15–18'},
  {eb:'Mechanism · 03',h:'Eleven checks, <em>first failure decides.</em>',b:'<div class="big3"><div><b class="num">3</b><span>identity checks reject outright</span></div><div><b class="num">8</b><span>timing and value checks fall back to the safe action</span></div><div><b class="num">1</b><span>path to accepted</span></div></div>',src:'src/gpai/harness/action_gateway.py:115–147'},
  {eb:'Evidence · 04',h:'Twelve bundles, <em>each with a verdict.</em>',b:'<div class="big3"><div><b class="num">12</b><span>conformance bundles</span></div><div><b class="num">7</b><span>expected rejections, each with its rule</span></div><div><b class="num">8</b><span>fault-injection scenarios</span></div></div>',src:'corpus/oif_v1_conformance/expected_verdicts.json · src/gpai/qualification/faults.py:24'},
- {dark:true,eb:'Boundary · 05',h:'What it does not claim. <em>Yet.</em>',b:'<ul><li>physical_execution_authorized: false</li><li>HIL gateway p99 on real hardware: —, not measured in this repo</li><li>README pins v22.0.0; package is 65.0.0</li></ul>',src:'artifacts/release_readiness.json:5 · pyproject.toml:7 · README.md:5'}];
+ {dark:true,eb:'Boundary · 05',h:'What it does not claim. <em>Yet.</em>',b:'<ul><li>physical_execution_authorized: false</li><li>HIL gateway p99 on real hardware: —, not measured in this repo</li><li>Consumer demo CI run status: —, not recorded in this repo</li></ul>',src:'artifacts/release_readiness.json:5 · README.md:14'}];
 deck.innerHTML=SL.map((s,i)=>`<article class="slide ${s.dark?'dark':''}" role="group" aria-roledescription="slide" aria-label="${i+1} of 5"><p class="eyebrow">${s.eb}</p><div class="body"><h2>${s.h}</h2>${s.b}</div><div class="foot"><span class="src">${s.src}</span><span class="mono">${i+1} / 5</span></div></article>`).join('');
 let cur=0, lockUntil=0;
 function go(i){lockUntil=Date.now()+800; cur=Math.max(0,Math.min(4,i)); const el=deck.children[cur]; const rm=matchMedia('(prefers-reduced-motion: reduce)').matches; deck.scrollTo({left:el.offsetLeft-deck.offsetLeft,behavior:rm?'auto':'smooth'}); document.getElementById('pos').textContent=(cur+1)+' / 5';}
