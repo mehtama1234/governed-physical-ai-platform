@@ -2,7 +2,7 @@
 
 **Production Python SDK, 100% Zero-Python Single-Binary Go CI Gate, and Open Incident Format (OIF-v1) verification platform for robotics and physical AI.**
 
-[![Version](https://img.shields.io/badge/release-v22.0.0-blue)](https://github.com/mehtama1234/governed-physical-ai-platform/releases/tag/v22.0.0)
+[![Version](https://img.shields.io/badge/release-v65.0.0-blue)](https://github.com/mehtama1234/governed-physical-ai-platform/releases/tag/v65.0.0)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
 [![Runtime Deps](https://img.shields.io/badge/runtime%20deps-0-brightgreen)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -11,7 +11,7 @@
 
 - **Live Mission Control Cockpit:** [mehtama1234.github.io/governed-physical-ai-platform/](https://mehtama1234.github.io/governed-physical-ai-platform/)
 - **Offline Browser Forensic Inspector:** [mehtama1234.github.io/governed-physical-ai-platform/inspector.html](https://mehtama1234.github.io/governed-physical-ai-platform/inspector.html)
-- **Live External Pilot Demo (7/7 Green CI):** [mehtama1234/gpai-external-pilot-demo](https://github.com/mehtama1234/gpai-external-pilot-demo)
+- **Live External Pilot Demo (9 CI jobs; latest run status not recorded in this repo):** [mehtama1234/gpai-external-pilot-demo](https://github.com/mehtama1234/gpai-external-pilot-demo)
 - **Full Documentation Hub:** [docs/README.md](docs/README.md)
 
 ---
@@ -21,12 +21,12 @@
 ### 1. Drop-In Zero-Python GitHub Actions PR Gate (8 seconds, no Python, no Go)
 
 ```yaml
-- uses: mehtama1234/governed-physical-ai-platform/.github/actions/gpai-policy-gate@v22.0.0
+- uses: mehtama1234/governed-physical-ai-platform/.github/actions/gpai-policy-gate@v65.0.0
   with:
     use-prebuilt-binary: "true"
     zero-python: "true"
     comment-on-pr: "true"
-    release-tag: "v22.0.0"
+    release-tag: "v65.0.0"
     bundle: incidents/bicycle2d_intersection.tar.gz
     baseline-outputs: outputs/baseline.jsonl
     candidate-outputs: outputs/candidate.jsonl
@@ -91,7 +91,7 @@ See [docs/CLI_REFERENCE.md](docs/CLI_REFERENCE.md) for every command and flag.
 | **Formal Interval-Arithmetic Reachability** | Outward-rounded interval invariance certificates for 1D & 2D kinematics | [`src/gpai/formal/`](src/gpai/formal/), [`src/gpai/systems/bicycle_2d.py`](src/gpai/systems/bicycle_2d.py) |
 | **Telemetry Ingestors** | Native converters for CSV, NDJSON, LeRobot episodes, 123D Self-Play scenes, and ROS 2 Twist traces with persisted `field_provenance` | [`src/gpai/release/trace_ingest.py`](src/gpai/release/trace_ingest.py), [`src/gpai/sim/self_play_bridge.py`](src/gpai/sim/self_play_bridge.py) |
 | **Zero-CDN Cockpit & Browser Inspector** | Offline Mission Control Cockpit (`site/index.html`) + WebCrypto Ed25519 Forensic Inspector (`site/inspector.html`) | [`src/gpai/qualification/`](src/gpai/qualification/) |
-| **Independent Re-Audit Readiness** | 580+ automated tests, 8/8 adversarial self-audit, 0 PII/secret leaks, CycloneDX 1.5 SBOM, and `v15.0.1 → v21+` closure brief | [`docs/REAUDIT_BRIEF_V21.md`](docs/REAUDIT_BRIEF_V21.md) |
+| **Independent Re-Audit Readiness** | 800+ automated tests, 8/8 adversarial self-audit, 0 PII/secret leaks, CycloneDX 1.5 SBOM, and `v15.0.1 → v21+` closure brief | [`docs/REAUDIT_BRIEF_V21.md`](docs/REAUDIT_BRIEF_V21.md) |
 
 ---
 

@@ -23,12 +23,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: mehtama1234/governed-physical-ai-platform/.github/actions/gpai-policy-gate@v22.0.0
+      - uses: mehtama1234/governed-physical-ai-platform/.github/actions/gpai-policy-gate@v65.0.0
         with:
           use-prebuilt-binary: "true"
           zero-python: "true"
           comment-on-pr: "true"
-          release-tag: "v22.0.0"
+          release-tag: "v65.0.0"
           bundle: incidents/bicycle2d_intersection.tar.gz
           baseline-outputs: outputs/baseline.jsonl
           candidate-outputs: outputs/candidate.jsonl
@@ -45,7 +45,7 @@ jobs:
 | `use-prebuilt-binary` | `"false"` | Download SHA-256-verified prebuilt `gpai-oif-verify` binary (no Go build). |
 | `zero-python` | `"false"` | Execute OIF-v1 verify + 1D/2D `diff-policy` + `envelope-diff` 100% in the single Go binary. |
 | `comment-on-pr` | `"false"` | Post the Markdown gate summary as a Pull Request comment on `pull_request` events. |
-| `release-tag` | `"v22.0.0"` | GitHub Release tag to fetch prebuilt binaries and `SHA256SUMS.txt` from. |
+| `release-tag` | `"v65.0.0"` | GitHub Release tag to fetch prebuilt binaries and `SHA256SUMS.txt` from. |
 | `bundle` | `""` | Path to a single OIF-v1 `.tar.gz` incident bundle. |
 | `baseline-outputs` | `""` | NDJSON file of baseline controller proposals. |
 | `candidate-outputs` | `""` | NDJSON file of candidate PR controller proposals. |

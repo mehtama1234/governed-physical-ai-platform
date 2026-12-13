@@ -10,6 +10,9 @@ Endpoints:
   POST /api/v1/estop/reset   -> 200/400 explicit dual-channel operator E-stop reset
   GET  /api/v1/ledger/proof  -> 200 O(log N) Merkle inclusion proof for ledger index N
   GET  /                     -> 200 Executive Cockpit HTML (when site/index.html exists)
+  POST /api/v1/gateway/evaluate -> 200 one fresh or stale proposal through a side-effect-free ActionGateway
+  GET  /api/v1/oif/conformance  -> 200 live OIF-v1 verification of the conformance corpus (503 if absent)
+  GET  /s2s/                 -> 200 S2S drawing-kit UX (site/s2s/), self-hosted fonts, zero CDN
 """
 
 from __future__ import annotations
@@ -26,12 +29,109 @@ from urllib.parse import parse_qs, urlparse
 
 from gpai.backends import PhysicsTwinBackend
 from gpai.fleet import FleetLeaseCoordinator
-from gpai.harness import MerkleLedgerAnchor
+from gpai.contracts import ActionProposal
+from gpai.harness import ActionGateway, MerkleLedgerAnchor
+from gpai.release.policy_diff import verify_incident_bundle
 from gpai.policy import ReferenceLQRPolicy
 from gpai.runtime import GovernedAutonomyRuntime, RuntimeConfig
 from gpai.systems import export_prometheus_text
 
 MAX_REQUEST_BODY_BYTES = 65536
+DEFAULT_CONFORMANCE_DIR = Path(__file__).resolve().parents[3] / "corpus" / "oif_v1_conformance"
+STATIC_CONTENT_TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".woff2": "font/woff2",
+    ".png": "image/png",
+    ".svg": "image/svg+xml",
+    ".txt": "text/plain; charset=utf-8",
+}
+
+
+def evaluate_gateway_preview(runtime: GovernedAutonomyRuntime, *, observation: str, target_position: float = 0.8) -> dict[str, Any]:
+    """Run the live policy's next proposal through a fresh ActionGateway built from the runtime config.
+
+    Mirrors ``GovernedAutonomyRuntime.step``: policy proposal, then the control safety filter, then the gateway.
+    Read-only: uses a new gateway instance (no slew-rate history) and never actuates or writes the ledger.
+    ``observation`` is ``"fresh"`` (age 0 ms) or ``"stale"`` (age = freshness limit + 1 ms).
+    """
+    if observation not in ("fresh", "stale"):
+        raise ValueError("observation must be 'fresh' or 'stale'")
+    cfg = runtime.config
+    obs = runtime.backend.observe(observation_id="ux-preview-obs", target_position=target_position)
+    raw: ActionProposal = runtime.policy.propose(obs, proposal_id="ux-preview")
+    filt = runtime.safety_filter.filter(obs, raw)
+    proposal = ActionProposal(
+        proposal_id=raw.proposal_id,
+        policy_version=raw.policy_version,
+        asset_id=raw.asset_id,
+        action=filt.filtered_action,
+        observation_id=raw.observation_id,
+        observation_time_ms=raw.observation_time_ms,
+        deadline_ms=raw.deadline_ms,
+        mode=raw.mode,
+        metadata=raw.metadata,
+    )
+    gateway = ActionGateway(
+        asset_id=cfg.asset_id,
+        action_low=(cfg.action_low,),
+        action_high=(cfg.action_high,),
+        freshness_limit_ms=cfg.freshness_limit_ms,
+        fallback_action=(cfg.fallback_action,),
+    )
+    age_ms = 0.0 if observation == "fresh" else cfg.freshness_limit_ms + 1.0
+    decision = gateway.evaluate(proposal, now_ms=proposal.observation_time_ms + age_ms)
+    return {
+        "observation": observation,
+        "observation_age_ms": age_ms,
+        "proposal": {
+            "policy_version": raw.policy_version,
+            "raw_action": list(raw.action),
+            "filtered_action": list(filt.filtered_action),
+            "safety_filter_intervened": filt.intervened,
+        },
+        "decision": {
+            "status": decision.status,
+            "reason": decision.reason,
+            "action": list(decision.action),
+        },
+        "config": {
+            "freshness_limit_ms": cfg.freshness_limit_ms,
+            "action_low": cfg.action_low,
+            "action_high": cfg.action_high,
+            "fallback_action": cfg.fallback_action,
+        },
+        "physical_execution_authorized": False,
+    }
+
+
+def run_conformance_corpus(corpus_dir: Path) -> dict[str, Any]:
+    """Verify every bundle in the OIF-v1 conformance corpus and compare with expected verdicts."""
+    matrix = json.loads((corpus_dir / "expected_verdicts.json").read_text(encoding="utf-8"))
+    pub_pem = (corpus_dir / "trusted_root.pub.pem").read_text(encoding="utf-8")
+    cases = []
+    for case in matrix["cases"]:
+        res = verify_incident_bundle(
+            corpus_dir / case["bundle"],
+            trusted_public_key_pem=pub_pem if case["check_sig"] else None,
+        )
+        expected_rule = case.get("expected_rule")
+        match = res.verified == bool(case["expected_verified"]) and (
+            expected_rule is None or expected_rule in res.reasons
+        )
+        cases.append(
+            {
+                "bundle": case["bundle"],
+                "check_sig": bool(case["check_sig"]),
+                "verified": res.verified,
+                "reasons": list(res.reasons),
+                "expected_verified": bool(case["expected_verified"]),
+                "expected_rule": expected_rule,
+                "matches_expected": match,
+            }
+        )
+    return {"schema": matrix.get("schema"), "cases": cases, "physical_execution_authorized": False}
 
 
 class ControlPlaneServer:
@@ -44,11 +144,13 @@ class ControlPlaneServer:
         port: int = 0,
         runtime: GovernedAutonomyRuntime,
         site_dir: Path | None = None,
+        conformance_dir: Path | None = DEFAULT_CONFORMANCE_DIR,
         fleet_zones: tuple[str, ...] = ("aisle-north", "aisle-south", "loading-bay-1", "loading-bay-2"),
     ) -> None:
         self.host = host
         self.runtime = runtime
         self.site_dir = site_dir
+        self.conformance_dir = conformance_dir
         self.fleet = FleetLeaseCoordinator(zone_ids=fleet_zones)
         self._lock = threading.Lock()
         self._session_id = "control-plane-live"
@@ -223,6 +325,42 @@ class ControlPlaneServer:
                     self._send_json(HTTPStatus.OK, {"audit": asdict(audit), "active_leases": leases})
                     return
 
+                if path == "/api/v1/oif/conformance":
+                    cdir = parent.conformance_dir
+                    if cdir is None or not (cdir / "expected_verdicts.json").is_file():
+                        self._send_json(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "conformance_corpus_unavailable"})
+                        return
+                    try:
+                        payload = run_conformance_corpus(cdir)
+                    except (OSError, ValueError, KeyError) as exc:
+                        self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": f"conformance_run_failed:{type(exc).__name__}"})
+                        return
+                    self._send_json(HTTPStatus.OK, payload)
+                    return
+
+                if (path == "/s2s" or path.startswith("/s2s/")) and parent.site_dir is not None:
+                    if path == "/s2s":
+                        self.send_response(HTTPStatus.MOVED_PERMANENTLY)
+                        self.send_header("Location", "/s2s/")
+                        self.send_header("Content-Length", "0")
+                        self.end_headers()
+                        return
+                    root = (parent.site_dir / "s2s").resolve()
+                    rel = path[len("/s2s/"):] or "index.html"
+                    target = (root / rel).resolve()
+                    ctype = STATIC_CONTENT_TYPES.get(target.suffix.lower())
+                    if root in target.parents and target.is_file() and ctype is not None:
+                        data = target.read_bytes()
+                        self.send_response(HTTPStatus.OK)
+                        self.send_header("Content-Type", ctype)
+                        self.send_header("Content-Length", str(len(data)))
+                        self.send_header("X-Content-Type-Options", "nosniff")
+                        self.end_headers()
+                        self.wfile.write(data)
+                        return
+                    self._send_json(HTTPStatus.NOT_FOUND, {"error": "not_found", "path": path})
+                    return
+
                 if path in ("/", "/index.html") and parent.site_dir is not None:
                     index_file = parent.site_dir / "index.html"
                     if index_file.is_file():
@@ -240,6 +378,16 @@ class ControlPlaneServer:
                 path = parsed.path
                 body = self._read_json_body()
                 if body is None:
+                    return
+
+                if path == "/api/v1/gateway/evaluate":
+                    observation = body.get("observation", "fresh")
+                    if observation not in ("fresh", "stale"):
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "observation must be 'fresh' or 'stale'"})
+                        return
+                    with parent._lock:
+                        payload = evaluate_gateway_preview(parent.runtime, observation=observation)
+                    self._send_json(HTTPStatus.OK, payload)
                     return
 
                 if path == "/api/v1/step":

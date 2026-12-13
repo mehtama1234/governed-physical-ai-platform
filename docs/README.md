@@ -7,7 +7,7 @@ Welcome to the canonical documentation index for **Governed Physical AI & Autono
 - [Getting Started (Pick Your Role)](GETTING_STARTED.md) — 3-command onboarding for Robotics Engineers, ML/RL Engineers, and Safety Auditors.
 - [Production Python SDK Guide](SDK_GUIDE.md) — `GPAIClient`, typed exceptions, 1D/2D shields, OIF-v1 ingestion, and runnable examples.
 - [CLI Reference](CLI_REFERENCE.md) — Auto-generated, zero-drift reference for every `gpai` subcommand and flag.
-- [CI GitHub Action Guide](CI_ACTION_GUIDE.md) — Zero-Python single-binary PR gate (`gpai-policy-gate@v22.0.0`) and PR review comments.
+- [CI GitHub Action Guide](CI_ACTION_GUIDE.md) — Zero-Python single-binary PR gate (`gpai-policy-gate@v65.0.0`) and PR review comments.
 - [Repository Layout](REPO_LAYOUT.md) — Whole-repo directory structure and module ownership.
 
 ## Standards, Safety & Verification

@@ -28,7 +28,7 @@ INSPECTOR_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GPAI OIF-v1 Multi-Embodiment Forensic Web Studio (v45.0.0 · Zero-Install WebCrypto)</title>
+<title>GPAI OIF-v1 Multi-Embodiment Forensic Web Studio (v65.0.0 · Zero-Install WebCrypto)</title>
 <style>
   :root { --bg:#0b1220; --card:#111c33; --border:#233554; --fg:#e2e8f0; --muted:#94a3b8; --ok:#10b981; --bad:#ef4444; --warn:#f59e0b; --acc:#38bdf8; --purple:#a78bfa; }
   * { box-sizing:border-box; }
@@ -76,7 +76,7 @@ INSPECTOR_HTML = """<!DOCTYPE html>
 <header>
   <div class="brand">
     <h1>GPAI OIF-v1 Multi-Embodiment Forensic Web Studio</h1>
-    <div class="sub">v45.0.0 · 100% Client-Side · Zero CDN · WebCrypto SHA-256 &amp; Ed25519 · RFC-8785 · 1D / 2D / 3D 6-DOF / Quadrotor 3D / Swarm</div>
+    <div class="sub">v65.0.0 · 100% Client-Side · Zero CDN · WebCrypto SHA-256 &amp; Ed25519 · RFC-8785 · 1D / 2D / 3D 6-DOF / Quadrotor 3D / Swarm</div>
   </div>
   <nav class="nav-links" aria-label="Portal Navigation">
     <a class="nav-btn" href="./index.html">Executive Cockpit</a>
