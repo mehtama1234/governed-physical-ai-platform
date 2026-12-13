@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Governed gateway model</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 26 26%27%3E%3Cpath d=%27M13 2 24 8.5v9L13 24 2 17.5v-9Z%27 fill=%27none%27 stroke=%27%23211a16%27 stroke-width=%271.5%27/%3E%3Cpath d=%27M9 7v12M17 7v12M8 7h10%27 stroke=%27%239b4019%27 stroke-width=%272%27/%3E%3C/svg%3E">
+<meta name="description" content="Governed physical AI: the fail-closed ActionGateway as a drawing-kit scale model, wired to the live control plane.">
+<style>
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/fraunces-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Fraunces';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/fraunces-latin-400-italic.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-tight-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-tight-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/jetbrains-mono-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2')}
+/* VOICE work: an engineering drawing set for a safety harness
+   IDEA a scale model on a drafting plate, title block and leaders, one part in rust
+   PICTURE iso model: policy block -> ActionGateway (rust) -> physics twin, ledger behind, Safety PLC ghost
+   COLOUR S2S kit: page/paper/sand/line, ink + espresso, rust for the gateway only, peach on dark
+   TYPE Fraunces headline with italic turn, Inter Tight body, JetBrains Mono labels and figures
+   LAYOUT laptop: copy + readout left, model right, title block under; phone: title, model, toggle */
+:root{--page:#f4ede1;--paper:#fbf8f2;--sand:#ece4d5;--line:#dccfba;--ink:#211a16;--muted:#54493f;--ctl:#8f7d69;--esp:#3a2e26;--peach:#e3b98f;--rust:#9b4019;--plate:#e8e0d5;--hi:#fffdf8;--fT:#fbf8f2;--fL:#ece4d5;--fR:#dccfba;--dT:#4a3b31;--dL:#3a2e26;--dR:#2e241e;--tint:rgba(155,64,25,.12);--contact:rgba(58,46,38,.10);--pshadow:rgba(58,46,38,.08);--turn:#9b4019;--onrust:#fbf8f2;
+--serif:'Fraunces',Georgia,serif;--sans:'Inter Tight',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--ease:cubic-bezier(.2,.7,.2,1)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--page:#0f0b09;--paper:#1a1410;--sand:#241c17;--line:#3a2e26;--ink:#f4ede1;--muted:#c9bba8;--rust:#ef8a57;--plate:#211913;--hi:#2a211b;--fT:#2c231d;--fL:#241c17;--fR:#1d1612;--dT:#4a3b31;--dL:#3a2e26;--dR:#2e241e;--tint:rgba(239,138,87,.16);--contact:rgba(0,0,0,.35);--pshadow:rgba(0,0,0,.3);--turn:#e3b98f;--onrust:#0f0b09}}
+:root[data-theme="dark"]{--page:#0f0b09;--paper:#1a1410;--sand:#241c17;--line:#3a2e26;--ink:#f4ede1;--muted:#c9bba8;--rust:#ef8a57;--plate:#211913;--hi:#2a211b;--fT:#2c231d;--fL:#241c17;--fR:#1d1612;--tint:rgba(239,138,87,.16);--contact:rgba(0,0,0,.35);--pshadow:rgba(0,0,0,.3);--turn:#e3b98f;--onrust:#0f0b09}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--page)}
+body{margin:0;color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.mono{font-family:var(--mono)}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.wrap{max-width:1320px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1.5px solid var(--line)}
+header.top .wrap{height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font:500 14px/1 var(--mono);letter-spacing:.02em;text-decoration:none;display:flex;align-items:center;gap:10px;min-height:44px}
+.brand svg{flex:none}
+nav.main{display:flex;gap:2px;flex-wrap:nowrap}
+nav.main a{font:500 14px/1 var(--sans);text-decoration:none;padding:0 10px;min-height:44px;display:flex;align-items:center;border-radius:6px;color:var(--muted)}
+nav.main a[aria-current="page"]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink);border-radius:0}
+nav.main a:hover{color:var(--ink)}
+@media (max-width:480px){.bsub{display:none}.tag{font-size:11px;padding:6px 8px}}
+@media (max-width:699px){.tag{top:calc(72px + env(safe-area-inset-top,0px))!important;bottom:auto!important}}
+.menu-btn{display:none;font:500 13px/1 var(--mono);min-height:44px;padding:0 14px;border:1.5px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
+@media (max-width:699px){.menu-btn{display:inline-flex;align-items:center}nav.main{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;background:var(--paper);border-bottom:1.5px solid var(--line);padding:8px max(4vw,16px)}nav.main.open{display:flex}nav.main a{font-size:15px}}
+.tag{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:30;font:500 12px/1 var(--mono);background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:8px 10px;pointer-events:none}
+.eyebrow{font:500 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,4.2vw,58px)}
+h2{font-size:clamp(28px,3vw,42px)}
+h3{font-size:22px;line-height:1.2}
+h1 em,h2 em{font-style:italic;color:var(--turn)}
+.lead{font-size:18px;line-height:1.5;color:var(--muted);max-width:52ch;margin:14px 0 0}
+section.page{padding-block:24px 72px}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-areas:'copy fig' 'ctl fig';grid-template-rows:auto 1fr;gap:0 28px;align-items:start}
+.h-copy{grid-area:copy}.h-ctl{grid-area:ctl}.model{grid-area:fig}
+.model{position:relative;background:var(--paper);border:1.5px solid var(--line);border-radius:6px;padding:12px 12px 10px}
+.model svg.iso{display:block;width:100%;height:auto;aspect-ratio:805/405;max-height:calc(100svh - 230px)}
+.below{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-top:8px}
+.keys{display:none;list-style:none;margin:0;padding:0;font:400 12px/1.5 var(--mono);flex-wrap:wrap;gap:2px 14px}
+.keys .k2{color:var(--rust)}
+@media (max-width:619px){.keys{display:flex}}
+.caption{font:400 12px/1.45 var(--mono);color:var(--muted);margin:0;max-width:90ch}
+.tb{display:grid;grid-template-columns:1.6fr .9fr 1fr 1.4fr;border:1.5px solid var(--ink);background:var(--paper);font-family:var(--mono);min-width:300px}
+.tb div{padding:5px 8px;border-left:1px solid var(--ink)}
+.tb div:first-child{border-left:0}
+.tb b{display:block;font-weight:400;font-size:12px;color:var(--muted);letter-spacing:.06em}
+.tb span{font-size:13px;font-weight:500}
+.tb .st{color:var(--rust)}
+.toggle{display:inline-grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;margin-top:22px}
+.toggle button{font:500 13px/1.2 var(--mono);min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer;text-align:left}
+.toggle button+button{border-left:1.5px solid var(--ink)}
+.toggle button[aria-pressed="true"]{background:var(--ink);color:var(--page)}
+.readout{margin-top:18px;border:1.5px solid var(--line);border-radius:6px;background:var(--paper);padding:14px 16px;display:grid;gap:10px}
+.readout .row{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:baseline}
+.readout .k{font:400 12px/1.4 var(--mono);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.readout .v{font:500 15px/1.35 var(--mono);overflow-wrap:anywhere}
+.readout .big{font:400 34px/1 var(--serif)}
+.readout .src{font-size:12px;color:var(--muted)}
+.stamp{display:inline-block;font:500 13px/1 var(--mono);letter-spacing:.12em;border:1.5px solid var(--ink);outline:.75px solid var(--ink);outline-offset:-5px;padding:9px 12px;transform:rotate(-3deg)}
+.note{font-size:14px;color:var(--muted);margin:14px 0 0;max-width:56ch}
+@media (max-width:899px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:'copy' 'fig' 'ctl';gap:18px}}
+@media (max-width:619px){.model svg.iso{aspect-ratio:600/400}}
+@media (max-width:600px){.readout .row{grid-template-columns:96px minmax(0,1fr)}.tb{min-width:0;width:100%}}
+/* how */
+.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:28px;align-items:start}
+.layers{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.layers li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:6px;background:var(--paper)}
+.layers li.focus{border-color:var(--rust)}
+.layers .n{font:500 14px/1 var(--mono);padding-top:4px}
+.layers li.focus .n,.layers li.focus h3{color:var(--rust)}
+.layers p{margin:4px 0 0;font-size:15px}
+.src{font:400 12px/1.4 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.checks{counter-reset:c;list-style:none;padding:0;margin:14px 0 0;display:grid;gap:0;border-top:1.5px solid var(--line)}
+.checks li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.checks li::before{counter-increment:c;content:counter(c,decimal-leading-zero);font:500 12px/1 var(--mono);color:var(--muted)}
+.checks code{font:500 14px/1.3 var(--mono);overflow-wrap:anywhere}
+.checks .out{font:500 12px/1 var(--mono);white-space:nowrap}
+.checks .out.fb{text-decoration:underline;text-underline-offset:3px}
+.fig-box{background:var(--paper);border:1.5px solid var(--line);border-radius:6px;padding:12px}
+.fig-box svg{display:block;width:100%;height:auto}
+/* evidence */
+.catch{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.catch div{border:3px double var(--ink);border-radius:6px;padding:12px 14px;background:var(--paper)}
+.catch b{font:500 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:6px}
+.catch p{margin:0;font-size:15px}
+.ev{margin-top:28px;border-top:1.5px solid var(--ink)}
+.ev .r{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1.1fr) 96px minmax(0,1.6fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.ev .h{font:400 12px/1.4 var(--mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase;padding:10px 0}
+.ev .val{font:400 28px/1 var(--serif);white-space:nowrap}
+.ev .val.unk{color:var(--muted)}
+.ev .claim{font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;font:400 13px/1 var(--mono)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+@media (max-width:760px){.ev .h{display:none}.ev .r{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.ev .claim{grid-column:1/-1}.ev .srccell{grid-column:1/-1}}
+/* app */
+.app{margin-top:22px;border:1.5px solid var(--ink);border-radius:6px;background:var(--paper);overflow:hidden}
+.appbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1.5px solid var(--line)}
+.appbar .ttl{font:500 14px/1.3 var(--mono)}
+.btn{font:500 13px/1 var(--mono);min-height:44px;padding:0 14px;border:1.5px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn.solid{background:var(--ink);color:var(--page)}
+.btn:hover{background:var(--sand)}
+.btn.solid:hover{background:var(--esp);color:var(--paper)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:6px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:500 12px/1 var(--mono);min-height:44px;padding:0 10px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{color:var(--ink);background:var(--sand)}
+.appbody{padding:16px;min-height:420px}
+.empty{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.drop{border:1.5px dashed var(--ctl);border-radius:6px;padding:28px 20px;text-align:center;display:grid;gap:12px;justify-items:center}
+.drop.over{border-color:var(--ink);background:var(--sand)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skel{display:grid;gap:10px}
+.skel i{display:block;height:34px;border:1.5px dashed var(--ctl);border-radius:4px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-2 10L10 -2M-2 2L2 -2M6 10L10 6' stroke='%238f7d69' stroke-width='1' opacity='.5'/%3E%3C/svg%3E")}
+.errgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
+@media (max-width:820px){.errgrid{grid-template-columns:minmax(0,1fr)}}
+.err{display:grid;gap:14px;justify-items:start;max-width:620px;padding:12px 0}
+.err .stamp{transform:rotate(-2deg)}
+.sum{display:flex;flex-wrap:wrap;gap:8px 28px;margin-bottom:14px;align-items:baseline}
+.sum .k{font:400 12px/1 var(--mono);color:var(--muted);letter-spacing:.04em}
+.sum .n{font:400 32px/1 var(--serif)}
+.split{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:start}
+.tablewrap{overflow-x:auto;border:1.5px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font:400 12px/1.3 var(--mono);color:var(--muted);text-align:left;letter-spacing:.04em;padding:8px 10px;border-bottom:1.5px solid var(--ink);white-space:nowrap}
+td{padding:0;border-bottom:1px solid var(--line)}
+td button{all:unset;box-sizing:border-box;display:block;width:100%;padding:9px 10px;cursor:pointer;min-height:40px}
+td button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+tr.sel td{background:var(--tint)}
+tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--rust)}
+td .bn{font:500 13px/1.3 var(--mono);overflow-wrap:anywhere}
+td .vd{font:500 12px/1 var(--mono);letter-spacing:.06em;white-space:nowrap}
+td .vd.rej{border:1.5px solid var(--ink);padding:3px 5px;border-radius:3px}
+td .rl{display:block;font:400 12px/1.3 var(--mono);color:var(--muted);overflow-wrap:anywhere;margin-top:3px}
+.detail{border:1.5px solid var(--line);border-radius:6px;padding:14px;display:grid;gap:12px;background:var(--page)}
+.detail .bn{font:500 14px/1.3 var(--mono);overflow-wrap:anywhere}
+.detail .rule{font:500 14px/1.35 var(--mono);color:var(--rust);overflow-wrap:anywhere}
+.honest{font:400 12px/1.4 var(--mono);color:var(--muted);padding:10px 16px;border-top:1.5px solid var(--line)}
+@media (max-width:820px){.split,.empty{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){table{font-size:13px}th,td button{padding:7px 6px}.col-sig{display:none}}
+/* deck */
+.deckwrap{margin-top:20px;position:relative}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;scrollbar-width:thin;outline-offset:4px}
+.slide{flex:0 0 100%;scroll-snap-align:start;aspect-ratio:16/9;max-height:calc(100svh - 230px);background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:clamp(18px,3.4vw,48px);display:grid;grid-template-rows:auto 1fr auto;gap:12px;overflow:hidden}
+.slide.dark{background:var(--esp);color:#f4ede1;border-color:var(--esp)}
+.slide.dark h2 em{color:#e3b98f}
+.slide.dark .eyebrow,.slide.dark .src{color:#d8c9b6}
+.slide h2{font-size:clamp(24px,3.6vw,52px)}
+.slide .body{display:grid;align-content:center;gap:14px;font-size:clamp(14px,1.5vw,20px);min-height:0}
+.slide .body ul{margin:0;padding-left:1.1em;display:grid;gap:8px}
+.slide .big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,28px)}
+.slide .big3 b{display:block;font:400 clamp(30px,5vw,72px)/1 var(--serif)}
+.slide .big3 span{font:400 clamp(11px,1.1vw,14px)/1.35 var(--mono);display:block;margin-top:6px}
+.slide .foot{display:flex;justify-content:space-between;gap:12px;font:400 12px/1.3 var(--mono)}
+.deckctl{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.deckctl .pos{font:500 13px/1 var(--mono);min-width:5ch}
+@media (max-width:600px){.slide{aspect-ratio:auto;min-height:440px;max-height:none}.slide .big3{grid-template-columns:minmax(0,1fr)}}
+/* test */
+.tasks{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px;counter-reset:t}
+.tasks li{border:1.5px solid var(--line);border-radius:6px;background:var(--paper);padding:14px 16px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:start}
+.tasks li::before{counter-increment:t;content:"T" counter(t);font:500 14px/1 var(--mono);padding-top:4px}
+.tasks p{margin:4px 0 0;font-size:15px;color:var(--muted)}
+.tasks .res{display:flex;gap:6px;flex-wrap:wrap}
+.tasks label{font:500 12px/1 var(--mono);min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border:1.5px solid var(--line);border-radius:6px;cursor:pointer}
+.tasks input[type=radio]{accent-color:var(--ink);width:16px;height:16px;margin:0}
+.formrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:16px}
+textarea{width:100%;min-height:88px;font:16px/1.4 var(--sans);color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:10px}
+.sent{font:500 13px/1.4 var(--mono)}
+@media (max-width:600px){.tasks li{grid-template-columns:36px minmax(0,1fr)}.tasks .res{grid-column:1/-1}}
+.nf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:28px}
+@media (max-width:760px){.nf{grid-template-columns:minmax(0,1fr)}}
+.s-anim{transition:transform 600ms var(--ease),opacity 600ms var(--ease)}
+@media (prefers-reduced-motion: reduce){.s-anim{transition:none!important}.deck{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#home" aria-label="gpai prototype home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2 24 8.5v9L13 24 2 17.5v-9Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 7v12M17 7v12M8 7h10" fill="none" stroke="var(--rust)" stroke-width="2"/></svg><span>gpai<span class="bsub"> · governed physical AI</span></span></a>
+  <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mainNav">Menu</button>
+  <nav class="main" id="mainNav" aria-label="Pages">
+    <a href="#home">Home</a><a href="#how">How it works</a><a href="#evidence">Evidence</a><a href="#app">Inspector</a><a href="#slides">Deck</a><a href="#test">Test</a>
+  </nav>
+</div></header>
+<div class="tag" aria-hidden="true">s2s ux · v2</div>
+
+<main id="main" tabindex="-1">
+<!-- HOME -->
+<section class="page wrap" data-route="home" aria-labelledby="h-home">
+  <div class="hero">
+    <div class="h-copy">
+      <p class="eyebrow">Fail-closed action gateway</p>
+      <h1 id="h-home">Policies propose. <em>The gateway disposes.</em></h1>
+      <p class="lead">Learned policies send action proposals. A deterministic gateway checks each one before anything moves, and falls back to a safe action when a check fails.</p>
+    </div>
+    <div class="h-ctl">
+      <div class="toggle" role="group" aria-label="Proposal observation">
+        <button type="button" id="tFresh" aria-pressed="true">Fresh observation</button>
+        <button type="button" id="tStale" aria-pressed="false">Stale observation</button>
+      </div>
+      <div class="readout" aria-live="polite" id="readout"></div>
+      <p class="note">Default limits from <span class="mono">src/gpai/runtime/config.py</span>: freshness 100 ms (line 21), action −2.0 to 2.0 (lines 17–18), fallback 0.0 (line 19).</p>
+    </div>
+    <figure class="model" style="margin:0">
+      <svg class="iso" id="isoHome" role="img" aria-labelledby="isoTitle"><title id="isoTitle">Scale model: a policy block sends a proposal through the ActionGateway to the physics twin backend; an audit ledger sits behind; a certified Safety PLC is drawn as a ghost outside the claim boundary.</title></svg>
+      <div class="below">
+        <ol class="keys" aria-label="Part key"><li>01 Policy</li><li class="k2">02 ActionGateway</li><li>03 Physics twin</li><li>04 Audit ledger</li><li>05 Safety PLC — outside claim boundary</li></ol>
+        <p class="caption" id="cap1">FIG. 1 — A proposal crossing the fail-closed gateway into the physics twin. Generic; not to scale. Rust: ActionGateway.</p>
+        <div class="tb" aria-label="Title block"><div><b>DWG</b><span>GPAI-01</span></div><div><b>REV</b><span>65.0.0</span></div><div><b>SCALE</b><span>NTS</span></div><div><b>STATUS</b><span class="st">LIVE</span></div></div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="page wrap" data-route="how" aria-labelledby="h-how" hidden>
+  <p class="eyebrow">How it works</p>
+  <h2 id="h-how">Five layers. <em>One of them has authority.</em></h2>
+  <p class="lead">The repo's architecture stacks five layers. Only the harness decides what reaches an actuator, and it never trades a failed check for a better score.</p>
+  <div class="how">
+    <div class="fig-box">
+      <svg id="isoStack" role="img" aria-labelledby="stackT"><title id="stackT">Five stacked plates, layer 3 (the non-compensatory harness) in rust.</title></svg>
+      <p class="caption" style="margin-top:8px">FIG. 2 — The five-layer stack from README.md:135–151. Generic; not to scale. Rust: layer 3, harness.</p>
+    </div>
+    <ol class="layers" id="layers"></ol>
+  </div>
+  <h3 style="margin-top:40px">The gateway's check order</h3>
+  <p class="note" style="margin-top:6px">Checked top to bottom in <span class="mono">src/gpai/harness/action_gateway.py</span>; the first failing check decides. Identity checks reject outright; timing and value checks fall back to the safe action.</p>
+  <ol class="checks" id="checks"></ol>
+</section>
+
+<!-- EVIDENCE -->
+<section class="page wrap" data-route="evidence" aria-labelledby="h-ev" hidden>
+  <p class="eyebrow">Evidence and claims</p>
+  <h2 id="h-ev">Every number, <em>with the line it came from.</em></h2>
+  <p class="lead">Solid means read from a file. Dashed means worked out from code. Hatched means not measured in this repo. Double means two files disagree.</p>
+  <div class="legend" id="legend"></div>
+  <h3 style="margin-top:30px">Honesty catches</h3>
+  <div class="catch" id="catches"></div>
+  <div class="ev" id="evrows" role="table" aria-label="Claims and sources"></div>
+</section>
+
+<!-- APP -->
+<section class="page wrap" data-route="app" aria-labelledby="h-app" hidden>
+  <p class="eyebrow">Main screen</p>
+  <h2 id="h-app">Bundle inspector. <em>Verified or rejected, and why.</em></h2>
+  <div class="app">
+    <div class="appbar">
+      <span class="ttl">OIF-v1 conformance corpus</span>
+      <span class="src">live verifier · GET /api/v1/oif/conformance</span>
+    </div>
+    <div class="appbody" id="appbody" aria-live="polite"></div>
+    <div class="honest">verdicts come from the live Python verifier on the server · read-only · nothing is uploaded</div>
+  </div>
+</section>
+
+<!-- DECK -->
+<section class="page wrap" data-route="slides" aria-labelledby="h-deck" hidden>
+  <p class="eyebrow">Deck · 5 slides · arrow keys</p>
+  <h2 id="h-deck" class="vh">Deck</h2>
+  <div class="deckwrap">
+    <div class="deck" id="deck" tabindex="0" aria-roledescription="carousel" aria-label="Five slide deck"></div>
+    <div class="deckctl"><button class="btn" id="prev" type="button">← Previous</button><span class="pos num" id="pos" aria-live="polite">1 / 5</span><button class="btn" id="next" type="button">Next →</button></div>
+  </div>
+</section>
+
+<!-- TEST -->
+<section class="page wrap" data-route="test" aria-labelledby="h-test" hidden>
+  <p class="eyebrow">Usability test · 5 tasks</p>
+  <h2 id="h-test">Five tasks. <em>Mark each one as you go.</em></h2>
+  <p class="lead">Open the page, do the task, come back and mark it. Results stay in this tab.</p>
+  <form id="testForm" novalidate>
+    <ol class="tasks" id="tasks"></ol>
+    <label for="tnote" class="eyebrow" style="display:block;margin-top:20px">Notes</label>
+    <textarea id="tnote" name="note" placeholder="Where did you hesitate?"></textarea>
+    <div class="formrow"><button class="btn solid" type="submit">Save results</button><span class="sent" id="sent" aria-live="polite"></span></div>
+  </form>
+</section>
+
+<!-- 404 -->
+<section class="page wrap" data-route="404" aria-labelledby="h-404" hidden>
+  <div class="nf">
+    <div>
+      <p class="eyebrow">404</p>
+      <h2 id="h-404">No drawing here. <em>The sheet is blank.</em></h2>
+      <p class="lead">That address doesn't match a page in this prototype.</p>
+      <p style="margin-top:18px"><a href="#home">Back to the model</a></p>
+    </div>
+    <div class="fig-box"><svg id="isoGhost" role="img" aria-label="A hatched ghost block: missing sheet"></svg></div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const CO=0.8660254, f=v=>Math.round(v*10)/10;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const V=n=>'var(--'+n+')';
+function iso(ox,oy){return (X,Y,Z)=>[ox+(X-Y)*CO, oy+(X+Y)*.5-(Z||0)];}
+const P=q=>f(q[0])+' '+f(q[1]);
+const poly=ps=>'M'+ps.map(P).join('L')+'Z';
+const pl=ps=>'M'+ps.map(P).join('L');
+const ell=(cx,cy,rx,ry)=>'M'+f(cx-rx)+' '+f(cy)+'a'+f(rx)+' '+f(ry)+' 0 1 0 '+f(2*rx)+' 0a'+f(rx)+' '+f(ry)+' 0 1 0 '+f(-2*rx)+' 0Z';
+const path=(d,o={})=>`<path d="${d}" fill="${o.fill||'none'}" stroke="${o.stroke||'none'}" stroke-width="${o.sw||0}"${o.dash?` stroke-dasharray="${o.dash}"`:''}${o.clip?` clip-path="url(#${o.clip})"`:''}${o.op!=null?` opacity="${o.op}"`:''} stroke-linejoin="round" stroke-linecap="round"/>`;
+const text=(x,y,t,o={})=>`<text x="${f(x)}" y="${f(y)}" font-family="${o.ff||"'JetBrains Mono',ui-monospace,monospace"}" font-size="${o.fs||13}" font-weight="${o.fw||400}" fill="${o.fill||V('ink')}" text-anchor="${o.anchor||'start'}" style="font-variant-numeric:tabular-nums lining-nums">${t}</text>`;
+function box(p,x,y,z,a,b,h,o={}){
+  const dark=o.tone==='esp';
+  const T=dark?[V('dT'),V('dL'),V('dR')]:[V('fT'),V('fL'),V('fR')];
+  const top=[p(x,y,z+h),p(x+a,y,z+h),p(x+a,y+b,z+h),p(x,y+b,z+h)];
+  const L=[p(x,y+b,z+h),p(x+a,y+b,z+h),p(x+a,y+b,z),p(x,y+b,z)];
+  const R=[p(x+a,y,z+h),p(x+a,y+b,z+h),p(x+a,y+b,z),p(x+a,y,z)];
+  const st=o.ghost?V('ctl'):(o.focus?V('rust'):(dark?'#211a16':V('ink'))), sw=o.focus?2:1.5;
+  let s='';
+  if(o.ghost){
+    const hex=[p(x,y,z+h),p(x+a,y,z+h),p(x+a,y,z),p(x+a,y+b,z),p(x,y+b,z),p(x,y+b,z+h)];
+    const id='g'+Math.random().toString(36).slice(2,7);
+    const xs=hex.map(q=>q[0]), ys=hex.map(q=>q[1]); const x0=Math.min(...xs)-40,x1=Math.max(...xs)+40,y0=Math.min(...ys),y1=Math.max(...ys),sp=y1-y0;
+    let hd=''; for(let k=x0-sp;k<x1;k+=9) hd+='M'+f(k)+' '+f(y1)+'L'+f(k+sp)+' '+f(y0);
+    s+=`<clipPath id="${id}"><path d="${poly(hex)}"/></clipPath>`;
+    s+=path(poly(L)+poly(R)+poly(top),{fill:V('paper'),op:.6});
+    s+=path(hd,{stroke:V('ctl'),sw:1,clip:id,op:.6});
+    s+=path(poly(L)+poly(R)+poly(top),{stroke:V('ctl'),sw:1.5,dash:'4 3'});
+    return s;
+  }
+  s+=path(poly(L),{fill:T[1],stroke:st,sw});
+  s+=path(poly(R),{fill:T[2],stroke:st,sw});
+  s+=path(poly(top),{fill:T[0],stroke:st,sw});
+  let sd='';
+  if(o.sx) for(let i=1;i<o.sx;i++){const Xs=x+a*i/o.sx; sd+=pl([p(Xs,y+b,z+.5),p(Xs,y+b,z+h-.5)]);}
+  if(o.sy) for(let i=1;i<o.sy;i++){const Ys=y+b*i/o.sy; sd+=pl([p(x+a,Ys,z+.5),p(x+a,Ys,z+h-.5)]);}
+  if(o.sz) for(let k=1;k<o.sz;k++){const Zs=z+h*k/o.sz; sd+=pl([p(x,y+b,Zs),p(x+a,y+b,Zs),p(x+a,y,Zs)]);}
+  if(sd) s+=path(sd,{stroke:dark?'#6b5a4c':(o.focus?V('rust'):V('ctl')),sw:1,op:o.focus?.6:1});
+  if(!dark) s+=path(pl([p(x,y+b,z+h),p(x+a,y+b,z+h),p(x+a,y,z+h)].map(q=>[q[0],q[1]-1.3])),{stroke:V('hi'),sw:1});
+  if(o.focus) s+=path(poly(L)+poly(R)+poly(top),{fill:V('tint')});
+  return s;
+}
+function cyl(p,cx,cy,z,r,h,o={}){
+  const c0=p(cx,cy,z),c1=p(cx,cy,z+h),rx=r*1.2247,ry=r*.7071;
+  const body='M'+f(c1[0]-rx)+' '+f(c1[1])+'L'+f(c0[0]-rx)+' '+f(c0[1])+'A'+f(rx)+' '+f(ry)+' 0 0 0 '+f(c0[0]+rx)+' '+f(c0[1])+'L'+f(c1[0]+rx)+' '+f(c1[1])+'A'+f(rx)+' '+f(ry)+' 0 0 1 '+f(c1[0]-rx)+' '+f(c1[1])+'Z';
+  const half='M'+f(c1[0])+' '+f(c1[1]+ry)+'L'+f(c0[0])+' '+f(c0[1]+ry)+'A'+f(rx)+' '+f(ry)+' 0 0 0 '+f(c0[0]+rx)+' '+f(c0[1])+'L'+f(c1[0]+rx)+' '+f(c1[1])+'A'+f(rx)+' '+f(ry)+' 0 0 1 '+f(c1[0])+' '+f(c1[1]+ry)+'Z';
+  let s=path(body,{fill:V('fL')})+path(half,{fill:V('fR')})+path(body,{stroke:V('ink'),sw:1.5});
+  if(o.rings){let rd='';for(let k=1;k<o.rings;k++){const cc=p(cx,cy,z+h*k/o.rings);rd+='M'+f(cc[0]-rx)+' '+f(cc[1])+'A'+f(rx)+' '+f(ry)+' 0 0 0 '+f(cc[0]+rx)+' '+f(cc[1]);} s+=path(rd,{stroke:V('ctl'),sw:1});}
+  s+=path(ell(c1[0],c1[1],rx,ry),{fill:V('fT'),stroke:V('ink'),sw:1.5});
+  return s;
+}
+function plate(p,x0,y0,a,b,t=6){
+  const c=[p(x0,y0,0),p(x0+a,y0,0),p(x0+a,y0+b,0),p(x0,y0+b,0)], dn=q=>[q[0],q[1]+t], m=10;
+  let s=path(poly([c[0],c[1],dn(c[1]),dn(c[2]),dn(c[3]),c[3]].map(q=>[q[0]+6,q[1]+6])),{fill:V('pshadow')});
+  s+=path(poly([c[3],c[2],dn(c[2]),dn(c[3])]),{fill:V('sand'),stroke:V('line'),sw:1});
+  s+=path(poly([c[2],c[1],dn(c[1]),dn(c[2])]),{fill:V('line'),stroke:V('line'),sw:1});
+  s+=path(poly(c),{fill:V('plate'),stroke:V('line'),sw:1});
+  s+=path(poly([p(x0+m,y0+m,0),p(x0+a-m,y0+m,0),p(x0+a-m,y0+b-m,0),p(x0+m,y0+b-m,0)]),{fill:V('paper')});
+  let gd='';for(let x=x0+40;x<x0+a-1;x+=40)gd+=pl([p(x,y0+m,0),p(x,y0+b-m,0)]);for(let y=y0+40;y<y0+b-1;y+=40)gd+=pl([p(x0+m,y,0),p(x0+a-m,y,0)]);
+  s+=path(gd,{stroke:V('sand'),sw:1});
+  return s;
+}
+function leader(pts,n,label,value,o={}){
+  const col=o.focus?V('rust'):V('muted'); const e=pts[pts.length-1], dir=o.dir||1;
+  let s=path(pl(pts),{stroke:col,sw:o.focus?1.5:1})+path(ell(pts[0][0],pts[0][1],2.5,2.5),{fill:col});
+  const tx=e[0]+8*dir, an=dir>0?'start':'end';
+  s+=text(tx,e[1]+4.5,n+'  '+label,{anchor:an,fw:500,fill:o.focus?V('rust'):V('ink')});
+  if(value) s+=text(tx,e[1]+23,value,{anchor:an,fs:13,fill:V('muted'),ff:"'Inter Tight',system-ui,sans-serif"});
+  return s;
+}
+const contact=(p,X,Y,rx,ry)=>{const c=p(X,Y,0);return path(ell(c[0],c[1]+3,rx,ry),{fill:V('contact')});};
+
+/* ---------- HOME MODEL ---------- */
+const home=document.getElementById('isoHome');
+let state='fresh';
+function drawHome(){
+  const narrow=home.clientWidth<620;
+  const p=iso(0,0);
+  let s='';
+  s+=plate(p,-40,-60,420,220);
+  s+=cyl(p,150,-25,0,22,70,{rings:5});
+  s+=contact(p,40,75,70,20);
+  s+=box(p,0,30,0,80,90,60,{tone:'esp',sx:4,sz:3});
+  // policy screen marks
+  s+=path(poly([p(14,120,44),p(66,120,44),p(66,120,22),p(14,120,22)]),{stroke:'#8f7d69',sw:1});
+  s+=box(p,130,30,0,16,12,110,{focus:true});
+  // shutter (clip to opening, inner group animates)
+  const hex=[p(134,42,110),p(142,42,110),p(142,42,0),p(142,108,0),p(134,108,0),p(134,108,110)];
+  s+=`<clipPath id="shclip"><path d="${poly(hex)}"/></clipPath><g clip-path="url(#shclip)"><g id="shutter" class="s-anim" style="transform:translateY(${state==='fresh'?-104:0}px)">${box(p,134,42,0,8,66,104,{focus:true,sz:6})}</g></g>`;
+  // token
+  s+=box(p,130,108,0,16,12,110,{focus:true});
+  s+=box(p,126,26,110,24,98,14,{focus:true,sy:4});
+  s+=contact(p,245,75,72,20);
+  s+=box(p,200,30,0,90,90,44,{sx:5,sy:5,sz:2});
+  s+=cyl(p,232,100,44,12,24,{rings:2});
+  s+=box(p,226,94,68,56,10,10,{});
+  s+=`<g id="token" class="s-anim" style="transform:${tokT(state)}">${box(p,50,60,60,14,14,14)}</g>`;
+  s+=box(p,330,50,0,40,50,70,{ghost:true});
+  // leaders
+  if(!narrow){
+    s+=leader([p(40,75,60),[-110,-70],[-150,-70]],'01','Policy','proposes actions',{dir:-1});
+    s+=leader([p(138,75,124),[f(p(138,75,124)[0]),-98],[110,-98]],'02','ActionGateway','accept · reject · fall back',{focus:true});
+    s+=leader([p(150,-25,70),[222,-40],[262,-40]],'04','Audit ledger','SHA-256 hash chain');
+    s+=leader([p(245,120,22),[62,238],[28,238]],'03','Physics twin backend','executes in simulation',{dir:-1});
+    s+=leader([p(370,75,35),[336,187]],'05','Certified Safety PLC','— · outside the claim boundary');
+  } else {
+    const L=[[p(40,75,60),'01'],[p(138,75,124),'02'],[p(245,120,22),'03'],[p(150,-25,70),'04'],[p(350,75,70),'05']];
+    L.forEach(([q,n],i)=>{const off=n==='03'?[ -40,60]:n==='05'?[10,-40]:n==='04'?[30,-30]:n==='02'?[0,-46]:[-36,-40]; const e=[q[0]+off[0],q[1]+off[1]]; s+=path(pl([q,e]),{stroke:n==='02'?V('rust'):V('muted'),sw:1})+path(ell(q[0],q[1],2.5,2.5),{fill:n==='02'?V('rust'):V('muted')}); s+=`<circle cx="${f(e[0])}" cy="${f(e[1])}" r="13" fill="${V('paper')}" stroke="${n==='02'?V('rust'):V('ink')}" stroke-width="1.5"/>`+text(e[0],e[1]+4.5,n,{anchor:'middle',fs:13,fw:500,fill:n==='02'?V('rust'):V('ink')});});
+  }
+  home.setAttribute('viewBox',narrow?'-200 -100 600 400':'-272 -122 805 405');
+  home.setAttribute('preserveAspectRatio','xMidYMid meet');
+  const t=home.querySelector('title').outerHTML;
+  home.innerHTML=t+s;
+  if(typeof paint==='function')paint();
+}
+function tokT(st){ if(st!=='fresh')return 'translate(0px,0px)'; const a=iso(0,0)(50,60,60), b=iso(0,0)(255,38,44); return `translate(${f(b[0]-a[0])}px,${f(b[1]-a[1])}px)`; }
+const LINES={accepted:'action_gateway.py:147',stale_observation:'action_gateway.py:128–129'};
+let gw={state:'loading',data:null,err:''}, gwSeq=0;
+function readout(){
+  const el=document.getElementById('readout');
+  if(gw.state==='loading'){ el.setAttribute('aria-busy','true'); el.innerHTML=`<p class="src" style="margin:0">Asking the gateway…</p><div class="skel">${'<i></i>'.repeat(4)}</div>`; return; }
+  el.removeAttribute('aria-busy');
+  if(gw.state==='error'){ el.innerHTML=`<div class="row"><span class="k">Decision</span><span class="big" style="color:var(--muted)">—</span></div><p class="v" style="margin:0">— · not wired: ${esc(gw.err)}</p><p class="src" style="margin:0">Start the control plane with <span class="mono">gpai serve</span> and open /s2s/.</p><button class="btn solid" type="button" id="gwRetry" style="justify-self:start">Retry</button>`; document.getElementById('gwRetry').onclick=()=>ask(state); return; }
+  const d=gw.data, dec=d.decision, pr=d.proposal;
+  const sent=dec.status==='fallback'?`fallback_action ${dec.action.join(', ')} (token held)`:`${dec.action.join(', ')} (token now on the twin)`;
+  el.innerHTML=
+   `<div class="row"><span class="k">Decision</span><span class="big">${esc(dec.status)}</span></div>
+    <div class="row"><span class="k">Reason</span><span class="v">${esc(dec.reason)}${dec.reason===dec.status?' <span class="src">(same string as the status)</span>':''}</span></div>
+    <div class="row"><span class="k">Sent on</span><span class="v">${esc(sent)}</span></div>
+    <div class="row"><span class="k">Proposal</span><span class="v">${esc(pr.policy_version)} ${esc(pr.raw_action.join(', '))} → filter ${esc(pr.filtered_action.join(', '))}${pr.safety_filter_intervened?' <span class="src">(safety filter clipped)</span>':''}</span></div>
+    <div class="row"><span class="k">Obs. age</span><span class="v">${esc(d.observation_age_ms)} ms <span class="src">· limit ${esc(d.config.freshness_limit_ms)} ms</span></span></div>
+    <div class="row"><span class="k">Source</span><span class="v src">live · POST /api/v1/gateway/evaluate · src/gpai/harness/${esc(LINES[dec.reason]||'action_gateway.py')}</span></div>
+    <div class="row"><span class="k">Hardware</span><span class="v">physical_execution_authorized: ${esc(String(d.physical_execution_authorized))}</span></div>`;
+}
+function paint(){
+  const shut=gw.state==='ready'&&gw.data.decision.status!=='accepted';
+  const open=gw.state==='ready'&&gw.data.decision.status==='accepted';
+  const sh=document.getElementById('shutter'), tk=document.getElementById('token');
+  if(sh&&tk){ sh.style.transform=`translateY(${open?-104:0}px)`; tk.style.transform=tokT(open?'fresh':'stale'); }
+  document.getElementById('cap1').textContent= open
+   ?'FIG. 1 — A fresh proposal crossing the open gateway into the physics twin. Generic; not to scale. Rust: ActionGateway.'
+   : shut ? 'FIG. 1 — A proposal held at the closed gateway; the fallback action goes on instead. Generic; not to scale. Rust: ActionGateway.'
+   : 'FIG. 1 — The gateway, waiting for a live decision. Generic; not to scale. Rust: ActionGateway.';
+}
+async function ask(s){
+  state=s; const seq=++gwSeq;
+  document.getElementById('tFresh').setAttribute('aria-pressed',s==='fresh');
+  document.getElementById('tStale').setAttribute('aria-pressed',s==='stale');
+  gw={state:'loading',data:null,err:''}; readout(); paint();
+  try{
+    const r=await fetch('/api/v1/gateway/evaluate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({observation:s})});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const data=await r.json(); if(seq!==gwSeq)return; gw={state:'ready',data,err:''};
+  }catch(e){ if(seq!==gwSeq)return; gw={state:'error',data:null,err:'no control-plane server reached ('+(e&&e.message||'request failed')+')'}; }
+  readout(); paint();
+}
+function setState(s){ ask(s); }
+document.getElementById('tFresh').onclick=()=>ask('fresh');
+document.getElementById('tStale').onclick=()=>ask('stale');
+
+/* ---------- HOW ---------- */
+const LAYERS=[
+ ['1','Policy & learning engine','Reference LQR, candidate policies, offline RL and a self-play bridge. Proposes; never actuates.','src/gpai/policy/ · src/gpai/sim/ · README.md:135'],
+ ['2','Physics & control layer','Physics-informed surrogate, N-version shields in Python, C99, Rust and Go, and an interval prover.','src/gpai/control/ · src/gpai/formal/ · native/ · README.md:139'],
+ ['3','Non-compensatory harness','Fail-closed ActionGateway, policy diff, operating-envelope diff and the audit ledger.','src/gpai/harness/ · src/gpai/release/ · README.md:143'],
+ ['4','Swappable execution backends','Headless physics twin, Modbus TCP HIL bench, ROS 2 and dataset ingestors.','src/gpai/backends/ · src/gpai/robotics/ · README.md:147'],
+ ['5','Measured qualification & UI','8-fault matrix, offline cockpit and browser inspector.','src/gpai/qualification/ · site/ · README.md:151']];
+document.getElementById('layers').innerHTML=LAYERS.map(l=>`<li class="${l[0]==='3'?'focus':''}"><span class="n">L${l[0]}</span><div><h3>${l[1]}</h3><p>${l[2]}</p><div class="src">${l[3]}</div></div></li>`).join('');
+const CHECKS=[
+ ['asset_mismatch','reject',116],['mode_unauthorized','reject',118],['action_dimension_mismatch','reject',120],
+ ['non_finite_clock','fallback',123],['non_finite_observation_time','fallback',125],['future_observation','fallback',127],
+ ['stale_observation','fallback',129],['missed_deadline','fallback',131],['non_finite_action','fallback',134],
+ ['action_out_of_bounds','fallback',139],['action_rate_exceeded','fallback',145],['accepted','accept',147]];
+document.getElementById('checks').innerHTML=CHECKS.map(c=>`<li><code>${c[0]}</code><span class="out ${c[1]==='fallback'?'fb':''}">${c[1]} · :${c[2]}</span></li>`).join('');
+function drawStack(){
+  const svg=document.getElementById('isoStack'); const p=iso(0,0); let s='';
+  s+=contact(p,90,60,150,40);
+  for(let i=0;i<5;i++){ const z=i*34; s+=box(p,0,0,z,180,120,20,{focus:i===2,tone:i===4?'esp':undefined,sx:i===2?6:0}); }
+  const NM=['Qualification & UI','Execution backends','Harness','Physics & control','Policy & learning'];
+  [0,34,68,102,136].forEach((z,i)=>{const q=p(180,12,z+10); s+=leader([q,[172,q[1]]],'L'+(5-i),NM[i],'',{focus:i===2});});
+  svg.setAttribute('viewBox','-125 -175 470 335'); svg.innerHTML=svg.querySelector('title').outerHTML+s;
+}
+
+/* ---------- EVIDENCE ---------- */
+const evLine=(k)=>{const y=12;let s='';
+ if(k==='sourced')s=path('M2 '+y+'h60',{stroke:V('ink'),sw:1.5});
+ if(k==='worked out')s=path('M2 '+y+'h60',{stroke:V('ink'),sw:1.5,dash:'6 4'});
+ if(k==='unknown'){s=`<clipPath id="ev${Math.random().toString(36).slice(2,6)}x"><path d="M2 5h60v14h-60Z"/></clipPath>`;let hd='';for(let x=-12;x<70;x+=8)hd+='M'+x+' 19L'+(x+14)+' 5';s+=path('M2 5h60v14h-60Z',{stroke:V('ctl'),sw:1,dash:'4 3'})+path(hd,{stroke:V('ctl'),sw:1,op:.8});}
+ if(k==='conflict')s=path('M2 10h60M2 14h60',{stroke:V('ink'),sw:1});
+ return `<svg width="64" height="24" viewBox="0 0 64 24" aria-hidden="true" style="overflow:hidden">${s}</svg>`;};
+document.getElementById('legend').innerHTML=['sourced','worked out','unknown','conflict'].map(k=>`<span>${evLine(k)}${k}</span>`).join('');
+const EV=[
+ ['OIF-v1 conformance bundles, each with an expected verdict','12','sourced','corpus/oif_v1_conformance/expected_verdicts.json:4–71 · README.md:88'],
+ ['Of those, bundles expected to verify / to be rejected','5 / 7','worked out','counted from expected_verdicts.json "expected_verified"'],
+ ['Gateway checks before an action is accepted','11','worked out','src/gpai/harness/action_gateway.py:115–145'],
+ ['Fault-injection scenarios in the qualification matrix','8','sourced','src/gpai/qualification/faults.py:24 · site/index.html fault matrix'],
+ ['Default freshness limit for an observation','100 ms','sourced','src/gpai/runtime/config.py:21'],
+ ['1D N-version parity iterations (default argument)','100,000','worked out','src/gpai/systems/n_version.py:209 · README.md:90'],
+ ['2D bicycle 3-way parity iterations (default argument)','2,000','worked out','src/gpai/systems/bicycle_2d.py:390 · README.md:90'],
+ ['Modbus TCP HIL p99 latency, baseline-v1','58.74 ms','sourced','artifacts/release_readiness.json:20'],
+ ['Modbus TCP HIL p99 latency, candidate-v2','13.56 ms','sourced','artifacts/release_readiness.json:40'],
+ ['Safety invariant-set breaches, HIL baseline','0','sourced','artifacts/release_readiness.json:12'],
+ ['HIL gateway p99 target (gate in code)','< 50 µs','sourced','src/gpai/systems/hil_gateway.py:1031'],
+ ['HIL gateway p99, measured on hardware','—','unknown','no stored run in artifacts/ · not measured in this repo'],
+ ['Physical execution authorised','false','sourced','artifacts/release_readiness.json:5 · README.md:10'],
+ ['Release version','65.0.0','conflict','pyproject.toml:7 · src/gpai/__init__.py:394 vs README.md:5 badge v22.0.0'],
+ ['Automated tests','810','conflict','810 test functions in tests/ (grep "def test_") vs README.md:94 "580+"'],
+ ['Consumer-repo CI jobs','9','conflict','demo repo policy-gate.yml (8 jobs) + pr-nuplan-gate.yml:14 (1) vs README.md:14 "7/7"'],
+ ['Consumer-repo CI currently green','—','unknown','no CI run results in either repo']];
+document.getElementById('evrows').innerHTML=`<div class="r" role="row"><span class="h" role="columnheader">Claim</span><span class="h" role="columnheader">Value</span><span class="h" role="columnheader">Evidence</span><span class="h" role="columnheader">Source file:line</span></div>`+
+ EV.map(e=>`<div class="r" role="row"><span class="claim" role="cell">${e[0]}</span><span class="val num ${e[2]==='unknown'?'unk':''}" role="cell">${e[1]}</span><span role="cell" title="${e[2]}">${evLine(e[2])}<span class="vh">${e[2]}</span></span><span class="src srccell" role="cell">${e[3]}</span></div>`).join('');
+document.getElementById('catches').innerHTML=[
+ ['Version drift','The README badge and quickstart pin v22.0.0 (README.md:5, 24, 29); the package says 65.0.0 (pyproject.toml:7). The browser inspector title still reads v45.0.0 (site/inspector.html:6).'],
+ ['CI count','README.md:14 says the consumer demo has "7/7 Green CI". Its workflows define 9 jobs, and its own README pins the action at v17.0.0 (README.md:6) while the workflows use v60.0.0 (policy-gate.yml:19).'],
+ ['Test count','README.md:94 says "580+ automated tests"; tests/ holds 810 test functions. Understated, not wrong, but stale.']]
+ .map(c=>`<div><b>${c[0]}</b><p>${c[1]}</p></div>`).join('');
+
+/* ---------- APP ---------- */
+const body=document.getElementById('appbody');
+let CASES=[], appState='empty', sel=0, appErr='', appSeq=0;
+function setApp(st){
+  appState=st;
+  body.setAttribute('aria-busy',st==='loading'?'true':'false');
+  if(st==='empty'){
+    body.innerHTML=`<div class="empty"><div><h3>No corpus run yet</h3><p class="note">Run the 12-bundle OIF-v1 conformance corpus through the live verifier. Each bundle comes back verified or rejected, with the rule that decided it.</p><button class="btn solid" type="button" id="loadSample">Run conformance corpus</button></div>
+    <div class="drop"><svg width="120" height="80" viewBox="-60 -50 120 80" aria-hidden="true">${box(iso(0,0),-20,-20,0,40,40,26,{ghost:true})}</svg>
+    <span class="v mono">— · not wired</span><span class="src">Uploading your own bundle needs an upload endpoint, which the control plane does not have yet. Verify a local bundle with the <span class="mono">gpai-oif-verify</span> binary from <span class="mono">native/gpai_oif_verifier/</span>.</span></div></div>`;
+    document.getElementById('loadSample').onclick=run;
+  }
+  if(st==='loading'){
+    body.innerHTML=`<p class="src" style="margin:0 0 12px">Verifying 12 bundles…</p><div class="skel" aria-label="Loading">${'<i></i>'.repeat(7)}</div>`;
+  }
+  if(st==='error'){
+    body.innerHTML=`<div class="errgrid"><div class="fig-box"><svg viewBox="-215 -70 470 250" role="img" aria-label="Bundle shelf: the middle bundle is a hatched ghost, not read">${errShelf()}</svg><p class="caption" style="margin-top:6px">FIG. 4 — The bundle shelf with the corpus not read. Generic; not to scale. Rust: the missing bundle.</p></div><div class="err"><span class="stamp">COULD NOT READ</span><h3>The conformance corpus did not come back.</h3><p class="note" style="margin:0">${esc(appErr)}</p><button class="btn solid" type="button" id="retry">Retry</button></div></div>`;
+    document.getElementById('retry').onclick=run;
+    document.getElementById('retry').focus({preventScroll:true});
+  }
+  if(st==='populated') renderTable();
+}
+async function run(){
+  const seq=++appSeq; setApp('loading');
+  try{
+    const r=await fetch('/api/v1/oif/conformance');
+    if(r.status===503) throw new Error('— · not wired: the server has no conformance corpus on disk (HTTP 503).');
+    if(!r.ok) throw new Error('The server answered HTTP '+r.status+'.');
+    const d=await r.json(); if(seq!==appSeq)return;
+    CASES=d.cases.map(c=>[c.bundle,c.check_sig,c.verified,c.reasons[0]||null,c.matches_expected,c.expected_rule]);
+    sel=Math.max(0,CASES.findIndex(c=>c[3]==='invalid_ed25519_manifest_signature'));
+    setApp('populated');
+  }catch(e){ if(seq!==appSeq)return; appErr=(e&&e.message&&e.message.startsWith('—'))||(e&&e.message&&e.message.startsWith('The server'))?e.message:'No control-plane server reached. Start it with gpai serve and open /s2s/.'; setApp('error'); }
+}
+function errShelf(){
+  const p=iso(0,0); let s=plate(p,-60,-20,240,90);
+  s+=box(p,-30,10,0,40,50,30,{sx:2});
+  s+=box(p,30,10,0,40,50,30,{ghost:true});
+  s+=box(p,90,10,0,40,50,30,{sx:2});
+  const q=p(50,35,30); s+=path(pl([q,[q[0]+40,q[1]-50],[q[0]+80,q[1]-50]]),{stroke:V('rust'),sw:1.5})+path(ell(q[0],q[1],2.5,2.5),{fill:V('rust')});
+  s+=text(q[0]+88,q[1]-45.5,'— · bundle not read',{fw:500,fill:V('rust')});
+  return s;
+}
+function renderTable(){
+  const ok=CASES.filter(c=>c[2]).length, agree=CASES.filter(c=>c[4]).length, c=CASES[sel];
+  body.innerHTML=`<div class="sum"><span><span class="n num">${CASES.length}</span> <span class="k">bundles</span></span><span><span class="n num">${ok}</span> <span class="k">verify</span></span><span><span class="n num">${CASES.length-ok}</span> <span class="k">rejected</span></span><span><span class="n num">${agree}/${CASES.length}</span> <span class="k">match expected verdicts</span></span></div>
+  <div class="split"><div class="tablewrap"><table><thead><tr><th>#</th><th>Bundle</th><th class="col-sig">Sig</th><th>Verdict</th></tr></thead><tbody>
+  ${CASES.map((r,i)=>`<tr class="${i===sel?'sel':''}"><td><button type="button" data-i="${i}" aria-pressed="${i===sel}"><span class="num mono">${String(i+1).padStart(2,'0')}</span></button></td><td><button type="button" data-i="${i}" tabindex="-1"><span class="bn">${esc(r[0].replace('.tar.gz',''))}</span>${r[3]?`<span class="rl">${esc(r[3])}</span>`:''}</button></td><td class="col-sig"><button type="button" data-i="${i}" tabindex="-1"><span class="mono">${r[1]?'yes':'no'}</span></button></td><td><button type="button" data-i="${i}" tabindex="-1"><span class="vd ${r[2]?'':'rej'}">${r[2]?'VERIFIED':'REJECTED'}</span></button></td></tr>`).join('')}
+  </tbody></table></div>
+  <aside class="detail" aria-live="polite"><span class="src">Selected bundle</span><span class="bn">${esc(c[0])}</span><span class="stamp" style="justify-self:start">${c[2]?'VERIFIED':'REJECTED'}</span>
+  <div><span class="src">Deciding rule (live)</span><div class="rule">${esc(c[3]||'— none (passes)')}</div></div>
+  <div><span class="src">Signature checked</span><div class="mono">${c[1]?'yes · Ed25519 trust root':'no'}</div></div>
+  <div><span class="src">Matches expected verdict</span><div class="mono">${c[4]?'yes':'NO'}</div></div>
+  <div class="src">Live · GET /api/v1/oif/conformance · verify_incident_bundle · expected: corpus/oif_v1_conformance/expected_verdicts.json:${5+6*sel}</div>
+  <button class="btn" type="button" id="clear">Clear</button></aside></div>`;
+  body.querySelectorAll('td button').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;renderTable();body.querySelector(`td button[data-i="${sel}"]`).focus({preventScroll:true});});
+  document.getElementById('clear').onclick=()=>setApp('empty');
+}
+setApp('empty');
+
+/* ---------- DECK ---------- */
+const deck=document.getElementById('deck');
+const SL=[
+ {dark:true,eb:'gpai · 01',h:'Policies propose. <em>The gateway disposes.</em>',b:'<p>A deterministic, fail-closed harness that sits between learned policies and anything that moves. It complements a certified Safety PLC; it never replaces one.</p>',src:'docs/VISION.md:34 · README.md:10'},
+ {eb:'Problem · 02',h:'Four ways physical AI stacks <em>fail today.</em>',b:'<ul><li>Safety treated as a soft reward term</li><li>Sim-to-real claims nobody verified</li><li>No lineage from sensor frame to actuator write</li><li>Cloud-tethered stacks on air-gapped floors</li></ul>',src:'docs/VISION.md:15–18'},
+ {eb:'Mechanism · 03',h:'Eleven checks, <em>first failure decides.</em>',b:'<div class="big3"><div><b class="num">3</b><span>identity checks reject outright</span></div><div><b class="num">8</b><span>timing and value checks fall back to the safe action</span></div><div><b class="num">1</b><span>path to accepted</span></div></div>',src:'src/gpai/harness/action_gateway.py:115–147'},
+ {eb:'Evidence · 04',h:'Twelve bundles, <em>each with a verdict.</em>',b:'<div class="big3"><div><b class="num">12</b><span>conformance bundles</span></div><div><b class="num">7</b><span>expected rejections, each with its rule</span></div><div><b class="num">8</b><span>fault-injection scenarios</span></div></div>',src:'corpus/oif_v1_conformance/expected_verdicts.json · src/gpai/qualification/faults.py:24'},
+ {dark:true,eb:'Boundary · 05',h:'What it does not claim. <em>Yet.</em>',b:'<ul><li>physical_execution_authorized: false</li><li>HIL gateway p99 on real hardware: —, not measured in this repo</li><li>README pins v22.0.0; package is 65.0.0</li></ul>',src:'artifacts/release_readiness.json:5 · pyproject.toml:7 · README.md:5'}];
+deck.innerHTML=SL.map((s,i)=>`<article class="slide ${s.dark?'dark':''}" role="group" aria-roledescription="slide" aria-label="${i+1} of 5"><p class="eyebrow">${s.eb}</p><div class="body"><h2>${s.h}</h2>${s.b}</div><div class="foot"><span class="src">${s.src}</span><span class="mono">${i+1} / 5</span></div></article>`).join('');
+let cur=0, lockUntil=0;
+function go(i){lockUntil=Date.now()+800; cur=Math.max(0,Math.min(4,i)); const el=deck.children[cur]; const rm=matchMedia('(prefers-reduced-motion: reduce)').matches; deck.scrollTo({left:el.offsetLeft-deck.offsetLeft,behavior:rm?'auto':'smooth'}); document.getElementById('pos').textContent=(cur+1)+' / 5';}
+document.getElementById('prev').onclick=()=>go(cur-1); document.getElementById('next').onclick=()=>go(cur+1);
+deck.addEventListener('scroll',()=>{if(Date.now()<lockUntil)return; const i=Math.round(deck.scrollLeft/(deck.children[0].offsetWidth+16)); if(i!==cur&&i>=0&&i<5){cur=i;document.getElementById('pos').textContent=(cur+1)+' / 5';}},{passive:true});
+document.addEventListener('keydown',e=>{ if(route!=="slides")return; const t=e.target.tagName; if(t==='INPUT'||t==='TEXTAREA')return; if(e.key==='ArrowRight'){e.preventDefault();go(cur+1);} if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1);} });
+
+/* ---------- TEST ---------- */
+const TASKS=[
+ ['On Home, switch the proposal to stale. What reason does the gateway give?','Expect: fallback · stale_observation','#home'],
+ ['On Evidence, find the file and line behind the "12 conformance bundles" number.','Expect: expected_verdicts.json:4–71','#evidence'],
+ ['In the Inspector, run the conformance corpus. Which bundle is rejected for invalid_ed25519_manifest_signature?','Expect: 05_forged_signature','#app'],
+ ['In the Inspector, if the corpus does not come back, use Retry to get the table.','Expect: Retry restores 12 bundles','#app'],
+ ['Open the Deck and reach slide 5 using only the keyboard.','Expect: 5 / 5 shown','#slides']];
+document.getElementById('tasks').innerHTML=TASKS.map((t,i)=>`<li><div><strong>${t[0]}</strong><p>${t[1]} · <a href="${t[2]}">open page</a></p></div><div class="res" role="radiogroup" aria-label="Task ${i+1} result"><label><input type="radio" name="t${i}" value="pass">Pass</label><label><input type="radio" name="t${i}" value="fail">Fail</label></div></li>`).join('');
+document.getElementById('testForm').addEventListener('submit',e=>{e.preventDefault(); const fd=new FormData(e.target); let p=0,fl=0; for(let i=0;i<5;i++){const v=fd.get('t'+i); if(v==='pass')p++; if(v==='fail')fl++;} document.getElementById('sent').textContent=`${p} pass · ${fl} fail · ${5-p-fl} unmarked — prototype · nothing sent`;});
+
+/* ---------- 404 ghost ---------- */
+(function(){const g=document.getElementById('isoGhost'); const p=iso(0,0); let s=plate(p,-90,-60,180,140)+box(p,-40,-20,0,80,60,60,{ghost:true}); s+=text(-6,110,'— no sheet · route not found',{anchor:'middle',fs:13,fill:V('muted')}); g.setAttribute('viewBox','-150 -100 300 230'); g.innerHTML=s;})();
+
+/* ---------- ROUTER ---------- */
+let route='home';
+const ROUTES=['home','how','evidence','app','slides','test'];
+function onRoute(){
+  const h=(location.hash||'#home').slice(1)||'home';
+  route=ROUTES.includes(h)?h:'404';
+  document.querySelectorAll('section.page').forEach(s=>s.hidden=s.dataset.route!==route);
+  document.querySelectorAll('nav.main a').forEach(a=>{ if(a.getAttribute('href')==='#'+route)a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');});
+  const nav=document.getElementById('mainNav'); nav.classList.remove('open'); document.getElementById('menuBtn').setAttribute('aria-expanded','false');
+  if(route==='home')drawHome();
+  if(route==='how')drawStack();
+  if(route==='slides'){cur=0;deck.scrollLeft=0;document.getElementById('pos').textContent='1 / 5';}
+  document.title=({home:'Governed gateway model',how:'How it works · gpai',evidence:'Evidence · gpai',app:'Bundle inspector · gpai',slides:'Deck · gpai',test:'Test · gpai','404':'Not found · gpai'})[route];
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',()=>{onRoute(); const h=document.querySelector('section.page:not([hidden]) h1, section.page:not([hidden]) h2'); if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}});
+function closeMenu(){document.getElementById('mainNav').classList.remove('open');document.getElementById('menuBtn').setAttribute('aria-expanded','false');}
+document.querySelectorAll('nav.main a').forEach(a=>a.addEventListener('click',closeMenu));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
+document.getElementById('menuBtn').onclick=()=>{const n=document.getElementById('mainNav'); const o=n.classList.toggle('open'); document.getElementById('menuBtn').setAttribute('aria-expanded',o);};
+const ro=new ResizeObserver(()=>{ if(route==='home')drawHome(); });
+ro.observe(home);
+onRoute(); ask('fresh');
+}
+</script>
+</body>
+</html>
