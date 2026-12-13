@@ -12,7 +12,7 @@ gpai version --json
 ## 1. Robotics / Autonomy Engineer (Add a Zero-Python PR Safety Gate in 60s)
 
 ```bash
-# Scaffold a complete zero-Python consumer repo wired to gpai-policy-gate@v22.0.0
+# Scaffold a complete zero-Python consumer repo wired to gpai-policy-gate@v65.0.0
 gpai pilot-init ./my-robot-ci
 
 # Or run a 1D/2D policy-regression gate locally with human-readable output

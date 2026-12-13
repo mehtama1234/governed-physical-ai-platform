@@ -51,7 +51,7 @@ governed-physical-ai-platform/
 │   ├── robotics/                   # ROS 2 bridge contracts & ISO/TS 15066 manipulator CBF
 │   ├── redteam/                    # Evolutionary adversarial red-team & self-improvement loop
 │   └── server/                     # Live HTTP control-plane, SSE stream & Prometheus metrics
-└── tests/                          # 580+ unit, property, conformance, cross-language, and E2E tests
+└── tests/                          # 800+ unit, property, conformance, cross-language, and E2E tests
 ```
 
 ## Non-Negotiable Architectural Boundaries
