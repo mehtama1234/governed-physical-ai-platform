@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [75.0.0] — 2026-12-14
+
+### Governed Open-Robotics Swarm OS: Multi-Agent MCP Coordinator, Heterogeneous Swarm Engine, Cross-Embodiment Transfer Gate & Live Telemetry Circuit-Breaker (5-Workstream Parallel Release)
+- **WS1 — Multi-Agent Governed MCP Swarm Coordinator (`src/gpai/mcp/swarm_coordinator.py`, `gpai mcp-swarm`):** Role-based capability-scoped MCP tool ACL (`planner`, `auditor`, `swarm_coordinator`, `untrusted_guest`), HMAC-SHA256 expiring session tokens, pairwise `swarm_cbf` + `VLAFirewall` multi-robot plan gating, and tamper-evident SHA-256 hash-chained ledger (`0` fail-open).
+- **WS2 — Heterogeneous Open-Robotics Swarm Engine (`src/gpai/robotics/heterogeneous_swarm.py`, `gpai hetero-swarm`):** 4-robot shared-workspace workcell (`XLeRobot` + `SO-ARM100` + `Berkeley Humanoid Lite` + `Quadrotor 3D`) with 2-layer native embodiment + pairwise separation CBF, dead-robot 1.40 m fail-closed inflation (`0` collisions, `0` fail-open), and Ed25519-signed OIF-v2 mission bundles.
+- **WS3 — Cross-Embodiment Zero-Shot Transfer Gate (`src/gpai/vla/cross_embodiment_transfer.py`, `gpai transfer-gate`):** 4-check transfer qualification (kinematic/DOF compatibility, mass/envelope scaling bounds, `SplitConformalCalibrator` shifted residuals, target `VLAFirewall`) approving `so_arm100 -> xlerobot` & `berkeley_humanoid_lite -> unitree_g1_go2` while blocking incompatible cross-domain transfers (`0` fail-open).
+- **WS4 — Live Telemetry Streamer & Dual-Operator Circuit-Breaker (`src/gpai/systems/telemetry_circuit_breaker.py`, `gpai telemetry-breaker`):** Ephemeral loopback HTTP/NDJSON streaming hub with `AdaptiveConformalTracker` + margin-collapse + watchdog circuit breaker, latched fail-closed state, single-operator reset rejection (`403`), distinct dual-operator reset (`200`), and signed OIF-v2 trip snapshots.
+- **WS5 — Unified v75 Swarm OS Portal, External Pilot @ `v70.0.0` & Lab Examples (`site/benchmarks.html`):** Upgraded zero-CDN benchmark portal (`100 KB`, 33 tracks) with `#v75SwarmOSPanel`, upgraded `gpai-external-pilot-demo` to `v70.0.0` (CI green), and pushed `v75` Governed MCP + Open-Hardware examples to `physical-ai-lab` and `robot-autonomy-lab`.
+
 ## [70.0.0] — 2026-12-14
 
 ### The Governed Open-Robotics Stack: Native MCP Safety Server, Open-Hardware Envelopes, Foundation-Brain Adapters & Unified Sim Bridge (5-Workstream Parallel Release)

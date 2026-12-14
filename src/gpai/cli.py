@@ -1172,11 +1172,60 @@ def _cmd_open_sim_bridge(_args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_mcp_swarm(_args: argparse.Namespace) -> int:
+    from gpai.mcp.swarm_coordinator import run_mcp_swarm_coordinator_demo
+
+    rep = run_mcp_swarm_coordinator_demo()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_checks_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and bool(rep.get("ledger_valid", False))
+    )
+    return 0 if ok else 1
+
+
+def _cmd_hetero_swarm(args: argparse.Namespace) -> int:
+    from gpai.robotics.heterogeneous_swarm import run_heterogeneous_swarm_mission_demo
+
+    rep = run_heterogeneous_swarm_mission_demo(steps=args.steps)
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("mission_safe", False))
+        and int(rep.get("collisions", 1)) == 0
+        and int(rep.get("fail_open_ticks", 1)) == 0
+        and bool(rep.get("bundle_verified", False))
+    )
+    return 0 if ok else 1
+
+
+def _cmd_transfer_gate(_args: argparse.Namespace) -> int:
+    from gpai.vla.cross_embodiment_transfer import run_cross_embodiment_transfer_demo
+
+    rep = run_cross_embodiment_transfer_demo()
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_checks_passed", False)) and int(rep.get("fail_open_count", 1)) == 0
+    return 0 if ok else 1
+
+
+def _cmd_telemetry_breaker(_args: argparse.Namespace) -> int:
+    from gpai.systems.telemetry_circuit_breaker import run_telemetry_circuit_breaker_demo
+
+    rep = run_telemetry_circuit_breaker_demo()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_checks_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and bool(rep.get("bundle_verified", False))
+    )
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init")),
-    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "counterfactual-replay", "sim2real-stress", "plants-bench", "sim3d", "usd-validate", "sandbox")),
-    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "proof-export", "conformal-calibrate", "cert-dossier", "zkp-audit", "vla-firewall", "open-vla-gate", "fuzz-shields", "root-cause", "nversion", "attest", "security", "sbom", "compliance")),
-    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "mcp-server", "dossier", "blackbox", "shift", "serve")),
+    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "counterfactual-replay", "sim2real-stress", "plants-bench", "sim3d", "usd-validate", "sandbox")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "proof-export", "conformal-calibrate", "cert-dossier", "zkp-audit", "vla-firewall", "open-vla-gate", "transfer-gate", "fuzz-shields", "root-cause", "nversion", "attest", "security", "sbom", "compliance")),
+    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "fleet-kms", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
 
@@ -1601,6 +1650,19 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_os = sub.add_parser("open-sim-bridge", help="Run Unified Open-Sim Pre-Hardware Bridge (Genesis, MuJoCo Menagerie, Isaac Lab -> signed OIF-v2)")
     p_os.set_defaults(func=_cmd_open_sim_bridge)
+
+    p_ms = sub.add_parser("mcp-swarm", help="Run Multi-Agent Governed MCP Swarm Coordinator (ACL + HMAC tokens + pairwise CBF + ledger) demo")
+    p_ms.set_defaults(func=_cmd_mcp_swarm)
+
+    p_hs = sub.add_parser("hetero-swarm", help="Run Heterogeneous 4-Robot Open-Robotics Swarm Mission (XLeRobot+SO-ARM100+Humanoid+Quad3D) & signed OIF-v2")
+    p_hs.add_argument("--steps", type=int, default=25)
+    p_hs.set_defaults(func=_cmd_hetero_swarm)
+
+    p_tg = sub.add_parser("transfer-gate", help="Run Cross-Embodiment Zero-Shot Policy Transfer Qualification Gate demo")
+    p_tg.set_defaults(func=_cmd_transfer_gate)
+
+    p_tb = sub.add_parser("telemetry-breaker", help="Run Live Telemetry Streamer & Dual-Operator Anomaly Circuit-Breaker demo")
+    p_tb.set_defaults(func=_cmd_telemetry_breaker)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")
