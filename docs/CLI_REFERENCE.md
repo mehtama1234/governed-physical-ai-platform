@@ -1,6 +1,6 @@
 # GPAI CLI Reference
 
-> Auto-generated directly from `gpai.cli.build_parser()` (version `90.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
+> Auto-generated directly from `gpai.cli.build_parser()` (version `95.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
 
 Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m gpai <command> [options]`.
 
@@ -20,6 +20,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai pilot-init` | Scaffold a zero-Python external consumer repo wired to gpai-policy-gate | `<target_dir>` |
 | `gpai wasm-verify` | Build & verify offline Go/WebAssembly Verifier Bundle (js/wasm magic header, SHA-256, HMAC, 9 embodiments) | *(none)* |
 | `gpai go-daemon` | Verify Native Go Zero-Dep OIF-v2 HTTP Verification Daemon (-race + js/wasm + 5 endpoints) | *(none)* |
+| `gpai go-stream` | Verify Native Go O(1)-Memory Streaming NDJSON Wire-Protocol Verifier (-race + js/wasm) | *(none)* |
 
 ## 2D, 3D & Sim Bridges
 
@@ -33,6 +34,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai hetero-swarm` | Run Heterogeneous 4-Robot Open-Robotics Swarm Mission (XLeRobot+SO-ARM100+Humanoid+Quad3D) & signed OIF-v2 | `--steps` |
 | `gpai swarm-hil-bus` | Run Real-Time HIL Multi-Robot CAN-FD/EtherCAT Swarm Bus Simulator (CRC-16, STO, CBF, p99 < 50us) | `--cycles` |
 | `gpai teleop-governor` | Run Governed Human-in-the-Loop Teleoperation & Shared-Autonomy Governor suite with signed OIF-v2 | *(none)* |
+| `gpai sensor-firewall` | Run Multi-Modal Sensor-Fusion Spoof & Byzantine Fault Firewall suite (LiDAR/Depth/IMU/Odom) | *(none)* |
 | `gpai auv-shield` | Run Subsea/Maritime AUV 3D 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover | `--iterations` |
 | `gpai surgical-shield` | Run Surgical Micro-Manipulation 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover | `--iterations` |
 | `gpai space-rpo-shield` | Run Orbital / Space RPO Docking 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover | `--iterations` |
@@ -44,6 +46,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai counterfactual-replay` | Run Deterministic Multi-Embodiment Digital Twin Counterfactual Replay & signed OIF-v2 demo | *(none)* |
 | `gpai sim2real-stress` | Run 5-Axis Adversarial Sim-to-Real Domain-Randomization Stress Campaign across embodiments | `--seed` |
 | `gpai twin-drift` | Run Continuous Sim-to-Real Digital-Twin Drift & OOD Detector (Wasserstein-1 + Page-Hinkley 3-tier) | *(none)* |
+| `gpai auto-calibrate` | Run Closed-Loop Sim-to-Real Auto-Calibrator & Monotonic Envelope Tightener suite | *(none)* |
 | `gpai plants-bench` | Run Multi-Industry Nonlinear Plant Suite (CSTR Reactor, Grid Battery, Quadrotor) | `--steps` |
 | `gpai sim3d` | Run 3D URDF Rigid-Body Physics + Human-Entry CBF + OpenUSD Export (ADR-016) | `--steps`, `--usd-out` |
 | `gpai usd-validate` | Run USDCraft v2 simulation-free physics-typed OpenUSD stability & validation gate | `--spec` |
@@ -70,6 +73,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai root-cause` | Run Autonomous Forensic Incident Root-Cause Analyzer & zero-regression patch synthesizer demo | *(none)* |
 | `gpai nversion` | Run 3-way differential fuzzing across Python, C99 & Rust safety kernels | `--iterations`, `--seed` |
 | `gpai attest` | Run Ed25519 Measured-Boot Attestation self-check (ADR-012) | `--root` |
+| `gpai enclave-attest` | Run Air-Gapped Edge Enclave & TPM 2.0 Remote Attestation suite (PCR[0,4,7,15], anti-downgrade, OIF-v2) | *(none)* |
 | `gpai security` | Run PII & secret CI scan across production directories | `--root` |
 | `gpai sbom` | Generate and audit CycloneDX 1.5 SBOM | `--root`, `--output` |
 | `gpai compliance` | Validate ISO 10218 / IEC 61508 / NIST AI RMF links | `--root` |

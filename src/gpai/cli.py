@@ -1362,10 +1362,58 @@ def _cmd_go_daemon(_args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_enclave_attest(_args: argparse.Namespace) -> int:
+    from gpai.attestation.edge_enclave import run_v95_edge_enclave_suite
+
+    rep = run_v95_edge_enclave_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_sensor_firewall(_args: argparse.Namespace) -> int:
+    from gpai.robotics.sensor_fusion_firewall import run_v95_sensor_fusion_firewall_suite
+
+    rep = run_v95_sensor_fusion_firewall_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_auto_calibrate(_args: argparse.Namespace) -> int:
+    from gpai.sim.closed_loop_calibrator import run_v95_closed_loop_calibrator_suite
+
+    rep = run_v95_closed_loop_calibrator_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_go_stream(_args: argparse.Namespace) -> int:
+    from gpai.release.go_stream_harness import run_v95_go_stream_suite
+
+    rep = run_v95_go_stream_suite()
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_passed", False)) and rep.get("physical_execution_authorized") is False
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon")),
-    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "teleop-governor", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "twin-drift", "plants-bench", "sim3d", "usd-validate", "sandbox")),
-    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "proof-export", "conformal-calibrate", "cert-dossier", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "security", "sbom", "compliance")),
+    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream")),
+    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "teleop-governor", "sensor-firewall", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "twin-drift", "auto-calibrate", "plants-bench", "sim3d", "usd-validate", "sandbox")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "proof-export", "conformal-calibrate", "cert-dossier", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "security", "sbom", "compliance")),
     ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "fleet-kms", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
@@ -1841,6 +1889,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_gd = sub.add_parser("go-daemon", help="Verify Native Go Zero-Dep OIF-v2 HTTP Verification Daemon (-race + js/wasm + 5 endpoints)")
     p_gd.set_defaults(func=_cmd_go_daemon)
+
+    p_ea = sub.add_parser("enclave-attest", help="Run Air-Gapped Edge Enclave & TPM 2.0 Remote Attestation suite (PCR[0,4,7,15], anti-downgrade, OIF-v2)")
+    p_ea.set_defaults(func=_cmd_enclave_attest)
+
+    p_sf = sub.add_parser("sensor-firewall", help="Run Multi-Modal Sensor-Fusion Spoof & Byzantine Fault Firewall suite (LiDAR/Depth/IMU/Odom)")
+    p_sf.set_defaults(func=_cmd_sensor_firewall)
+
+    p_ac = sub.add_parser("auto-calibrate", help="Run Closed-Loop Sim-to-Real Auto-Calibrator & Monotonic Envelope Tightener suite")
+    p_ac.set_defaults(func=_cmd_auto_calibrate)
+
+    p_gs = sub.add_parser("go-stream", help="Verify Native Go O(1)-Memory Streaming NDJSON Wire-Protocol Verifier (-race + js/wasm)")
+    p_gs.set_defaults(func=_cmd_go_stream)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

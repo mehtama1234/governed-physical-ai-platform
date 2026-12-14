@@ -304,6 +304,29 @@ from gpai.sim.digital_twin_drift import (
     run_v90_digital_twin_drift_suite,
     wasserstein_1d,
 )
+from gpai.attestation.edge_enclave import (
+    EdgeEnclaveVerifier,
+    EnclaveQuote,
+    TPMPCRBank,
+    run_v95_edge_enclave_suite,
+)
+from gpai.qualification.benchmark_portal import get_v95_benchmark_portal_data
+from gpai.release.go_stream_harness import (
+    run_v95_go_stream_suite,
+    verify_v95_go_stream_summary,
+)
+from gpai.robotics.sensor_fusion_firewall import (
+    ModalityReading,
+    SensorFusionFirewall,
+    SensorFusionVerdict,
+    run_v95_sensor_fusion_firewall_suite,
+)
+from gpai.sim.closed_loop_calibrator import (
+    ClosedLoopSimCalibrator,
+    PhysicsParams,
+    SafetyEnvelopeBounds,
+    run_v95_closed_loop_calibrator_suite,
+)
 
 __all__ = [
     "AUV3DConfig",
@@ -548,5 +571,20 @@ __all__ = [
     "run_v90_teleop_governor_suite",
     "verify_v90_go_daemon_summary",
     "wasserstein_1d",
+    "ClosedLoopSimCalibrator",
+    "EdgeEnclaveVerifier",
+    "EnclaveQuote",
+    "ModalityReading",
+    "PhysicsParams",
+    "SafetyEnvelopeBounds",
+    "SensorFusionFirewall",
+    "SensorFusionVerdict",
+    "TPMPCRBank",
+    "get_v95_benchmark_portal_data",
+    "run_v95_closed_loop_calibrator_suite",
+    "run_v95_edge_enclave_suite",
+    "run_v95_go_stream_suite",
+    "run_v95_sensor_fusion_firewall_suite",
+    "verify_v95_go_stream_summary",
 ]
-__version__ = "90.0.0"
+__version__ = "95.0.0"

@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [95.0.0] — 2026-12-14
+
+### Sovereign Edge Mesh: TPM 2.0 Enclave Attestation, Multi-Modal Sensor Firewall, Closed-Loop Sim-to-Real Auto-Calibrator & Native Go Streaming NDJSON Verifier (5-Workstream Parallel Release)
+- **WS1 — Air-Gapped Edge Hardware Enclave & TPM 2.0 Remote Attestation (`src/gpai/attestation/edge_enclave.py`, `gpai enclave-attest`):** Exact TPM 2.0 SHA-256 `PCR[0,4,7,15]` extend semantics, golden PCR allowlists across `SO-ARM100`, `XLeRobot`, `Berkeley Humanoid Lite`, and `Quadrotor 3D`, monotonic rollback-counter anti-downgrade, single-use nonce anti-replay, fail-closed quarantine, and offline-verifiable signed OIF-v2 bundles (`0` fail-open).
+- **WS2 — Multi-Modal Sensor-Fusion Spoof & Byzantine Fault Firewall (`src/gpai/robotics/sensor_fusion_firewall.py`, `gpai sensor-firewall`):** 4-modality (`lidar`, `depth_camera`, `imu`, `odometry`) median-of-N consensus, spatial spoof isolation (`> 0.45 m`), 4-tick sensor-freeze detection, timestamp skew rejection, conservative obstacle minimum, `< 2` quorum `DEGRADED_SAFE_STOP`, and signed OIF-v2 forensic bundles (`0` fail-open).
+- **WS3 — Closed-Loop Sim-to-Real Auto-Calibrator & Safe Envelope Tightener (`src/gpai/sim/closed_loop_calibrator.py`, `gpai auto-calibrate`):** Bounded coordinate-descent system ID (`mass_kg`, `friction_coeff`, `actuator_lag_ms`), finite-sample Split-Conformal quantile `q_alpha`, strict monotonic safety-envelope tightening invariant (any loosening blocked unless dual-operator signed + conformal verified), and signed OIF-v2 calibration proofs (`0` fail-open).
+- **WS4 — Native Go O(1)-Memory Streaming NDJSON Wire-Protocol Verifier (`native/gpai_oif_verifier/ndjson_stream.go`, `ndjson_stream_test.go`, `src/gpai/release/go_stream_harness.py`, `gpai go-stream`):** Pure Go stdlib O(1)-memory `bufio.Scanner` verifying 1,000-record SHA-256 hash chains, monotonic sequences, and unconditional `physical_execution_authorized: false` (`-race` clean & `js/wasm` compatible).
+- **WS5 — Unified v95 49-Track Portal, External Pilot @ `v90.0.0` & Lab Examples (`site/benchmarks.html`):** Upgraded zero-CDN benchmark portal (`155 KB`, 49 tracks) with `#v95SovereignEdgeMeshPanel` and `#gpaiPortalMetadataV95`, upgraded `gpai-external-pilot-demo` to `v90.0.0` (CI green), and pushed runnable `examples/gpai_v95_enclave_sensor_and_calibration.py` to `physical-ai-lab` and `robot-autonomy-lab`.
+
 ## [90.0.0] — 2026-12-14
 
 ### Autonomous Swarm OS: Human-in-the-Loop Teleoperation Governor, STL Formal Mission Planner, Sim-to-Real Digital-Twin Drift & Native Go HTTP Verification Daemon (5-Workstream Parallel Release)
