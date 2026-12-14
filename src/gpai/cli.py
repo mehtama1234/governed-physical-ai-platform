@@ -1314,10 +1314,58 @@ def _cmd_wasm_verify(_args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_teleop_governor(_args: argparse.Namespace) -> int:
+    from gpai.robotics.teleop_governor import run_v90_teleop_governor_suite
+
+    rep = run_v90_teleop_governor_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_stl_mission(_args: argparse.Namespace) -> int:
+    from gpai.formal.stl_mission_verifier import run_v90_stl_mission_suite
+
+    rep = run_v90_stl_mission_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_twin_drift(_args: argparse.Namespace) -> int:
+    from gpai.sim.digital_twin_drift import run_v90_digital_twin_drift_suite
+
+    rep = run_v90_digital_twin_drift_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_go_daemon(_args: argparse.Namespace) -> int:
+    from gpai.release.go_daemon_harness import run_v90_go_daemon_suite
+
+    rep = run_v90_go_daemon_suite()
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_passed", False)) and rep.get("physical_execution_authorized") is False
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify")),
-    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "plants-bench", "sim3d", "usd-validate", "sandbox")),
-    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "proof-export", "conformal-calibrate", "cert-dossier", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "security", "sbom", "compliance")),
+    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon")),
+    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "teleop-governor", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "twin-drift", "plants-bench", "sim3d", "usd-validate", "sandbox")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "proof-export", "conformal-calibrate", "cert-dossier", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "security", "sbom", "compliance")),
     ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "fleet-kms", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
@@ -1781,6 +1829,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_wv = sub.add_parser("wasm-verify", help="Build & verify offline Go/WebAssembly Verifier Bundle (js/wasm magic header, SHA-256, HMAC, 9 embodiments)")
     p_wv.set_defaults(func=_cmd_wasm_verify)
+
+    p_tg2 = sub.add_parser("teleop-governor", help="Run Governed Human-in-the-Loop Teleoperation & Shared-Autonomy Governor suite with signed OIF-v2")
+    p_tg2.set_defaults(func=_cmd_teleop_governor)
+
+    p_stl = sub.add_parser("stl-mission", help="Run Quantitative Signal Temporal Logic (STL) Multi-Robot Mission Verifier & counterexample gate")
+    p_stl.set_defaults(func=_cmd_stl_mission)
+
+    p_td = sub.add_parser("twin-drift", help="Run Continuous Sim-to-Real Digital-Twin Drift & OOD Detector (Wasserstein-1 + Page-Hinkley 3-tier)")
+    p_td.set_defaults(func=_cmd_twin_drift)
+
+    p_gd = sub.add_parser("go-daemon", help="Verify Native Go Zero-Dep OIF-v2 HTTP Verification Daemon (-race + js/wasm + 5 endpoints)")
+    p_gd.set_defaults(func=_cmd_go_daemon)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

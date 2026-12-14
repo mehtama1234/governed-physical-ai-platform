@@ -282,6 +282,28 @@ from gpai.robotics.swarm_hil_bus import (
     SwarmHILBusController,
     run_v85_swarm_hil_bus_suite,
 )
+from gpai.formal.stl_mission_verifier import (
+    MissionPlanTrace,
+    STLMissionVerifier,
+    run_v90_stl_mission_suite,
+)
+from gpai.qualification.benchmark_portal import get_v90_benchmark_portal_data
+from gpai.release.go_daemon_harness import (
+    run_v90_go_daemon_suite,
+    verify_v90_go_daemon_summary,
+)
+from gpai.robotics.teleop_governor import (
+    TeleopCommand,
+    TeleopGovernor,
+    TeleopVerdict,
+    run_v90_teleop_governor_suite,
+)
+from gpai.sim.digital_twin_drift import (
+    DigitalTwinDriftMonitor,
+    page_hinkley_detect,
+    run_v90_digital_twin_drift_suite,
+    wasserstein_1d,
+)
 
 __all__ = [
     "AUV3DConfig",
@@ -512,5 +534,19 @@ __all__ = [
     "run_v85_wasm_bundle_suite",
     "verify_underwriting_certificate",
     "verify_wasm_bundle_manifest",
+    "DigitalTwinDriftMonitor",
+    "MissionPlanTrace",
+    "STLMissionVerifier",
+    "TeleopCommand",
+    "TeleopGovernor",
+    "TeleopVerdict",
+    "get_v90_benchmark_portal_data",
+    "page_hinkley_detect",
+    "run_v90_digital_twin_drift_suite",
+    "run_v90_go_daemon_suite",
+    "run_v90_stl_mission_suite",
+    "run_v90_teleop_governor_suite",
+    "verify_v90_go_daemon_summary",
+    "wasserstein_1d",
 ]
-__version__ = "85.0.0"
+__version__ = "90.0.0"

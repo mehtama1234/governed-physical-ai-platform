@@ -1,6 +1,6 @@
 # GPAI CLI Reference
 
-> Auto-generated directly from `gpai.cli.build_parser()` (version `85.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
+> Auto-generated directly from `gpai.cli.build_parser()` (version `90.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
 
 Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m gpai <command> [options]`.
 
@@ -19,6 +19,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai regression-suite` | Run Cross-Vendor Near-Miss Regression Exchange suite in CI | `--corpus-dir`, `--candidate-mode` |
 | `gpai pilot-init` | Scaffold a zero-Python external consumer repo wired to gpai-policy-gate | `<target_dir>` |
 | `gpai wasm-verify` | Build & verify offline Go/WebAssembly Verifier Bundle (js/wasm magic header, SHA-256, HMAC, 9 embodiments) | *(none)* |
+| `gpai go-daemon` | Verify Native Go Zero-Dep OIF-v2 HTTP Verification Daemon (-race + js/wasm + 5 endpoints) | *(none)* |
 
 ## 2D, 3D & Sim Bridges
 
@@ -31,6 +32,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai swarm-shield` | Run Multi-Robot Swarm Deconfliction 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Prover | `--iterations` |
 | `gpai hetero-swarm` | Run Heterogeneous 4-Robot Open-Robotics Swarm Mission (XLeRobot+SO-ARM100+Humanoid+Quad3D) & signed OIF-v2 | `--steps` |
 | `gpai swarm-hil-bus` | Run Real-Time HIL Multi-Robot CAN-FD/EtherCAT Swarm Bus Simulator (CRC-16, STO, CBF, p99 < 50us) | `--cycles` |
+| `gpai teleop-governor` | Run Governed Human-in-the-Loop Teleoperation & Shared-Autonomy Governor suite with signed OIF-v2 | *(none)* |
 | `gpai auv-shield` | Run Subsea/Maritime AUV 3D 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover | `--iterations` |
 | `gpai surgical-shield` | Run Surgical Micro-Manipulation 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover | `--iterations` |
 | `gpai space-rpo-shield` | Run Orbital / Space RPO Docking 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover | `--iterations` |
@@ -41,6 +43,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai mcp-ros2-bridge` | Run Live MCP-to-ROS 2 & Isaac/Genesis Governed Bridge demo with signed OIF-v2 | *(none)* |
 | `gpai counterfactual-replay` | Run Deterministic Multi-Embodiment Digital Twin Counterfactual Replay & signed OIF-v2 demo | *(none)* |
 | `gpai sim2real-stress` | Run 5-Axis Adversarial Sim-to-Real Domain-Randomization Stress Campaign across embodiments | `--seed` |
+| `gpai twin-drift` | Run Continuous Sim-to-Real Digital-Twin Drift & OOD Detector (Wasserstein-1 + Page-Hinkley 3-tier) | *(none)* |
 | `gpai plants-bench` | Run Multi-Industry Nonlinear Plant Suite (CSTR Reactor, Grid Battery, Quadrotor) | `--steps` |
 | `gpai sim3d` | Run 3D URDF Rigid-Body Physics + Human-Entry CBF + OpenUSD Export (ADR-016) | `--steps`, `--usd-out` |
 | `gpai usd-validate` | Run USDCraft v2 simulation-free physics-typed OpenUSD stability & validation gate | `--spec` |
@@ -53,6 +56,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai self-audit` | Run 8-point automated adversarial self-audit including Go==Python OIF-v1 conformance | `--root`, `--format` |
 | `gpai doctor` | Run pre-flight systems diagnostics across facades, native parity & evidence | `--root`, `--format` |
 | `gpai formal` | Run Interval-Arithmetic Formal Reachability Prover & emit certificate | `--grid`, `--output` |
+| `gpai stl-mission` | Run Quantitative Signal Temporal Logic (STL) Multi-Robot Mission Verifier & counterexample gate | *(none)* |
 | `gpai proof-export` | Emit & audit machine-checkable SMT-LIB2 and Lean 4 safety certificates across all 5 embodiments | `--output-dir` |
 | `gpai conformal-calibrate` | Run Split-Conformal & Adaptive Conformal (ACI) Safety Margin Calibration Suite | `--alpha`, `--seed` |
 | `gpai cert-dossier` | Compile fail-closed ISO 26262 / ISO 10218 / DO-178C / EU AI Act Certification Dossier | `--output-dir` |

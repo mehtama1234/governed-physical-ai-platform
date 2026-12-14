@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [90.0.0] — 2026-12-14
+
+### Autonomous Swarm OS: Human-in-the-Loop Teleoperation Governor, STL Formal Mission Planner, Sim-to-Real Digital-Twin Drift & Native Go HTTP Verification Daemon (5-Workstream Parallel Release)
+- **WS1 — Governed Human-in-the-Loop Teleoperation & Shared-Autonomy Governor (`src/gpai/robotics/teleop_governor.py`, `gpai teleop-governor`):** Zero-dependency shared-autonomy safety governor wrapping human leader-follower & VR/UMI teleop streams (`SO-ARM100`, `XLeRobot`, `Mobile ALOHA`, `Berkeley Humanoid Lite`) with HMAC operator auth, anti-replay, deadman & 120 ms RTT watchdog safe-hold, repulsive CBF collision override + proportional haptic feedback, and signed OIF-v2 Teleop Audit Bundles (`0` fail-open).
+- **WS2 — Quantitative Signal Temporal Logic (STL) Multi-Robot Mission Planner & Formal Plan Gate (`src/gpai/formal/stl_mission_verifier.py`, `gpai stl-mission`):** Zero-dependency quantitative STL evaluator (`G`, `F`, `U`, `And`, `Or`, `Not`) verifying timed multi-robot trajectories (`SO-ARM100`, `XLeRobot`, `Berkeley Humanoid Lite`, `Quadrotor 3D`) with exact robustness `rho`, counterexample tick/signal localization, NaN/missing-signal fail-closed blocking, and signed OIF-v2 Mission Proof Bundles (`0` fail-open).
+- **WS3 — Continuous Sim-to-Real Digital-Twin Drift & OOD Detector (`src/gpai/sim/digital_twin_drift.py`, `gpai twin-drift`):** Pure-stdlib Wasserstein-1 (Earth Mover's) distance, two-sided Page-Hinkley changepoint detection, and normalized state divergence comparing live telemetry against `Genesis`, `MuJoCo Menagerie`, and `Isaac Lab` twins with 3-tier fail-closed escalation (`NOMINAL -> DERATE_ENVELOPE -> SAFE_HALT_AND_RECALIBRATE`) and signed OIF-v2 Drift Bundles (`0` fail-open).
+- **WS4 — Native Go Zero-Dep OIF-v2 HTTP Verification Daemon (`native/gpai_oif_verifier/http_verifier.go`, `http_verifier_test.go`, `src/gpai/release/go_daemon_harness.py`, `gpai go-daemon`):** Pure Go stdlib HTTP verification handler exposing `/healthz`, `/metrics` (Prometheus), `/v1/canonical-sha256`, `/v1/verify-oif-v2`, and `/v1/eval-rpo` with 4 MiB body caps, `-race`-verified concurrency, `js/wasm` compatibility, and unconditional `physical_execution_authorized: false`.
+- **WS5 — Unified v90 45-Track Portal, External Pilot @ `v85.0.0` & Lab Examples (`site/benchmarks.html`):** Upgraded zero-CDN benchmark portal (`141 KB`, 45 tracks) with `#v90SwarmAutonomyOSPanel` and `#gpaiPortalMetadataV90`, upgraded `gpai-external-pilot-demo` to `v85.0.0` (CI green), and pushed runnable `examples/gpai_v90_teleop_stl_and_drift.py` to `physical-ai-lab` and `robot-autonomy-lab`.
+
 ## [85.0.0] — 2026-12-14
 
 ### Autonomous Swarm Economy, Real-Time HIL Fieldbus, Actuarial Insurance Underwriting & Live Go/WASM Verification (5-Workstream Parallel Release)

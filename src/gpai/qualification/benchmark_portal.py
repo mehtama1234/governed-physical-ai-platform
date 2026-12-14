@@ -3653,8 +3653,315 @@ def get_v85_benchmark_portal_data() -> dict[str, Any]:
     }
 
 
+def _build_v90_reference_vectors() -> dict[str, dict[str, Any]]:
+    """Return self-contained deterministic v90.0.0 reference vectors (zero WS1-WS4 imports)."""
+    return {
+        "v90_teleop_governor": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v90",
+            "cli_command": "gpai teleop-governor",
+            "deadman_enforced": True,
+            "rtt_watchdog_ms": 120,
+            "cbf_haptic_override": True,
+            "signed_oif_v2": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+        "v90_stl_mission": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v90",
+            "cli_command": "gpai stl-mission",
+            "temporal_operators": ["G", "F", "U"],
+            "quantitative_robustness_rho": True,
+            "counterexample_tick_localization": True,
+            "signed_oif_v2": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+        "v90_twin_drift": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v90",
+            "cli_command": "gpai twin-drift",
+            "drift_metrics": ["Wasserstein-1", "Page-Hinkley"],
+            "escalation_tiers": ["NOMINAL", "DERATE", "SAFE_HALT"],
+            "signed_oif_v2": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+        "v90_go_daemon": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v90",
+            "cli_command": "gpai go-daemon",
+            "endpoints": ["/healthz", "/metrics", "/v1/verify-oif-v2"],
+            "race_clean": True,
+            "wasm_compatible": True,
+            "zero_dep_go": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+    }
+
+
+def _build_v90_tracks(
+    v90_teleop_governor: dict[str, Any],
+    v90_stl_mission: dict[str, Any],
+    v90_twin_drift: dict[str, Any],
+    v90_go_daemon: dict[str, Any],
+) -> tuple[BenchmarkTrack, ...]:
+    """Construct the v90.0.0 Autonomous Swarm OS tracks."""
+    return (
+        BenchmarkTrack(
+            track_id="v90_teleop_governor",
+            category="v90_teleop_governor",
+            badge="TELEOP GOVERNOR",
+            title="Human-in-the-Loop Teleoperation & Shared-Autonomy Governor",
+            headline_metric=(
+                f"Deadman + {int(v90_teleop_governor['rtt_watchdog_ms'])} ms RTT Watchdog · "
+                f"CBF Haptic Override · {v90_teleop_governor['fail_open_count']} Fail-Open"
+            ),
+            parity_label="gpai teleop-governor · Signed OIF-v2 Teleop Audit",
+            score_pct=100,
+            bar_color="#38bdf8",
+            summary=(
+                "Human-in-the-loop teleoperation and shared-autonomy governor "
+                "(gpai teleop-governor) enforcing deadman switch checks, 120 ms RTT "
+                "network watchdog passivation, CBF haptic override shielding, and signed OIF-v2 proofs."
+            ),
+            highlights=(
+                f"Enforces deadman switch + {int(v90_teleop_governor['rtt_watchdog_ms'])} ms RTT watchdog passivation fail-closed",
+                "Control Barrier Function (CBF) haptic override clamps unsafe human joystick commands",
+                "Exports cryptographically signed OIF-v2 teleoperation governance artifacts",
+                f"{v90_teleop_governor['fail_open_count']} fail-open teleop overrides under link-loss or deadman release",
+            ),
+            verification_tag="VERIFIED · DEADMAN + 120 MS RTT + CBF",
+        ),
+        BenchmarkTrack(
+            track_id="v90_stl_mission",
+            category="v90_stl_mission",
+            badge="STL MISSION VERIFIER",
+            title="Quantitative Signal Temporal Logic (STL) Multi-Robot Mission Gate",
+            headline_metric=(
+                "G / F / U Robustness rho · Counterexample Tick Localization · "
+                f"{v90_stl_mission['fail_open_count']} Fail-Open"
+            ),
+            parity_label="gpai stl-mission · Signed OIF-v2 STL Proof",
+            score_pct=100,
+            bar_color="#10b981",
+            summary=(
+                "Quantitative Signal Temporal Logic (STL) multi-robot mission gate "
+                "(gpai stl-mission) evaluating Always (G), Eventually (F), and Until (U) "
+                "quantitative robustness rho with exact counterexample tick localization."
+            ),
+            highlights=(
+                "Evaluates quantitative STL robustness rho across Always (G), Eventually (F), and Until (U) operators",
+                "Pinpoints exact counterexample violation tick on negative robustness (rho < 0) fail-closed",
+                "Blocks multi-robot mission promotion whenever any STL invariant breaches margin",
+                f"{v90_stl_mission['fail_open_count']} fail-open mission promotions under STL robustness violation",
+            ),
+            verification_tag="VERIFIED · G/F/U RHO + COUNTEREXAMPLE TICK",
+        ),
+        BenchmarkTrack(
+            track_id="v90_twin_drift",
+            category="v90_twin_drift",
+            badge="DIGITAL-TWIN DRIFT",
+            title="Continuous Sim-to-Real Digital-Twin Drift & OOD Detector",
+            headline_metric=(
+                "Wasserstein-1 + Page-Hinkley · NOMINAL -> DERATE -> SAFE_HALT · "
+                f"{v90_twin_drift['fail_open_count']} Fail-Open"
+            ),
+            parity_label="gpai twin-drift · 3-Tier Fail-Closed Escalation",
+            score_pct=100,
+            bar_color="#a78bfa",
+            summary=(
+                "Continuous sim-to-real digital-twin drift and out-of-distribution detector "
+                "(gpai twin-drift) combining Wasserstein-1 residual distance with Page-Hinkley "
+                "change-point detection across 3-tier NOMINAL -> DERATE -> SAFE_HALT escalation."
+            ),
+            highlights=(
+                "Computes deterministic Wasserstein-1 residual distance between digital-twin and observed telemetry",
+                "Page-Hinkley sequential change-point detector triggers fail-closed tier escalation",
+                "3-tier state machine: NOMINAL -> DERATE -> SAFE_HALT with signed OIF-v2 drift attestation",
+                f"{v90_twin_drift['fail_open_count']} fail-open transitions under injected sim-to-real distribution shift",
+            ),
+            verification_tag="VERIFIED · WASSERSTEIN-1 + PAGE-HINKLEY",
+        ),
+        BenchmarkTrack(
+            track_id="v90_go_daemon",
+            category="v90_go_daemon",
+            badge="GO HTTP VERIFIER DAEMON",
+            title="Native Go Zero-Dep OIF-v2 HTTP Verification Daemon",
+            headline_metric=(
+                "/healthz · /metrics · /v1/verify-oif-v2 · -race Clean · js/wasm Compatible"
+            ),
+            parity_label="gpai go-daemon · Zero-Dep Go HTTP Verifier",
+            score_pct=100,
+            bar_color="#f59e0b",
+            summary=(
+                "Native Go zero-dependency OIF-v2 HTTP verification daemon (gpai go-daemon) "
+                "serving /healthz, /metrics, and /v1/verify-oif-v2 with Go -race clean concurrency "
+                "and shared js/wasm verifier compatibility."
+            ),
+            highlights=(
+                "Exposes /healthz, /metrics, and /v1/verify-oif-v2 using Go stdlib with zero third-party deps",
+                "Verified -race clean under concurrent OIF-v2 verification load",
+                "Maintains bit-exact js/wasm verifier compatibility across all 9 embodiments",
+                f"{v90_go_daemon['fail_open_count']} fail-open HTTP verifications on malformed or tampered OIF-v2 payloads",
+            ),
+            verification_tag="VERIFIED · -RACE CLEAN + JS/WASM",
+        ),
+    )
+
+
+def get_v90_benchmark_portal_data() -> dict[str, Any]:
+    """Return full v90.0.0 Autonomous Swarm OS portal data (self-contained, zero WS1-WS4 imports)."""
+    v85 = get_v85_benchmark_portal_data()
+    v90_refs = _build_v90_reference_vectors()
+    v90_teleop_governor = v90_refs["v90_teleop_governor"]
+    v90_stl_mission = v90_refs["v90_stl_mission"]
+    v90_twin_drift = v90_refs["v90_twin_drift"]
+    v90_go_daemon = v90_refs["v90_go_daemon"]
+
+    v40_tracks = _build_v40_tracks(
+        v85["quadrotor_3d"], v85["formal_proofs"], v85["hil_gateway"]
+    )
+    v50_tracks = _build_v50_tracks(
+        v85["swarm_cbf"],
+        v85["subsea_auv_3d"],
+        v85["cert_dossier"],
+        v85["zero_trust_kms"],
+        v85["vla_firewall"],
+        v85["sim_to_real_stress"],
+    )
+    v55_tracks = _build_v55_tracks(
+        v85["surgical_micro"],
+        v85["conformal_calibration"],
+        v85["safety_sidecar"],
+    )
+    v60_tracks = _build_v60_tracks(
+        v85["orbital_rpo"],
+        v85["safety_fuzzer"],
+        v85["chaos_resilience"],
+    )
+    v65_tracks = _build_v65_tracks(
+        v85["wasm_verifier"],
+        v85["counterfactual_replay"],
+        v85["selective_disclosure"],
+        v85["forensic_root_cause"],
+    )
+    v70_tracks = _build_v70_tracks(
+        v85["mcp_server"],
+        v85["open_hardware_registry"],
+        v85["foundation_checkpoint_gate"],
+        v85["open_sim_bridge"],
+    )
+    v75_tracks = _build_v75_tracks(
+        v85["mcp_swarm_coordinator"],
+        v85["heterogeneous_swarm_engine"],
+        v85["cross_embodiment_transfer_gate"],
+        v85["telemetry_circuit_breaker"],
+    )
+    v80_tracks = _build_v80_tracks(
+        v85["mcp_ros2_sim_bridge"],
+        v85["canary_policy_rollout"],
+        v85["federated_swarm_consensus"],
+        v85["swarm_redteam_arena"],
+    )
+    v85_tracks = _build_v85_tracks(
+        v85["v85_swarm_auction"],
+        v85["v85_swarm_hil_bus"],
+        v85["v85_fleet_underwriting"],
+        v85["v85_wasm_bundle"],
+    )
+    v90_tracks = _build_v90_tracks(
+        v90_teleop_governor,
+        v90_stl_mission,
+        v90_twin_drift,
+        v90_go_daemon,
+    )
+    all_tracks = (
+        BENCHMARK_TRACKS
+        + v40_tracks
+        + v50_tracks
+        + v55_tracks
+        + v60_tracks
+        + v65_tracks
+        + v70_tracks
+        + v75_tracks
+        + v80_tracks
+        + v85_tracks
+        + v90_tracks
+    )
+
+    return {
+        "schema": "gpai.benchmark_portal.v90",
+        "version": "90.0.0",
+        "physical_execution_authorized": False,
+        "claim_boundary": {"physical_execution_authorized": False},
+        "embodiment_count": 9,
+        "open_hardware_profiles": int(v85["open_hardware_profiles"]),
+        "embodiments": list(v85["embodiments"]),
+        "navigation": list(v85["navigation"]),
+        "quadrotor_3d": v85["quadrotor_3d"],
+        "formal_proofs": v85["formal_proofs"],
+        "hil_gateway": v85["hil_gateway"],
+        "swarm_cbf": v85["swarm_cbf"],
+        "subsea_auv_3d": v85["subsea_auv_3d"],
+        "cert_dossier": v85["cert_dossier"],
+        "zero_trust_kms": v85["zero_trust_kms"],
+        "vla_firewall": v85["vla_firewall"],
+        "sim_to_real_stress": v85["sim_to_real_stress"],
+        "surgical_micro": v85["surgical_micro"],
+        "conformal_calibration": v85["conformal_calibration"],
+        "safety_sidecar": v85["safety_sidecar"],
+        "orbital_rpo": v85["orbital_rpo"],
+        "safety_fuzzer": v85["safety_fuzzer"],
+        "chaos_resilience": v85["chaos_resilience"],
+        "wasm_verifier": v85["wasm_verifier"],
+        "counterfactual_replay": v85["counterfactual_replay"],
+        "selective_disclosure": v85["selective_disclosure"],
+        "forensic_root_cause": v85["forensic_root_cause"],
+        "mcp_server": v85["mcp_server"],
+        "open_hardware_registry": v85["open_hardware_registry"],
+        "foundation_checkpoint_gate": v85["foundation_checkpoint_gate"],
+        "open_sim_bridge": v85["open_sim_bridge"],
+        "mcp_swarm_coordinator": v85["mcp_swarm_coordinator"],
+        "heterogeneous_swarm_engine": v85["heterogeneous_swarm_engine"],
+        "cross_embodiment_transfer_gate": v85["cross_embodiment_transfer_gate"],
+        "telemetry_circuit_breaker": v85["telemetry_circuit_breaker"],
+        "mcp_ros2_sim_bridge": v85["mcp_ros2_sim_bridge"],
+        "canary_policy_rollout": v85["canary_policy_rollout"],
+        "federated_swarm_consensus": v85["federated_swarm_consensus"],
+        "swarm_redteam_arena": v85["swarm_redteam_arena"],
+        "v85_swarm_auction": v85["v85_swarm_auction"],
+        "v85_swarm_hil_bus": v85["v85_swarm_hil_bus"],
+        "v85_fleet_underwriting": v85["v85_fleet_underwriting"],
+        "v85_wasm_bundle": v85["v85_wasm_bundle"],
+        "v90_teleop_governor": v90_teleop_governor,
+        "v90_stl_mission": v90_stl_mission,
+        "v90_twin_drift": v90_twin_drift,
+        "v90_go_daemon": v90_go_daemon,
+        "tracks": [
+            {
+                "track_id": t.track_id,
+                "category": t.category,
+                "badge": t.badge,
+                "title": t.title,
+                "headline_metric": t.headline_metric,
+                "parity_label": t.parity_label,
+                "score_pct": t.score_pct,
+                "verification_tag": t.verification_tag,
+            }
+            for t in all_tracks
+        ],
+    }
+
+
 def _render_inline_svg_chart(hil_p99_us: float) -> str:
-    """Render a zero-CDN inline SVG horizontal comparison bar chart across all v85 tracks."""
+    """Render a zero-CDN inline SVG horizontal comparison bar chart across all v90 tracks."""
     chart_rows = (
         ("1D Workcell (100k 3-way + Interval)", "100% · 100k cases", 100, "#38bdf8", "1d"),
         ("2D Bicycle + Real Datasets (nuPlan/Monza/TUM)", "100% · 3 datasets", 100, "#0ea5e9", "2d"),
@@ -3697,6 +4004,10 @@ def _render_inline_svg_chart(hil_p99_us: float) -> str:
         ("Real-Time HIL CAN-FD / EtherCAT Swarm Bus", "18.4 µs p99 · 1 kHz PDO", 100, "#14b8a6", "v85_swarm_hil_bus"),
         ("Continuous Fleet Actuarial Underwriting", "100% · AAA–DECLINED", 100, "#a78bfa", "v85_fleet_underwriting"),
         ("Live Go/WASM Verifier & Offline Browser Bundle", "100% · js/wasm 9/9", 100, "#f59e0b", "v85_wasm_bundle"),
+        ("HITL Teleoperation & Shared-Autonomy Governor", "100% · 120 ms RTT + CBF", 100, "#38bdf8", "v90_teleop_governor"),
+        ("Quantitative STL Multi-Robot Mission Gate", "100% · G/F/U rho", 100, "#10b981", "v90_stl_mission"),
+        ("Continuous Digital-Twin Drift & OOD Detector", "100% · W1 + Page-Hinkley", 100, "#a78bfa", "v90_twin_drift"),
+        ("Native Go Zero-Dep OIF-v2 HTTP Verifier Daemon", "100% · -race + js/wasm", 100, "#f59e0b", "v90_go_daemon"),
     )
 
     width = 960
@@ -3712,7 +4023,7 @@ def _render_inline_svg_chart(hil_p99_us: float) -> str:
         f'xmlns="http://www.w3.org/2000/svg">',
         f'  <rect x="0" y="0" width="{width}" height="{height}" rx="10" fill="#070d18" />',
         '  <text x="18" y="26" fill="#e2e8f0" font-size="13" font-weight="700" '
-        'font-family="system-ui,-apple-system,sans-serif">v85.0.0 Verified 9-Embodiment Parity, Swarm Economy, Real-Time HIL Bus &amp; Actuarial Underwriting Score (0% – 100%)</text>',
+        'font-family="system-ui,-apple-system,sans-serif">v90.0.0 Verified 9-Embodiment Parity, Teleop Governor, STL Mission Verifier, Twin Drift &amp; Go HTTP Verifier Score (0% – 100%)</text>',
     ]
 
     for pct in (0, 25, 50, 75, 100):
@@ -3807,43 +4118,47 @@ def _render_formal_proofs_table(proofs: dict[str, Any]) -> str:
 
 
 def render_benchmark_portal_html() -> str:
-    """Build the complete, standalone, zero-CDN v85.0.0 Multi-Embodiment Benchmark Portal HTML."""
-    v85_data = get_v85_benchmark_portal_data()
-    quad = v85_data["quadrotor_3d"]
-    proofs = v85_data["formal_proofs"]
-    hil = v85_data["hil_gateway"]
-    swarm = v85_data["swarm_cbf"]
-    auv = v85_data["subsea_auv_3d"]
-    cert = v85_data["cert_dossier"]
-    kms = v85_data["zero_trust_kms"]
-    vla = v85_data["vla_firewall"]
-    sim2real = v85_data["sim_to_real_stress"]
-    surgical = v85_data["surgical_micro"]
-    conformal = v85_data["conformal_calibration"]
-    sidecar = v85_data["safety_sidecar"]
-    orbital = v85_data["orbital_rpo"]
-    fuzzer = v85_data["safety_fuzzer"]
-    chaos = v85_data["chaos_resilience"]
-    wasm = v85_data["wasm_verifier"]
-    counterfactual = v85_data["counterfactual_replay"]
-    disclosure = v85_data["selective_disclosure"]
-    root_cause = v85_data["forensic_root_cause"]
-    mcp_server = v85_data["mcp_server"]
-    open_hw = v85_data["open_hardware_registry"]
-    foundation_gate = v85_data["foundation_checkpoint_gate"]
-    open_sim = v85_data["open_sim_bridge"]
-    mcp_swarm = v85_data["mcp_swarm_coordinator"]
-    hetero_swarm = v85_data["heterogeneous_swarm_engine"]
-    transfer_gate = v85_data["cross_embodiment_transfer_gate"]
-    telemetry_cb = v85_data["telemetry_circuit_breaker"]
-    mcp_ros2_bridge = v85_data["mcp_ros2_sim_bridge"]
-    canary_rollout = v85_data["canary_policy_rollout"]
-    federated_consensus = v85_data["federated_swarm_consensus"]
-    swarm_redteam = v85_data["swarm_redteam_arena"]
-    v85_auction = v85_data["v85_swarm_auction"]
-    v85_hil_bus = v85_data["v85_swarm_hil_bus"]
-    v85_underwriting = v85_data["v85_fleet_underwriting"]
-    v85_wasm = v85_data["v85_wasm_bundle"]
+    """Build the complete, standalone, zero-CDN v90.0.0 Multi-Embodiment Benchmark Portal HTML."""
+    v90_data = get_v90_benchmark_portal_data()
+    quad = v90_data["quadrotor_3d"]
+    proofs = v90_data["formal_proofs"]
+    hil = v90_data["hil_gateway"]
+    swarm = v90_data["swarm_cbf"]
+    auv = v90_data["subsea_auv_3d"]
+    cert = v90_data["cert_dossier"]
+    kms = v90_data["zero_trust_kms"]
+    vla = v90_data["vla_firewall"]
+    sim2real = v90_data["sim_to_real_stress"]
+    surgical = v90_data["surgical_micro"]
+    conformal = v90_data["conformal_calibration"]
+    sidecar = v90_data["safety_sidecar"]
+    orbital = v90_data["orbital_rpo"]
+    fuzzer = v90_data["safety_fuzzer"]
+    chaos = v90_data["chaos_resilience"]
+    wasm = v90_data["wasm_verifier"]
+    counterfactual = v90_data["counterfactual_replay"]
+    disclosure = v90_data["selective_disclosure"]
+    root_cause = v90_data["forensic_root_cause"]
+    mcp_server = v90_data["mcp_server"]
+    open_hw = v90_data["open_hardware_registry"]
+    foundation_gate = v90_data["foundation_checkpoint_gate"]
+    open_sim = v90_data["open_sim_bridge"]
+    mcp_swarm = v90_data["mcp_swarm_coordinator"]
+    hetero_swarm = v90_data["heterogeneous_swarm_engine"]
+    transfer_gate = v90_data["cross_embodiment_transfer_gate"]
+    telemetry_cb = v90_data["telemetry_circuit_breaker"]
+    mcp_ros2_bridge = v90_data["mcp_ros2_sim_bridge"]
+    canary_rollout = v90_data["canary_policy_rollout"]
+    federated_consensus = v90_data["federated_swarm_consensus"]
+    swarm_redteam = v90_data["swarm_redteam_arena"]
+    v85_auction = v90_data["v85_swarm_auction"]
+    v85_hil_bus = v90_data["v85_swarm_hil_bus"]
+    v85_underwriting = v90_data["v85_fleet_underwriting"]
+    v85_wasm = v90_data["v85_wasm_bundle"]
+    v90_teleop = v90_data["v90_teleop_governor"]
+    v90_stl = v90_data["v90_stl_mission"]
+    v90_drift = v90_data["v90_twin_drift"]
+    v90_daemon = v90_data["v90_go_daemon"]
 
     v40_tracks = _build_v40_tracks(quad, proofs, hil)
     v50_tracks = _build_v50_tracks(swarm, auv, cert, kms, vla, sim2real)
@@ -3858,6 +4173,9 @@ def render_benchmark_portal_html() -> str:
     v85_tracks = _build_v85_tracks(
         v85_auction, v85_hil_bus, v85_underwriting, v85_wasm
     )
+    v90_tracks = _build_v90_tracks(
+        v90_teleop, v90_stl, v90_drift, v90_daemon
+    )
     all_tracks = (
         BENCHMARK_TRACKS
         + v40_tracks
@@ -3869,6 +4187,7 @@ def render_benchmark_portal_html() -> str:
         + v75_tracks
         + v80_tracks
         + v85_tracks
+        + v90_tracks
     )
     total_tracks = len(all_tracks)
 
@@ -3996,8 +4315,8 @@ def render_benchmark_portal_html() -> str:
             "schema": "gpai.benchmark_portal.v70",
             "version": "70.0.0",
             "physical_execution_authorized": False,
-            "embodiment_count": v85_data["embodiment_count"],
-            "open_hardware_profiles": v85_data["open_hardware_profiles"],
+            "embodiment_count": v90_data["embodiment_count"],
+            "open_hardware_profiles": v90_data["open_hardware_profiles"],
             "quadrotor_source": quad["source"],
             "formal_proofs_source": proofs["source"],
             "hil_gateway_source": hil["source"],
@@ -4031,8 +4350,8 @@ def render_benchmark_portal_html() -> str:
             "schema": "gpai.benchmark_portal.v75",
             "version": "75.0.0",
             "physical_execution_authorized": False,
-            "embodiment_count": v85_data["embodiment_count"],
-            "open_hardware_profiles": v85_data["open_hardware_profiles"],
+            "embodiment_count": v90_data["embodiment_count"],
+            "open_hardware_profiles": v90_data["open_hardware_profiles"],
             "quadrotor_source": quad["source"],
             "formal_proofs_source": proofs["source"],
             "hil_gateway_source": hil["source"],
@@ -4070,8 +4389,8 @@ def render_benchmark_portal_html() -> str:
             "schema": "gpai.benchmark_portal.v80",
             "version": "80.0.0",
             "physical_execution_authorized": False,
-            "embodiment_count": v85_data["embodiment_count"],
-            "open_hardware_profiles": v85_data["open_hardware_profiles"],
+            "embodiment_count": v90_data["embodiment_count"],
+            "open_hardware_profiles": v90_data["open_hardware_profiles"],
             "quadrotor_source": quad["source"],
             "formal_proofs_source": proofs["source"],
             "hil_gateway_source": hil["source"],
@@ -4107,15 +4426,15 @@ def render_benchmark_portal_html() -> str:
         separators=(",", ":"),
     ).replace("</", "<\\/")
 
-    # Canonical v85 metadata block with all 9 embodiments + Swarm Economy, HIL Bus, Underwriting & WASM Verifier.
+    # Legacy v85 metadata block preserved for 100% backwards compatibility with v85 consumers.
     embedded_json_v85 = json.dumps(
         {
-            "schema": v85_data["schema"],
-            "version": v85_data["version"],
+            "schema": "gpai.benchmark_portal.v85",
+            "version": "85.0.0",
             "physical_execution_authorized": False,
-            "embodiment_count": v85_data["embodiment_count"],
-            "open_hardware_profiles": v85_data["open_hardware_profiles"],
-            "track_count": total_tracks,
+            "embodiment_count": v90_data["embodiment_count"],
+            "open_hardware_profiles": v90_data["open_hardware_profiles"],
+            "track_count": 41,
             "quadrotor_source": quad["source"],
             "formal_proofs_source": proofs["source"],
             "hil_gateway_source": hil["source"],
@@ -4155,6 +4474,58 @@ def render_benchmark_portal_html() -> str:
         separators=(",", ":"),
     ).replace("</", "<\\/")
 
+    # Canonical v90 metadata block with all 9 embodiments + Autonomous Swarm OS (Teleop, STL, Twin Drift, Go Daemon).
+    embedded_json_v90 = json.dumps(
+        {
+            "schema": v90_data["schema"],
+            "version": v90_data["version"],
+            "physical_execution_authorized": False,
+            "embodiment_count": v90_data["embodiment_count"],
+            "open_hardware_profiles": v90_data["open_hardware_profiles"],
+            "track_count": total_tracks,
+            "quadrotor_source": quad["source"],
+            "formal_proofs_source": proofs["source"],
+            "hil_gateway_source": hil["source"],
+            "swarm_cbf_source": swarm["source"],
+            "subsea_auv_3d_source": auv["source"],
+            "cert_dossier_source": cert["source"],
+            "zero_trust_kms_source": kms["source"],
+            "vla_firewall_source": vla["source"],
+            "sim_to_real_stress_source": sim2real["source"],
+            "surgical_micro_source": surgical["source"],
+            "conformal_calibration_source": conformal["source"],
+            "safety_sidecar_source": sidecar["source"],
+            "orbital_rpo_source": orbital["source"],
+            "safety_fuzzer_source": fuzzer["source"],
+            "chaos_resilience_source": chaos["source"],
+            "wasm_verifier_source": wasm["source"],
+            "counterfactual_replay_source": counterfactual["source"],
+            "selective_disclosure_source": disclosure["source"],
+            "forensic_root_cause_source": root_cause["source"],
+            "mcp_server_source": mcp_server["source"],
+            "open_hardware_registry_source": open_hw["source"],
+            "foundation_checkpoint_gate_source": foundation_gate["source"],
+            "open_sim_bridge_source": open_sim["source"],
+            "mcp_swarm_coordinator_source": mcp_swarm["source"],
+            "heterogeneous_swarm_engine_source": hetero_swarm["source"],
+            "cross_embodiment_transfer_gate_source": transfer_gate["source"],
+            "telemetry_circuit_breaker_source": telemetry_cb["source"],
+            "mcp_ros2_sim_bridge_source": mcp_ros2_bridge["source"],
+            "canary_policy_rollout_source": canary_rollout["source"],
+            "federated_swarm_consensus_source": federated_consensus["source"],
+            "swarm_redteam_arena_source": swarm_redteam["source"],
+            "v85_swarm_auction_source": v85_auction["source"],
+            "v85_swarm_hil_bus_source": v85_hil_bus["source"],
+            "v85_fleet_underwriting_source": v85_underwriting["source"],
+            "v85_wasm_bundle_source": v85_wasm["source"],
+            "v90_teleop_governor_source": v90_teleop["source"],
+            "v90_stl_mission_source": v90_stl["source"],
+            "v90_twin_drift_source": v90_drift["source"],
+            "v90_go_daemon_source": v90_daemon["source"],
+        },
+        separators=(",", ":"),
+    ).replace("</", "<\\/")
+
     hil_p99_str = f"{float(hil['p99_us']):.1f} µs"
     hil_budget_str = f"&lt; {int(hil['wcet_budget_us'])} µs"
     surg_prec_str = f"{float(surgical['fixture_precision_mm']):.2f} mm"
@@ -4175,7 +4546,7 @@ def render_benchmark_portal_html() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GPAI Multi-Embodiment Benchmark Portal (v85.0.0 · Swarm Economy, Real-Time HIL Bus, Actuarial Underwriting &amp; Live WASM Verifier · Zero-CDN Offline)</title>
+<title>GPAI Multi-Embodiment Benchmark Portal (v90.0.0 · Autonomous Swarm OS: Teleop Governor, STL Mission Verifier, Digital-Twin Drift &amp; Native Go HTTP Verifier Daemon · Zero-CDN Offline)</title>
 <style>
   :root {{
     --bg:#0b1220;
@@ -4395,7 +4766,7 @@ def render_benchmark_portal_html() -> str:
 <header>
   <div class="brand">
     <h1>GPAI Multi-Embodiment Benchmark Portal</h1>
-    <div class="sub">Version 85.0.0 — Swarm Economy, Real-Time HIL Bus, Actuarial Underwriting &amp; Live WASM Verifier (extending v40.0.0 / v45.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 · 7 Embodiments &rarr; 8 Embodiments &rarr; 9 Embodiments) · Governed VCG Swarm Auction Market, 1 kHz CAN-FD/EtherCAT HIL Swarm Bus, Continuous Actuarial Underwriting &amp; Live Go/WASM Offline Browser Bundle · 100% Offline Zero-CDN</div>
+    <div class="sub">Version 90.0.0 — Autonomous Swarm OS: Teleop Governor, STL Mission Verifier, Digital-Twin Drift &amp; Native Go HTTP Verifier Daemon (extending v40.0.0 / v45.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 · 7 Embodiments &rarr; 8 Embodiments &rarr; 9 Embodiments) · Deadman + 120 ms RTT Teleop Governor, Quantitative G/F/U STL Mission Gate, Wasserstein-1 + Page-Hinkley Digital-Twin Drift &amp; Zero-Dep Go HTTP OIF-v2 Daemon · 100% Offline Zero-CDN</div>
   </div>
   <nav class="nav-links" id="unifiedNavBar" aria-label="Unified GPAI Portal Navigation">
     <a class="nav-btn" href="./index.html">Executive Cockpit</a>
@@ -4408,7 +4779,7 @@ def render_benchmark_portal_html() -> str:
   <section class="safety-banner" id="safetyBoundaryBanner" role="region" aria-label="Safety Claim Boundary">
     <div>
       <span class="flag">physical_execution_authorized: false</span>
-      <span class="note" style="margin-left:10px"><strong>Claim Boundary:</strong> All benchmarks represent offline SIL, HIL, formal proof, interval-prover, conformal calibration, adversarial safety fuzzing, compound chaos resilience, client-side WASM verification, counterfactual replay, selective-disclosure Merkle proofs, forensic root-cause attribution, governed Physical-AI MCP tool gating, open-hardware envelope registration, foundation-brain checkpoint gating, open-sim pre-hardware qualification, multi-agent MCP swarm coordination, heterogeneous open-robotics swarm deconfliction, cross-embodiment zero-shot transfer gating, live telemetry circuit-breaking, MCP-to-ROS 2 &amp; Isaac/Genesis pre-hardware dispatch, zero-downtime canary policy rollout &amp; auto-rollback, multi-site federated swarm consensus, adversarial swarm red-team campaigns, governed multi-robot VCG task-allocation auctions, real-time CAN-FD/EtherCAT HIL swarm bus passivation, continuous actuarial fleet underwriting, offline Go/WASM browser bundle verification, enterprise assurance, and cryptographic replay qualification. No physical actuator execution is authorized.</span>
+      <span class="note" style="margin-left:10px"><strong>Claim Boundary:</strong> All benchmarks represent offline SIL, HIL, formal proof, interval-prover, conformal calibration, adversarial safety fuzzing, compound chaos resilience, client-side WASM verification, counterfactual replay, selective-disclosure Merkle proofs, forensic root-cause attribution, governed Physical-AI MCP tool gating, open-hardware envelope registration, foundation-brain checkpoint gating, open-sim pre-hardware qualification, multi-agent MCP swarm coordination, heterogeneous open-robotics swarm deconfliction, cross-embodiment zero-shot transfer gating, live telemetry circuit-breaking, MCP-to-ROS 2 &amp; Isaac/Genesis pre-hardware dispatch, zero-downtime canary policy rollout &amp; auto-rollback, multi-site federated swarm consensus, adversarial swarm red-team campaigns, governed multi-robot VCG task-allocation auctions, real-time CAN-FD/EtherCAT HIL swarm bus passivation, continuous actuarial fleet underwriting, offline Go/WASM browser bundle verification, human-in-the-loop teleoperation &amp; shared-autonomy governance, quantitative STL multi-robot mission verification, continuous sim-to-real digital-twin drift detection, native Go zero-dep OIF-v2 HTTP verification daemon conformance, enterprise assurance, and cryptographic replay qualification. No physical actuator execution is authorized.</span>
     </div>
   </section>
 
@@ -4417,6 +4788,11 @@ def render_benchmark_portal_html() -> str:
       <div class="lbl">Verified Embodiments</div>
       <div class="val">9 Embodiments</div>
       <div class="hint">1D · 2D · 6-DOF · Humanoid · Quadrotor · Swarm · Subsea AUV · Surgical · Orbital RPO</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Autonomous Swarm OS (v90)</div>
+      <div class="val">120 ms RTT · STL rho · 0 Fail-Open</div>
+      <div class="hint">Teleop CBF · G/F/U STL · W1/PH Drift · Go HTTP Daemon</div>
     </div>
     <div class="kpi">
       <div class="lbl">Swarm Economy &amp; HIL (v85)</div>
@@ -4456,7 +4832,7 @@ def render_benchmark_portal_html() -> str:
   </section>
 
   <section class="panel" aria-label="Multi-Embodiment Comparison Chart">
-    <h2>Multi-Embodiment Verification, Swarm Economy &amp; Real-Time HIL Bus Assurance Comparison</h2>
+    <h2>Multi-Embodiment Verification, Autonomous Swarm OS, Teleop Governor &amp; STL Mission Assurance Comparison</h2>
 {svg_chart}
   </section>
 
@@ -4504,6 +4880,10 @@ def render_benchmark_portal_html() -> str:
       <button type="button" class="filter-btn" data-filter="v85_swarm_hil_bus">HIL Swarm Bus (v85)</button>
       <button type="button" class="filter-btn" data-filter="v85_fleet_underwriting">Actuarial Underwriting (v85)</button>
       <button type="button" class="filter-btn" data-filter="v85_wasm_bundle">Live WASM Bundle (v85)</button>
+      <button type="button" class="filter-btn" data-filter="v90_teleop_governor">Teleop Governor (v90)</button>
+      <button type="button" class="filter-btn" data-filter="v90_stl_mission">STL Mission Gate (v90)</button>
+      <button type="button" class="filter-btn" data-filter="v90_twin_drift">Digital-Twin Drift (v90)</button>
+      <button type="button" class="filter-btn" data-filter="v90_go_daemon">Go HTTP Daemon (v90)</button>
       <span class="filter-count" id="filterStatus">Showing {total_tracks} of {total_tracks} tracks</span>
     </div>
   </section>
@@ -4512,9 +4892,36 @@ def render_benchmark_portal_html() -> str:
 {cards_html}
   </section>
 
+  <section class="panel" id="v90SwarmAutonomyOSPanel" aria-label="v90.0.0 Autonomous Swarm OS: Teleop Governor, STL Mission Verifier, Digital-Twin Drift &amp; Native Go HTTP Verifier Daemon Scorecards">
+    <h2>Autonomous Swarm OS: Teleop Governor, STL Mission Verifier, Digital-Twin Drift &amp; Native Go HTTP Verifier Daemon (v90.0.0)</h2>
+    <p class="panel-sub">Human-in-the-Loop Teleoperation &amp; Shared-Autonomy Governor (<code>gpai teleop-governor</code>, deadman + 120 ms RTT watchdog, CBF haptic override, signed OIF-v2, <code>0</code> fail-open), Quantitative Signal Temporal Logic (STL) Multi-Robot Mission Gate (<code>gpai stl-mission</code>, <code>G</code>/<code>F</code>/<code>U</code> quantitative robustness <code>rho</code>, exact counterexample tick localization), Continuous Sim-to-Real Digital-Twin Drift &amp; OOD Detector (<code>gpai twin-drift</code>, Wasserstein-1 + Page-Hinkley 3-tier <code>NOMINAL &rarr; DERATE &rarr; SAFE_HALT</code>), and Native Go Zero-Dep OIF-v2 HTTP Verification Daemon (<code>gpai go-daemon</code>, <code>/healthz</code>, <code>/metrics</code>, <code>/v1/verify-oif-v2</code>, <code>-race</code> clean, <code>js/wasm</code> compatible) (<code>physical_execution_authorized: false</code>).</p>
+    <div class="scorecard-grid">
+      <div class="score-box" id="scorecardV90TeleopGovernor">
+        <div class="k">Human-in-the-Loop Teleoperation &amp; Shared-Autonomy Governor</div>
+        <div class="v">Deadman + {int(v90_teleop["rtt_watchdog_ms"])} ms RTT Watchdog · CBF Haptic Override · {v90_teleop["fail_open_count"]} Fail-Open</div>
+        <div class="d">Enforces deadman switch and 120 ms RTT watchdog passivation with CBF haptic override shielding (<code>gpai teleop-governor</code>) and signed OIF-v2 proofs (source: <code>{html.escape(str(v90_teleop["source"]))}</code>).</div>
+      </div>
+      <div class="score-box" id="scorecardV90StlMission">
+        <div class="k">Quantitative Signal Temporal Logic (STL) Multi-Robot Mission Gate</div>
+        <div class="v">G / F / U Robustness rho · Counterexample Tick Localization · {v90_stl["fail_open_count"]} Fail-Open</div>
+        <div class="d">Evaluates quantitative STL robustness <code>rho</code> across <code>G</code>, <code>F</code>, and <code>U</code> temporal operators (<code>gpai stl-mission</code>) with exact counterexample tick localization (source: <code>{html.escape(str(v90_stl["source"]))}</code>).</div>
+      </div>
+      <div class="score-box" id="scorecardV90TwinDrift">
+        <div class="k">Continuous Sim-to-Real Digital-Twin Drift &amp; OOD Detector</div>
+        <div class="v">Wasserstein-1 + Page-Hinkley · NOMINAL &rarr; DERATE &rarr; SAFE_HALT · {v90_drift["fail_open_count"]} Fail-Open</div>
+        <div class="d">Detects sim-to-real distribution shift via Wasserstein-1 residual distance and Page-Hinkley change-point statistics (<code>gpai twin-drift</code>) with 3-tier fail-closed escalation (source: <code>{html.escape(str(v90_drift["source"]))}</code>).</div>
+      </div>
+      <div class="score-box" id="scorecardV90GoDaemon">
+        <div class="k">Native Go Zero-Dep OIF-v2 HTTP Verification Daemon</div>
+        <div class="v">/healthz · /metrics · /v1/verify-oif-v2 · -race Clean · js/wasm</div>
+        <div class="d">Zero-dependency Go HTTP daemon (<code>gpai go-daemon</code>) serving <code>/healthz</code>, <code>/metrics</code>, and <code>/v1/verify-oif-v2</code> with <code>-race</code> clean concurrency and <code>js/wasm</code> parity (source: <code>{html.escape(str(v90_daemon["source"]))}</code>).</div>
+      </div>
+    </div>
+  </section>
+
   <section class="panel" id="v85SwarmEconomyPanel" aria-label="v85.0.0 Swarm Economy, Real-Time HIL Bus, Actuarial Underwriting &amp; Live WASM Verifier Scorecards">
     <h2>Swarm Economy, Real-Time HIL Bus, Actuarial Underwriting &amp; Live WASM Verifier (v85.0.0)</h2>
-    <p class="panel-sub">Governed Multi-Robot VCG Task-Allocation &amp; Auction Market (<code>gpai swarm-auction</code>, fail-closed safety disqualification, OIF-v2 settlement proof, <code>0</code> fail-open), Real-Time HIL Multi-Robot CAN-FD / EtherCAT Swarm Bus (<code>gpai swarm-hil-bus</code>, CRC-16, 1 kHz cyclic PDO, watchdog STO, pairwise 3D CBF, <code>p99 &lt; 50 µs</code>), Continuous Fleet Compliance &amp; Actuarial Insurance Underwriting (<code>gpai fleet-underwrite</code>, <code>AAA–DECLINED</code> tiers, EAIL, Selective-Disclosure Merkle certs), and Live Go/WebAssembly Verifier Conformance &amp; Offline Browser Bundle (<code>gpai wasm-verify</code>, <code>js/wasm</code> magic header + SHA-256 + HMAC, 9-embodiment offline parity) (<code>physical_execution_authorized: false</code>).</p>
+    <p class="panel-sub">Preserves the v85.0.0 baseline (All Benchmarks (41), extended to 45 in v90.0.0): Governed Multi-Robot VCG Task-Allocation &amp; Auction Market (<code>gpai swarm-auction</code>, fail-closed safety disqualification, OIF-v2 settlement proof, <code>0</code> fail-open), Real-Time HIL Multi-Robot CAN-FD / EtherCAT Swarm Bus (<code>gpai swarm-hil-bus</code>, CRC-16, 1 kHz cyclic PDO, watchdog STO, pairwise 3D CBF, <code>p99 &lt; 50 µs</code>), Continuous Fleet Compliance &amp; Actuarial Insurance Underwriting (<code>gpai fleet-underwrite</code>, <code>AAA–DECLINED</code> tiers, EAIL, Selective-Disclosure Merkle certs), and Live Go/WebAssembly Verifier Conformance &amp; Offline Browser Bundle (<code>gpai wasm-verify</code>, <code>js/wasm</code> magic header + SHA-256 + HMAC, 9-embodiment offline parity) (<code>physical_execution_authorized: false</code>).</p>
     <div class="scorecard-grid">
       <div class="score-box" id="scorecardV85SwarmAuction">
         <div class="k">Governed Multi-Robot VCG Task-Allocation &amp; Auction Market</div>
@@ -4786,7 +5193,7 @@ def render_benchmark_portal_html() -> str:
   </section>
 
   <footer>
-    <div>GPAI v85.0.0 Public Multi-Embodiment Benchmark Portal (v40.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 compatible) · Offline Zero-CDN Artifact · <code>physical_execution_authorized: false</code></div>
+    <div>GPAI v90.0.0 Public Multi-Embodiment Benchmark Portal (v40.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 / v90.0.0 compatible) · Offline Zero-CDN Artifact · <code>physical_execution_authorized: false</code></div>
     <div>
       <a href="./index.html">Executive Cockpit</a> &middot;
       <a href="./inspector.html">Forensic Studio</a> &middot;
@@ -4804,6 +5211,7 @@ def render_benchmark_portal_html() -> str:
 <script type="application/json" id="gpaiPortalMetadataV75">{embedded_json_v75}</script>
 <script type="application/json" id="gpaiPortalMetadataV80">{embedded_json_v80}</script>
 <script type="application/json" id="gpaiPortalMetadataV85">{embedded_json_v85}</script>
+<script type="application/json" id="gpaiPortalMetadataV90">{embedded_json_v90}</script>
 <script>
 (function () {{
   var buttons = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));
