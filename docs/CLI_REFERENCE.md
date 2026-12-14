@@ -1,6 +1,6 @@
 # GPAI CLI Reference
 
-> Auto-generated directly from `gpai.cli.build_parser()` (version `80.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
+> Auto-generated directly from `gpai.cli.build_parser()` (version `85.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
 
 Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m gpai <command> [options]`.
 
@@ -18,6 +18,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai ingest` | Convert CSV / NDJSON / LeRobot / 123D / ROS 2 Twist / OpenGigaflow telemetry into OIF-v1 | `<input>`, `-o/--output`, `--format`, `--sign-key`, `--actions-out`, `--strict` |
 | `gpai regression-suite` | Run Cross-Vendor Near-Miss Regression Exchange suite in CI | `--corpus-dir`, `--candidate-mode` |
 | `gpai pilot-init` | Scaffold a zero-Python external consumer repo wired to gpai-policy-gate | `<target_dir>` |
+| `gpai wasm-verify` | Build & verify offline Go/WebAssembly Verifier Bundle (js/wasm magic header, SHA-256, HMAC, 9 embodiments) | *(none)* |
 
 ## 2D, 3D & Sim Bridges
 
@@ -29,6 +30,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai quad3d` | Run Quadrotor 3D Aerial CBF 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover | `--iterations` |
 | `gpai swarm-shield` | Run Multi-Robot Swarm Deconfliction 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Prover | `--iterations` |
 | `gpai hetero-swarm` | Run Heterogeneous 4-Robot Open-Robotics Swarm Mission (XLeRobot+SO-ARM100+Humanoid+Quad3D) & signed OIF-v2 | `--steps` |
+| `gpai swarm-hil-bus` | Run Real-Time HIL Multi-Robot CAN-FD/EtherCAT Swarm Bus Simulator (CRC-16, STO, CBF, p99 < 50us) | `--cycles` |
 | `gpai auv-shield` | Run Subsea/Maritime AUV 3D 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover | `--iterations` |
 | `gpai surgical-shield` | Run Surgical Micro-Manipulation 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover | `--iterations` |
 | `gpai space-rpo-shield` | Run Orbital / Space RPO Docking 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover | `--iterations` |
@@ -54,6 +56,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai proof-export` | Emit & audit machine-checkable SMT-LIB2 and Lean 4 safety certificates across all 5 embodiments | `--output-dir` |
 | `gpai conformal-calibrate` | Run Split-Conformal & Adaptive Conformal (ACI) Safety Margin Calibration Suite | `--alpha`, `--seed` |
 | `gpai cert-dossier` | Compile fail-closed ISO 26262 / ISO 10218 / DO-178C / EU AI Act Certification Dossier | `--output-dir` |
+| `gpai fleet-underwrite` | Run Continuous Fleet Compliance & Actuarial Insurance Underwriting Engine (AAA-DECLINED + Merkle certs) | *(none)* |
 | `gpai zkp-audit` | Run Privacy-Preserving Selective-Disclosure Merkle Audit Proof & tamper-rejection demo | *(none)* |
 | `gpai vla-firewall` | Run VLA Foundation-Model 4-Layer Action-Chunk Safety Firewall & signed OIF-v2 demo | *(none)* |
 | `gpai open-vla-gate` | Run Open Foundation-Brain Adapters (openpi, GR00T, OpenVLA, Diffusion, ACT++) & LeRobot Checkpoint Gate | *(none)* |
@@ -85,6 +88,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai telemetry-breaker` | Run Live Telemetry Streamer & Dual-Operator Anomaly Circuit-Breaker demo | *(none)* |
 | `gpai mcp-server` | Run Zero-Dep Governed Physical-AI MCP Server (JSON-RPC 2.0 demo or --stdio transport) | `--stdio` |
 | `gpai mcp-swarm` | Run Multi-Agent Governed MCP Swarm Coordinator (ACL + HMAC tokens + pairwise CBF + ledger) demo | *(none)* |
+| `gpai swarm-auction` | Run Governed Multi-Robot VCG Task-Allocation & Auction Market suite with signed OIF-v2 proofs | *(none)* |
 | `gpai canary-rollout` | Run Zero-Downtime 4-Stage Canary Policy Rollout & Atomic Auto-Rollback demo | *(none)* |
 | `gpai federated-swarm` | Run 3-Site Multi-Workcell Federated Swarm Consensus, KMS & WAN-Partition Immunity demo | *(none)* |
 | `gpai dossier` | Generate or verify signed Regulatory Conformity Dossier (ADR-007) | `--root`, `--output`, `--verify` |

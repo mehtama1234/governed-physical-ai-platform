@@ -1274,11 +1274,51 @@ def _cmd_swarm_arena(_args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_swarm_auction(_args: argparse.Namespace) -> int:
+    from gpai.mesh.swarm_auction import run_v85_swarm_auction_suite
+
+    rep = run_v85_swarm_auction_suite()
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_passed", False)) and rep.get("physical_execution_authorized") is False
+    return 0 if ok else 1
+
+
+def _cmd_swarm_hil_bus(args: argparse.Namespace) -> int:
+    from gpai.robotics.swarm_hil_bus import run_v85_swarm_hil_bus_suite
+
+    rep = run_v85_swarm_hil_bus_suite(num_cycles=int(args.cycles))
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_frames", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_fleet_underwrite(_args: argparse.Namespace) -> int:
+    from gpai.compliance.fleet_underwriting import run_v85_fleet_underwriting_suite
+
+    rep = run_v85_fleet_underwriting_suite()
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_passed", False)) and rep.get("physical_execution_authorized") is False
+    return 0 if ok else 1
+
+
+def _cmd_wasm_verify(_args: argparse.Namespace) -> int:
+    from gpai.release.wasm_bundle import run_v85_wasm_bundle_suite
+
+    rep = run_v85_wasm_bundle_suite()
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_passed", False)) and rep.get("physical_execution_authorized") is False
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init")),
-    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "plants-bench", "sim3d", "usd-validate", "sandbox")),
-    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "proof-export", "conformal-calibrate", "cert-dossier", "zkp-audit", "vla-firewall", "open-vla-gate", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "security", "sbom", "compliance")),
-    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
+    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify")),
+    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "plants-bench", "sim3d", "usd-validate", "sandbox")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "proof-export", "conformal-calibrate", "cert-dossier", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "security", "sbom", "compliance")),
+    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "fleet-kms", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
 
@@ -1728,6 +1768,19 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_sa = sub.add_parser("swarm-arena", help="Run 5-Campaign Adversarial Multi-Robot Swarm Red-Team Arena & signed OIF-v2 bundle")
     p_sa.set_defaults(func=_cmd_swarm_arena)
+
+    p_auc = sub.add_parser("swarm-auction", help="Run Governed Multi-Robot VCG Task-Allocation & Auction Market suite with signed OIF-v2 proofs")
+    p_auc.set_defaults(func=_cmd_swarm_auction)
+
+    p_shb = sub.add_parser("swarm-hil-bus", help="Run Real-Time HIL Multi-Robot CAN-FD/EtherCAT Swarm Bus Simulator (CRC-16, STO, CBF, p99 < 50us)")
+    p_shb.add_argument("--cycles", type=int, default=250)
+    p_shb.set_defaults(func=_cmd_swarm_hil_bus)
+
+    p_fu = sub.add_parser("fleet-underwrite", help="Run Continuous Fleet Compliance & Actuarial Insurance Underwriting Engine (AAA-DECLINED + Merkle certs)")
+    p_fu.set_defaults(func=_cmd_fleet_underwrite)
+
+    p_wv = sub.add_parser("wasm-verify", help="Build & verify offline Go/WebAssembly Verifier Bundle (js/wasm magic header, SHA-256, HMAC, 9 embodiments)")
+    p_wv.set_defaults(func=_cmd_wasm_verify)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

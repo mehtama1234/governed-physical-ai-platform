@@ -255,6 +255,33 @@ from gpai.vla.vla_firewall import (
     evaluate_vla_action_chunk,
     run_vla_firewall_demo,
 )
+from gpai.compliance.fleet_underwriting import (
+    FleetTelemetryEvidence,
+    FleetUnderwritingEngine,
+    UnderwritingCertificate,
+    run_v85_fleet_underwriting_suite,
+    verify_underwriting_certificate,
+)
+from gpai.mesh.swarm_auction import (
+    AuctionAward,
+    GovernedSwarmAuctioneer,
+    RobotBid,
+    SwarmAuctionReport,
+    TaskRequirement,
+    run_v85_swarm_auction_suite,
+)
+from gpai.qualification.benchmark_portal import get_v85_benchmark_portal_data
+from gpai.release.wasm_bundle import (
+    build_wasm_verifier_bundle,
+    run_v85_wasm_bundle_suite,
+    verify_wasm_bundle_manifest,
+)
+from gpai.robotics.swarm_hil_bus import (
+    FieldbusNode,
+    PDOFrame,
+    SwarmHILBusController,
+    run_v85_swarm_hil_bus_suite,
+)
 
 __all__ = [
     "AUV3DConfig",
@@ -466,5 +493,24 @@ __all__ = [
     "verify_surgical_3way_parity",
     "verify_swarm_3way_parity",
     "write_benchmark_portal_html",
+    "AuctionAward",
+    "FieldbusNode",
+    "FleetTelemetryEvidence",
+    "FleetUnderwritingEngine",
+    "GovernedSwarmAuctioneer",
+    "PDOFrame",
+    "RobotBid",
+    "SwarmAuctionReport",
+    "SwarmHILBusController",
+    "TaskRequirement",
+    "UnderwritingCertificate",
+    "build_wasm_verifier_bundle",
+    "get_v85_benchmark_portal_data",
+    "run_v85_fleet_underwriting_suite",
+    "run_v85_swarm_auction_suite",
+    "run_v85_swarm_hil_bus_suite",
+    "run_v85_wasm_bundle_suite",
+    "verify_underwriting_certificate",
+    "verify_wasm_bundle_manifest",
 ]
-__version__ = "80.0.0"
+__version__ = "85.0.0"

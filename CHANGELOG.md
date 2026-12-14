@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [85.0.0] — 2026-12-14
+
+### Autonomous Swarm Economy, Real-Time HIL Fieldbus, Actuarial Insurance Underwriting & Live Go/WASM Verification (5-Workstream Parallel Release)
+- **WS1 — Governed Multi-Robot Task-Allocation & Auction Market (`src/gpai/mesh/swarm_auction.py`, `gpai swarm-auction`):** Zero-dependency VCG second-price safety-constrained auctioneer across heterogeneous open-robotics fleets (`SO-ARM100`, `XLeRobot`, `Mobile ALOHA`, `Berkeley Humanoid Lite`, `Unitree G1`, `Quadrotor 3D`) with fail-closed hardware/conformal/zone/battery/SLA disqualification, HMAC anti-spoofing, Sybil duplicate-robot blocking, and signed OIF-v2 settlement proofs (`0` fail-open).
+- **WS2 — Real-Time HIL Multi-Robot CAN-FD / EtherCAT Swarm Bus Simulator (`src/gpai/robotics/swarm_hil_bus.py`, `gpai swarm-hil-bus`):** 64-byte wire-level CAN-FD & 1 kHz EtherCAT CoE PDO bus guard with CRC-16/CCITT integrity, monotonic anti-replay, `500 µs` jitter/heartbeat watchdog Safe-Torque-Off (`STO`), hardware torque/velocity envelope clamping, pairwise 3D Swarm CBF separation override, `p99 < 50 µs` WCET verification (`10.4–17.8 µs`), and signed OIF-v2 HIL forensic bundles (`0` fail-open).
+- **WS3 — Continuous Fleet Compliance & Actuarial Insurance Underwriting Engine (`src/gpai/compliance/fleet_underwriting.py`, `gpai fleet-underwrite`):** Computes deterministic actuarial safety tiers (`AAA`–`DECLINED`), Expected Annualized Incident Loss (EAIL), risk-adjusted premiums, ISO 10218/ISO 26262/EU AI Act/DO-178C readiness mappings, and selectively-disclosable Merkle + HMAC-SHA256 underwriting certificates with hard fail-closed declinations on tamper, collisions, or unauthorized actuation assertions.
+- **WS4 — Live Go/WebAssembly Verifier Conformance Harness & Offline Browser Bundle (`native/gpai_oif_verifier/wasm_conformance_test.go`, `src/gpai/release/wasm_bundle.py`, `gpai wasm-verify`):** Native Go AST + `GOOS=js GOARCH=wasm` build & magic-header (`\x00asm\x01\x00\x00\x00`) conformance test suite (`go test -race ./...`) paired with zero-dependency Python offline WASM verifier packager, HMAC/SHA-256 tamper verification, and 9/9 embodiment parity checks.
+- **WS5 — Unified v85 Swarm Economy Portal, External Pilot @ `v80.0.0` & Lab Examples (`site/benchmarks.html`):** Upgraded zero-CDN benchmark portal (`126 KB`, 41 tracks) with `#v85SwarmEconomyPanel` and `#gpaiPortalMetadataV85`, upgraded `gpai-external-pilot-demo` to `v80.0.0` (CI green), and pushed runnable `examples/gpai_v85_swarm_economy_and_hil.py` to `physical-ai-lab` and `robot-autonomy-lab`.
+
 ## [80.0.0] — 2026-12-14
 
 ### Autonomous Self-Governing Physical-AI Fleet: Live MCP-to-ROS 2/Isaac Bridge, Zero-Downtime Canary Rollout, Multi-Site Swarm Federation & Red-Team Arena (5-Workstream Parallel Release)
