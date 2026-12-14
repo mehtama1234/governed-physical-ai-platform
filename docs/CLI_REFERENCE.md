@@ -1,6 +1,6 @@
 # GPAI CLI Reference
 
-> Auto-generated directly from `gpai.cli.build_parser()` (version `75.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
+> Auto-generated directly from `gpai.cli.build_parser()` (version `80.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
 
 Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m gpai <command> [options]`.
 
@@ -36,6 +36,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai self-play-bridge` | Run 123D Self-Play RL -> OIF-v1 -> N-Version Shield -> PR Gate bridge | `--root`, `--output-dir` |
 | `gpai mujoco-bridge` | Run MuJoCo / Isaac Sim 4-stream trajectory-to-OIF-v2 live recorder demo | `--steps` |
 | `gpai open-sim-bridge` | Run Unified Open-Sim Pre-Hardware Bridge (Genesis, MuJoCo Menagerie, Isaac Lab -> signed OIF-v2) | *(none)* |
+| `gpai mcp-ros2-bridge` | Run Live MCP-to-ROS 2 & Isaac/Genesis Governed Bridge demo with signed OIF-v2 | *(none)* |
 | `gpai counterfactual-replay` | Run Deterministic Multi-Embodiment Digital Twin Counterfactual Replay & signed OIF-v2 demo | *(none)* |
 | `gpai sim2real-stress` | Run 5-Axis Adversarial Sim-to-Real Domain-Randomization Stress Campaign across embodiments | `--seed` |
 | `gpai plants-bench` | Run Multi-Industry Nonlinear Plant Suite (CSTR Reactor, Grid Battery, Quadrotor) | `--steps` |
@@ -58,6 +59,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai open-vla-gate` | Run Open Foundation-Brain Adapters (openpi, GR00T, OpenVLA, Diffusion, ACT++) & LeRobot Checkpoint Gate | *(none)* |
 | `gpai transfer-gate` | Run Cross-Embodiment Zero-Shot Policy Transfer Qualification Gate demo | *(none)* |
 | `gpai fuzz-shields` | Run Boundary-Guided Adversarial Safety Fuzzer & Corpus Minimizer across shields & VLA Firewall | `--iterations`, `--seed` |
+| `gpai swarm-arena` | Run 5-Campaign Adversarial Multi-Robot Swarm Red-Team Arena & signed OIF-v2 bundle | *(none)* |
 | `gpai root-cause` | Run Autonomous Forensic Incident Root-Cause Analyzer & zero-regression patch synthesizer demo | *(none)* |
 | `gpai nversion` | Run 3-way differential fuzzing across Python, C99 & Rust safety kernels | `--iterations`, `--seed` |
 | `gpai attest` | Run Ed25519 Measured-Boot Attestation self-check (ADR-012) | `--root` |
@@ -83,6 +85,8 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai telemetry-breaker` | Run Live Telemetry Streamer & Dual-Operator Anomaly Circuit-Breaker demo | *(none)* |
 | `gpai mcp-server` | Run Zero-Dep Governed Physical-AI MCP Server (JSON-RPC 2.0 demo or --stdio transport) | `--stdio` |
 | `gpai mcp-swarm` | Run Multi-Agent Governed MCP Swarm Coordinator (ACL + HMAC tokens + pairwise CBF + ledger) demo | *(none)* |
+| `gpai canary-rollout` | Run Zero-Downtime 4-Stage Canary Policy Rollout & Atomic Auto-Rollback demo | *(none)* |
+| `gpai federated-swarm` | Run 3-Site Multi-Workcell Federated Swarm Consensus, KMS & WAN-Partition Immunity demo | *(none)* |
 | `gpai dossier` | Generate or verify signed Regulatory Conformity Dossier (ADR-007) | `--root`, `--output`, `--verify` |
 | `gpai blackbox` | Export or verify tamper-evident Flight-Recorder Black-Box .tar.gz archive | `--root`, `--output`, `--verify` |
 | `gpai shift` | Execute Multi-Workcell Governed Shift & emit signed Handover Report | `--shift-id`, `--steps`, `--output-dir` |

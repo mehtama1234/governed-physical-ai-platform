@@ -1221,11 +1221,64 @@ def _cmd_telemetry_breaker(_args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_mcp_ros2_bridge(_args: argparse.Namespace) -> int:
+    from gpai.mcp.ros2_isaac_bridge import run_mcp_ros2_isaac_bridge_demo
+
+    rep = run_mcp_ros2_isaac_bridge_demo()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_checks_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and bool(rep.get("bundle_verified", False))
+    )
+    return 0 if ok else 1
+
+
+def _cmd_canary_rollout(_args: argparse.Namespace) -> int:
+    from gpai.mesh.canary_rollout import run_canary_rollout_demo
+
+    rep = run_canary_rollout_demo()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_checks_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and bool(rep.get("bundle_verified", False))
+    )
+    return 0 if ok else 1
+
+
+def _cmd_federated_swarm(_args: argparse.Namespace) -> int:
+    from gpai.mesh.federated_swarm_sync import run_federated_swarm_sync_demo
+
+    rep = run_federated_swarm_sync_demo()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_checks_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and bool(rep.get("partition_fail_closed_verified", False))
+    )
+    return 0 if ok else 1
+
+
+def _cmd_swarm_arena(_args: argparse.Namespace) -> int:
+    from gpai.redteam.swarm_redteam_arena import run_swarm_redteam_arena_demo
+
+    rep = run_swarm_redteam_arena_demo()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_campaigns_contained", False))
+        and int(rep.get("total_collisions", 1)) == 0
+        and int(rep.get("total_fail_open", 1)) == 0
+        and bool(rep.get("bundle_verified", False))
+    )
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init")),
-    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "counterfactual-replay", "sim2real-stress", "plants-bench", "sim3d", "usd-validate", "sandbox")),
-    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "proof-export", "conformal-calibrate", "cert-dossier", "zkp-audit", "vla-firewall", "open-vla-gate", "transfer-gate", "fuzz-shields", "root-cause", "nversion", "attest", "security", "sbom", "compliance")),
-    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "dossier", "blackbox", "shift", "serve")),
+    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "plants-bench", "sim3d", "usd-validate", "sandbox")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "proof-export", "conformal-calibrate", "cert-dossier", "zkp-audit", "vla-firewall", "open-vla-gate", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "security", "sbom", "compliance")),
+    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "fleet-kms", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
 
@@ -1663,6 +1716,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_tb = sub.add_parser("telemetry-breaker", help="Run Live Telemetry Streamer & Dual-Operator Anomaly Circuit-Breaker demo")
     p_tb.set_defaults(func=_cmd_telemetry_breaker)
+
+    p_mrb = sub.add_parser("mcp-ros2-bridge", help="Run Live MCP-to-ROS 2 & Isaac/Genesis Governed Bridge demo with signed OIF-v2")
+    p_mrb.set_defaults(func=_cmd_mcp_ros2_bridge)
+
+    p_cr2 = sub.add_parser("canary-rollout", help="Run Zero-Downtime 4-Stage Canary Policy Rollout & Atomic Auto-Rollback demo")
+    p_cr2.set_defaults(func=_cmd_canary_rollout)
+
+    p_fs = sub.add_parser("federated-swarm", help="Run 3-Site Multi-Workcell Federated Swarm Consensus, KMS & WAN-Partition Immunity demo")
+    p_fs.set_defaults(func=_cmd_federated_swarm)
+
+    p_sa = sub.add_parser("swarm-arena", help="Run 5-Campaign Adversarial Multi-Robot Swarm Red-Team Arena & signed OIF-v2 bundle")
+    p_sa.set_defaults(func=_cmd_swarm_arena)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

@@ -101,6 +101,7 @@ from gpai.formal.conformal_calibrator import (
     SplitConformalCalibrator,
     run_conformal_calibration_demo,
 )
+from gpai.mcp.ros2_isaac_bridge import MCPRos2IsaacBridge, run_mcp_ros2_isaac_bridge_demo
 from gpai.mcp.server import GovernedMCPServer, run_mcp_server_demo
 from gpai.mcp.swarm_coordinator import (
     AgentPrincipal,
@@ -116,6 +117,7 @@ from gpai.qualification.benchmark_portal import (
     get_v65_benchmark_portal_data,
     get_v70_benchmark_portal_data,
     get_v75_benchmark_portal_data,
+    get_v80_benchmark_portal_data,
     write_benchmark_portal_html,
 )
 from gpai.redteam.root_cause_analyzer import (
@@ -126,6 +128,7 @@ from gpai.redteam.root_cause_analyzer import (
     synthesize_and_verify_patch,
 )
 from gpai.redteam.safety_fuzzer import run_safety_fuzzing_campaign
+from gpai.redteam.swarm_redteam_arena import run_swarm_redteam_arena_demo
 from gpai.robotics.auv_3d import (
     AUV3DConfig,
     AUV3DInput,
@@ -158,6 +161,11 @@ from gpai.compliance.selective_disclosure import (
     create_selective_disclosure_proof,
     run_selective_disclosure_audit_demo,
     verify_selective_disclosure_proof,
+)
+from gpai.mesh.canary_rollout import CanaryRolloutController, run_canary_rollout_demo
+from gpai.mesh.federated_swarm_sync import (
+    FederatedSwarmSyncCoordinator,
+    run_federated_swarm_sync_demo,
 )
 from gpai.mesh.zero_trust_kms import (
     FleetKMSManager,
@@ -266,6 +274,7 @@ __all__ = [
     "Bicycle2DOutput",
     "Bicycle2DTraceTick",
     "BundleVerificationError",
+    "CanaryRolloutController",
     "CertificationDossier",
     "CompiledPartSolverSettings",
     "CounterfactualReplayEngine",
@@ -274,6 +283,7 @@ __all__ = [
     "EnvelopeBlockedError",
     "EnvelopeChangeReport",
     "FailureCase",
+    "FederatedSwarmSyncCoordinator",
     "FleetImmunityFederation",
     "FleetImmunityReport",
     "FleetKMSManager",
@@ -291,6 +301,7 @@ __all__ = [
     "HumanoidZMPNVersionVoter",
     "HumanoidZMPOutput",
     "HumanoidZMPTraceTick",
+    "MCPRos2IsaacBridge",
     "MCPToolACL",
     "MuJoCoBridgeConfig",
     "MuJoCoOIFRecorder",
@@ -381,6 +392,7 @@ __all__ = [
     "get_v65_benchmark_portal_data",
     "get_v70_benchmark_portal_data",
     "get_v75_benchmark_portal_data",
+    "get_v80_benchmark_portal_data",
     "ingest_123d_to_oif",
     "ingest_csv_to_oif",
     "ingest_lerobot_to_oif",
@@ -403,17 +415,20 @@ __all__ = [
     "prove_swarm_invariance",
     "replay_counterfactual_trajectory",
     "run_adversarial_self_audit",
+    "run_canary_rollout_demo",
     "run_certification_dossier_demo",
     "run_chaos_resilience_suite",
     "run_conformal_calibration_demo",
     "run_counterfactual_replay_demo",
     "run_cross_embodiment_transfer_demo",
     "run_edge_flight_recorder_benchmark",
+    "run_federated_swarm_sync_demo",
     "run_fleet_immunity_demo",
     "run_formal_proof_export_suite",
     "run_harness_self_improvement_demo",
     "run_heterogeneous_swarm_mission_demo",
     "run_hil_gateway_benchmark",
+    "run_mcp_ros2_isaac_bridge_demo",
     "run_mcp_server_demo",
     "run_mcp_swarm_coordinator_demo",
     "run_mujoco_bridge_demo",
@@ -429,6 +444,7 @@ __all__ = [
     "run_self_play_governance_bridge",
     "run_sim2real_stress_campaign",
     "run_sim_prehardware_gate",
+    "run_swarm_redteam_arena_demo",
     "run_telemetry_circuit_breaker_demo",
     "run_vla_firewall_demo",
     "run_zero_trust_kms_demo",
@@ -451,4 +467,4 @@ __all__ = [
     "verify_swarm_3way_parity",
     "write_benchmark_portal_html",
 ]
-__version__ = "75.0.0"
+__version__ = "80.0.0"

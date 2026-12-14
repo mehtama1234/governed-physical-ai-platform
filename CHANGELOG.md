@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [80.0.0] — 2026-12-14
+
+### Autonomous Self-Governing Physical-AI Fleet: Live MCP-to-ROS 2/Isaac Bridge, Zero-Downtime Canary Rollout, Multi-Site Swarm Federation & Red-Team Arena (5-Workstream Parallel Release)
+- **WS1 — Live MCP-to-ROS 2 & Isaac/Genesis Governed Bridge (`src/gpai/mcp/ros2_isaac_bridge.py`, `gpai mcp-ros2-bridge`):** Connects `GovernedMCPSwarmCoordinator` directly to `ROS2SafetyProxy` (`/cmd_vel`, `/arm_6dof/joint_trajectory`, `/humanoid/zmp_cmd`) and `open_sim_adapters` (`isaac_lab`, `genesis`, `mujoco_menagerie`) with ACL + prompt-injection screening, tamper-evident audit log, and signed OIF-v2 verification (`0` fail-open).
+- **WS2 — Zero-Downtime Canary Policy Rollout & Atomic Auto-Rollback (`src/gpai/mesh/canary_rollout.py`, `gpai canary-rollout`):** Progressive 4-stage fleet rollout (`SHADOW_0 -> CANARY_10 -> REGIONAL_50 -> FLEET_100`) gated by `SplitConformalCalibrator` + `FleetTelemetryCircuitBreaker`, with atomic zero-downtime auto-rollback (`downtime_ms = 0.0`, `0` fail-open) and signed OIF-v2 Rollout Audit Bundles.
+- **WS3 — Multi-Site Federated Swarm Consensus & Cross-Site Immunity Sync (`src/gpai/mesh/federated_swarm_sync.py`, `gpai federated-swarm`):** 3 global workcells (`site-austin`, `site-munich`, `site-tokyo`) running 3-tier Zero-Trust KMS, `2/3` quorum commit, root-cause patch synthesis, Byzantine/revoked-site rejection, and WAN-partition fail-closed guarantees (`0` fail-open).
+- **WS4 — Adversarial Multi-Robot Swarm Red-Team Arena (`src/gpai/redteam/swarm_redteam_arena.py`, `gpai swarm-arena`):** 5 deterministic swarm attack campaigns (Byzantine neighbor spoof, pincer encirclement, dead-robot blackout, compound MCP prompt-injection + E-Stop, actuator saturation + clock rollback) achieving `100.0` resilience score, `0` collisions, `0` fail-open, and signed OIF-v2 Arena Bundles.
+- **WS5 — Unified v80 Autonomous Fleet Portal & External Pilot @ `v75.0.0` (`site/benchmarks.html`):** Upgraded zero-CDN benchmark portal (`113 KB`, 37 tracks) with `#v80AutonomousFleetPanel`, and upgraded `gpai-external-pilot-demo` to `v75.0.0` (CI green).
+
 ## [75.0.0] — 2026-12-14
 
 ### Governed Open-Robotics Swarm OS: Multi-Agent MCP Coordinator, Heterogeneous Swarm Engine, Cross-Embodiment Transfer Gate & Live Telemetry Circuit-Breaker (5-Workstream Parallel Release)
