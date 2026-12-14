@@ -1,6 +1,6 @@
 # GPAI CLI Reference
 
-> Auto-generated directly from `gpai.cli.build_parser()` (version `95.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
+> Auto-generated directly from `gpai.cli.build_parser()` (version `100.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
 
 Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m gpai <command> [options]`.
 
@@ -21,6 +21,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai wasm-verify` | Build & verify offline Go/WebAssembly Verifier Bundle (js/wasm magic header, SHA-256, HMAC, 9 embodiments) | *(none)* |
 | `gpai go-daemon` | Verify Native Go Zero-Dep OIF-v2 HTTP Verification Daemon (-race + js/wasm + 5 endpoints) | *(none)* |
 | `gpai go-stream` | Verify Native Go O(1)-Memory Streaming NDJSON Wire-Protocol Verifier (-race + js/wasm) | *(none)* |
+| `gpai century-go` | Run Native Go Century Unified Conformance Suite (0 external deps, 9/9 embodiments, HTTP + NDJSON + WASM) | *(none)* |
 
 ## 2D, 3D & Sim Bridges
 
@@ -60,9 +61,11 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai doctor` | Run pre-flight systems diagnostics across facades, native parity & evidence | `--root`, `--format` |
 | `gpai formal` | Run Interval-Arithmetic Formal Reachability Prover & emit certificate | `--grid`, `--output` |
 | `gpai stl-mission` | Run Quantitative Signal Temporal Logic (STL) Multi-Robot Mission Verifier & counterexample gate | *(none)* |
+| `gpai parity-ledger` | Verify & seal 9-Embodiment Cross-Language Bit-Exact Parity & Formal Invariance Master Ledger | *(none)* |
 | `gpai proof-export` | Emit & audit machine-checkable SMT-LIB2 and Lean 4 safety certificates across all 5 embodiments | `--output-dir` |
 | `gpai conformal-calibrate` | Run Split-Conformal & Adaptive Conformal (ACI) Safety Margin Calibration Suite | `--alpha`, `--seed` |
 | `gpai cert-dossier` | Compile fail-closed ISO 26262 / ISO 10218 / DO-178C / EU AI Act Certification Dossier | `--output-dir` |
+| `gpai regulator-export` | Compile Multi-Region GSN Regulator Safety Case (EU AI Act / ISO 10218 / ISO 26262 / IEC 61508 / DO-178C) | *(none)* |
 | `gpai fleet-underwrite` | Run Continuous Fleet Compliance & Actuarial Insurance Underwriting Engine (AAA-DECLINED + Merkle certs) | *(none)* |
 | `gpai zkp-audit` | Run Privacy-Preserving Selective-Disclosure Merkle Audit Proof & tamper-rejection demo | *(none)* |
 | `gpai vla-firewall` | Run VLA Foundation-Model 4-Layer Action-Chunk Safety Firewall & signed OIF-v2 demo | *(none)* |
@@ -86,6 +89,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai verify` | Verify generated cockpit and release readiness artifacts | `--site-dir`, `--artifacts-dir` |
 | `gpai benchmark` | Run full-stack industrial benchmark suite | `--root`, `--output` |
 | `gpai benchmark-portal` | Generate zero-CDN Multi-Embodiment Benchmark Portal HTML (site/benchmarks.html) | `--output` |
+| `gpai century-bench` | Run End-to-End 6-Layer Open-Robotics Stack Century Grand-Challenge Orchestrator & Merkle Ledger | *(none)* |
 | `gpai soak` | Run continuous load/soak test verifying 0 FD/thread leaks | `--steps` |
 | `gpai chaos` | Run compound multi-fault chaos suite | `--storm-steps`, `--seed` |
 | `gpai chaos-resilience` | Run Compound Hardware-Fault Chaos & Sidecar/HIL/KMS Resilience Suite with signed OIF-v2 export | `--concurrency`, `--seed` |

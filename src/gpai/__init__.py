@@ -327,6 +327,27 @@ from gpai.sim.closed_loop_calibrator import (
     SafetyEnvelopeBounds,
     run_v95_closed_loop_calibrator_suite,
 )
+from gpai.compliance.regulator_safety_case import (
+    RegulatorSafetyCaseCompiler,
+    RegulatorSubmissionPackage,
+    run_v100_regulator_export_suite,
+    verify_regulator_submission_package,
+)
+from gpai.formal.nine_embodiment_ledger import (
+    NineEmbodimentParityLedger,
+    run_v100_parity_ledger_suite,
+    verify_nine_embodiment_ledger,
+)
+from gpai.qualification.benchmark_portal import get_v100_benchmark_portal_data
+from gpai.qualification.century_stack_orchestrator import (
+    CenturyStackOrchestrator,
+    run_v100_century_stack_suite,
+    verify_century_master_ledger,
+)
+from gpai.release.century_go_harness import (
+    run_v100_century_go_suite,
+    verify_v100_century_go_summary,
+)
 
 __all__ = [
     "AUV3DConfig",
@@ -586,5 +607,18 @@ __all__ = [
     "run_v95_go_stream_suite",
     "run_v95_sensor_fusion_firewall_suite",
     "verify_v95_go_stream_summary",
+    "CenturyStackOrchestrator",
+    "NineEmbodimentParityLedger",
+    "RegulatorSafetyCaseCompiler",
+    "RegulatorSubmissionPackage",
+    "get_v100_benchmark_portal_data",
+    "run_v100_century_go_suite",
+    "run_v100_century_stack_suite",
+    "run_v100_parity_ledger_suite",
+    "run_v100_regulator_export_suite",
+    "verify_century_master_ledger",
+    "verify_nine_embodiment_ledger",
+    "verify_regulator_submission_package",
+    "verify_v100_century_go_summary",
 ]
-__version__ = "95.0.0"
+__version__ = "100.0.0"

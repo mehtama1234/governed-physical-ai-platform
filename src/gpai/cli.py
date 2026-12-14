@@ -1410,11 +1410,59 @@ def _cmd_go_stream(_args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_century_bench(_args: argparse.Namespace) -> int:
+    from gpai.qualification.century_stack_orchestrator import run_v100_century_stack_suite
+
+    rep = run_v100_century_stack_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_regulator_export(_args: argparse.Namespace) -> int:
+    from gpai.compliance.regulator_safety_case import run_v100_regulator_export_suite
+
+    rep = run_v100_regulator_export_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_parity_ledger(_args: argparse.Namespace) -> int:
+    from gpai.formal.nine_embodiment_ledger import run_v100_parity_ledger_suite
+
+    rep = run_v100_parity_ledger_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_century_go(_args: argparse.Namespace) -> int:
+    from gpai.release.century_go_harness import run_v100_century_go_suite
+
+    rep = run_v100_century_go_suite()
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_passed", False)) and rep.get("physical_execution_authorized") is False
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream")),
+    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "century-go")),
     ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "teleop-governor", "sensor-firewall", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "twin-drift", "auto-calibrate", "plants-bench", "sim3d", "usd-validate", "sandbox")),
-    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "proof-export", "conformal-calibrate", "cert-dossier", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "security", "sbom", "compliance")),
-    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "parity-ledger", "proof-export", "conformal-calibrate", "cert-dossier", "regulator-export", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "security", "sbom", "compliance")),
+    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "century-bench", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "fleet-kms", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
 
@@ -1901,6 +1949,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_gs = sub.add_parser("go-stream", help="Verify Native Go O(1)-Memory Streaming NDJSON Wire-Protocol Verifier (-race + js/wasm)")
     p_gs.set_defaults(func=_cmd_go_stream)
+
+    p_cb = sub.add_parser("century-bench", help="Run End-to-End 6-Layer Open-Robotics Stack Century Grand-Challenge Orchestrator & Merkle Ledger")
+    p_cb.set_defaults(func=_cmd_century_bench)
+
+    p_re = sub.add_parser("regulator-export", help="Compile Multi-Region GSN Regulator Safety Case (EU AI Act / ISO 10218 / ISO 26262 / IEC 61508 / DO-178C)")
+    p_re.set_defaults(func=_cmd_regulator_export)
+
+    p_pl = sub.add_parser("parity-ledger", help="Verify & seal 9-Embodiment Cross-Language Bit-Exact Parity & Formal Invariance Master Ledger")
+    p_pl.set_defaults(func=_cmd_parity_ledger)
+
+    p_cg = sub.add_parser("century-go", help="Run Native Go Century Unified Conformance Suite (0 external deps, 9/9 embodiments, HTTP + NDJSON + WASM)")
+    p_cg.set_defaults(func=_cmd_century_go)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

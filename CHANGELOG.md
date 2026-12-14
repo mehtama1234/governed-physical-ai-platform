@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [100.0.0] — 2026-12-14
+
+### The Century Milestone: Unified Layer `[06]` Verifiable Physical-AI OS Flagship Release (5-Workstream Parallel Release)
+- **WS1 — End-to-End 6-Layer Open-Robotics Stack Century Orchestrator (`src/gpai/qualification/century_stack_orchestrator.py`, `gpai century-bench`):** Live end-to-end orchestration chaining all 6 layers (`[01]` Robot Brains, `[02]` Training & Closed-Loop Calibration, `[03]` TPM Enclave & Sensor Fusion Firewall, `[04]` Sim Drift & STL Formal Gate, `[05]` Auction + Teleop + Real-Time HIL Bus, `[06]` Actuarial Underwriting) into a domain-separated SHA-256 Merkle + HMAC-SHA256 `CenturyMasterLedger` with fail-closed fault-cascade containment (`0` fail-open).
+- **WS2 — Sovereign Multi-Region Regulator Safety-Case Compiler (`src/gpai/compliance/regulator_safety_case.py`, `gpai regulator-export`):** Compiles Goal Structuring Notation (GSN) + Assurance 2.0 safety cases across **EU AI Act Annex IV**, **ISO 10218-1:2025**, **ISO 26262 ASIL-D**, **IEC 61508 SIL-3**, and **DO-178C DAL-A** with fail-closed evidence & defeater gates, canonical GSN Merkle root, HMAC sealing, and proprietary-redacted regulator views (`0` fail-open).
+- **WS3 — 9-Embodiment Cross-Language Bit-Exact Parity & Formal Invariance Master Ledger (`src/gpai/formal/nine_embodiment_ledger.py`, `gpai parity-ledger`):** Executes live nominal, adversarial E-Stop/NaN fail-closed, and formal interval-invariance provers across all **9/9 embodiments** (`vehicle_1d`, `bicycle_2d`, `arm_6dof`, `humanoid_zmp`, `quadrotor_3d`, `swarm_cbf`, `auv_3d`, `surgical_arm`, `space_rpo`) and seals them in a signed SHA-256 Merkle ledger (`0` fail-open).
+- **WS4 — Native Go Century Unified Conformance Suite (`native/gpai_oif_verifier/century_conformance_test.go`, `src/gpai/release/century_go_harness.py`, `gpai century-go`):** Single-pass Go `-race` verification auditing zero external dependencies (`go.mod`), 12 core Go files across 9/9 embodiments, live HTTP daemon (`/healthz`, `/metrics`, `/v1/canonical-sha256`), 250-record O(1) NDJSON hash-chain streaming, and `GOOS=js GOARCH=wasm` `\x00asm` magic-header build parity.
+- **WS5 — Century 53-Track Portal, Flagship `README.md`, External Pilot @ `v95.0.0` & Century Lab Showcases (`site/benchmarks.html`, `README.md`):** Upgraded zero-CDN benchmark portal (`169 KB`, **53 tracks**) with `#v100CenturyOSPanel` and `#gpaiPortalMetadataV100`, refreshed flagship `README.md` for `v100.0.0`, upgraded `gpai-external-pilot-demo` to `v95.0.0` (CI green), and pushed `examples/gpai_v100_century_physical_ai_os.py` to `physical-ai-lab` and `robot-autonomy-lab`.
+
 ## [95.0.0] — 2026-12-14
 
 ### Sovereign Edge Mesh: TPM 2.0 Enclave Attestation, Multi-Modal Sensor Firewall, Closed-Loop Sim-to-Real Auto-Calibrator & Native Go Streaming NDJSON Verifier (5-Workstream Parallel Release)

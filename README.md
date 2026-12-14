@@ -1,8 +1,8 @@
 # Governed Physical AI & Autonomy Platform (`gpai`)
 
-**Production Python SDK, 100% Zero-Python Single-Binary Go CI Gate, and Open Incident Format (OIF-v1) verification platform for robotics and physical AI.**
+**v100.0.0 Century Milestone — Unified Layer `[06]` Verifiable Physical-AI OS: Production Python SDK (0 runtime deps), 100% Zero-Python Single-Binary Go CI Gate, 9/9 4-Way Bit-Exact Embodiments, 53 Verified Benchmark Tracks, and Open Incident Format (OIF-v1 / OIF-v2) verification platform for robotics and physical AI.**
 
-[![Version](https://img.shields.io/badge/release-v65.0.0-blue)](https://github.com/mehtama1234/governed-physical-ai-platform/releases/tag/v65.0.0)
+[![Version](https://img.shields.io/badge/release-v100.0.0-blue)](https://github.com/mehtama1234/governed-physical-ai-platform/releases/tag/v100.0.0)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
 [![Runtime Deps](https://img.shields.io/badge/runtime%20deps-0-brightgreen)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -11,6 +11,7 @@
 
 - **Live Mission Control Cockpit:** [mehtama1234.github.io/governed-physical-ai-platform/](https://mehtama1234.github.io/governed-physical-ai-platform/)
 - **Offline Browser Forensic Inspector:** [mehtama1234.github.io/governed-physical-ai-platform/inspector.html](https://mehtama1234.github.io/governed-physical-ai-platform/inspector.html)
+- **Multi-Embodiment Benchmark Portal (53 Tracks, Zero-CDN):** [mehtama1234.github.io/governed-physical-ai-platform/benchmarks.html](https://mehtama1234.github.io/governed-physical-ai-platform/benchmarks.html)
 - **Live External Pilot Demo (9 CI jobs; latest run status not recorded in this repo):** [mehtama1234/gpai-external-pilot-demo](https://github.com/mehtama1234/gpai-external-pilot-demo)
 - **Full Documentation Hub:** [docs/README.md](docs/README.md)
 
@@ -21,12 +22,12 @@
 ### 1. Drop-In Zero-Python GitHub Actions PR Gate (8 seconds, no Python, no Go)
 
 ```yaml
-- uses: mehtama1234/governed-physical-ai-platform/.github/actions/gpai-policy-gate@v65.0.0
+- uses: mehtama1234/governed-physical-ai-platform/.github/actions/gpai-policy-gate@v100.0.0
   with:
     use-prebuilt-binary: "true"
     zero-python: "true"
     comment-on-pr: "true"
-    release-tag: "v65.0.0"
+    release-tag: "v100.0.0"
     bundle: incidents/bicycle2d_intersection.tar.gz
     baseline-outputs: outputs/baseline.jsonl
     candidate-outputs: outputs/candidate.jsonl
@@ -66,10 +67,14 @@ client.diff_envelope(
 ### 3. Production CLI (`gpai` / `python3 -m gpai`)
 
 ```bash
-gpai --version                                     # gpai 22.0.0
+gpai --version                                     # gpai 100.0.0
 gpai version --json                                # Version + C99/Rust/Go native status
 gpai doctor --format summary                       # 8/8 pre-flight systems diagnostics
 gpai self-audit --format summary                   # 8/8 adversarial audit + 12/12 Go==Python OIF parity
+gpai century-bench                                 # v100 End-to-End 6-Layer Open-Robotics Stack Merkle Master Ledger
+gpai regulator-export                              # v100 Multi-Region GSN Safety-Case Compiler (EU AI Act / ISO / DO-178C)
+gpai parity-ledger                                 # v100 9/9 Embodiment Cross-Language Parity & Formal Proof Ledger
+gpai century-go                                    # v100 Native Go Century Unified Conformance Suite (0 external deps)
 gpai bicycle2d                                     # 2D Bicycle 3-way bit-exact parity (Py==C99==Rust) + 2D prover
 gpai ingest trace.csv -o incident.tar.gz --strict  # CSV / NDJSON / LeRobot / 123D / ROS 2 Twist -> OIF-v1
 gpai diff-policy --format summary                  # Offline 1D/2D policy-regression gate
@@ -85,25 +90,47 @@ See [docs/CLI_REFERENCE.md](docs/CLI_REFERENCE.md) for every command and flag.
 
 | Pillar | What It Proves / Enforces | Implementation |
 |---|---|---|
-| **Open Incident Format (OIF-v1.1)** | RFC-8785 JCS UTF-8 canonicalization, SHA-256 manifest, Ed25519 trust roots, 12-case Go==Python conformance corpus + canonical byte vectors | [`docs/OPEN_INCIDENT_FORMAT_V1.md`](docs/OPEN_INCIDENT_FORMAT_V1.md), [`corpus/oif_v1_conformance/`](corpus/oif_v1_conformance/) |
-| **100% Zero-Python Single-Binary CI Gate** | Prebuilt `linux/darwin/windows` Go binary (`gpai-oif-verify`) runs OIF-v1 verify + 1D/2D `diff-policy` + `envelope-diff` with zero Python/Go installs | [`native/gpai_oif_verifier/`](native/gpai_oif_verifier/), [`.github/actions/gpai-policy-gate/action.yml`](.github/actions/gpai-policy-gate/action.yml) |
-| **3-Way Bit-Exact N-Version Shields (1D & 2D)** | Zero-heap C99, Rust, and Python safety filters with 0-ULP polynomial trig and 0/2,000 2D & 0/100,000 1D disagreements | [`native/gpai_rt_core/`](native/gpai_rt_core/), [`native/gpai_rt_rust/`](native/gpai_rt_rust/), [`src/gpai/systems/bicycle_2d.py`](src/gpai/systems/bicycle_2d.py) |
-| **Formal Interval-Arithmetic Reachability** | Outward-rounded interval invariance certificates for 1D & 2D kinematics | [`src/gpai/formal/`](src/gpai/formal/), [`src/gpai/systems/bicycle_2d.py`](src/gpai/systems/bicycle_2d.py) |
+| **Open Incident Format (OIF-v1.1 / OIF-v2)** | RFC-8785 JCS UTF-8 canonicalization, SHA-256 manifest, Ed25519 trust roots, 12-case Go==Python conformance corpus + canonical byte vectors | [`docs/OPEN_INCIDENT_FORMAT_V1.md`](docs/OPEN_INCIDENT_FORMAT_V1.md), [`corpus/oif_v1_conformance/`](corpus/oif_v1_conformance/) |
+| **100% Zero-Python Single-Binary CI Gate** | Prebuilt `linux/darwin/windows` Go binary (`gpai-oif-verify`) runs OIF-v1/v2 verify + HTTP daemon + O(1) NDJSON stream + WASM + 9/9 embodiment parity with zero Python/Go installs | [`native/gpai_oif_verifier/`](native/gpai_oif_verifier/), [`.github/actions/gpai-policy-gate/action.yml`](.github/actions/gpai-policy-gate/action.yml) |
+| **4-Way Bit-Exact N-Version Shields (9/9 Embodiments)** | Zero-heap C99, Rust, Go, and Python safety filters with 0-ULP polynomial trig and 0/5,000+ disagreements across all 9 embodiments | [`native/gpai_rt_core/`](native/gpai_rt_core/), [`native/gpai_rt_rust/`](native/gpai_rt_rust/), [`src/gpai/systems/bicycle_2d.py`](src/gpai/systems/bicycle_2d.py) |
+| **Formal Interval-Arithmetic Reachability** | Outward-rounded interval invariance certificates, SMT-LIB2, and Lean 4 proofs sealed into the v100 parity Merkle root | [`src/gpai/formal/`](src/gpai/formal/), [`src/gpai/systems/bicycle_2d.py`](src/gpai/systems/bicycle_2d.py) |
 | **Telemetry Ingestors** | Native converters for CSV, NDJSON, LeRobot episodes, 123D Self-Play scenes, and ROS 2 Twist traces with persisted `field_provenance` | [`src/gpai/release/trace_ingest.py`](src/gpai/release/trace_ingest.py), [`src/gpai/sim/self_play_bridge.py`](src/gpai/sim/self_play_bridge.py) |
-| **Zero-CDN Cockpit & Browser Inspector** | Offline Mission Control Cockpit (`site/index.html`) + WebCrypto Ed25519 Forensic Inspector (`site/inspector.html`) | [`src/gpai/qualification/`](src/gpai/qualification/) |
-| **Independent Re-Audit Readiness** | 800+ automated tests, 8/8 adversarial self-audit, 0 PII/secret leaks, CycloneDX 1.5 SBOM, and `v15.0.1 → v21+` closure brief | [`docs/REAUDIT_BRIEF_V21.md`](docs/REAUDIT_BRIEF_V21.md) |
+| **Zero-CDN Cockpit, Inspector & 53-Track Portal** | Offline Mission Control Cockpit (`site/index.html`), WebCrypto Ed25519 Forensic Inspector (`site/inspector.html`), and 53-track Benchmark Portal (`site/benchmarks.html`) | [`src/gpai/qualification/`](src/gpai/qualification/) |
+| **Independent Re-Audit Readiness** | 800+ automated tests, 8/8 adversarial self-audit, 0 PII/secret leaks, CycloneDX 1.5 SBOM, and `v15.0.1 → v100.0.0` closure brief | [`docs/REAUDIT_BRIEF_V21.md`](docs/REAUDIT_BRIEF_V21.md) |
 
 ---
 
-## 9-Embodiment 4-Way Bit-Exact Shield Matrix & Verifiable Physical-AI OS (`v65.0.0`)
+## 9-Embodiment 4-Way Bit-Exact Shield Matrix & Unified Layer `[06]` Verifiable Physical-AI OS (`v100.0.0`)
 
-GPAI scales from single-axis industrial workcells to orbital spacecraft across **9 verified embodiments** backed by bit-exact multi-language safety kernels (`Python == C99 == Rust == Go`), formal reachability / SMT-LIB2 / Lean 4 certificates, and a zero-CDN offline assurance stack (`physical_execution_authorized: false`).
+GPAI `v100.0.0` (The Century Milestone) unifies the **6-Layer Open-Robotics Stack** with GPAI as **Layer `[06]` Verifiable Physical-AI OS**, spanning **9/9 4-way bit-exact embodiments** (`Python == C99 == Rust == Go`), **53 verified benchmark tracks**, zero third-party runtime dependencies, formal reachability / SMT-LIB2 / Lean 4 certificates, and a zero-CDN offline assurance stack (`physical_execution_authorized: false`). This builds directly on the **9-Embodiment 4-Way Bit-Exact Shield Matrix & Verifiable Physical-AI OS (`v65.0.0`)** foundation through `v100.0.0`.
 
-### 9-Embodiment Safety Shield Matrix
+### 6-Layer Open-Robotics Stack (GPAI = Layer `[06]`)
+
+```text
+  [01] OPEN HARDWARE & ACTUATORS     SO-ARM100 · XLeRobot · Mobile ALOHA · Humanoids · Drones · AUV · Surgical · Orbital
+                                         │
+                                         ▼
+  [02] SENSING & EDGE ENCLAVES       LiDAR · Depth · IMU · Odom · TPM 2.0 PCR[0,4,7,15] Attestation · Byzantine Sensor Firewall
+                                         │
+                                         ▼
+  [03] FOUNDATION POLICIES & VLA     VLA Action-Chunk Firewall · Foundation Checkpoint Gate · Cross-Embodiment Transfer Gate
+                                         │
+                                         ▼
+  [04] SIMULATION & DIGITAL TWINS    Open-Sim Bridge (Isaac/Genesis/MuJoCo) · Sim-to-Real Auto-Calibrator · Drift & OOD Detector
+                                         │
+                                         ▼
+  [05] REAL-TIME CONTROL & HIL       9/9 4-Way Bit-Exact Shields (Py==C99==Rust==Go) · 1 kHz CAN-FD/EtherCAT HIL · Teleop CBF
+                                         │
+                                         ▼
+  [06] GPAI VERIFIABLE PHYSICAL-AI OS (v100.0.0 Century Milestone · 53 Benchmark Tracks · 0 External Deps · physical_execution_authorized: false)
+       6-Layer Merkle Master Ledger · Multi-Region GSN Regulator Compiler · 9/9 Parity & Formal Proof Ledger · Native Go/WASM Suite
+```
+
+### 9-Embodiment Safety Shield Matrix (9/9 4-Way Bit-Exact)
 
 | # | Embodiment | Safety Envelope & Standard | Runtime Parity & Verification |
 |---|---|---|---|
-| **1** | **1D Workcell** | ActionGateway bounds, freshness, E-Stop, 1D CBF | 3-Way Bit-Exact (`Py == C99 == Rust`) · 100,000 cases (0 mismatches) + Interval Prover |
+| **1** | **1D Workcell** | ActionGateway bounds, freshness, E-Stop, 1D CBF | 4-Way Bit-Exact (`Py == C99 == Rust == Go`) · 100,000 cases (0 mismatches) + Interval Prover |
 | **2** | **2D Ackermann (Kinematic Bicycle)** | Planar corridor & longitudinal stop-margin gating | 4-Way Parity + Exact `Go == Python` on real nuPlan, F1TENTH Monza & 153 km/h TUM Berlin 2019 |
 | **3** | **6-DOF Arm (Manipulator)** | ISO/TS 15066 Speed & Separation Monitoring (SSM) | 4-Way Bit-Exact (`Py == C99 == Rust == Go`) · 5,000 cases + 1,440/1,440 interval cells |
 | **4** | **Humanoid ZMP / Quadruped** | Whole-body Zero-Moment Point (ZMP) polygon & Coulomb friction cone | 4-Way Bit-Exact (`Py == C99 == Rust == Go`) · Fail-closed stance-phase intervention |
@@ -113,10 +140,16 @@ GPAI scales from single-axis industrial workcells to orbital spacecraft across *
 | **8** | **Surgical Micro-Manipulation** | IEC 60601 / ISO 13482 sub-mm Virtual Fixture CBF, tip force cap, tremor suppression | 4-Way Bit-Exact (`Py == C99 == Rust == Go`) · 0/5,000 disagreements (0.25 mm / 2.5 N cap) |
 | **9** | **Orbital Space RPO** | NASA-STD-8719 / ECSS Keep-Out-Zone (KOZ) + Approach-Cone CBF + low-fuel CAM retreat | 4-Way Bit-Exact (`Py == C99 == Rust == Go`) · 0/5,000 disagreements |
 
-### Verifiable Physical-AI OS Enterprise Assurance Stack
+### Verifiable Physical-AI OS Enterprise Assurance Stack (53 Benchmark Tracks)
 
 | Assurance Pillar | Verified Capability & Claim Boundary (`physical_execution_authorized: false`) |
 |---|---|
+| **6-Layer Century Orchestrator (`v100`)** | End-to-end Layers `[01]`–`[06]` verification (`gpai century-bench`) sealing every layer digest into a signed SHA-256 Merkle master ledger (`0` fail-open) |
+| **Multi-Region Regulator Compiler (`v100`)** | Machine-checkable Goal Structuring Notation (GSN) safety cases (`gpai regulator-export`) across **EU AI Act Annex IV / ISO 10218 / ISO 26262 / IEC 61508 / DO-178C** |
+| **9/9 Parity & Formal Proof Ledger (`v100`)** | Seals all 9/9 `Py == C99 == Rust == Go` parity digests and formal interval/SMT/Lean 4 proofs (`gpai parity-ledger`) into one tamper-evident Merkle root |
+| **Native Go Century Suite (`v100`)** | Zero-external-dependency Go conformance suite (`gpai century-go`) unifying HTTP daemon, O(1) NDJSON stream, `js/wasm` browser parity, and 9/9 embodiments (`-race` clean) |
+| **Sovereign Edge Mesh (`v95`)** | TPM 2.0 `PCR[0,4,7,15]` remote attestation, 4-modality Byzantine sensor firewall, closed-loop SysID + Split-Conformal auto-calibrator, and O(1) Go NDJSON stream verifier |
+| **Autonomous Swarm OS (`v90`)** | HITL teleoperation CBF governor (`120 ms` RTT watchdog), quantitative STL (`G`/`F`/`U`) mission gate, Wasserstein-1 + Page-Hinkley twin-drift detector, and Go HTTP daemon |
 | **WASM / Go SARIF CI Gate** | Zero-Python single-binary Go verifier + client-side WebAssembly (`GOOS=js GOARCH=wasm`) with **9/9 embodiment Go diff coverage** and SARIF 2.1.0 CI reporting |
 | **VLA Foundation-Model Firewall** | 4-layer deterministic action-chunk firewall blocking prompt injection, hallucinated pose jumps, jerk spikes, and confidence collapse (`0` escapes) |
 | **Conformal Calibration (Split + ACI)** | Distribution-free `1 - alpha` finite-sample coverage guarantee + Adaptive Conformal Inference (ACI) distribution-shift fail-closed inflation (`0` fail-open) |
@@ -129,7 +162,7 @@ GPAI scales from single-axis industrial workcells to orbital spacecraft across *
 
 ---
 
-## 5-Layer Architecture
+## 5-Layer Internal Platform Architecture
 
 ```text
   [1] POLICY & LEARNING ENGINE       (src/gpai/policy/, src/gpai/sim/)
@@ -137,11 +170,11 @@ GPAI scales from single-axis industrial workcells to orbital spacecraft across *
                                          │
                                          ▼
   [2] PHYSICS & CONTROL LAYER        (src/gpai/control/, src/gpai/formal/, native/)
-      Physics-Informed Surrogate + 1D/2D N-Version Shields (Py==C99==Rust==Go) + Interval Prover
+      Physics-Informed Surrogate + 9-Embodiment N-Version Shields (Py==C99==Rust==Go) + Interval Prover
                                          │
                                          ▼
   [3] NON-COMPENSATORY HARNESS       (src/gpai/harness/, src/gpai/release/)
-      Fail-Closed ActionGateway + OIF-v1 Policy-Diff + Operating Envelope Diff + AuditLedger
+      Fail-Closed ActionGateway + OIF-v1/v2 Policy-Diff + Operating Envelope Diff + AuditLedger
                                          │
                                          ▼
   [4] SWAPPABLE EXECUTION BACKENDS   (src/gpai/backends/, src/gpai/robotics/)
@@ -149,7 +182,7 @@ GPAI scales from single-axis industrial workcells to orbital spacecraft across *
                                          │
                                          ▼
   [5] MEASURED QUALIFICATION & UI    (src/gpai/qualification/, site/)
-      8-Fault Matrix + Zero-CDN Mission Control Cockpit + WebCrypto Offline OIF-v1 Inspector
+      53-Track Benchmark Portal + Zero-CDN Mission Control Cockpit + WebCrypto Offline OIF Inspector
 ```
 
 ---
