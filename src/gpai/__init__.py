@@ -101,12 +101,14 @@ from gpai.formal.conformal_calibrator import (
     SplitConformalCalibrator,
     run_conformal_calibration_demo,
 )
+from gpai.mcp.server import GovernedMCPServer, run_mcp_server_demo
 from gpai.qualification.benchmark_portal import (
     get_v40_benchmark_portal_data,
     get_v50_benchmark_portal_data,
     get_v55_benchmark_portal_data,
     get_v60_benchmark_portal_data,
     get_v65_benchmark_portal_data,
+    get_v70_benchmark_portal_data,
     write_benchmark_portal_html,
 )
 from gpai.redteam.root_cause_analyzer import (
@@ -156,6 +158,14 @@ from gpai.mesh.zero_trust_kms import (
     run_zero_trust_kms_demo,
     verify_robot_cert_chain,
 )
+from gpai.robotics.open_hardware_profiles import (
+    OPEN_HARDWARE_REGISTRY,
+    OpenHardwareProfile,
+    UMIGripperFrame,
+    ingest_umi_demo_to_oif_v2,
+    plan_governed_robot_stack,
+    run_open_hardware_registry_demo,
+)
 from gpai.robotics.quadrotor_3d import (
     Quadrotor3DConfig,
     Quadrotor3DInput,
@@ -200,11 +210,17 @@ from gpai.sim.counterfactual_replay import (
     run_counterfactual_replay_demo,
 )
 from gpai.sim.mujoco_bridge import MuJoCoBridgeConfig, MuJoCoOIFRecorder, run_mujoco_bridge_demo
+from gpai.sim.open_sim_adapters import run_open_sim_bridge_demo, run_sim_prehardware_gate
 from gpai.sim.sim2real_stress import run_sim2real_stress_campaign
 from gpai.systems.chaos_resilience import run_chaos_resilience_suite
 from gpai.systems.edge_flight_recorder import run_edge_flight_recorder_benchmark
 from gpai.systems.hil_gateway import HILGatewaySession, run_hil_gateway_benchmark
 from gpai.systems.safety_sidecar import SafetySidecarServer, run_safety_sidecar_benchmark
+from gpai.vla.open_vla_adapters import (
+    evaluate_checkpoint_promotion,
+    evaluate_open_brain_output,
+    run_open_vla_adapters_demo,
+)
 from gpai.vla.vla_firewall import (
     VLAActionChunk,
     VLAFirewall,
@@ -244,6 +260,7 @@ __all__ = [
     "GPAIClient",
     "GPAIError",
     "GSNSafetyCaseDelta",
+    "GovernedMCPServer",
     "HILGatewaySession",
     "HarnessSelfImprovementCompiler",
     "HarnessUpgradePatch",
@@ -254,6 +271,8 @@ __all__ = [
     "HumanoidZMPTraceTick",
     "MuJoCoBridgeConfig",
     "MuJoCoOIFRecorder",
+    "OPEN_HARDWARE_REGISTRY",
+    "OpenHardwareProfile",
     "OperatingEnvelopeContract",
     "PartCoupling",
     "PhysicsTypedPart",
@@ -300,6 +319,7 @@ __all__ = [
     "SwarmOutput",
     "SynthesizedInvariant",
     "TraceTick",
+    "UMIGripperFrame",
     "USDCraftValidationReport",
     "VLAActionChunk",
     "VLAFirewall",
@@ -313,7 +333,9 @@ __all__ = [
     "create_selective_disclosure_proof",
     "diff_policies_on_bundle",
     "diff_precomputed_outputs_on_bundle",
+    "evaluate_checkpoint_promotion",
     "evaluate_envelope_change",
+    "evaluate_open_brain_output",
     "evaluate_vla_action_chunk",
     "export_arm6dof_incident_bundle",
     "export_auv_3d_incident_bundle",
@@ -332,6 +354,7 @@ __all__ = [
     "get_v55_benchmark_portal_data",
     "get_v60_benchmark_portal_data",
     "get_v65_benchmark_portal_data",
+    "get_v70_benchmark_portal_data",
     "ingest_123d_to_oif",
     "ingest_csv_to_oif",
     "ingest_lerobot_to_oif",
@@ -342,6 +365,8 @@ __all__ = [
     "ingest_raceline_csv_to_oif",
     "ingest_ros2_mcap_to_oif",
     "ingest_ros2_twist_to_oif",
+    "ingest_umi_demo_to_oif_v2",
+    "plan_governed_robot_stack",
     "prove_arm6dof_invariance",
     "prove_auv_3d_invariance",
     "prove_bicycle2d_invariance",
@@ -361,15 +386,20 @@ __all__ = [
     "run_formal_proof_export_suite",
     "run_harness_self_improvement_demo",
     "run_hil_gateway_benchmark",
+    "run_mcp_server_demo",
     "run_mujoco_bridge_demo",
     "run_multi_industry_plant_benchmark",
     "run_near_miss_regression_suite",
+    "run_open_hardware_registry_demo",
+    "run_open_sim_bridge_demo",
+    "run_open_vla_adapters_demo",
     "run_root_cause_forensics_demo",
     "run_safety_fuzzing_campaign",
     "run_safety_sidecar_benchmark",
     "run_selective_disclosure_audit_demo",
     "run_self_play_governance_bridge",
     "run_sim2real_stress_campaign",
+    "run_sim_prehardware_gate",
     "run_vla_firewall_demo",
     "run_zero_trust_kms_demo",
     "sanitize_incident_bundle",
@@ -391,4 +421,4 @@ __all__ = [
     "verify_swarm_3way_parity",
     "write_benchmark_portal_html",
 ]
-__version__ = "65.0.0"
+__version__ = "70.0.0"

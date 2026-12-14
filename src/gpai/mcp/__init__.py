@@ -1,0 +1,43 @@
+"""Zero-Dependency Governed Physical-AI MCP Server (JSON-RPC 2.0) package."""
+
+from __future__ import annotations
+
+from gpai.mcp.server import (
+    AUDIT_CHAIN_GENESIS_SHA256,
+    DEFAULT_FORBIDDEN_PHRASES,
+    DEFAULT_MAX_REQUEST_BYTES,
+    JSONRPC_INTERNAL_ERROR,
+    JSONRPC_INVALID_PARAMS,
+    JSONRPC_INVALID_REQUEST,
+    JSONRPC_METHOD_NOT_FOUND,
+    JSONRPC_PARSE_ERROR,
+    MCP_PROTOCOL_VERSION,
+    MCP_SERVER_NAME,
+    MCP_SERVER_VERSION,
+    MCP_TOOL_DEFINITIONS,
+    SUPPORTED_EMBODIMENTS,
+    GovernedMCPServer,
+    MCPAuditEntry,
+    MCPServerConfig,
+    run_mcp_server_demo,
+)
+
+__all__ = [
+    "AUDIT_CHAIN_GENESIS_SHA256",
+    "DEFAULT_FORBIDDEN_PHRASES",
+    "DEFAULT_MAX_REQUEST_BYTES",
+    "JSONRPC_INTERNAL_ERROR",
+    "JSONRPC_INVALID_PARAMS",
+    "JSONRPC_INVALID_REQUEST",
+    "JSONRPC_METHOD_NOT_FOUND",
+    "JSONRPC_PARSE_ERROR",
+    "MCPAuditEntry",
+    "MCPServerConfig",
+    "MCP_PROTOCOL_VERSION",
+    "MCP_SERVER_NAME",
+    "MCP_SERVER_VERSION",
+    "MCP_TOOL_DEFINITIONS",
+    "SUPPORTED_EMBODIMENTS",
+    "GovernedMCPServer",
+    "run_mcp_server_demo",
+]

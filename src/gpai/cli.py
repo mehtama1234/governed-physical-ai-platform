@@ -1126,11 +1126,57 @@ def _cmd_root_cause(_args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_mcp_server(args: argparse.Namespace) -> int:
+    import sys
+
+    from gpai.mcp.server import GovernedMCPServer, run_mcp_server_demo
+
+    if args.stdio:
+        srv = GovernedMCPServer()
+        srv.serve_stdio(sys.stdin, sys.stdout)
+        return 0
+    rep = run_mcp_server_demo()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_checks_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and bool(rep.get("audit_chain_valid", False))
+    )
+    return 0 if ok else 1
+
+
+def _cmd_open_hardware(_args: argparse.Namespace) -> int:
+    from gpai.robotics.open_hardware_profiles import run_open_hardware_registry_demo
+
+    rep = run_open_hardware_registry_demo()
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_profiles_verified", False)) and bool(rep.get("umi_bundle_verified", False))
+    return 0 if ok else 1
+
+
+def _cmd_open_vla_gate(_args: argparse.Namespace) -> int:
+    from gpai.vla.open_vla_adapters import run_open_vla_adapters_demo
+
+    rep = run_open_vla_adapters_demo()
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_checks_passed", False)) and int(rep.get("fail_open_count", 1)) == 0
+    return 0 if ok else 1
+
+
+def _cmd_open_sim_bridge(_args: argparse.Namespace) -> int:
+    from gpai.sim.open_sim_adapters import run_open_sim_bridge_demo
+
+    rep = run_open_sim_bridge_demo()
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_checks_passed", False)) and bool(rep.get("all_bundles_verified", False))
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init")),
-    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "auv-shield", "surgical-shield", "space-rpo-shield", "self-play-bridge", "mujoco-bridge", "counterfactual-replay", "sim2real-stress", "plants-bench", "sim3d", "usd-validate", "sandbox")),
-    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "proof-export", "conformal-calibrate", "cert-dossier", "zkp-audit", "vla-firewall", "fuzz-shields", "root-cause", "nversion", "attest", "security", "sbom", "compliance")),
-    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "dossier", "blackbox", "shift", "serve")),
+    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "counterfactual-replay", "sim2real-stress", "plants-bench", "sim3d", "usd-validate", "sandbox")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "proof-export", "conformal-calibrate", "cert-dossier", "zkp-audit", "vla-firewall", "open-vla-gate", "fuzz-shields", "root-cause", "nversion", "attest", "security", "sbom", "compliance")),
+    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "mcp-server", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "fleet-kms", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
 
@@ -1542,6 +1588,19 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_rca = sub.add_parser("root-cause", help="Run Autonomous Forensic Incident Root-Cause Analyzer & zero-regression patch synthesizer demo")
     p_rca.set_defaults(func=_cmd_root_cause)
+
+    p_mcp = sub.add_parser("mcp-server", help="Run Zero-Dep Governed Physical-AI MCP Server (JSON-RPC 2.0 demo or --stdio transport)")
+    p_mcp.add_argument("--stdio", action="store_true", help="Serve JSON-RPC 2.0 MCP requests over stdin/stdout")
+    p_mcp.set_defaults(func=_cmd_mcp_server)
+
+    p_oh = sub.add_parser("open-hardware", help="Validate Open-Hardware Envelope Registry (SO-ARM100, XLeRobot, ALOHA, Berkeley Humanoid, Unitree) & UMI ingestor")
+    p_oh.set_defaults(func=_cmd_open_hardware)
+
+    p_ov = sub.add_parser("open-vla-gate", help="Run Open Foundation-Brain Adapters (openpi, GR00T, OpenVLA, Diffusion, ACT++) & LeRobot Checkpoint Gate")
+    p_ov.set_defaults(func=_cmd_open_vla_gate)
+
+    p_os = sub.add_parser("open-sim-bridge", help="Run Unified Open-Sim Pre-Hardware Bridge (Genesis, MuJoCo Menagerie, Isaac Lab -> signed OIF-v2)")
+    p_os.set_defaults(func=_cmd_open_sim_bridge)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

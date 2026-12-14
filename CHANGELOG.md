@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [70.0.0] — 2026-12-14
+
+### The Governed Open-Robotics Stack: Native MCP Safety Server, Open-Hardware Envelopes, Foundation-Brain Adapters & Unified Sim Bridge (5-Workstream Parallel Release)
+- **WS1 — Zero-Dep Governed Physical-AI MCP Server (`src/gpai/mcp/server.py`, `gpai mcp-server`):** JSON-RPC 2.0 MCP server (stdio & programmatic) exposing 6 governed tools (`gpai_evaluate_shield`, `gpai_firewall_vla_chunk`, `gpai_counterfactual_replay`, `gpai_root_cause_audit`, `gpai_zkp_audit`, `gpai_verify_oif_v2`) with prompt-injection guards, tamper-evident hash-chained audit log, and `0` fail-open.
+- **WS2 — Open-Hardware Envelope Registry & UMI Ingestor (`src/gpai/robotics/open_hardware_profiles.py`, `gpai open-hardware`):** Pre-validated safety envelopes for `SO-ARM100` (\$230), `XLeRobot` (\$660), `Mobile ALOHA`, `Berkeley Humanoid Lite`, and `Unitree G1/Go2` + under-\$700 governed robot planner + UMI handheld-gripper demo → signed OIF-v2 ingestor.
+- **WS3 — Open Foundation-Brain Adapters & LeRobot Checkpoint Gate (`src/gpai/vla/open_vla_adapters.py`, `gpai open-vla-gate`):** Native adapters for `openpi` ($\pi_0$ / $\pi_{0.5}$), `Isaac-GR00T N1.7`, `OpenVLA 7B`, `Diffusion Policy`, and `ACT++` + conformal `SplitConformalCalibrator` + `VLAFirewall` checkpoint promotion gate (`0` fail-open).
+- **WS4 — Unified Open-Sim Pre-Hardware Bridge (`src/gpai/sim/open_sim_adapters.py`, `gpai open-sim-bridge`):** Normalizes `Genesis`, `MuJoCo Menagerie`, and `Isaac Lab` rollouts into Ed25519-signed OIF-v2 bundles with automatic root-cause attribution & patch synthesis on near-miss/fault ticks.
+- **WS5 — Layer `[06]` Open-Robotics Stack Portal & External Pilot @ `v65.0.0` (`site/benchmarks.html`):** Upgraded zero-CDN benchmark portal (`88 KB`, 29 tracks) with the Under-\$700 Governed Open-Robotics Stack panel, and upgraded `gpai-external-pilot-demo` to `v65.0.0` (CI green).
+
 ## [65.0.0] — 2026-12-06
 
 ### Verifiable Physical-AI OS: WebAssembly Verifier, Selective-Disclosure Audit Proofs, Counterfactual Digital-Twin Replay & Autonomous Root-Cause Forensics (5-Workstream Parallel Release)
