@@ -1506,11 +1506,59 @@ def _cmd_go_merkle(_args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_geofence_utm(_args: argparse.Namespace) -> int:
+    from gpai.robotics.geofence_utm import run_v110_geofence_utm_suite
+
+    rep = run_v110_geofence_utm_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_ota_patcher(_args: argparse.Namespace) -> int:
+    from gpai.mesh.ota_delta_patcher import run_v110_ota_patcher_suite
+
+    rep = run_v110_ota_patcher_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_fmea_stpa(_args: argparse.Namespace) -> int:
+    from gpai.compliance.fmea_stpa_analyzer import run_v110_fmea_stpa_suite
+
+    rep = run_v110_fmea_stpa_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_go_crl(_args: argparse.Namespace) -> int:
+    from gpai.release.go_crl_harness import run_v110_go_crl_suite
+
+    rep = run_v110_go_crl_suite()
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_passed", False)) and rep.get("physical_execution_authorized") is False
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "go-merkle", "century-go")),
-    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "teleop-governor", "hrc-governor", "thermal-shield", "sensor-firewall", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "twin-drift", "auto-calibrate", "plants-bench", "sim3d", "usd-validate", "sandbox")),
-    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "parity-ledger", "proof-export", "conformal-calibrate", "cert-dossier", "regulator-export", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "model-provenance", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "security", "sbom", "compliance")),
-    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "century-bench", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
+    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "go-merkle", "go-crl", "century-go")),
+    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "teleop-governor", "hrc-governor", "thermal-shield", "geofence-utm", "sensor-firewall", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "twin-drift", "auto-calibrate", "plants-bench", "sim3d", "usd-validate", "sandbox")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "parity-ledger", "proof-export", "conformal-calibrate", "cert-dossier", "regulator-export", "fmea-stpa", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "model-provenance", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "security", "sbom", "compliance")),
+    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "century-bench", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "ota-patcher", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "fleet-kms", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
 
@@ -2021,6 +2069,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_gm = sub.add_parser("go-merkle", help="Verify Native Go Domain-Separated Selective-Disclosure Merkle Audit Engine (-race + js/wasm)")
     p_gm.set_defaults(func=_cmd_go_merkle)
+
+    p_gu = sub.add_parser("geofence-utm", help="Run Multi-Zone 3D Geofence & 4D Corridor UTM Deconfliction Engine suite with signed OIF-v2")
+    p_gu.set_defaults(func=_cmd_geofence_utm)
+
+    p_op = sub.add_parser("ota-patcher", help="Run Cryptographic Fleet OTA A/B Delta Patcher & Atomic Bank Rollback Gate suite")
+    p_op.set_defaults(func=_cmd_ota_patcher)
+
+    p_fs2 = sub.add_parser("fmea-stpa", help="Run Automated Deterministic FMEA / STPA Hazard-Matrix & Residual-Risk Analyzer suite")
+    p_fs2.set_defaults(func=_cmd_fmea_stpa)
+
+    p_gc = sub.add_parser("go-crl", help="Verify Native Go Zero-Dep Ed25519 Trust-Root Rotation & CRL Verifier (-race + js/wasm)")
+    p_gc.set_defaults(func=_cmd_go_crl)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

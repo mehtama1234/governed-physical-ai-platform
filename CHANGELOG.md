@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [110.0.0] — 2026-12-15
+
+### Autonomous Fleet Assurance: 3D Geofence & 4D Corridor UTM, Cryptographic OTA A/B Delta Patcher, FMEA/STPA Hazard Matrix & Native Go Ed25519 CRL Rotation (5-Workstream Parallel Release)
+- **WS1 — Multi-Zone 3D Geofence & Airspace/Corridor UTM Deconfliction Engine (`src/gpai/robotics/geofence_utm.py`, `gpai geofence-utm`):** Exact 3D segment-to-segment and segment-to-cylinder keep-in/keep-out geofence engine + 4D spatiotemporal corridor lease deconfliction across `Quadrotor 3D`, `Unitree G1`, `XLeRobot`, and `Berkeley Humanoid Lite` with `GEOFENCE_RETURN_TO_HOME`, `CORRIDOR_HOLD`, NaN fail-closed rejection, and signed OIF-v2 bundles (`0` fail-open).
+- **WS2 — Cryptographic Fleet OTA A/B Delta Patcher & Atomic Rollback Gate (`src/gpai/mesh/ota_delta_patcher.py`, `gpai ota-patcher`):** Dual-bank A/B firmware/shield delta patcher enforcing HMAC manifest verification, monotonic anti-rollback, pre/post SHA-256 verification, inactive-bank staging, post-boot health probing, zero-downtime `ATOMIC_BANK_ROLLBACK`, and signed OIF-v2 audit bundles (`0` fail-open).
+- **WS3 — Automated Deterministic FMEA / STPA Hazard-Matrix & Residual-Risk Analyzer (`src/gpai/compliance/fmea_stpa_analyzer.py`, `gpai fmea-stpa`):** Evaluates 10 physical-AI hazard classes (`RPN` reduction `> 89%`), blocking release fail-closed on unverified mitigations, residual `RPN > 80`, or uncontained catastrophic hazards (`severity >= 9`), sealed in a SHA-256 Merkle + HMAC dossier (`0` fail-open).
+- **WS4 — Native Go Zero-Dep Ed25519 Trust-Root Rotation & CRL Verifier (`native/gpai_oif_verifier/crl_rotation.go`, `crl_rotation_test.go`, `src/gpai/release/go_crl_harness.py`, `gpai go-crl`):** Pure Go stdlib Ed25519 CRL signing/verification with monotonic epoch anti-rollback, zero-downtime grace-window dual-key rotation, revoked/expired key rejection, and unconditional `physical_execution_authorized: false` (`-race` + `js/wasm` clean).
+- **WS5 — Unified v110 61-Track Portal, External Pilot @ `v105.0.0` & Lab Examples (`site/benchmarks.html`):** Upgraded zero-CDN benchmark portal (`199 KB`, **61 tracks**) with `#v110FleetAssurancePanel`, upgraded `gpai-external-pilot-demo` to `v105.0.0` (CI green), and pushed `examples/gpai_v110_geofence_ota_and_fmea.py` to `physical-ai-lab` and `robot-autonomy-lab`.
+
 ## [105.0.0] — 2026-12-15
 
 ### Safety-Critical Operations: Battery/Thermal Runaway Shield, VLA Weight Provenance & SLSA Gate, ISO/TS 15066 HRC Governor & Native Go Merkle Auditor (5-Workstream Parallel Release)

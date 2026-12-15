@@ -372,6 +372,32 @@ from gpai.robotics.thermal_power_shield import (
     ThermalPowerVerdict,
     run_v105_thermal_power_suite,
 )
+from gpai.compliance.fmea_stpa_analyzer import (
+    FMEARiskDossier,
+    FMEASTPAAnalyzer,
+    HazardEntry,
+    run_v110_fmea_stpa_suite,
+    verify_fmea_stpa_dossier,
+)
+from gpai.mesh.ota_delta_patcher import (
+    DualBankFlashState,
+    OTADeltaPackage,
+    OTADeltaPatcher,
+    OTAUpdateVerdict,
+    run_v110_ota_patcher_suite,
+)
+from gpai.qualification.benchmark_portal import get_v110_benchmark_portal_data
+from gpai.release.go_crl_harness import (
+    run_v110_go_crl_suite,
+    verify_v110_go_crl_summary,
+)
+from gpai.robotics.geofence_utm import (
+    CorridorLeaseRequest,
+    GeofenceUTMCoordinator,
+    GeofenceUTMVerdict,
+    GeofenceVolume,
+    run_v110_geofence_utm_suite,
+)
 
 __all__ = [
     "AUV3DConfig",
@@ -660,5 +686,23 @@ __all__ = [
     "run_v105_model_provenance_suite",
     "run_v105_thermal_power_suite",
     "verify_v105_go_merkle_summary",
+    "CorridorLeaseRequest",
+    "DualBankFlashState",
+    "FMEARiskDossier",
+    "FMEASTPAAnalyzer",
+    "GeofenceUTMCoordinator",
+    "GeofenceUTMVerdict",
+    "GeofenceVolume",
+    "HazardEntry",
+    "OTADeltaPackage",
+    "OTADeltaPatcher",
+    "OTAUpdateVerdict",
+    "get_v110_benchmark_portal_data",
+    "run_v110_fmea_stpa_suite",
+    "run_v110_geofence_utm_suite",
+    "run_v110_go_crl_suite",
+    "run_v110_ota_patcher_suite",
+    "verify_fmea_stpa_dossier",
+    "verify_v110_go_crl_summary",
 ]
-__version__ = "105.0.0"
+__version__ = "110.0.0"

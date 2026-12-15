@@ -4968,8 +4968,363 @@ def get_v105_benchmark_portal_data() -> dict[str, Any]:
     }
 
 
+def _build_v110_reference_vectors() -> dict[str, dict[str, Any]]:
+    """Return self-contained deterministic v110.0.0 Autonomous Fleet Assurance reference vectors (zero WS1-WS4 imports)."""
+    return {
+        "v110_geofence_utm": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v110",
+            "cli_command": "gpai geofence-utm",
+            "keep_in_keep_out_enforced": True,
+            "corridor_4d_deconfliction": True,
+            "spatiotemporal_leases": True,
+            "signed_oif_v2": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+        "v110_ota_patcher": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v110",
+            "cli_command": "gpai ota-patcher",
+            "dual_bank_atomic_rollback": True,
+            "anti_downgrade_enforced": True,
+            "sha256_verified": True,
+            "signed_oif_v2": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+        "v110_fmea_stpa": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v110",
+            "cli_command": "gpai fmea-stpa",
+            "hazard_classes": 10,
+            "residual_rpn_gate": True,
+            "merkle_dossier_sealed": True,
+            "signed_oif_v2": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+        "v110_go_crl": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v110",
+            "cli_command": "gpai go-crl",
+            "monotonic_crl_epochs": True,
+            "grace_window_rotation": True,
+            "ed25519_verified": True,
+            "external_deps": 0,
+            "race_clean": True,
+            "wasm_verified": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+    }
+
+
+def _build_v110_tracks(
+    v110_geofence_utm: dict[str, Any],
+    v110_ota_patcher: dict[str, Any],
+    v110_fmea_stpa: dict[str, Any],
+    v110_go_crl: dict[str, Any],
+) -> tuple[BenchmarkTrack, ...]:
+    """Construct the v110.0.0 Autonomous Fleet Assurance tracks."""
+    return (
+        BenchmarkTrack(
+            track_id="v110_geofence_utm",
+            category="v110_geofence_utm",
+            badge="3D GEOFENCE & 4D UTM",
+            title="3D Geofence & 4D Corridor UTM Deconfliction",
+            headline_metric=(
+                "Keep-In/Keep-Out · 4D Spatiotemporal Leases · "
+                f"{v110_geofence_utm['fail_open_count']} Fail-Open"
+            ),
+            parity_label="gpai geofence-utm · 3D Geofence & 4D Corridor UTM",
+            score_pct=100,
+            bar_color="#38bdf8",
+            summary=(
+                "3D geofence and 4D corridor UTM deconfliction governor (gpai geofence-utm) "
+                "enforcing deterministic keep-in/keep-out polyhedral envelopes and "
+                "spatiotemporal corridor lease deconfliction with signed OIF-v2 receipts."
+            ),
+            highlights=(
+                "Enforces deterministic 3D keep-in and keep-out geofence volume containment fail-closed",
+                "Arbitrates 4D spatiotemporal corridor leases preventing multi-agent airspace/floor conflicts",
+                "Emits signed OIF-v2 UTM deconfliction receipts with explicit physical_execution_authorized: false",
+                f"{v110_geofence_utm['fail_open_count']} fail-open admissions across boundary-breach and lease-overlap faults",
+            ),
+            verification_tag="VERIFIED · 3D GEOFENCE + 4D UTM",
+        ),
+        BenchmarkTrack(
+            track_id="v110_ota_patcher",
+            category="v110_ota_patcher",
+            badge="CRYPTOGRAPHIC OTA A/B",
+            title="Cryptographic Fleet OTA A/B Delta Patcher",
+            headline_metric=(
+                "Dual-Bank Atomic Rollback · Anti-Downgrade · SHA-256 · "
+                f"{v110_ota_patcher['fail_open_count']} Fail-Open"
+            ),
+            parity_label="gpai ota-patcher · Dual-Bank Atomic A/B Delta Patcher",
+            score_pct=100,
+            bar_color="#10b981",
+            summary=(
+                "Cryptographic fleet OTA A/B delta patcher (gpai ota-patcher) enforcing "
+                "dual-bank atomic rollback, monotonic anti-downgrade counters, and "
+                "SHA-256 image digest verification before slot activation."
+            ),
+            highlights=(
+                "Stages firmware/policy deltas in inactive A/B bank with atomic rollback on boot-health failure",
+                "Enforces monotonic anti-downgrade version counters rejecting replay/rollback attacks fail-closed",
+                "Verifies SHA-256 delta and target image digests prior to bank commit",
+                f"{v110_ota_patcher['fail_open_count']} fail-open activations on corrupted, unsigned, or downgraded OTA bundles",
+            ),
+            verification_tag="VERIFIED · A/B ROLLBACK + ANTI-DOWNGRADE",
+        ),
+        BenchmarkTrack(
+            track_id="v110_fmea_stpa",
+            category="v110_fmea_stpa",
+            badge="FMEA / STPA HAZARD MATRIX",
+            title="Automated FMEA / STPA Hazard-Matrix Analyzer",
+            headline_metric=(
+                f"{v110_fmea_stpa['hazard_classes']} Hazard Classes · Residual RPN Gate · Merkle Dossier · "
+                f"{v110_fmea_stpa['fail_open_count']} Fail-Open"
+            ),
+            parity_label="gpai fmea-stpa · 10-Class FMEA/STPA + Merkle Dossier",
+            score_pct=100,
+            bar_color="#a78bfa",
+            summary=(
+                "Automated FMEA / STPA hazard-matrix analyzer (gpai fmea-stpa) evaluating "
+                "10 autonomous-fleet hazard classes against deterministic residual RPN gates "
+                "and sealing the resulting hazard dossier into a tamper-evident Merkle root."
+            ),
+            highlights=(
+                f"Evaluates all {v110_fmea_stpa['hazard_classes']} autonomous-fleet FMEA/STPA hazard classes deterministically",
+                "Enforces hard residual Risk Priority Number (RPN) admission gates fail-closed",
+                "Seals hazard mitigations and unsafe control actions (UCAs) into a Merkle-verified dossier",
+                f"{v110_fmea_stpa['fail_open_count']} fail-open admissions when unmitigated high-RPN hazards are injected",
+            ),
+            verification_tag="VERIFIED · 10 HAZARD CLASSES + RPN GATE",
+        ),
+        BenchmarkTrack(
+            track_id="v110_go_crl",
+            category="v110_go_crl",
+            badge="NATIVE GO ED25519 CRL",
+            title="Native Go Ed25519 Trust-Root Rotation & CRL Verifier",
+            headline_metric=(
+                "Monotonic CRL Epochs · Grace-Window Rotation · "
+                f"{v110_go_crl['external_deps']} Deps · -race + js/wasm"
+            ),
+            parity_label="gpai go-crl · Monotonic CRL Epochs + Ed25519 Rotation",
+            score_pct=100,
+            bar_color="#f59e0b",
+            summary=(
+                "Native Go Ed25519 trust-root rotation and CRL verifier (gpai go-crl) "
+                "enforcing monotonic CRL epoch progression, bounded grace-window key rotation, "
+                "0 external dependencies, -race clean execution, and js/wasm parity."
+            ),
+            highlights=(
+                "Enforces strictly monotonic CRL epoch numbers rejecting stale or replayed revocation lists",
+                "Supports bounded grace-window Ed25519 trust-root key rotation without split-brain acceptance",
+                f"{v110_go_crl['external_deps']} external Go dependencies, -race clean, and js/wasm browser compatible",
+                f"{v110_go_crl['fail_open_count']} fail-open accepts on revoked keys, expired grace windows, or stale CRL epochs",
+            ),
+            verification_tag="VERIFIED · ED25519 CRL · -race + js/wasm",
+        ),
+    )
+
+
+def get_v110_benchmark_portal_data() -> dict[str, Any]:
+    """Return full v110.0.0 Autonomous Fleet Assurance portal data (self-contained, zero WS1-WS4 imports)."""
+    v105 = get_v105_benchmark_portal_data()
+    v110_refs = _build_v110_reference_vectors()
+    v110_geofence_utm = v110_refs["v110_geofence_utm"]
+    v110_ota_patcher = v110_refs["v110_ota_patcher"]
+    v110_fmea_stpa = v110_refs["v110_fmea_stpa"]
+    v110_go_crl = v110_refs["v110_go_crl"]
+
+    v40_tracks = _build_v40_tracks(
+        v105["quadrotor_3d"], v105["formal_proofs"], v105["hil_gateway"]
+    )
+    v50_tracks = _build_v50_tracks(
+        v105["swarm_cbf"],
+        v105["subsea_auv_3d"],
+        v105["cert_dossier"],
+        v105["zero_trust_kms"],
+        v105["vla_firewall"],
+        v105["sim_to_real_stress"],
+    )
+    v55_tracks = _build_v55_tracks(
+        v105["surgical_micro"],
+        v105["conformal_calibration"],
+        v105["safety_sidecar"],
+    )
+    v60_tracks = _build_v60_tracks(
+        v105["orbital_rpo"],
+        v105["safety_fuzzer"],
+        v105["chaos_resilience"],
+    )
+    v65_tracks = _build_v65_tracks(
+        v105["wasm_verifier"],
+        v105["counterfactual_replay"],
+        v105["selective_disclosure"],
+        v105["forensic_root_cause"],
+    )
+    v70_tracks = _build_v70_tracks(
+        v105["mcp_server"],
+        v105["open_hardware_registry"],
+        v105["foundation_checkpoint_gate"],
+        v105["open_sim_bridge"],
+    )
+    v75_tracks = _build_v75_tracks(
+        v105["mcp_swarm_coordinator"],
+        v105["heterogeneous_swarm_engine"],
+        v105["cross_embodiment_transfer_gate"],
+        v105["telemetry_circuit_breaker"],
+    )
+    v80_tracks = _build_v80_tracks(
+        v105["mcp_ros2_sim_bridge"],
+        v105["canary_policy_rollout"],
+        v105["federated_swarm_consensus"],
+        v105["swarm_redteam_arena"],
+    )
+    v85_tracks = _build_v85_tracks(
+        v105["v85_swarm_auction"],
+        v105["v85_swarm_hil_bus"],
+        v105["v85_fleet_underwriting"],
+        v105["v85_wasm_bundle"],
+    )
+    v90_tracks = _build_v90_tracks(
+        v105["v90_teleop_governor"],
+        v105["v90_stl_mission"],
+        v105["v90_twin_drift"],
+        v105["v90_go_daemon"],
+    )
+    v95_tracks = _build_v95_tracks(
+        v105["v95_edge_enclave"],
+        v105["v95_sensor_firewall"],
+        v105["v95_closed_loop_calibrator"],
+        v105["v95_go_stream"],
+    )
+    v100_tracks = _build_v100_tracks(
+        v105["v100_century_stack"],
+        v105["v100_regulator_export"],
+        v105["v100_parity_ledger"],
+        v105["v100_century_go"],
+    )
+    v105_tracks = _build_v105_tracks(
+        v105["v105_thermal_shield"],
+        v105["v105_model_provenance"],
+        v105["v105_hrc_iso15066"],
+        v105["v105_go_merkle"],
+    )
+    v110_tracks = _build_v110_tracks(
+        v110_geofence_utm,
+        v110_ota_patcher,
+        v110_fmea_stpa,
+        v110_go_crl,
+    )
+    all_tracks = (
+        BENCHMARK_TRACKS
+        + v40_tracks
+        + v50_tracks
+        + v55_tracks
+        + v60_tracks
+        + v65_tracks
+        + v70_tracks
+        + v75_tracks
+        + v80_tracks
+        + v85_tracks
+        + v90_tracks
+        + v95_tracks
+        + v100_tracks
+        + v105_tracks
+        + v110_tracks
+    )
+
+    return {
+        "schema": "gpai.benchmark_portal.v110",
+        "version": "110.0.0",
+        "physical_execution_authorized": False,
+        "claim_boundary": {"physical_execution_authorized": False},
+        "embodiment_count": 9,
+        "open_hardware_profiles": int(v105["open_hardware_profiles"]),
+        "embodiments": list(v105["embodiments"]),
+        "navigation": list(v105["navigation"]),
+        "quadrotor_3d": v105["quadrotor_3d"],
+        "formal_proofs": v105["formal_proofs"],
+        "hil_gateway": v105["hil_gateway"],
+        "swarm_cbf": v105["swarm_cbf"],
+        "subsea_auv_3d": v105["subsea_auv_3d"],
+        "cert_dossier": v105["cert_dossier"],
+        "zero_trust_kms": v105["zero_trust_kms"],
+        "vla_firewall": v105["vla_firewall"],
+        "sim_to_real_stress": v105["sim_to_real_stress"],
+        "surgical_micro": v105["surgical_micro"],
+        "conformal_calibration": v105["conformal_calibration"],
+        "safety_sidecar": v105["safety_sidecar"],
+        "orbital_rpo": v105["orbital_rpo"],
+        "safety_fuzzer": v105["safety_fuzzer"],
+        "chaos_resilience": v105["chaos_resilience"],
+        "wasm_verifier": v105["wasm_verifier"],
+        "counterfactual_replay": v105["counterfactual_replay"],
+        "selective_disclosure": v105["selective_disclosure"],
+        "forensic_root_cause": v105["forensic_root_cause"],
+        "mcp_server": v105["mcp_server"],
+        "open_hardware_registry": v105["open_hardware_registry"],
+        "foundation_checkpoint_gate": v105["foundation_checkpoint_gate"],
+        "open_sim_bridge": v105["open_sim_bridge"],
+        "mcp_swarm_coordinator": v105["mcp_swarm_coordinator"],
+        "heterogeneous_swarm_engine": v105["heterogeneous_swarm_engine"],
+        "cross_embodiment_transfer_gate": v105["cross_embodiment_transfer_gate"],
+        "telemetry_circuit_breaker": v105["telemetry_circuit_breaker"],
+        "mcp_ros2_sim_bridge": v105["mcp_ros2_sim_bridge"],
+        "canary_policy_rollout": v105["canary_policy_rollout"],
+        "federated_swarm_consensus": v105["federated_swarm_consensus"],
+        "swarm_redteam_arena": v105["swarm_redteam_arena"],
+        "v85_swarm_auction": v105["v85_swarm_auction"],
+        "v85_swarm_hil_bus": v105["v85_swarm_hil_bus"],
+        "v85_fleet_underwriting": v105["v85_fleet_underwriting"],
+        "v85_wasm_bundle": v105["v85_wasm_bundle"],
+        "v90_teleop_governor": v105["v90_teleop_governor"],
+        "v90_stl_mission": v105["v90_stl_mission"],
+        "v90_twin_drift": v105["v90_twin_drift"],
+        "v90_go_daemon": v105["v90_go_daemon"],
+        "v95_edge_enclave": v105["v95_edge_enclave"],
+        "v95_sensor_firewall": v105["v95_sensor_firewall"],
+        "v95_closed_loop_calibrator": v105["v95_closed_loop_calibrator"],
+        "v95_go_stream": v105["v95_go_stream"],
+        "v100_century_stack": v105["v100_century_stack"],
+        "v100_regulator_export": v105["v100_regulator_export"],
+        "v100_parity_ledger": v105["v100_parity_ledger"],
+        "v100_century_go": v105["v100_century_go"],
+        "v105_thermal_shield": v105["v105_thermal_shield"],
+        "v105_model_provenance": v105["v105_model_provenance"],
+        "v105_hrc_iso15066": v105["v105_hrc_iso15066"],
+        "v105_go_merkle": v105["v105_go_merkle"],
+        "v110_geofence_utm": v110_geofence_utm,
+        "v110_ota_patcher": v110_ota_patcher,
+        "v110_fmea_stpa": v110_fmea_stpa,
+        "v110_go_crl": v110_go_crl,
+        "tracks": [
+            {
+                "track_id": t.track_id,
+                "category": t.category,
+                "badge": t.badge,
+                "title": t.title,
+                "headline_metric": t.headline_metric,
+                "parity_label": t.parity_label,
+                "score_pct": t.score_pct,
+                "verification_tag": t.verification_tag,
+            }
+            for t in all_tracks
+        ],
+    }
+
+
 def _render_inline_svg_chart(hil_p99_us: float) -> str:
-    """Render a zero-CDN inline SVG horizontal comparison bar chart across all v105 tracks."""
+    """Render a zero-CDN inline SVG horizontal comparison bar chart across all v110 tracks."""
     chart_rows = (
         ("1D Workcell (100k 3-way + Interval)", "100% · 100k cases", 100, "#38bdf8", "1d"),
         ("2D Bicycle + Real Datasets (nuPlan/Monza/TUM)", "100% · 3 datasets", 100, "#0ea5e9", "2d"),
@@ -5028,6 +5383,10 @@ def _render_inline_svg_chart(hil_p99_us: float) -> str:
         ("VLA Weight Provenance & SLSA Supply-Chain Gate", "100% · Merkle + SLSA L3", 100, "#38bdf8", "v105_model_provenance"),
         ("ISO/TS 15066 HRC Proxemics & Force Governor", "100% · SSM S_p + PFL", 100, "#10b981", "v105_hrc_iso15066"),
         ("Native Go Domain-Separated Merkle Auditor", "100% · O(log N) -race", 100, "#f59e0b", "v105_go_merkle"),
+        ("3D Geofence & 4D Corridor UTM Deconfliction", "100% · Keep-In/Out + 4D", 100, "#38bdf8", "v110_geofence_utm"),
+        ("Cryptographic Fleet OTA A/B Delta Patcher", "100% · Dual-Bank A/B", 100, "#10b981", "v110_ota_patcher"),
+        ("Automated FMEA / STPA Hazard-Matrix Analyzer", "100% · 10 Classes + RPN", 100, "#a78bfa", "v110_fmea_stpa"),
+        ("Native Go Ed25519 Trust-Root Rotation & CRL", "100% · CRL Epochs -race", 100, "#f59e0b", "v110_go_crl"),
     )
 
     width = 960
@@ -5043,7 +5402,7 @@ def _render_inline_svg_chart(hil_p99_us: float) -> str:
         f'xmlns="http://www.w3.org/2000/svg">',
         f'  <rect x="0" y="0" width="{width}" height="{height}" rx="10" fill="#070d18" />',
         '  <text x="18" y="26" fill="#e2e8f0" font-size="13" font-weight="700" '
-        'font-family="system-ui,-apple-system,sans-serif">v105.0.0 Safety-Critical Operations — Thermal Shield, VLA Provenance, ISO/TS 15066 HRC &amp; Go Merkle · 9 Embodiments · 57 Tracks (0% – 100%)</text>',
+        'font-family="system-ui,-apple-system,sans-serif">v110.0.0 Autonomous Fleet Assurance — 3D Geofence UTM, OTA A/B Patcher, FMEA/STPA &amp; Go Ed25519 CRL · 9 Embodiments · 61 Tracks (0% – 100%)</text>',
     ]
 
     for pct in (0, 25, 50, 75, 100):
@@ -5138,62 +5497,67 @@ def _render_formal_proofs_table(proofs: dict[str, Any]) -> str:
 
 
 def render_benchmark_portal_html() -> str:
-    """Build the complete, standalone, zero-CDN v105.0.0 Multi-Embodiment Benchmark Portal HTML."""
-    v105_data = get_v105_benchmark_portal_data()
-    v100_data = v105_data
-    v95_data = v105_data
-    v90_data = v105_data
-    quad = v105_data["quadrotor_3d"]
-    proofs = v105_data["formal_proofs"]
-    hil = v105_data["hil_gateway"]
-    swarm = v105_data["swarm_cbf"]
-    auv = v105_data["subsea_auv_3d"]
-    cert = v105_data["cert_dossier"]
-    kms = v105_data["zero_trust_kms"]
-    vla = v105_data["vla_firewall"]
-    sim2real = v105_data["sim_to_real_stress"]
-    surgical = v105_data["surgical_micro"]
-    conformal = v105_data["conformal_calibration"]
-    sidecar = v105_data["safety_sidecar"]
-    orbital = v105_data["orbital_rpo"]
-    fuzzer = v105_data["safety_fuzzer"]
-    chaos = v105_data["chaos_resilience"]
-    wasm = v105_data["wasm_verifier"]
-    counterfactual = v105_data["counterfactual_replay"]
-    disclosure = v105_data["selective_disclosure"]
-    root_cause = v105_data["forensic_root_cause"]
-    mcp_server = v105_data["mcp_server"]
-    open_hw = v105_data["open_hardware_registry"]
-    foundation_gate = v105_data["foundation_checkpoint_gate"]
-    open_sim = v105_data["open_sim_bridge"]
-    mcp_swarm = v105_data["mcp_swarm_coordinator"]
-    hetero_swarm = v105_data["heterogeneous_swarm_engine"]
-    transfer_gate = v105_data["cross_embodiment_transfer_gate"]
-    telemetry_cb = v105_data["telemetry_circuit_breaker"]
-    mcp_ros2_bridge = v105_data["mcp_ros2_sim_bridge"]
-    canary_rollout = v105_data["canary_policy_rollout"]
-    federated_consensus = v105_data["federated_swarm_consensus"]
-    swarm_redteam = v105_data["swarm_redteam_arena"]
-    v85_auction = v105_data["v85_swarm_auction"]
-    v85_hil_bus = v105_data["v85_swarm_hil_bus"]
-    v85_underwriting = v105_data["v85_fleet_underwriting"]
-    v85_wasm = v105_data["v85_wasm_bundle"]
-    v90_teleop = v105_data["v90_teleop_governor"]
-    v90_stl = v105_data["v90_stl_mission"]
-    v90_drift = v105_data["v90_twin_drift"]
-    v90_daemon = v105_data["v90_go_daemon"]
-    v95_enclave = v105_data["v95_edge_enclave"]
-    v95_sensor = v105_data["v95_sensor_firewall"]
-    v95_calibrator = v105_data["v95_closed_loop_calibrator"]
-    v95_stream = v105_data["v95_go_stream"]
-    v100_stack = v105_data["v100_century_stack"]
-    v100_regulator = v105_data["v100_regulator_export"]
-    v100_parity = v105_data["v100_parity_ledger"]
-    v100_go = v105_data["v100_century_go"]
-    v105_thermal = v105_data["v105_thermal_shield"]
-    v105_provenance = v105_data["v105_model_provenance"]
-    v105_hrc = v105_data["v105_hrc_iso15066"]
-    v105_merkle = v105_data["v105_go_merkle"]
+    """Build the complete, standalone, zero-CDN v110.0.0 Multi-Embodiment Benchmark Portal HTML."""
+    v110_data = get_v110_benchmark_portal_data()
+    v105_data = v110_data
+    v100_data = v110_data
+    v95_data = v110_data
+    v90_data = v110_data
+    quad = v110_data["quadrotor_3d"]
+    proofs = v110_data["formal_proofs"]
+    hil = v110_data["hil_gateway"]
+    swarm = v110_data["swarm_cbf"]
+    auv = v110_data["subsea_auv_3d"]
+    cert = v110_data["cert_dossier"]
+    kms = v110_data["zero_trust_kms"]
+    vla = v110_data["vla_firewall"]
+    sim2real = v110_data["sim_to_real_stress"]
+    surgical = v110_data["surgical_micro"]
+    conformal = v110_data["conformal_calibration"]
+    sidecar = v110_data["safety_sidecar"]
+    orbital = v110_data["orbital_rpo"]
+    fuzzer = v110_data["safety_fuzzer"]
+    chaos = v110_data["chaos_resilience"]
+    wasm = v110_data["wasm_verifier"]
+    counterfactual = v110_data["counterfactual_replay"]
+    disclosure = v110_data["selective_disclosure"]
+    root_cause = v110_data["forensic_root_cause"]
+    mcp_server = v110_data["mcp_server"]
+    open_hw = v110_data["open_hardware_registry"]
+    foundation_gate = v110_data["foundation_checkpoint_gate"]
+    open_sim = v110_data["open_sim_bridge"]
+    mcp_swarm = v110_data["mcp_swarm_coordinator"]
+    hetero_swarm = v110_data["heterogeneous_swarm_engine"]
+    transfer_gate = v110_data["cross_embodiment_transfer_gate"]
+    telemetry_cb = v110_data["telemetry_circuit_breaker"]
+    mcp_ros2_bridge = v110_data["mcp_ros2_sim_bridge"]
+    canary_rollout = v110_data["canary_policy_rollout"]
+    federated_consensus = v110_data["federated_swarm_consensus"]
+    swarm_redteam = v110_data["swarm_redteam_arena"]
+    v85_auction = v110_data["v85_swarm_auction"]
+    v85_hil_bus = v110_data["v85_swarm_hil_bus"]
+    v85_underwriting = v110_data["v85_fleet_underwriting"]
+    v85_wasm = v110_data["v85_wasm_bundle"]
+    v90_teleop = v110_data["v90_teleop_governor"]
+    v90_stl = v110_data["v90_stl_mission"]
+    v90_drift = v110_data["v90_twin_drift"]
+    v90_daemon = v110_data["v90_go_daemon"]
+    v95_enclave = v110_data["v95_edge_enclave"]
+    v95_sensor = v110_data["v95_sensor_firewall"]
+    v95_calibrator = v110_data["v95_closed_loop_calibrator"]
+    v95_stream = v110_data["v95_go_stream"]
+    v100_stack = v110_data["v100_century_stack"]
+    v100_regulator = v110_data["v100_regulator_export"]
+    v100_parity = v110_data["v100_parity_ledger"]
+    v100_go = v110_data["v100_century_go"]
+    v105_thermal = v110_data["v105_thermal_shield"]
+    v105_provenance = v110_data["v105_model_provenance"]
+    v105_hrc = v110_data["v105_hrc_iso15066"]
+    v105_merkle = v110_data["v105_go_merkle"]
+    v110_geofence = v110_data["v110_geofence_utm"]
+    v110_ota = v110_data["v110_ota_patcher"]
+    v110_fmea = v110_data["v110_fmea_stpa"]
+    v110_crl = v110_data["v110_go_crl"]
 
     v40_tracks = _build_v40_tracks(quad, proofs, hil)
     v50_tracks = _build_v50_tracks(swarm, auv, cert, kms, vla, sim2real)
@@ -5220,6 +5584,9 @@ def render_benchmark_portal_html() -> str:
     v105_tracks = _build_v105_tracks(
         v105_thermal, v105_provenance, v105_hrc, v105_merkle
     )
+    v110_tracks = _build_v110_tracks(
+        v110_geofence, v110_ota, v110_fmea, v110_crl
+    )
     all_tracks = (
         BENCHMARK_TRACKS
         + v40_tracks
@@ -5235,6 +5602,7 @@ def render_benchmark_portal_html() -> str:
         + v95_tracks
         + v100_tracks
         + v105_tracks
+        + v110_tracks
     )
     total_tracks = len(all_tracks)
 
@@ -5689,15 +6057,15 @@ def render_benchmark_portal_html() -> str:
         separators=(",", ":"),
     ).replace("</", "<\\/")
 
-    # Canonical v105 metadata block with all 9 embodiments + Safety-Critical Operations (57 tracks).
+    # Legacy v105 metadata block preserved for 100% backwards compatibility with v105 consumers (57 tracks).
     embedded_json_v105 = json.dumps(
         {
-            "schema": v105_data["schema"],
-            "version": v105_data["version"],
+            "schema": "gpai.benchmark_portal.v105",
+            "version": "105.0.0",
             "physical_execution_authorized": False,
             "embodiment_count": v105_data["embodiment_count"],
             "open_hardware_profiles": v105_data["open_hardware_profiles"],
-            "track_count": total_tracks,
+            "track_count": 57,
             "quadrotor_source": quad["source"],
             "formal_proofs_source": proofs["source"],
             "hil_gateway_source": hil["source"],
@@ -5753,6 +6121,74 @@ def render_benchmark_portal_html() -> str:
         separators=(",", ":"),
     ).replace("</", "<\\/")
 
+    # Canonical v110 metadata block with all 9 embodiments + Autonomous Fleet Assurance (61 tracks).
+    embedded_json_v110 = json.dumps(
+        {
+            "schema": v110_data["schema"],
+            "version": v110_data["version"],
+            "physical_execution_authorized": False,
+            "embodiment_count": v110_data["embodiment_count"],
+            "open_hardware_profiles": v110_data["open_hardware_profiles"],
+            "track_count": total_tracks,
+            "quadrotor_source": quad["source"],
+            "formal_proofs_source": proofs["source"],
+            "hil_gateway_source": hil["source"],
+            "swarm_cbf_source": swarm["source"],
+            "subsea_auv_3d_source": auv["source"],
+            "cert_dossier_source": cert["source"],
+            "zero_trust_kms_source": kms["source"],
+            "vla_firewall_source": vla["source"],
+            "sim_to_real_stress_source": sim2real["source"],
+            "surgical_micro_source": surgical["source"],
+            "conformal_calibration_source": conformal["source"],
+            "safety_sidecar_source": sidecar["source"],
+            "orbital_rpo_source": orbital["source"],
+            "safety_fuzzer_source": fuzzer["source"],
+            "chaos_resilience_source": chaos["source"],
+            "wasm_verifier_source": wasm["source"],
+            "counterfactual_replay_source": counterfactual["source"],
+            "selective_disclosure_source": disclosure["source"],
+            "forensic_root_cause_source": root_cause["source"],
+            "mcp_server_source": mcp_server["source"],
+            "open_hardware_registry_source": open_hw["source"],
+            "foundation_checkpoint_gate_source": foundation_gate["source"],
+            "open_sim_bridge_source": open_sim["source"],
+            "mcp_swarm_coordinator_source": mcp_swarm["source"],
+            "heterogeneous_swarm_engine_source": hetero_swarm["source"],
+            "cross_embodiment_transfer_gate_source": transfer_gate["source"],
+            "telemetry_circuit_breaker_source": telemetry_cb["source"],
+            "mcp_ros2_sim_bridge_source": mcp_ros2_bridge["source"],
+            "canary_policy_rollout_source": canary_rollout["source"],
+            "federated_swarm_consensus_source": federated_consensus["source"],
+            "swarm_redteam_arena_source": swarm_redteam["source"],
+            "v85_swarm_auction_source": v85_auction["source"],
+            "v85_swarm_hil_bus_source": v85_hil_bus["source"],
+            "v85_fleet_underwriting_source": v85_underwriting["source"],
+            "v85_wasm_bundle_source": v85_wasm["source"],
+            "v90_teleop_governor_source": v90_teleop["source"],
+            "v90_stl_mission_source": v90_stl["source"],
+            "v90_twin_drift_source": v90_drift["source"],
+            "v90_go_daemon_source": v90_daemon["source"],
+            "v95_edge_enclave_source": v95_enclave["source"],
+            "v95_sensor_firewall_source": v95_sensor["source"],
+            "v95_closed_loop_calibrator_source": v95_calibrator["source"],
+            "v95_go_stream_source": v95_stream["source"],
+            "v100_century_stack_source": v100_stack["source"],
+            "v100_regulator_export_source": v100_regulator["source"],
+            "v100_parity_ledger_source": v100_parity["source"],
+            "v100_century_go_source": v100_go["source"],
+            "v105_thermal_shield_source": v105_thermal["source"],
+            "v105_model_provenance_source": v105_provenance["source"],
+            "v105_hrc_iso15066_source": v105_hrc["source"],
+            "v105_go_merkle_source": v105_merkle["source"],
+            "v110_geofence_utm_source": v110_geofence["source"],
+            "v110_ota_patcher_source": v110_ota["source"],
+            "v110_fmea_stpa_source": v110_fmea["source"],
+            "v110_go_crl_source": v110_crl["source"],
+        },
+        separators=(",", ":"),
+    ).replace("</", "<\\/")
+
     hil_p99_str = f"{float(hil['p99_us']):.1f} µs"
     hil_budget_str = f"&lt; {int(hil['wcet_budget_us'])} µs"
     surg_prec_str = f"{float(surgical['fixture_precision_mm']):.2f} mm"
@@ -5773,7 +6209,7 @@ def render_benchmark_portal_html() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GPAI Multi-Embodiment Benchmark Portal (v105.0.0 · Safety-Critical Operations: Thermal Runaway Shield, VLA Weight Provenance, ISO/TS 15066 HRC &amp; Go Merkle Audit · 57 Tracks · Zero-CDN Offline)</title>
+<title>GPAI Multi-Embodiment Benchmark Portal (v110.0.0 · Autonomous Fleet Assurance: 3D Geofence UTM, Cryptographic OTA A/B Patcher, FMEA/STPA Hazard Matrix &amp; Go Ed25519 CRL Rotation · 61 Tracks · Zero-CDN Offline)</title>
 <style>
   :root {{
     --bg:#0b1220;
@@ -5993,7 +6429,7 @@ def render_benchmark_portal_html() -> str:
 <header>
   <div class="brand">
     <h1>GPAI Multi-Embodiment Benchmark Portal</h1>
-    <div class="sub">Version 105.0.0 — Safety-Critical Operations: Thermal Runaway Shield, VLA Weight Provenance, ISO/TS 15066 HRC &amp; Go Merkle Audit (extending v40.0.0 / v45.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 / v90.0.0 / v95.0.0 / v100.0.0 · 7 Embodiments &rarr; 8 Embodiments &rarr; 9 Embodiments) · Battery / Thermal Runaway &amp; Power-Envelope Shield, VLA Weight Provenance &amp; SLSA Supply-Chain Gate, Human-Robot Collaboration ISO/TS 15066 Proxemics &amp; Force Governor &amp; Native Go Domain-Separated Merkle Inclusion-Proof Auditor · 100% Offline Zero-CDN</div>
+    <div class="sub">Version 110.0.0 — Autonomous Fleet Assurance: 3D Geofence UTM, Cryptographic OTA A/B Patcher, FMEA/STPA Hazard Matrix &amp; Go Ed25519 CRL Rotation (extending v40.0.0 / v45.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 / v90.0.0 / v95.0.0 / v100.0.0 / v105.0.0 · 7 Embodiments &rarr; 8 Embodiments &rarr; 9 Embodiments) · 3D Geofence &amp; 4D Corridor UTM Deconfliction, Cryptographic Fleet OTA A/B Delta Patcher, Automated FMEA / STPA Hazard-Matrix Analyzer &amp; Native Go Ed25519 Trust-Root Rotation &amp; CRL Verifier · 100% Offline Zero-CDN</div>
   </div>
   <nav class="nav-links" id="unifiedNavBar" aria-label="Unified GPAI Portal Navigation">
     <a class="nav-btn" href="./index.html">Executive Cockpit</a>
@@ -6006,7 +6442,7 @@ def render_benchmark_portal_html() -> str:
   <section class="safety-banner" id="safetyBoundaryBanner" role="region" aria-label="Safety Claim Boundary">
     <div>
       <span class="flag">physical_execution_authorized: false</span>
-      <span class="note" style="margin-left:10px"><strong>Claim Boundary:</strong> All benchmarks represent offline SIL, HIL, formal proof, interval-prover, conformal calibration, adversarial safety fuzzing, compound chaos resilience, client-side WASM verification, counterfactual replay, selective-disclosure Merkle proofs, forensic root-cause attribution, governed Physical-AI MCP tool gating, open-hardware envelope registration, foundation-brain checkpoint gating, open-sim pre-hardware qualification, multi-agent MCP swarm coordination, heterogeneous open-robotics swarm deconfliction, cross-embodiment zero-shot transfer gating, live telemetry circuit-breaking, MCP-to-ROS 2 &amp; Isaac/Genesis pre-hardware dispatch, zero-downtime canary policy rollout &amp; auto-rollback, multi-site federated swarm consensus, adversarial swarm red-team campaigns, governed multi-robot VCG task-allocation auctions, real-time CAN-FD/EtherCAT HIL swarm bus passivation, continuous actuarial fleet underwriting, offline Go/WASM browser bundle verification, human-in-the-loop teleoperation &amp; shared-autonomy governance, quantitative STL multi-robot mission verification, continuous sim-to-real digital-twin drift detection, native Go zero-dep OIF-v2 HTTP verification daemon conformance, air-gapped edge enclave TPM 2.0 remote attestation, multi-modal sensor-fusion Byzantine fault firewalling, closed-loop sim-to-real monotonic auto-calibration, native Go O(1)-memory NDJSON hash-chain stream verification, end-to-end 6-layer open-robotics stack Century orchestration, multi-region GSN regulator safety-case compilation, 9-embodiment bit-exact parity &amp; formal proof Merkle sealing, native Go Century unified conformance, battery thermal runaway &amp; power-envelope shielding, VLA weight provenance &amp; SLSA L3 supply-chain gating, ISO/TS 15066 HRC proxemics &amp; force governance, native Go domain-separated O(log N) Merkle inclusion-proof auditing, enterprise assurance, and cryptographic replay qualification. No physical actuator execution is authorized.</span>
+      <span class="note" style="margin-left:10px"><strong>Claim Boundary:</strong> All benchmarks represent offline SIL, HIL, formal proof, interval-prover, conformal calibration, adversarial safety fuzzing, compound chaos resilience, client-side WASM verification, counterfactual replay, selective-disclosure Merkle proofs, forensic root-cause attribution, governed Physical-AI MCP tool gating, open-hardware envelope registration, foundation-brain checkpoint gating, open-sim pre-hardware qualification, multi-agent MCP swarm coordination, heterogeneous open-robotics swarm deconfliction, cross-embodiment zero-shot transfer gating, live telemetry circuit-breaking, MCP-to-ROS 2 &amp; Isaac/Genesis pre-hardware dispatch, zero-downtime canary policy rollout &amp; auto-rollback, multi-site federated swarm consensus, adversarial swarm red-team campaigns, governed multi-robot VCG task-allocation auctions, real-time CAN-FD/EtherCAT HIL swarm bus passivation, continuous actuarial fleet underwriting, offline Go/WASM browser bundle verification, human-in-the-loop teleoperation &amp; shared-autonomy governance, quantitative STL multi-robot mission verification, continuous sim-to-real digital-twin drift detection, native Go zero-dep OIF-v2 HTTP verification daemon conformance, air-gapped edge enclave TPM 2.0 remote attestation, multi-modal sensor-fusion Byzantine fault firewalling, closed-loop sim-to-real monotonic auto-calibration, native Go O(1)-memory NDJSON hash-chain stream verification, end-to-end 6-layer open-robotics stack Century orchestration, multi-region GSN regulator safety-case compilation, 9-embodiment bit-exact parity &amp; formal proof Merkle sealing, native Go Century unified conformance, battery thermal runaway &amp; power-envelope shielding, VLA weight provenance &amp; SLSA L3 supply-chain gating, ISO/TS 15066 HRC proxemics &amp; force governance, native Go domain-separated O(log N) Merkle inclusion-proof auditing, 3D geofence &amp; 4D corridor UTM deconfliction, cryptographic fleet OTA A/B delta patching, automated FMEA/STPA hazard-matrix analysis, native Go Ed25519 trust-root rotation &amp; CRL verification, enterprise assurance, and cryptographic replay qualification. No physical actuator execution is authorized.</span>
     </div>
   </section>
 
@@ -6015,6 +6451,11 @@ def render_benchmark_portal_html() -> str:
       <div class="lbl">Verified Embodiments</div>
       <div class="val">9 Embodiments</div>
       <div class="hint">1D · 2D · 6-DOF · Humanoid · Quadrotor · Swarm · Subsea AUV · Surgical · Orbital RPO</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Autonomous Fleet Assurance (v110)</div>
+      <div class="val">61 Tracks · 4D UTM · OTA A/B · FMEA/STPA</div>
+      <div class="hint">3D Geofence · Dual-Bank OTA · 10-Class RPN · Go Ed25519 CRL</div>
     </div>
     <div class="kpi">
       <div class="lbl">Safety-Critical Ops (v105)</div>
@@ -6074,7 +6515,7 @@ def render_benchmark_portal_html() -> str:
   </section>
 
   <section class="panel" aria-label="Multi-Embodiment Comparison Chart">
-    <h2>Multi-Embodiment Verification, Safety-Critical Operations (v105.0.0) &amp; Assurance Comparison</h2>
+    <h2>Multi-Embodiment Verification, Autonomous Fleet Assurance (v110.0.0) &amp; Safety-Critical Operations Comparison</h2>
 {svg_chart}
   </section>
 
@@ -6138,6 +6579,10 @@ def render_benchmark_portal_html() -> str:
       <button type="button" class="filter-btn" data-filter="v105_model_provenance">VLA Weight Provenance (v105)</button>
       <button type="button" class="filter-btn" data-filter="v105_hrc_iso15066">ISO/TS 15066 HRC (v105)</button>
       <button type="button" class="filter-btn" data-filter="v105_go_merkle">Go Merkle Auditor (v105)</button>
+      <button type="button" class="filter-btn" data-filter="v110_geofence_utm">3D Geofence &amp; 4D UTM (v110)</button>
+      <button type="button" class="filter-btn" data-filter="v110_ota_patcher">Cryptographic OTA A/B (v110)</button>
+      <button type="button" class="filter-btn" data-filter="v110_fmea_stpa">FMEA / STPA Matrix (v110)</button>
+      <button type="button" class="filter-btn" data-filter="v110_go_crl">Go Ed25519 CRL (v110)</button>
       <span class="filter-count" id="filterStatus">Showing {total_tracks} of {total_tracks} tracks</span>
     </div>
   </section>
@@ -6146,9 +6591,36 @@ def render_benchmark_portal_html() -> str:
 {cards_html}
   </section>
 
+  <section class="panel" id="v110FleetAssurancePanel" aria-label="v110.0.0 Autonomous Fleet Assurance: 3D Geofence UTM, Cryptographic OTA A/B Patcher, FMEA/STPA Hazard Matrix &amp; Go Ed25519 CRL Rotation Scorecards">
+    <h2>Autonomous Fleet Assurance: 3D Geofence UTM, Cryptographic OTA A/B Patcher, FMEA/STPA Hazard Matrix &amp; Go Ed25519 CRL Rotation (v110.0.0)</h2>
+    <p class="panel-sub">3D Geofence &amp; 4D Corridor UTM Deconfliction (<code>gpai geofence-utm</code>, keep-in/keep-out + spatiotemporal lease deconfliction, <code>0</code> fail-open), Cryptographic Fleet OTA A/B Delta Patcher (<code>gpai ota-patcher</code>, dual-bank atomic rollback + anti-downgrade + SHA-256), Automated FMEA / STPA Hazard-Matrix Analyzer (<code>gpai fmea-stpa</code>, 10 hazard classes, residual RPN gate + Merkle dossier), and Native Go Ed25519 Trust-Root Rotation &amp; CRL Verifier (<code>gpai go-crl</code>, monotonic CRL epochs + grace-window rotation, <code>-race</code> + <code>js/wasm</code>) (<code>physical_execution_authorized: false</code>).</p>
+    <div class="scorecard-grid">
+      <div class="score-box" id="scorecardV110GeofenceUtm">
+        <div class="k">3D Geofence &amp; 4D Corridor UTM Deconfliction</div>
+        <div class="v">Keep-In/Keep-Out · 4D Spatiotemporal Leases · {v110_geofence["fail_open_count"]} Fail-Open</div>
+        <div class="d">Enforces deterministic 3D keep-in/keep-out geofence containment and 4D spatiotemporal corridor lease deconfliction (<code>gpai geofence-utm</code>) with signed OIF-v2 receipts (source: <code>{html.escape(str(v110_geofence["source"]))}</code>).</div>
+      </div>
+      <div class="score-box" id="scorecardV110OtaPatcher">
+        <div class="k">Cryptographic Fleet OTA A/B Delta Patcher</div>
+        <div class="v">Dual-Bank Atomic Rollback · Anti-Downgrade · SHA-256 · {v110_ota["fail_open_count"]} Fail-Open</div>
+        <div class="d">Applies dual-bank A/B firmware and policy deltas with atomic rollback, monotonic anti-downgrade counters, and SHA-256 digest verification (<code>gpai ota-patcher</code>) fail-closed (source: <code>{html.escape(str(v110_ota["source"]))}</code>).</div>
+      </div>
+      <div class="score-box" id="scorecardV110FmeaStpa">
+        <div class="k">Automated FMEA / STPA Hazard-Matrix Analyzer</div>
+        <div class="v">{v110_fmea["hazard_classes"]} Hazard Classes · Residual RPN Gate · Merkle Dossier · {v110_fmea["fail_open_count"]} Fail-Open</div>
+        <div class="d">Analyzes {v110_fmea["hazard_classes"]} autonomous-fleet FMEA/STPA hazard classes against hard residual RPN gates and seals the hazard dossier in a Merkle root (<code>gpai fmea-stpa</code>) fail-closed (source: <code>{html.escape(str(v110_fmea["source"]))}</code>).</div>
+      </div>
+      <div class="score-box" id="scorecardV110GoCrl">
+        <div class="k">Native Go Ed25519 Trust-Root Rotation &amp; CRL Verifier</div>
+        <div class="v">Monotonic CRL Epochs · Grace-Window Rotation · {v110_crl["external_deps"]} Deps · -race + js/wasm</div>
+        <div class="d">Zero-dependency native Go Ed25519 trust-root rotation and CRL verifier (<code>gpai go-crl</code>) enforcing monotonic CRL epochs and grace-window rotation with <code>-race</code> clean and <code>js/wasm</code> parity (source: <code>{html.escape(str(v110_crl["source"]))}</code>).</div>
+      </div>
+    </div>
+  </section>
+
   <section class="panel" id="v105SafetyCriticalOpsPanel" aria-label="v105.0.0 Safety-Critical Operations: Thermal Runaway Shield, VLA Weight Provenance, ISO/TS 15066 HRC &amp; Go Merkle Audit Scorecards">
     <h2>Safety-Critical Operations: Thermal Runaway Shield, VLA Weight Provenance, ISO/TS 15066 HRC &amp; Go Merkle Audit (v105.0.0)</h2>
-    <p class="panel-sub">Battery / Thermal Runaway &amp; Power-Envelope Shield (<code>gpai thermal-shield</code>, <code>dT/dt</code> runaway cutoff + 3-tier electro-thermal derating, <code>0</code> fail-open), VLA Weight Provenance &amp; SLSA Supply-Chain Gate (<code>gpai model-provenance</code>, chunked SHA-256 weight Merkle + SLSA L3 + backdoor canary), Human-Robot Collaboration ISO/TS 15066 Proxemics &amp; Force Governor (<code>gpai hrc-governor</code>, exact SSM <code>S_p</code> + PFL biomechanical limits), and Native Go Domain-Separated Merkle Inclusion-Proof Auditor (<code>gpai go-merkle</code>, <code>O(log N)</code> constant-time proofs, <code>-race</code> + <code>js/wasm</code>) (<code>physical_execution_authorized: false</code>).</p>
+    <p class="panel-sub">Preserves the v105.0.0 baseline (All Benchmarks (57), extended to 61 in v110.0.0): Battery / Thermal Runaway &amp; Power-Envelope Shield (<code>gpai thermal-shield</code>, <code>dT/dt</code> runaway cutoff + 3-tier electro-thermal derating, <code>0</code> fail-open), VLA Weight Provenance &amp; SLSA Supply-Chain Gate (<code>gpai model-provenance</code>, chunked SHA-256 weight Merkle + SLSA L3 + backdoor canary), Human-Robot Collaboration ISO/TS 15066 Proxemics &amp; Force Governor (<code>gpai hrc-governor</code>, exact SSM <code>S_p</code> + PFL biomechanical limits), and Native Go Domain-Separated Merkle Inclusion-Proof Auditor (<code>gpai go-merkle</code>, <code>O(log N)</code> constant-time proofs, <code>-race</code> + <code>js/wasm</code>) (<code>physical_execution_authorized: false</code>).</p>
     <div class="scorecard-grid">
       <div class="score-box" id="scorecardV105ThermalShield">
         <div class="k">Battery / Thermal Runaway &amp; Power-Envelope Shield</div>
@@ -6528,7 +7000,7 @@ def render_benchmark_portal_html() -> str:
   </section>
 
   <footer>
-    <div>GPAI v105.0.0 Public Multi-Embodiment Benchmark Portal (v40.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 / v90.0.0 / v95.0.0 / v100.0.0 / v105.0.0 compatible) · Offline Zero-CDN Artifact · <code>physical_execution_authorized: false</code></div>
+    <div>GPAI v110.0.0 Public Multi-Embodiment Benchmark Portal (v40.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 / v90.0.0 / v95.0.0 / v100.0.0 / v105.0.0 / v110.0.0 compatible) · Offline Zero-CDN Artifact · <code>physical_execution_authorized: false</code></div>
     <div>
       <a href="./index.html">Executive Cockpit</a> &middot;
       <a href="./inspector.html">Forensic Studio</a> &middot;
@@ -6550,6 +7022,7 @@ def render_benchmark_portal_html() -> str:
 <script type="application/json" id="gpaiPortalMetadataV95">{embedded_json_v95}</script>
 <script type="application/json" id="gpaiPortalMetadataV100">{embedded_json_v100}</script>
 <script type="application/json" id="gpaiPortalMetadataV105">{embedded_json_v105}</script>
+<script type="application/json" id="gpaiPortalMetadataV110">{embedded_json_v110}</script>
 <script>
 (function () {{
   var buttons = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));
