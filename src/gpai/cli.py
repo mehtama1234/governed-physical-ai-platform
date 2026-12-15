@@ -1554,11 +1554,59 @@ def _cmd_go_crl(_args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_r2r_broadcast(_args: argparse.Namespace) -> int:
+    from gpai.mesh.r2r_safety_broadcast import run_v115_r2r_broadcast_suite
+
+    rep = run_v115_r2r_broadcast_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_energy_scheduler(_args: argparse.Namespace) -> int:
+    from gpai.mesh.energy_fleet_scheduler import run_v115_energy_scheduler_suite
+
+    rep = run_v115_energy_scheduler_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_rv_monitor(_args: argparse.Namespace) -> int:
+    from gpai.formal.runtime_verification_monitor import run_v115_rv_monitor_suite
+
+    rep = run_v115_rv_monitor_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_go_wire(_args: argparse.Namespace) -> int:
+    from gpai.release.go_wire_harness import run_v115_go_wire_suite
+
+    rep = run_v115_go_wire_suite()
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_passed", False)) and rep.get("physical_execution_authorized") is False
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "go-merkle", "go-crl", "century-go")),
+    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "go-merkle", "go-crl", "go-wire", "century-go")),
     ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "teleop-governor", "hrc-governor", "thermal-shield", "geofence-utm", "sensor-firewall", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "twin-drift", "auto-calibrate", "plants-bench", "sim3d", "usd-validate", "sandbox")),
-    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "parity-ledger", "proof-export", "conformal-calibrate", "cert-dossier", "regulator-export", "fmea-stpa", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "model-provenance", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "security", "sbom", "compliance")),
-    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "century-bench", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "ota-patcher", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "rv-monitor", "parity-ledger", "proof-export", "conformal-calibrate", "cert-dossier", "regulator-export", "fmea-stpa", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "model-provenance", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "security", "sbom", "compliance")),
+    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "century-bench", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "r2r-broadcast", "energy-scheduler", "ota-patcher", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "fleet-kms", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
 
@@ -2081,6 +2129,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_gc = sub.add_parser("go-crl", help="Verify Native Go Zero-Dep Ed25519 Trust-Root Rotation & CRL Verifier (-race + js/wasm)")
     p_gc.set_defaults(func=_cmd_go_crl)
+
+    p_r2r = sub.add_parser("r2r-broadcast", help="Run Cryptographic R2R / V2X Safety-Broadcast & Intent-Sharing Protocol suite with signed OIF-v2")
+    p_r2r.set_defaults(func=_cmd_r2r_broadcast)
+
+    p_es = sub.add_parser("energy-scheduler", help="Run Safety-Constrained Multi-Robot Energy & Charging-Dock Scheduler suite (no-stranding + breaker cap)")
+    p_es.set_defaults(func=_cmd_energy_scheduler)
+
+    p_rv = sub.add_parser("rv-monitor", help="Run Deterministic Online O(1)-Memory Runtime Verification (ptMTL/LTL3) Monitor suite")
+    p_rv.set_defaults(func=_cmd_rv_monitor)
+
+    p_gw = sub.add_parser("go-wire", help="Verify Native Go Zero-Dep Compact Binary OIF-v2 Wire Codec (-race + js/wasm + 9 embodiments)")
+    p_gw.set_defaults(func=_cmd_go_wire)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

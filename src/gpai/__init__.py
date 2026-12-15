@@ -398,6 +398,30 @@ from gpai.robotics.geofence_utm import (
     GeofenceVolume,
     run_v110_geofence_utm_suite,
 )
+from gpai.formal.runtime_verification_monitor import (
+    OnlineRVMonitor,
+    RVMonitorVerdict,
+    RVTick,
+    run_v115_rv_monitor_suite,
+)
+from gpai.mesh.energy_fleet_scheduler import (
+    EnergyFleetScheduler,
+    RobotEnergyDecision,
+    RobotEnergyState,
+    SitePowerBudget,
+    run_v115_energy_scheduler_suite,
+)
+from gpai.mesh.r2r_safety_broadcast import (
+    R2RBeaconVerdict,
+    R2RSafetyBeacon,
+    R2RSafetyBroadcastGuard,
+    run_v115_r2r_broadcast_suite,
+)
+from gpai.qualification.benchmark_portal import get_v115_benchmark_portal_data
+from gpai.release.go_wire_harness import (
+    run_v115_go_wire_suite,
+    verify_v115_go_wire_summary,
+)
 
 __all__ = [
     "AUV3DConfig",
@@ -704,5 +728,21 @@ __all__ = [
     "run_v110_ota_patcher_suite",
     "verify_fmea_stpa_dossier",
     "verify_v110_go_crl_summary",
+    "EnergyFleetScheduler",
+    "OnlineRVMonitor",
+    "R2RBeaconVerdict",
+    "R2RSafetyBeacon",
+    "R2RSafetyBroadcastGuard",
+    "RVMonitorVerdict",
+    "RVTick",
+    "RobotEnergyDecision",
+    "RobotEnergyState",
+    "SitePowerBudget",
+    "get_v115_benchmark_portal_data",
+    "run_v115_energy_scheduler_suite",
+    "run_v115_go_wire_suite",
+    "run_v115_r2r_broadcast_suite",
+    "run_v115_rv_monitor_suite",
+    "verify_v115_go_wire_summary",
 ]
-__version__ = "110.0.0"
+__version__ = "115.0.0"

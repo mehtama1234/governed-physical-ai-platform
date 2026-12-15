@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [115.0.0] — 2026-12-15
+
+### Autonomous Fleet Resilience: Cryptographic R2R/V2X Safety Broadcast, Energy & Dock Scheduler, Online O(1) RV Monitor & Native Go Binary Wire Codec (5-Workstream Parallel Release)
+- **WS1 — Cryptographic Robot-to-Robot (R2R / V2X) Safety-Broadcast Protocol (`src/gpai/mesh/r2r_safety_broadcast.py`, `gpai r2r-broadcast`):** Authenticated R2R safety beacons across `SO-ARM100`, `XLeRobot`, `Berkeley Humanoid Lite`, `Unitree G1`, and `Quadrotor 3D` enforcing HMAC verification, monotonic anti-replay, 250 ms freshness, kinematic teleport-spoof rejection (`<= 15.0 m/s`), fleet-wide E-Stop propagation, and signed OIF-v2 audit bundles (`0` fail-open).
+- **WS2 — Safety-Constrained Multi-Robot Energy & Charging-Dock Scheduler (`src/gpai/mesh/energy_fleet_scheduler.py`, `gpai energy-scheduler`):** Enforces hard no-stranding reserve margins (`>= 15%`), priority preemption for critical aerial/humanoid units, strict site breaker kW caps (`0` overloads), NaN fail-closed rejection, and signed OIF-v2 energy bundles (`0` fail-open).
+- **WS3 — Deterministic Online O(1)-Memory Runtime Verification (ptMTL / LTL3) Monitor (`src/gpai/formal/runtime_verification_monitor.py`, `gpai rv-monitor`):** Three-valued (`TRUE`, `FALSE`, `INCONCLUSIVE`) online monitor verifying `P1_ESTOP_ZERO_VEL`, `P2_HUMAN_SPEED_LIMIT`, `P3_HEARTBEAT_LIVENESS`, and `P4_ONCE_CALIBRATED` in O(1) state with latched trips, dual-operator reset, and signed OIF-v2 audit bundles (`0` fail-open).
+- **WS4 — Native Go Zero-Dep Compact Binary OIF-v2 Wire Codec (`native/gpai_oif_verifier/wire_codec.go`, `wire_codec_test.go`, `src/gpai/release/go_wire_harness.py`, `gpai go-wire`):** Pure Go stdlib `GPAI` TLV wire framing with 32-byte constant-time SHA-256 trailer, strict `FlagPhysicalExecutionAuthorized = 0x01` rejection, and 9-embodiment round-trip parity (`-race` + `js/wasm` clean).
+- **WS5 — Unified v115 65-Track Portal, External Pilot @ `v110.0.0` & Lab Examples (`site/benchmarks.html`):** Upgraded zero-CDN benchmark portal (`214 KB`, **65 tracks**) with `#v115FleetResiliencePanel`, upgraded `gpai-external-pilot-demo` to `v110.0.0` (CI green), and pushed `examples/gpai_v115_r2r_energy_and_rv_monitor.py` to `physical-ai-lab` and `robot-autonomy-lab`.
+
 ## [110.0.0] — 2026-12-15
 
 ### Autonomous Fleet Assurance: 3D Geofence & 4D Corridor UTM, Cryptographic OTA A/B Delta Patcher, FMEA/STPA Hazard Matrix & Native Go Ed25519 CRL Rotation (5-Workstream Parallel Release)
