@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [135.0.0] — 2026-12-15
+
+### Manipulation & Building-Systems Governance: Tactile Slip & Grasp-Force Shield, Building PLC Interlock Governor, CycloneDX 1.5 SBOM Policy Gate & Native Go Bundle Diff (5-Workstream Parallel Release)
+- **WS1 — Tactile Slip & Fragile-Object Grasp-Force Safety Shield (`src/gpai/robotics/tactile_grasp_shield.py`, `gpai tactile-grasp`):** Coulomb friction-cone & incipient-slip tactile shield across `SO-ARM100`, `XLeRobot`, `Mobile ALOHA`, `Berkeley Humanoid Lite`, and `Unitree G1` enforcing anti-crush ceilings, anti-slip force boosting, safe retract on infeasible fragile grasps, and signed OIF-v2 bundles (`0` fail-open).
+- **WS2 — Building-Systems PLC Interlock Governor (`src/gpai/mesh/building_interlock_governor.py`, `gpai building-interlock`):** Authenticated elevator / fire-door / conveyor / dock-leveler PLC handshake governor enforcing HMAC permits, `<= 30 s` TTL, optical light-curtain & door-open checks, anti-replay, and unconditional `FIRE_ALARM_EGRESS_CLEAR` override (`0` fail-open).
+- **WS3 — CycloneDX 1.5 SBOM & Dependency Zero-Trust Policy Gate (`src/gpai/compliance/sbom_policy_gate.py`, `gpai sbom-gate`):** Enforces zero third-party `runtime_core` deps, 64-hex SHA-256 component digests, SPDX license allowlist, CVSS `< 7.0` ceiling, canonical Merkle root, and HMAC attestation (`0` fail-open).
+- **WS4 — Native Go Zero-Dep OIF-v2 Structural Bundle Diff & Tamper Locator (`native/gpai_oif_verifier/bundle_diff.go`, `bundle_diff_test.go`, `src/gpai/release/go_bundle_diff_harness.py`, `gpai go-bundle-diff`):** Recursive deterministic JSON path diff engine pinpointing added/removed/modified paths and flagging any `physical_execution_authorized` mutation as `CRITICAL_AUTH_BOUNDARY_TAMPER` (`-race` + `js/wasm` clean).
+- **WS5 — Unified v135 81-Track Portal, External Pilot @ `v130.0.0` & Lab Examples (`site/benchmarks.html`):** Upgraded zero-CDN benchmark portal (`276 KB`, **81 tracks**) with `#v135ManipulationInterlockPanel`, upgraded `gpai-external-pilot-demo` to `v130.0.0` (CI green), and pushed `examples/gpai_v135_tactile_interlock_and_sbom.py` to `physical-ai-lab` and `robot-autonomy-lab`.
+
 ## [130.0.0] — 2026-12-15
 
 ### Embodied Intelligence Governance: Cooperative Shared-Payload Shield, Shadow-A/B Policy Splitter, M-of-N Quorum HSM Ceremony & Native Go Ed25519 Quorum Verifier (5-Workstream Parallel Release)

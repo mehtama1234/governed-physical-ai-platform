@@ -1746,11 +1746,59 @@ def _cmd_go_quorum(_args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_tactile_grasp(_args: argparse.Namespace) -> int:
+    from gpai.robotics.tactile_grasp_shield import run_v135_tactile_grasp_suite
+
+    rep = run_v135_tactile_grasp_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_building_interlock(_args: argparse.Namespace) -> int:
+    from gpai.mesh.building_interlock_governor import run_v135_building_interlock_suite
+
+    rep = run_v135_building_interlock_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_sbom_gate(_args: argparse.Namespace) -> int:
+    from gpai.compliance.sbom_policy_gate import run_v135_sbom_policy_suite
+
+    rep = run_v135_sbom_policy_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_go_bundle_diff(_args: argparse.Namespace) -> int:
+    from gpai.release.go_bundle_diff_harness import run_v135_go_bundle_diff_suite
+
+    rep = run_v135_go_bundle_diff_suite()
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_passed", False)) and rep.get("physical_execution_authorized") is False
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "go-merkle", "go-crl", "go-wire", "go-timeline", "go-fuzz", "go-quorum", "century-go")),
-    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "teleop-governor", "hrc-governor", "thermal-shield", "wear-governor", "coop-load", "geofence-utm", "sensor-firewall", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "twin-drift", "auto-calibrate", "plants-bench", "sim3d", "usd-validate", "sandbox")),
-    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "rv-monitor", "parity-ledger", "proof-export", "conformal-calibrate", "cert-dossier", "regulator-export", "safety-case-diff", "fmea-stpa", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "model-provenance", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "pqc-verify", "quorum-ceremony", "blackbox-recorder", "security", "sbom", "compliance")),
-    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "century-bench", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "r2r-broadcast", "comms-blackout", "energy-scheduler", "tenant-isolation", "shadow-splitter", "ota-patcher", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
+    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "go-merkle", "go-crl", "go-wire", "go-timeline", "go-fuzz", "go-quorum", "go-bundle-diff", "century-go")),
+    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "teleop-governor", "hrc-governor", "thermal-shield", "wear-governor", "coop-load", "tactile-grasp", "geofence-utm", "sensor-firewall", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "twin-drift", "auto-calibrate", "plants-bench", "sim3d", "usd-validate", "sandbox")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "rv-monitor", "parity-ledger", "proof-export", "conformal-calibrate", "cert-dossier", "regulator-export", "safety-case-diff", "fmea-stpa", "sbom-gate", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "model-provenance", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "pqc-verify", "quorum-ceremony", "blackbox-recorder", "security", "sbom", "compliance")),
+    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "century-bench", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "r2r-broadcast", "comms-blackout", "building-interlock", "energy-scheduler", "tenant-isolation", "shadow-splitter", "ota-patcher", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "fleet-kms", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
 
@@ -2321,6 +2369,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_gq = sub.add_parser("go-quorum", help="Verify Native Go Zero-Dep M-of-N Ed25519 Quorum Receipt Verifier (-race + js/wasm)")
     p_gq.set_defaults(func=_cmd_go_quorum)
+
+    p_tg3 = sub.add_parser("tactile-grasp", help="Run Tactile Slip & Fragile-Object Grasp-Force Safety Shield suite (Coulomb cone + anti-crush)")
+    p_tg3.set_defaults(func=_cmd_tactile_grasp)
+
+    p_bi = sub.add_parser("building-interlock", help="Run Building-Systems PLC Interlock Governor suite (elevator/fire-door/conveyor + fire-alarm override)")
+    p_bi.set_defaults(func=_cmd_building_interlock)
+
+    p_sg = sub.add_parser("sbom-gate", help="Run Software Supply-Chain CycloneDX 1.5 SBOM & Zero-Trust Policy Gate suite")
+    p_sg.set_defaults(func=_cmd_sbom_gate)
+
+    p_gbd = sub.add_parser("go-bundle-diff", help="Verify Native Go Zero-Dep OIF-v2 Structural Bundle Diff & Tamper Locator (-race + js/wasm)")
+    p_gbd.set_defaults(func=_cmd_go_bundle_diff)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

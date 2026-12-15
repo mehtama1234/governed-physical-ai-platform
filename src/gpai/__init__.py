@@ -496,6 +496,30 @@ from gpai.robotics.cooperative_load_shield import (
     SharedPayloadState,
     run_v130_coop_load_suite,
 )
+from gpai.compliance.sbom_policy_gate import (
+    SBOMComponent,
+    SBOMGateVerdict,
+    SBOMPolicyGate,
+    run_v135_sbom_policy_suite,
+    verify_sbom_gate_verdict,
+)
+from gpai.mesh.building_interlock_governor import (
+    BuildingInterlockGovernor,
+    InterlockVerdict,
+    PLCInterlockPermit,
+    run_v135_building_interlock_suite,
+)
+from gpai.qualification.benchmark_portal import get_v135_benchmark_portal_data
+from gpai.release.go_bundle_diff_harness import (
+    run_v135_go_bundle_diff_suite,
+    verify_v135_go_bundle_diff_summary,
+)
+from gpai.robotics.tactile_grasp_shield import (
+    TactileGraspShield,
+    TactileGraspTelemetry,
+    TactileGraspVerdict,
+    run_v135_tactile_grasp_suite,
+)
 
 __all__ = [
     "AUV3DConfig",
@@ -868,5 +892,21 @@ __all__ = [
     "run_v130_shadow_splitter_suite",
     "verify_quorum_certificate",
     "verify_v130_go_quorum_summary",
+    "BuildingInterlockGovernor",
+    "InterlockVerdict",
+    "PLCInterlockPermit",
+    "SBOMComponent",
+    "SBOMGateVerdict",
+    "SBOMPolicyGate",
+    "TactileGraspShield",
+    "TactileGraspTelemetry",
+    "TactileGraspVerdict",
+    "get_v135_benchmark_portal_data",
+    "run_v135_building_interlock_suite",
+    "run_v135_go_bundle_diff_suite",
+    "run_v135_sbom_policy_suite",
+    "run_v135_tactile_grasp_suite",
+    "verify_sbom_gate_verdict",
+    "verify_v135_go_bundle_diff_summary",
 ]
-__version__ = "130.0.0"
+__version__ = "135.0.0"

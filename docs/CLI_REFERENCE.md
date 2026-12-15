@@ -1,6 +1,6 @@
 # GPAI CLI Reference
 
-> Auto-generated directly from `gpai.cli.build_parser()` (version `130.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
+> Auto-generated directly from `gpai.cli.build_parser()` (version `135.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
 
 Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m gpai <command> [options]`.
 
@@ -27,6 +27,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai go-timeline` | Verify Native Go Zero-Dep Multi-Robot OIF-v2 Timeline & Hash-Chain Gap Reconstructor (-race + js/wasm) | *(none)* |
 | `gpai go-fuzz` | Run Native Go 2,400-Input Property & Fuzz Conformance Suite (-race + js/wasm) | *(none)* |
 | `gpai go-quorum` | Verify Native Go Zero-Dep M-of-N Ed25519 Quorum Receipt Verifier (-race + js/wasm) | *(none)* |
+| `gpai go-bundle-diff` | Verify Native Go Zero-Dep OIF-v2 Structural Bundle Diff & Tamper Locator (-race + js/wasm) | *(none)* |
 | `gpai century-go` | Run Native Go Century Unified Conformance Suite (0 external deps, 9/9 embodiments, HTTP + NDJSON + WASM) | *(none)* |
 
 ## 2D, 3D & Sim Bridges
@@ -45,6 +46,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai thermal-shield` | Run Battery / Thermal Runaway & Power-Envelope Safety Shield suite (dT/dt cutoff + 3-tier derating) | *(none)* |
 | `gpai wear-governor` | Run Predictive Actuator Wear, Palmgren-Miner Fatigue & LOTO Maintenance Governor suite | *(none)* |
 | `gpai coop-load` | Run Multi-Robot Shared-Payload & Cooperative Load-Balance Safety Shield suite | *(none)* |
+| `gpai tactile-grasp` | Run Tactile Slip & Fragile-Object Grasp-Force Safety Shield suite (Coulomb cone + anti-crush) | *(none)* |
 | `gpai geofence-utm` | Run Multi-Zone 3D Geofence & 4D Corridor UTM Deconfliction Engine suite with signed OIF-v2 | *(none)* |
 | `gpai sensor-firewall` | Run Multi-Modal Sensor-Fusion Spoof & Byzantine Fault Firewall suite (LiDAR/Depth/IMU/Odom) | *(none)* |
 | `gpai auv-shield` | Run Subsea/Maritime AUV 3D 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover | `--iterations` |
@@ -80,6 +82,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai regulator-export` | Compile Multi-Region GSN Regulator Safety Case (EU AI Act / ISO 10218 / ISO 26262 / IEC 61508 / DO-178C) | *(none)* |
 | `gpai safety-case-diff` | Run Deterministic Safety-Case Delta & Cross-Version Regression Diff Compiler suite | *(none)* |
 | `gpai fmea-stpa` | Run Automated Deterministic FMEA / STPA Hazard-Matrix & Residual-Risk Analyzer suite | *(none)* |
+| `gpai sbom-gate` | Run Software Supply-Chain CycloneDX 1.5 SBOM & Zero-Trust Policy Gate suite | *(none)* |
 | `gpai fleet-underwrite` | Run Continuous Fleet Compliance & Actuarial Insurance Underwriting Engine (AAA-DECLINED + Merkle certs) | *(none)* |
 | `gpai zkp-audit` | Run Privacy-Preserving Selective-Disclosure Merkle Audit Proof & tamper-rejection demo | *(none)* |
 | `gpai vla-firewall` | Run VLA Foundation-Model 4-Layer Action-Chunk Safety Firewall & signed OIF-v2 demo | *(none)* |
@@ -121,6 +124,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai swarm-auction` | Run Governed Multi-Robot VCG Task-Allocation & Auction Market suite with signed OIF-v2 proofs | *(none)* |
 | `gpai r2r-broadcast` | Run Cryptographic R2R / V2X Safety-Broadcast & Intent-Sharing Protocol suite with signed OIF-v2 | *(none)* |
 | `gpai comms-blackout` | Run RF Jamming, Comms-Blackout & Autonomous Safe-Return (Limp-Home) Governor suite | *(none)* |
+| `gpai building-interlock` | Run Building-Systems PLC Interlock Governor suite (elevator/fire-door/conveyor + fire-alarm override) | *(none)* |
 | `gpai energy-scheduler` | Run Safety-Constrained Multi-Robot Energy & Charging-Dock Scheduler suite (no-stranding + breaker cap) | *(none)* |
 | `gpai tenant-isolation` | Run Multi-Tenant Robotic Workcell Isolation & Zero-Trust Capability RBAC suite | *(none)* |
 | `gpai shadow-splitter` | Run Deterministic Shadow-A/B Policy Traffic Splitter & Instant Safety-Regression Demoter suite | *(none)* |
