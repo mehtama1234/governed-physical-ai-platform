@@ -1,6 +1,6 @@
 # GPAI CLI Reference
 
-> Auto-generated directly from `gpai.cli.build_parser()` (version `100.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
+> Auto-generated directly from `gpai.cli.build_parser()` (version `105.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
 
 Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m gpai <command> [options]`.
 
@@ -21,6 +21,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai wasm-verify` | Build & verify offline Go/WebAssembly Verifier Bundle (js/wasm magic header, SHA-256, HMAC, 9 embodiments) | *(none)* |
 | `gpai go-daemon` | Verify Native Go Zero-Dep OIF-v2 HTTP Verification Daemon (-race + js/wasm + 5 endpoints) | *(none)* |
 | `gpai go-stream` | Verify Native Go O(1)-Memory Streaming NDJSON Wire-Protocol Verifier (-race + js/wasm) | *(none)* |
+| `gpai go-merkle` | Verify Native Go Domain-Separated Selective-Disclosure Merkle Audit Engine (-race + js/wasm) | *(none)* |
 | `gpai century-go` | Run Native Go Century Unified Conformance Suite (0 external deps, 9/9 embodiments, HTTP + NDJSON + WASM) | *(none)* |
 
 ## 2D, 3D & Sim Bridges
@@ -35,6 +36,8 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai hetero-swarm` | Run Heterogeneous 4-Robot Open-Robotics Swarm Mission (XLeRobot+SO-ARM100+Humanoid+Quad3D) & signed OIF-v2 | `--steps` |
 | `gpai swarm-hil-bus` | Run Real-Time HIL Multi-Robot CAN-FD/EtherCAT Swarm Bus Simulator (CRC-16, STO, CBF, p99 < 50us) | `--cycles` |
 | `gpai teleop-governor` | Run Governed Human-in-the-Loop Teleoperation & Shared-Autonomy Governor suite with signed OIF-v2 | *(none)* |
+| `gpai hrc-governor` | Run Human-Robot Collaboration ISO/TS 15066 Proxemics & Biomechanical Force Governor suite | *(none)* |
+| `gpai thermal-shield` | Run Battery / Thermal Runaway & Power-Envelope Safety Shield suite (dT/dt cutoff + 3-tier derating) | *(none)* |
 | `gpai sensor-firewall` | Run Multi-Modal Sensor-Fusion Spoof & Byzantine Fault Firewall suite (LiDAR/Depth/IMU/Odom) | *(none)* |
 | `gpai auv-shield` | Run Subsea/Maritime AUV 3D 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover | `--iterations` |
 | `gpai surgical-shield` | Run Surgical Micro-Manipulation 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover | `--iterations` |
@@ -70,6 +73,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai zkp-audit` | Run Privacy-Preserving Selective-Disclosure Merkle Audit Proof & tamper-rejection demo | *(none)* |
 | `gpai vla-firewall` | Run VLA Foundation-Model 4-Layer Action-Chunk Safety Firewall & signed OIF-v2 demo | *(none)* |
 | `gpai open-vla-gate` | Run Open Foundation-Brain Adapters (openpi, GR00T, OpenVLA, Diffusion, ACT++) & LeRobot Checkpoint Gate | *(none)* |
+| `gpai model-provenance` | Run VLA Foundation-Model Weight Provenance & SLSA Supply-Chain Gate (Merkle + SLSA L3 + canary) | *(none)* |
 | `gpai transfer-gate` | Run Cross-Embodiment Zero-Shot Policy Transfer Qualification Gate demo | *(none)* |
 | `gpai fuzz-shields` | Run Boundary-Guided Adversarial Safety Fuzzer & Corpus Minimizer across shields & VLA Firewall | `--iterations`, `--seed` |
 | `gpai swarm-arena` | Run 5-Campaign Adversarial Multi-Robot Swarm Red-Team Arena & signed OIF-v2 bundle | *(none)* |

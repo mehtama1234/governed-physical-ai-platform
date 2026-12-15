@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [105.0.0] — 2026-12-15
+
+### Safety-Critical Operations: Battery/Thermal Runaway Shield, VLA Weight Provenance & SLSA Gate, ISO/TS 15066 HRC Governor & Native Go Merkle Auditor (5-Workstream Parallel Release)
+- **WS1 — Battery / Thermal Runaway & Power-Envelope Safety Shield (`src/gpai/robotics/thermal_power_shield.py`, `gpai thermal-shield`):** 3-tier electro-thermal barrier (`NOMINAL -> THERMAL_DERATE_50 -> EMERGENCY_POWER_CUTOFF`) across `SO-ARM100`, `XLeRobot`, `Berkeley Humanoid Lite`, `Unitree G1`, and `Quadrotor 3D` enforcing `dT/dt` thermal runaway gradient cutoff, motor overheat / pack voltage sag / C-rate derating, NaN fail-closed, and signed OIF-v2 bundles (`0` fail-open).
+- **WS2 — VLA Foundation-Model Weight Provenance & SLSA Supply-Chain Gate (`src/gpai/attestation/model_provenance_gate.py`, `gpai model-provenance`):** Domain-separated SHA-256 weight-shard Merkle root verification, SLSA Level 3 builder allowlists, training-data backdoor canary checks, SPDX license allowlist, checkpoint revocation, and signed OIF-v2 provenance bundles (`0` fail-open).
+- **WS3 — Human-Robot Collaboration ISO/TS 15066 Proxemics & Biomechanical Force Governor (`src/gpai/robotics/hrc_iso15066_governor.py`, `gpai hrc-governor`):** Exact SSM minimum protective separation $S_p$, cranial/skull-forehead protective stop lock, body-region PFL force clamping (`skull_forehead`, `chest`, `upper_arm`, `hand_fingers`), and signed OIF-v2 HRC audit bundles (`0` fail-open).
+- **WS4 — Native Go Domain-Separated Selective-Disclosure Merkle Audit Engine (`native/gpai_oif_verifier/merkle_audit.go`, `merkle_audit_test.go`, `src/gpai/release/go_merkle_harness.py`, `gpai go-merkle`):** Pure Go stdlib `BuildMerkleTree`, `GenerateInclusionProof`, and constant-time `VerifyInclusionProof` (`0x00`/`0x01` domain separation, `-race` + `js/wasm` clean).
+- **WS5 — Unified v105 57-Track Portal, External Pilot @ `v100.0.0` & Lab Examples (`site/benchmarks.html`):** Upgraded zero-CDN benchmark portal (`184 KB`, **57 tracks**) with `#v105SafetyCriticalOpsPanel`, upgraded `gpai-external-pilot-demo` to `v100.0.0` (CI green), and pushed `examples/gpai_v105_thermal_hrc_and_provenance.py` to `physical-ai-lab` and `robot-autonomy-lab`.
+
 ## [100.0.0] — 2026-12-14
 
 ### The Century Milestone: Unified Layer `[06]` Verifiable Physical-AI OS Flagship Release (5-Workstream Parallel Release)

@@ -1458,10 +1458,58 @@ def _cmd_century_go(_args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_thermal_shield(_args: argparse.Namespace) -> int:
+    from gpai.robotics.thermal_power_shield import run_v105_thermal_power_suite
+
+    rep = run_v105_thermal_power_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_model_provenance(_args: argparse.Namespace) -> int:
+    from gpai.attestation.model_provenance_gate import run_v105_model_provenance_suite
+
+    rep = run_v105_model_provenance_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_hrc_governor(_args: argparse.Namespace) -> int:
+    from gpai.robotics.hrc_iso15066_governor import run_v105_hrc_iso15066_suite
+
+    rep = run_v105_hrc_iso15066_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_go_merkle(_args: argparse.Namespace) -> int:
+    from gpai.release.go_merkle_harness import run_v105_go_merkle_suite
+
+    rep = run_v105_go_merkle_suite()
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_passed", False)) and rep.get("physical_execution_authorized") is False
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "century-go")),
-    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "teleop-governor", "sensor-firewall", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "twin-drift", "auto-calibrate", "plants-bench", "sim3d", "usd-validate", "sandbox")),
-    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "parity-ledger", "proof-export", "conformal-calibrate", "cert-dossier", "regulator-export", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "security", "sbom", "compliance")),
+    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "go-merkle", "century-go")),
+    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "teleop-governor", "hrc-governor", "thermal-shield", "sensor-firewall", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "twin-drift", "auto-calibrate", "plants-bench", "sim3d", "usd-validate", "sandbox")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "parity-ledger", "proof-export", "conformal-calibrate", "cert-dossier", "regulator-export", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "model-provenance", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "security", "sbom", "compliance")),
     ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "century-bench", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "fleet-kms", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
@@ -1961,6 +2009,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_cg = sub.add_parser("century-go", help="Run Native Go Century Unified Conformance Suite (0 external deps, 9/9 embodiments, HTTP + NDJSON + WASM)")
     p_cg.set_defaults(func=_cmd_century_go)
+
+    p_ts = sub.add_parser("thermal-shield", help="Run Battery / Thermal Runaway & Power-Envelope Safety Shield suite (dT/dt cutoff + 3-tier derating)")
+    p_ts.set_defaults(func=_cmd_thermal_shield)
+
+    p_mp = sub.add_parser("model-provenance", help="Run VLA Foundation-Model Weight Provenance & SLSA Supply-Chain Gate (Merkle + SLSA L3 + canary)")
+    p_mp.set_defaults(func=_cmd_model_provenance)
+
+    p_hrc = sub.add_parser("hrc-governor", help="Run Human-Robot Collaboration ISO/TS 15066 Proxemics & Biomechanical Force Governor suite")
+    p_hrc.set_defaults(func=_cmd_hrc_governor)
+
+    p_gm = sub.add_parser("go-merkle", help="Verify Native Go Domain-Separated Selective-Disclosure Merkle Audit Engine (-race + js/wasm)")
+    p_gm.set_defaults(func=_cmd_go_merkle)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

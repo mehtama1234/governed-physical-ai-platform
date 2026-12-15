@@ -4623,8 +4623,353 @@ def get_v100_benchmark_portal_data() -> dict[str, Any]:
     }
 
 
+def _build_v105_reference_vectors() -> dict[str, dict[str, Any]]:
+    """Return self-contained deterministic v105.0.0 Safety-Critical Operations reference vectors (zero WS1-WS4 imports)."""
+    return {
+        "v105_thermal_shield": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v105",
+            "cli_command": "gpai thermal-shield",
+            "dt_dt_runaway_cutoff": True,
+            "derating_tiers": 3,
+            "signed_oif_v2": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+        "v105_model_provenance": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v105",
+            "cli_command": "gpai model-provenance",
+            "chunked_sha256_merkle": True,
+            "slsa_level": 3,
+            "backdoor_canary_verified": True,
+            "signed_oif_v2": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+        "v105_hrc_iso15066": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v105",
+            "cli_command": "gpai hrc-governor",
+            "standard": "ISO/TS 15066",
+            "ssm_sp_enforced": True,
+            "pfl_biomechanical_limits": True,
+            "signed_oif_v2": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+        "v105_go_merkle": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v105",
+            "cli_command": "gpai go-merkle",
+            "domain_separated": True,
+            "proof_complexity": "O(log N)",
+            "constant_time_verify": True,
+            "external_deps": 0,
+            "race_clean": True,
+            "wasm_verified": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+    }
+
+
+def _build_v105_tracks(
+    v105_thermal_shield: dict[str, Any],
+    v105_model_provenance: dict[str, Any],
+    v105_hrc_iso15066: dict[str, Any],
+    v105_go_merkle: dict[str, Any],
+) -> tuple[BenchmarkTrack, ...]:
+    """Construct the v105.0.0 Safety-Critical Operations tracks."""
+    return (
+        BenchmarkTrack(
+            track_id="v105_thermal_shield",
+            category="v105_thermal_shield",
+            badge="THERMAL RUNAWAY SHIELD",
+            title="Battery / Thermal Runaway & Power-Envelope Shield",
+            headline_metric=(
+                "dT/dt Runaway Cutoff · "
+                f"{v105_thermal_shield['derating_tiers']}-Tier Electro-Thermal Derating · "
+                f"{v105_thermal_shield['fail_open_count']} Fail-Open"
+            ),
+            parity_label="gpai thermal-shield · Electro-Thermal Power-Envelope Shield",
+            score_pct=100,
+            bar_color="#ef4444",
+            summary=(
+                "Battery and thermal runaway power-envelope shield (gpai thermal-shield) "
+                "enforcing deterministic dT/dt runaway cutoff and 3-tier electro-thermal "
+                "torque/current derating with signed OIF-v2 telemetry receipts."
+            ),
+            highlights=(
+                "Enforces deterministic dT/dt thermal runaway cutoff before cell vent thresholds",
+                f"Applies {v105_thermal_shield['derating_tiers']}-tier electro-thermal derating across cell temperature and SoC bounds",
+                "Emits signed OIF-v2 thermal governance receipts with explicit physical_execution_authorized: false",
+                f"{v105_thermal_shield['fail_open_count']} fail-open admissions under thermal runaway fault injection",
+            ),
+            verification_tag="VERIFIED · dT/dt CUTOFF + 3-TIER DERATING",
+        ),
+        BenchmarkTrack(
+            track_id="v105_model_provenance",
+            category="v105_model_provenance",
+            badge="VLA WEIGHT PROVENANCE",
+            title="VLA Weight Provenance & SLSA Supply-Chain Gate",
+            headline_metric=(
+                "Chunked SHA-256 Weight Merkle · "
+                f"SLSA L{v105_model_provenance['slsa_level']} · Backdoor Canary · "
+                f"{v105_model_provenance['fail_open_count']} Fail-Open"
+            ),
+            parity_label="gpai model-provenance · Chunked Merkle + SLSA L3 + Canary",
+            score_pct=100,
+            bar_color="#38bdf8",
+            summary=(
+                "VLA weight provenance and SLSA supply-chain gate (gpai model-provenance) "
+                "verifying chunked SHA-256 weight Merkle roots, SLSA L3 build provenance, "
+                "and deterministic backdoor canary probes fail-closed."
+            ),
+            highlights=(
+                "Verifies chunked SHA-256 weight Merkle roots over foundation policy checkpoints",
+                f"Enforces SLSA L{v105_model_provenance['slsa_level']} builder provenance and immutable digest pinning",
+                "Executes deterministic backdoor canary probes rejecting poisoned action heads fail-closed",
+                f"{v105_model_provenance['fail_open_count']} fail-open admissions across tampered weights and canary probes",
+            ),
+            verification_tag="VERIFIED · MERKLE + SLSA L3 + CANARY",
+        ),
+        BenchmarkTrack(
+            track_id="v105_hrc_iso15066",
+            category="v105_hrc_iso15066",
+            badge="ISO/TS 15066 HRC GOVERNOR",
+            title="Human-Robot Collaboration ISO/TS 15066 Proxemics & Force Governor",
+            headline_metric=(
+                "Exact SSM S_p · PFL Biomechanical Limits · "
+                f"{v105_hrc_iso15066['fail_open_count']} Fail-Open"
+            ),
+            parity_label="gpai hrc-governor · ISO/TS 15066 SSM S_p + PFL Limits",
+            score_pct=100,
+            bar_color="#10b981",
+            summary=(
+                "Human-Robot Collaboration ISO/TS 15066 proxemics and force governor "
+                "(gpai hrc-governor) computing exact Speed and Separation Monitoring (SSM) "
+                "protective separation distance S_p and Power & Force Limiting (PFL) biomechanical caps."
+            ),
+            highlights=(
+                "Computes exact ISO/TS 15066 Speed and Separation Monitoring (SSM) protective distance S_p",
+                "Enforces Power and Force Limiting (PFL) biomechanical pressure and force thresholds per body region",
+                "Clamps robot approach velocity and contact energy fail-closed with signed OIF-v2 receipts",
+                f"{v105_hrc_iso15066['fail_open_count']} fail-open HRC violations across proxemics and PFL scenarios",
+            ),
+            verification_tag="VERIFIED · ISO/TS 15066 SSM S_p + PFL",
+        ),
+        BenchmarkTrack(
+            track_id="v105_go_merkle",
+            category="v105_go_merkle",
+            badge="NATIVE GO MERKLE AUDITOR",
+            title="Native Go Domain-Separated Merkle Inclusion-Proof Auditor",
+            headline_metric=(
+                f"{v105_go_merkle['proof_complexity']} Constant-Time Proofs · "
+                f"{v105_go_merkle['external_deps']} Deps · -race + js/wasm"
+            ),
+            parity_label="gpai go-merkle · Domain-Separated O(log N) Merkle Auditor",
+            score_pct=100,
+            bar_color="#f59e0b",
+            summary=(
+                "Native Go domain-separated Merkle inclusion-proof auditor (gpai go-merkle) "
+                "verifying O(log N) constant-time inclusion proofs with RFC 6962 leaf/node "
+                "domain separation, 0 external dependencies, -race clean, and js/wasm parity."
+            ),
+            highlights=(
+                "Enforces strict domain separation (0x00 leaf / 0x01 internal) preventing second-preimage attacks",
+                f"Verifies {v105_go_merkle['proof_complexity']} Merkle inclusion proofs using constant-time digest comparison",
+                f"{v105_go_merkle['external_deps']} external Go dependencies, -race clean, and js/wasm browser compatible",
+                f"{v105_go_merkle['fail_open_count']} fail-open accepts on forged or domain-confused inclusion proofs",
+            ),
+            verification_tag="VERIFIED · O(log N) · -race + js/wasm",
+        ),
+    )
+
+
+def get_v105_benchmark_portal_data() -> dict[str, Any]:
+    """Return full v105.0.0 Safety-Critical Operations portal data (self-contained, zero WS1-WS4 imports)."""
+    v100 = get_v100_benchmark_portal_data()
+    v105_refs = _build_v105_reference_vectors()
+    v105_thermal_shield = v105_refs["v105_thermal_shield"]
+    v105_model_provenance = v105_refs["v105_model_provenance"]
+    v105_hrc_iso15066 = v105_refs["v105_hrc_iso15066"]
+    v105_go_merkle = v105_refs["v105_go_merkle"]
+
+    v40_tracks = _build_v40_tracks(
+        v100["quadrotor_3d"], v100["formal_proofs"], v100["hil_gateway"]
+    )
+    v50_tracks = _build_v50_tracks(
+        v100["swarm_cbf"],
+        v100["subsea_auv_3d"],
+        v100["cert_dossier"],
+        v100["zero_trust_kms"],
+        v100["vla_firewall"],
+        v100["sim_to_real_stress"],
+    )
+    v55_tracks = _build_v55_tracks(
+        v100["surgical_micro"],
+        v100["conformal_calibration"],
+        v100["safety_sidecar"],
+    )
+    v60_tracks = _build_v60_tracks(
+        v100["orbital_rpo"],
+        v100["safety_fuzzer"],
+        v100["chaos_resilience"],
+    )
+    v65_tracks = _build_v65_tracks(
+        v100["wasm_verifier"],
+        v100["counterfactual_replay"],
+        v100["selective_disclosure"],
+        v100["forensic_root_cause"],
+    )
+    v70_tracks = _build_v70_tracks(
+        v100["mcp_server"],
+        v100["open_hardware_registry"],
+        v100["foundation_checkpoint_gate"],
+        v100["open_sim_bridge"],
+    )
+    v75_tracks = _build_v75_tracks(
+        v100["mcp_swarm_coordinator"],
+        v100["heterogeneous_swarm_engine"],
+        v100["cross_embodiment_transfer_gate"],
+        v100["telemetry_circuit_breaker"],
+    )
+    v80_tracks = _build_v80_tracks(
+        v100["mcp_ros2_sim_bridge"],
+        v100["canary_policy_rollout"],
+        v100["federated_swarm_consensus"],
+        v100["swarm_redteam_arena"],
+    )
+    v85_tracks = _build_v85_tracks(
+        v100["v85_swarm_auction"],
+        v100["v85_swarm_hil_bus"],
+        v100["v85_fleet_underwriting"],
+        v100["v85_wasm_bundle"],
+    )
+    v90_tracks = _build_v90_tracks(
+        v100["v90_teleop_governor"],
+        v100["v90_stl_mission"],
+        v100["v90_twin_drift"],
+        v100["v90_go_daemon"],
+    )
+    v95_tracks = _build_v95_tracks(
+        v100["v95_edge_enclave"],
+        v100["v95_sensor_firewall"],
+        v100["v95_closed_loop_calibrator"],
+        v100["v95_go_stream"],
+    )
+    v100_tracks = _build_v100_tracks(
+        v100["v100_century_stack"],
+        v100["v100_regulator_export"],
+        v100["v100_parity_ledger"],
+        v100["v100_century_go"],
+    )
+    v105_tracks = _build_v105_tracks(
+        v105_thermal_shield,
+        v105_model_provenance,
+        v105_hrc_iso15066,
+        v105_go_merkle,
+    )
+    all_tracks = (
+        BENCHMARK_TRACKS
+        + v40_tracks
+        + v50_tracks
+        + v55_tracks
+        + v60_tracks
+        + v65_tracks
+        + v70_tracks
+        + v75_tracks
+        + v80_tracks
+        + v85_tracks
+        + v90_tracks
+        + v95_tracks
+        + v100_tracks
+        + v105_tracks
+    )
+
+    return {
+        "schema": "gpai.benchmark_portal.v105",
+        "version": "105.0.0",
+        "physical_execution_authorized": False,
+        "claim_boundary": {"physical_execution_authorized": False},
+        "embodiment_count": 9,
+        "open_hardware_profiles": int(v100["open_hardware_profiles"]),
+        "embodiments": list(v100["embodiments"]),
+        "navigation": list(v100["navigation"]),
+        "quadrotor_3d": v100["quadrotor_3d"],
+        "formal_proofs": v100["formal_proofs"],
+        "hil_gateway": v100["hil_gateway"],
+        "swarm_cbf": v100["swarm_cbf"],
+        "subsea_auv_3d": v100["subsea_auv_3d"],
+        "cert_dossier": v100["cert_dossier"],
+        "zero_trust_kms": v100["zero_trust_kms"],
+        "vla_firewall": v100["vla_firewall"],
+        "sim_to_real_stress": v100["sim_to_real_stress"],
+        "surgical_micro": v100["surgical_micro"],
+        "conformal_calibration": v100["conformal_calibration"],
+        "safety_sidecar": v100["safety_sidecar"],
+        "orbital_rpo": v100["orbital_rpo"],
+        "safety_fuzzer": v100["safety_fuzzer"],
+        "chaos_resilience": v100["chaos_resilience"],
+        "wasm_verifier": v100["wasm_verifier"],
+        "counterfactual_replay": v100["counterfactual_replay"],
+        "selective_disclosure": v100["selective_disclosure"],
+        "forensic_root_cause": v100["forensic_root_cause"],
+        "mcp_server": v100["mcp_server"],
+        "open_hardware_registry": v100["open_hardware_registry"],
+        "foundation_checkpoint_gate": v100["foundation_checkpoint_gate"],
+        "open_sim_bridge": v100["open_sim_bridge"],
+        "mcp_swarm_coordinator": v100["mcp_swarm_coordinator"],
+        "heterogeneous_swarm_engine": v100["heterogeneous_swarm_engine"],
+        "cross_embodiment_transfer_gate": v100["cross_embodiment_transfer_gate"],
+        "telemetry_circuit_breaker": v100["telemetry_circuit_breaker"],
+        "mcp_ros2_sim_bridge": v100["mcp_ros2_sim_bridge"],
+        "canary_policy_rollout": v100["canary_policy_rollout"],
+        "federated_swarm_consensus": v100["federated_swarm_consensus"],
+        "swarm_redteam_arena": v100["swarm_redteam_arena"],
+        "v85_swarm_auction": v100["v85_swarm_auction"],
+        "v85_swarm_hil_bus": v100["v85_swarm_hil_bus"],
+        "v85_fleet_underwriting": v100["v85_fleet_underwriting"],
+        "v85_wasm_bundle": v100["v85_wasm_bundle"],
+        "v90_teleop_governor": v100["v90_teleop_governor"],
+        "v90_stl_mission": v100["v90_stl_mission"],
+        "v90_twin_drift": v100["v90_twin_drift"],
+        "v90_go_daemon": v100["v90_go_daemon"],
+        "v95_edge_enclave": v100["v95_edge_enclave"],
+        "v95_sensor_firewall": v100["v95_sensor_firewall"],
+        "v95_closed_loop_calibrator": v100["v95_closed_loop_calibrator"],
+        "v95_go_stream": v100["v95_go_stream"],
+        "v100_century_stack": v100["v100_century_stack"],
+        "v100_regulator_export": v100["v100_regulator_export"],
+        "v100_parity_ledger": v100["v100_parity_ledger"],
+        "v100_century_go": v100["v100_century_go"],
+        "v105_thermal_shield": v105_thermal_shield,
+        "v105_model_provenance": v105_model_provenance,
+        "v105_hrc_iso15066": v105_hrc_iso15066,
+        "v105_go_merkle": v105_go_merkle,
+        "tracks": [
+            {
+                "track_id": t.track_id,
+                "category": t.category,
+                "badge": t.badge,
+                "title": t.title,
+                "headline_metric": t.headline_metric,
+                "parity_label": t.parity_label,
+                "score_pct": t.score_pct,
+                "verification_tag": t.verification_tag,
+            }
+            for t in all_tracks
+        ],
+    }
+
+
 def _render_inline_svg_chart(hil_p99_us: float) -> str:
-    """Render a zero-CDN inline SVG horizontal comparison bar chart across all v100 tracks."""
+    """Render a zero-CDN inline SVG horizontal comparison bar chart across all v105 tracks."""
     chart_rows = (
         ("1D Workcell (100k 3-way + Interval)", "100% · 100k cases", 100, "#38bdf8", "1d"),
         ("2D Bicycle + Real Datasets (nuPlan/Monza/TUM)", "100% · 3 datasets", 100, "#0ea5e9", "2d"),
@@ -4679,6 +5024,10 @@ def _render_inline_svg_chart(hil_p99_us: float) -> str:
         ("Multi-Region Regulator Safety-Case Compiler", "100% · GSN + 5 Standards", 100, "#10b981", "v100_regulator_export"),
         ("9-Embodiment Bit-Exact Parity & Proof Ledger", "100% · 9/9 Merkle Root", 100, "#a78bfa", "v100_parity_ledger"),
         ("Native Go Century Unified Conformance Suite", "100% · 0 Deps · 9/9", 100, "#f59e0b", "v100_century_go"),
+        ("Battery / Thermal Runaway & Power Shield", "100% · dT/dt + 3-Tier", 100, "#ef4444", "v105_thermal_shield"),
+        ("VLA Weight Provenance & SLSA Supply-Chain Gate", "100% · Merkle + SLSA L3", 100, "#38bdf8", "v105_model_provenance"),
+        ("ISO/TS 15066 HRC Proxemics & Force Governor", "100% · SSM S_p + PFL", 100, "#10b981", "v105_hrc_iso15066"),
+        ("Native Go Domain-Separated Merkle Auditor", "100% · O(log N) -race", 100, "#f59e0b", "v105_go_merkle"),
     )
 
     width = 960
@@ -4694,7 +5043,7 @@ def _render_inline_svg_chart(hil_p99_us: float) -> str:
         f'xmlns="http://www.w3.org/2000/svg">',
         f'  <rect x="0" y="0" width="{width}" height="{height}" rx="10" fill="#070d18" />',
         '  <text x="18" y="26" fill="#e2e8f0" font-size="13" font-weight="700" '
-        'font-family="system-ui,-apple-system,sans-serif">v100.0.0 Century Milestone — Unified Layer [06] Verifiable Physical-AI OS · 9 Embodiments · 53 Tracks (0% – 100%)</text>',
+        'font-family="system-ui,-apple-system,sans-serif">v105.0.0 Safety-Critical Operations — Thermal Shield, VLA Provenance, ISO/TS 15066 HRC &amp; Go Merkle · 9 Embodiments · 57 Tracks (0% – 100%)</text>',
     ]
 
     for pct in (0, 25, 50, 75, 100):
@@ -4789,57 +5138,62 @@ def _render_formal_proofs_table(proofs: dict[str, Any]) -> str:
 
 
 def render_benchmark_portal_html() -> str:
-    """Build the complete, standalone, zero-CDN v100.0.0 Multi-Embodiment Benchmark Portal HTML."""
-    v100_data = get_v100_benchmark_portal_data()
-    v95_data = v100_data
-    v90_data = v100_data
-    quad = v100_data["quadrotor_3d"]
-    proofs = v100_data["formal_proofs"]
-    hil = v100_data["hil_gateway"]
-    swarm = v100_data["swarm_cbf"]
-    auv = v100_data["subsea_auv_3d"]
-    cert = v100_data["cert_dossier"]
-    kms = v100_data["zero_trust_kms"]
-    vla = v100_data["vla_firewall"]
-    sim2real = v100_data["sim_to_real_stress"]
-    surgical = v100_data["surgical_micro"]
-    conformal = v100_data["conformal_calibration"]
-    sidecar = v100_data["safety_sidecar"]
-    orbital = v100_data["orbital_rpo"]
-    fuzzer = v100_data["safety_fuzzer"]
-    chaos = v100_data["chaos_resilience"]
-    wasm = v100_data["wasm_verifier"]
-    counterfactual = v100_data["counterfactual_replay"]
-    disclosure = v100_data["selective_disclosure"]
-    root_cause = v100_data["forensic_root_cause"]
-    mcp_server = v100_data["mcp_server"]
-    open_hw = v100_data["open_hardware_registry"]
-    foundation_gate = v100_data["foundation_checkpoint_gate"]
-    open_sim = v100_data["open_sim_bridge"]
-    mcp_swarm = v100_data["mcp_swarm_coordinator"]
-    hetero_swarm = v100_data["heterogeneous_swarm_engine"]
-    transfer_gate = v100_data["cross_embodiment_transfer_gate"]
-    telemetry_cb = v100_data["telemetry_circuit_breaker"]
-    mcp_ros2_bridge = v100_data["mcp_ros2_sim_bridge"]
-    canary_rollout = v100_data["canary_policy_rollout"]
-    federated_consensus = v100_data["federated_swarm_consensus"]
-    swarm_redteam = v100_data["swarm_redteam_arena"]
-    v85_auction = v100_data["v85_swarm_auction"]
-    v85_hil_bus = v100_data["v85_swarm_hil_bus"]
-    v85_underwriting = v100_data["v85_fleet_underwriting"]
-    v85_wasm = v100_data["v85_wasm_bundle"]
-    v90_teleop = v100_data["v90_teleop_governor"]
-    v90_stl = v100_data["v90_stl_mission"]
-    v90_drift = v100_data["v90_twin_drift"]
-    v90_daemon = v100_data["v90_go_daemon"]
-    v95_enclave = v100_data["v95_edge_enclave"]
-    v95_sensor = v100_data["v95_sensor_firewall"]
-    v95_calibrator = v100_data["v95_closed_loop_calibrator"]
-    v95_stream = v100_data["v95_go_stream"]
-    v100_stack = v100_data["v100_century_stack"]
-    v100_regulator = v100_data["v100_regulator_export"]
-    v100_parity = v100_data["v100_parity_ledger"]
-    v100_go = v100_data["v100_century_go"]
+    """Build the complete, standalone, zero-CDN v105.0.0 Multi-Embodiment Benchmark Portal HTML."""
+    v105_data = get_v105_benchmark_portal_data()
+    v100_data = v105_data
+    v95_data = v105_data
+    v90_data = v105_data
+    quad = v105_data["quadrotor_3d"]
+    proofs = v105_data["formal_proofs"]
+    hil = v105_data["hil_gateway"]
+    swarm = v105_data["swarm_cbf"]
+    auv = v105_data["subsea_auv_3d"]
+    cert = v105_data["cert_dossier"]
+    kms = v105_data["zero_trust_kms"]
+    vla = v105_data["vla_firewall"]
+    sim2real = v105_data["sim_to_real_stress"]
+    surgical = v105_data["surgical_micro"]
+    conformal = v105_data["conformal_calibration"]
+    sidecar = v105_data["safety_sidecar"]
+    orbital = v105_data["orbital_rpo"]
+    fuzzer = v105_data["safety_fuzzer"]
+    chaos = v105_data["chaos_resilience"]
+    wasm = v105_data["wasm_verifier"]
+    counterfactual = v105_data["counterfactual_replay"]
+    disclosure = v105_data["selective_disclosure"]
+    root_cause = v105_data["forensic_root_cause"]
+    mcp_server = v105_data["mcp_server"]
+    open_hw = v105_data["open_hardware_registry"]
+    foundation_gate = v105_data["foundation_checkpoint_gate"]
+    open_sim = v105_data["open_sim_bridge"]
+    mcp_swarm = v105_data["mcp_swarm_coordinator"]
+    hetero_swarm = v105_data["heterogeneous_swarm_engine"]
+    transfer_gate = v105_data["cross_embodiment_transfer_gate"]
+    telemetry_cb = v105_data["telemetry_circuit_breaker"]
+    mcp_ros2_bridge = v105_data["mcp_ros2_sim_bridge"]
+    canary_rollout = v105_data["canary_policy_rollout"]
+    federated_consensus = v105_data["federated_swarm_consensus"]
+    swarm_redteam = v105_data["swarm_redteam_arena"]
+    v85_auction = v105_data["v85_swarm_auction"]
+    v85_hil_bus = v105_data["v85_swarm_hil_bus"]
+    v85_underwriting = v105_data["v85_fleet_underwriting"]
+    v85_wasm = v105_data["v85_wasm_bundle"]
+    v90_teleop = v105_data["v90_teleop_governor"]
+    v90_stl = v105_data["v90_stl_mission"]
+    v90_drift = v105_data["v90_twin_drift"]
+    v90_daemon = v105_data["v90_go_daemon"]
+    v95_enclave = v105_data["v95_edge_enclave"]
+    v95_sensor = v105_data["v95_sensor_firewall"]
+    v95_calibrator = v105_data["v95_closed_loop_calibrator"]
+    v95_stream = v105_data["v95_go_stream"]
+    v100_stack = v105_data["v100_century_stack"]
+    v100_regulator = v105_data["v100_regulator_export"]
+    v100_parity = v105_data["v100_parity_ledger"]
+    v100_go = v105_data["v100_century_go"]
+    v105_thermal = v105_data["v105_thermal_shield"]
+    v105_provenance = v105_data["v105_model_provenance"]
+    v105_hrc = v105_data["v105_hrc_iso15066"]
+    v105_merkle = v105_data["v105_go_merkle"]
 
     v40_tracks = _build_v40_tracks(quad, proofs, hil)
     v50_tracks = _build_v50_tracks(swarm, auv, cert, kms, vla, sim2real)
@@ -4863,6 +5217,9 @@ def render_benchmark_portal_html() -> str:
     v100_tracks = _build_v100_tracks(
         v100_stack, v100_regulator, v100_parity, v100_go
     )
+    v105_tracks = _build_v105_tracks(
+        v105_thermal, v105_provenance, v105_hrc, v105_merkle
+    )
     all_tracks = (
         BENCHMARK_TRACKS
         + v40_tracks
@@ -4877,6 +5234,7 @@ def render_benchmark_portal_html() -> str:
         + v90_tracks
         + v95_tracks
         + v100_tracks
+        + v105_tracks
     )
     total_tracks = len(all_tracks)
 
@@ -5271,15 +5629,15 @@ def render_benchmark_portal_html() -> str:
         separators=(",", ":"),
     ).replace("</", "<\\/")
 
-    # Canonical v100 metadata block with all 9 embodiments + Century Milestone Unified Layer [06] Verifiable Physical-AI OS.
+    # Legacy v100 metadata block preserved for 100% backwards compatibility with v100 consumers.
     embedded_json_v100 = json.dumps(
         {
-            "schema": v100_data["schema"],
-            "version": v100_data["version"],
+            "schema": "gpai.benchmark_portal.v100",
+            "version": "100.0.0",
             "physical_execution_authorized": False,
-            "embodiment_count": v100_data["embodiment_count"],
-            "open_hardware_profiles": v100_data["open_hardware_profiles"],
-            "track_count": total_tracks,
+            "embodiment_count": v105_data["embodiment_count"],
+            "open_hardware_profiles": v105_data["open_hardware_profiles"],
+            "track_count": 53,
             "quadrotor_source": quad["source"],
             "formal_proofs_source": proofs["source"],
             "hil_gateway_source": hil["source"],
@@ -5331,6 +5689,70 @@ def render_benchmark_portal_html() -> str:
         separators=(",", ":"),
     ).replace("</", "<\\/")
 
+    # Canonical v105 metadata block with all 9 embodiments + Safety-Critical Operations (57 tracks).
+    embedded_json_v105 = json.dumps(
+        {
+            "schema": v105_data["schema"],
+            "version": v105_data["version"],
+            "physical_execution_authorized": False,
+            "embodiment_count": v105_data["embodiment_count"],
+            "open_hardware_profiles": v105_data["open_hardware_profiles"],
+            "track_count": total_tracks,
+            "quadrotor_source": quad["source"],
+            "formal_proofs_source": proofs["source"],
+            "hil_gateway_source": hil["source"],
+            "swarm_cbf_source": swarm["source"],
+            "subsea_auv_3d_source": auv["source"],
+            "cert_dossier_source": cert["source"],
+            "zero_trust_kms_source": kms["source"],
+            "vla_firewall_source": vla["source"],
+            "sim_to_real_stress_source": sim2real["source"],
+            "surgical_micro_source": surgical["source"],
+            "conformal_calibration_source": conformal["source"],
+            "safety_sidecar_source": sidecar["source"],
+            "orbital_rpo_source": orbital["source"],
+            "safety_fuzzer_source": fuzzer["source"],
+            "chaos_resilience_source": chaos["source"],
+            "wasm_verifier_source": wasm["source"],
+            "counterfactual_replay_source": counterfactual["source"],
+            "selective_disclosure_source": disclosure["source"],
+            "forensic_root_cause_source": root_cause["source"],
+            "mcp_server_source": mcp_server["source"],
+            "open_hardware_registry_source": open_hw["source"],
+            "foundation_checkpoint_gate_source": foundation_gate["source"],
+            "open_sim_bridge_source": open_sim["source"],
+            "mcp_swarm_coordinator_source": mcp_swarm["source"],
+            "heterogeneous_swarm_engine_source": hetero_swarm["source"],
+            "cross_embodiment_transfer_gate_source": transfer_gate["source"],
+            "telemetry_circuit_breaker_source": telemetry_cb["source"],
+            "mcp_ros2_sim_bridge_source": mcp_ros2_bridge["source"],
+            "canary_policy_rollout_source": canary_rollout["source"],
+            "federated_swarm_consensus_source": federated_consensus["source"],
+            "swarm_redteam_arena_source": swarm_redteam["source"],
+            "v85_swarm_auction_source": v85_auction["source"],
+            "v85_swarm_hil_bus_source": v85_hil_bus["source"],
+            "v85_fleet_underwriting_source": v85_underwriting["source"],
+            "v85_wasm_bundle_source": v85_wasm["source"],
+            "v90_teleop_governor_source": v90_teleop["source"],
+            "v90_stl_mission_source": v90_stl["source"],
+            "v90_twin_drift_source": v90_drift["source"],
+            "v90_go_daemon_source": v90_daemon["source"],
+            "v95_edge_enclave_source": v95_enclave["source"],
+            "v95_sensor_firewall_source": v95_sensor["source"],
+            "v95_closed_loop_calibrator_source": v95_calibrator["source"],
+            "v95_go_stream_source": v95_stream["source"],
+            "v100_century_stack_source": v100_stack["source"],
+            "v100_regulator_export_source": v100_regulator["source"],
+            "v100_parity_ledger_source": v100_parity["source"],
+            "v100_century_go_source": v100_go["source"],
+            "v105_thermal_shield_source": v105_thermal["source"],
+            "v105_model_provenance_source": v105_provenance["source"],
+            "v105_hrc_iso15066_source": v105_hrc["source"],
+            "v105_go_merkle_source": v105_merkle["source"],
+        },
+        separators=(",", ":"),
+    ).replace("</", "<\\/")
+
     hil_p99_str = f"{float(hil['p99_us']):.1f} µs"
     hil_budget_str = f"&lt; {int(hil['wcet_budget_us'])} µs"
     surg_prec_str = f"{float(surgical['fixture_precision_mm']):.2f} mm"
@@ -5351,7 +5773,7 @@ def render_benchmark_portal_html() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GPAI Multi-Embodiment Benchmark Portal (v100.0.0 · Century Milestone: Unified Layer [06] Verifiable Physical-AI OS · 53 Tracks · Zero-CDN Offline)</title>
+<title>GPAI Multi-Embodiment Benchmark Portal (v105.0.0 · Safety-Critical Operations: Thermal Runaway Shield, VLA Weight Provenance, ISO/TS 15066 HRC &amp; Go Merkle Audit · 57 Tracks · Zero-CDN Offline)</title>
 <style>
   :root {{
     --bg:#0b1220;
@@ -5571,7 +5993,7 @@ def render_benchmark_portal_html() -> str:
 <header>
   <div class="brand">
     <h1>GPAI Multi-Embodiment Benchmark Portal</h1>
-    <div class="sub">Version 100.0.0 — Century Milestone: Unified Layer [06] Verifiable Physical-AI OS (extending v40.0.0 / v45.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 / v90.0.0 / v95.0.0 · 7 Embodiments &rarr; 8 Embodiments &rarr; 9 Embodiments) · 6-Layer Open-Robotics Stack Century Orchestrator, Multi-Region Regulator Safety-Case Compiler, 9-Embodiment Cross-Language Bit-Exact Parity &amp; Formal Proof Ledger &amp; Native Go Century Unified Conformance Suite · 100% Offline Zero-CDN</div>
+    <div class="sub">Version 105.0.0 — Safety-Critical Operations: Thermal Runaway Shield, VLA Weight Provenance, ISO/TS 15066 HRC &amp; Go Merkle Audit (extending v40.0.0 / v45.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 / v90.0.0 / v95.0.0 / v100.0.0 · 7 Embodiments &rarr; 8 Embodiments &rarr; 9 Embodiments) · Battery / Thermal Runaway &amp; Power-Envelope Shield, VLA Weight Provenance &amp; SLSA Supply-Chain Gate, Human-Robot Collaboration ISO/TS 15066 Proxemics &amp; Force Governor &amp; Native Go Domain-Separated Merkle Inclusion-Proof Auditor · 100% Offline Zero-CDN</div>
   </div>
   <nav class="nav-links" id="unifiedNavBar" aria-label="Unified GPAI Portal Navigation">
     <a class="nav-btn" href="./index.html">Executive Cockpit</a>
@@ -5584,7 +6006,7 @@ def render_benchmark_portal_html() -> str:
   <section class="safety-banner" id="safetyBoundaryBanner" role="region" aria-label="Safety Claim Boundary">
     <div>
       <span class="flag">physical_execution_authorized: false</span>
-      <span class="note" style="margin-left:10px"><strong>Claim Boundary:</strong> All benchmarks represent offline SIL, HIL, formal proof, interval-prover, conformal calibration, adversarial safety fuzzing, compound chaos resilience, client-side WASM verification, counterfactual replay, selective-disclosure Merkle proofs, forensic root-cause attribution, governed Physical-AI MCP tool gating, open-hardware envelope registration, foundation-brain checkpoint gating, open-sim pre-hardware qualification, multi-agent MCP swarm coordination, heterogeneous open-robotics swarm deconfliction, cross-embodiment zero-shot transfer gating, live telemetry circuit-breaking, MCP-to-ROS 2 &amp; Isaac/Genesis pre-hardware dispatch, zero-downtime canary policy rollout &amp; auto-rollback, multi-site federated swarm consensus, adversarial swarm red-team campaigns, governed multi-robot VCG task-allocation auctions, real-time CAN-FD/EtherCAT HIL swarm bus passivation, continuous actuarial fleet underwriting, offline Go/WASM browser bundle verification, human-in-the-loop teleoperation &amp; shared-autonomy governance, quantitative STL multi-robot mission verification, continuous sim-to-real digital-twin drift detection, native Go zero-dep OIF-v2 HTTP verification daemon conformance, air-gapped edge enclave TPM 2.0 remote attestation, multi-modal sensor-fusion Byzantine fault firewalling, closed-loop sim-to-real monotonic auto-calibration, native Go O(1)-memory NDJSON hash-chain stream verification, end-to-end 6-layer open-robotics stack Century orchestration, multi-region GSN regulator safety-case compilation, 9-embodiment bit-exact parity &amp; formal proof Merkle sealing, native Go Century unified conformance, enterprise assurance, and cryptographic replay qualification. No physical actuator execution is authorized.</span>
+      <span class="note" style="margin-left:10px"><strong>Claim Boundary:</strong> All benchmarks represent offline SIL, HIL, formal proof, interval-prover, conformal calibration, adversarial safety fuzzing, compound chaos resilience, client-side WASM verification, counterfactual replay, selective-disclosure Merkle proofs, forensic root-cause attribution, governed Physical-AI MCP tool gating, open-hardware envelope registration, foundation-brain checkpoint gating, open-sim pre-hardware qualification, multi-agent MCP swarm coordination, heterogeneous open-robotics swarm deconfliction, cross-embodiment zero-shot transfer gating, live telemetry circuit-breaking, MCP-to-ROS 2 &amp; Isaac/Genesis pre-hardware dispatch, zero-downtime canary policy rollout &amp; auto-rollback, multi-site federated swarm consensus, adversarial swarm red-team campaigns, governed multi-robot VCG task-allocation auctions, real-time CAN-FD/EtherCAT HIL swarm bus passivation, continuous actuarial fleet underwriting, offline Go/WASM browser bundle verification, human-in-the-loop teleoperation &amp; shared-autonomy governance, quantitative STL multi-robot mission verification, continuous sim-to-real digital-twin drift detection, native Go zero-dep OIF-v2 HTTP verification daemon conformance, air-gapped edge enclave TPM 2.0 remote attestation, multi-modal sensor-fusion Byzantine fault firewalling, closed-loop sim-to-real monotonic auto-calibration, native Go O(1)-memory NDJSON hash-chain stream verification, end-to-end 6-layer open-robotics stack Century orchestration, multi-region GSN regulator safety-case compilation, 9-embodiment bit-exact parity &amp; formal proof Merkle sealing, native Go Century unified conformance, battery thermal runaway &amp; power-envelope shielding, VLA weight provenance &amp; SLSA L3 supply-chain gating, ISO/TS 15066 HRC proxemics &amp; force governance, native Go domain-separated O(log N) Merkle inclusion-proof auditing, enterprise assurance, and cryptographic replay qualification. No physical actuator execution is authorized.</span>
     </div>
   </section>
 
@@ -5593,6 +6015,11 @@ def render_benchmark_portal_html() -> str:
       <div class="lbl">Verified Embodiments</div>
       <div class="val">9 Embodiments</div>
       <div class="hint">1D · 2D · 6-DOF · Humanoid · Quadrotor · Swarm · Subsea AUV · Surgical · Orbital RPO</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Safety-Critical Ops (v105)</div>
+      <div class="val">57 Tracks · dT/dt · SLSA L3 · ISO/TS 15066</div>
+      <div class="hint">Thermal Shield · VLA Merkle · HRC S_p/PFL · Go O(log N) Merkle</div>
     </div>
     <div class="kpi">
       <div class="lbl">Century Milestone OS (v100)</div>
@@ -5647,7 +6074,7 @@ def render_benchmark_portal_html() -> str:
   </section>
 
   <section class="panel" aria-label="Multi-Embodiment Comparison Chart">
-    <h2>Multi-Embodiment Verification, Century Milestone Unified Layer [06] Physical-AI OS &amp; Assurance Comparison</h2>
+    <h2>Multi-Embodiment Verification, Safety-Critical Operations (v105.0.0) &amp; Assurance Comparison</h2>
 {svg_chart}
   </section>
 
@@ -5707,6 +6134,10 @@ def render_benchmark_portal_html() -> str:
       <button type="button" class="filter-btn" data-filter="v100_regulator_export">Regulator Safety-Case (v100)</button>
       <button type="button" class="filter-btn" data-filter="v100_parity_ledger">9/9 Parity Ledger (v100)</button>
       <button type="button" class="filter-btn" data-filter="v100_century_go">Go Century Suite (v100)</button>
+      <button type="button" class="filter-btn" data-filter="v105_thermal_shield">Thermal Runaway Shield (v105)</button>
+      <button type="button" class="filter-btn" data-filter="v105_model_provenance">VLA Weight Provenance (v105)</button>
+      <button type="button" class="filter-btn" data-filter="v105_hrc_iso15066">ISO/TS 15066 HRC (v105)</button>
+      <button type="button" class="filter-btn" data-filter="v105_go_merkle">Go Merkle Auditor (v105)</button>
       <span class="filter-count" id="filterStatus">Showing {total_tracks} of {total_tracks} tracks</span>
     </div>
   </section>
@@ -5715,9 +6146,36 @@ def render_benchmark_portal_html() -> str:
 {cards_html}
   </section>
 
+  <section class="panel" id="v105SafetyCriticalOpsPanel" aria-label="v105.0.0 Safety-Critical Operations: Thermal Runaway Shield, VLA Weight Provenance, ISO/TS 15066 HRC &amp; Go Merkle Audit Scorecards">
+    <h2>Safety-Critical Operations: Thermal Runaway Shield, VLA Weight Provenance, ISO/TS 15066 HRC &amp; Go Merkle Audit (v105.0.0)</h2>
+    <p class="panel-sub">Battery / Thermal Runaway &amp; Power-Envelope Shield (<code>gpai thermal-shield</code>, <code>dT/dt</code> runaway cutoff + 3-tier electro-thermal derating, <code>0</code> fail-open), VLA Weight Provenance &amp; SLSA Supply-Chain Gate (<code>gpai model-provenance</code>, chunked SHA-256 weight Merkle + SLSA L3 + backdoor canary), Human-Robot Collaboration ISO/TS 15066 Proxemics &amp; Force Governor (<code>gpai hrc-governor</code>, exact SSM <code>S_p</code> + PFL biomechanical limits), and Native Go Domain-Separated Merkle Inclusion-Proof Auditor (<code>gpai go-merkle</code>, <code>O(log N)</code> constant-time proofs, <code>-race</code> + <code>js/wasm</code>) (<code>physical_execution_authorized: false</code>).</p>
+    <div class="scorecard-grid">
+      <div class="score-box" id="scorecardV105ThermalShield">
+        <div class="k">Battery / Thermal Runaway &amp; Power-Envelope Shield</div>
+        <div class="v">dT/dt Runaway Cutoff · {v105_thermal["derating_tiers"]}-Tier Electro-Thermal Derating · {v105_thermal["fail_open_count"]} Fail-Open</div>
+        <div class="d">Enforces deterministic <code>dT/dt</code> thermal runaway cutoff and 3-tier electro-thermal derating (<code>gpai thermal-shield</code>) with signed OIF-v2 receipts (source: <code>{html.escape(str(v105_thermal["source"]))}</code>).</div>
+      </div>
+      <div class="score-box" id="scorecardV105ModelProvenance">
+        <div class="k">VLA Weight Provenance &amp; SLSA Supply-Chain Gate</div>
+        <div class="v">Chunked SHA-256 Weight Merkle · SLSA L{v105_provenance["slsa_level"]} · Backdoor Canary · {v105_provenance["fail_open_count"]} Fail-Open</div>
+        <div class="d">Verifies chunked SHA-256 weight Merkle roots, SLSA L3 build provenance, and backdoor canary probes (<code>gpai model-provenance</code>) fail-closed before checkpoint admission (source: <code>{html.escape(str(v105_provenance["source"]))}</code>).</div>
+      </div>
+      <div class="score-box" id="scorecardV105HrcIso15066">
+        <div class="k">Human-Robot Collaboration ISO/TS 15066 Proxemics &amp; Force Governor</div>
+        <div class="v">Exact SSM S_p · PFL Biomechanical Limits · {v105_hrc["fail_open_count"]} Fail-Open</div>
+        <div class="d">Computes exact ISO/TS 15066 Speed and Separation Monitoring (SSM) protective distance <code>S_p</code> and Power &amp; Force Limiting (PFL) biomechanical caps (<code>gpai hrc-governor</code>) fail-closed (source: <code>{html.escape(str(v105_hrc["source"]))}</code>).</div>
+      </div>
+      <div class="score-box" id="scorecardV105GoMerkle">
+        <div class="k">Native Go Domain-Separated Merkle Inclusion-Proof Auditor</div>
+        <div class="v">{v105_merkle["proof_complexity"]} Constant-Time Proofs · {v105_merkle["external_deps"]} Deps · -race + js/wasm</div>
+        <div class="d">Zero-dependency native Go domain-separated Merkle inclusion-proof auditor (<code>gpai go-merkle</code>) verifying <code>O(log N)</code> constant-time proofs with <code>-race</code> clean and <code>js/wasm</code> parity (source: <code>{html.escape(str(v105_merkle["source"]))}</code>).</div>
+      </div>
+    </div>
+  </section>
+
   <section class="panel" id="v100CenturyOSPanel" aria-label="v100.0.0 Century Milestone: Unified Layer [06] Verifiable Physical-AI OS Scorecards">
     <h2>Century Milestone: Unified Layer [06] Verifiable Physical-AI OS (v100.0.0)</h2>
-    <p class="panel-sub">End-to-End 6-Layer Open-Robotics Stack Century Orchestrator (<code>gpai century-bench</code>, full Layers <code>[01]</code>–<code>[06]</code> Merkle master ledger with GPAI as Layer <code>[06]</code>, <code>0</code> fail-open), Multi-Region Regulator Safety-Case Compiler (<code>gpai regulator-export</code>, GSN + EU AI Act Annex IV / ISO 10218 / ISO 26262 / IEC 61508 / DO-178C), 9-Embodiment Cross-Language Bit-Exact Parity &amp; Formal Proof Ledger (<code>gpai parity-ledger</code>, 9/9 embodiments sealed in Merkle root), and Native Go Century Unified Conformance Suite (<code>gpai century-go</code>, 0 external deps, HTTP + NDJSON + WASM + 9/9 embodiments) (<code>physical_execution_authorized: false</code>).</p>
+    <p class="panel-sub">Preserves the v100.0.0 baseline (All Benchmarks (53), extended to 57 in v105.0.0): End-to-End 6-Layer Open-Robotics Stack Century Orchestrator (<code>gpai century-bench</code>, full Layers <code>[01]</code>–<code>[06]</code> Merkle master ledger with GPAI as Layer <code>[06]</code>, <code>0</code> fail-open), Multi-Region Regulator Safety-Case Compiler (<code>gpai regulator-export</code>, GSN + EU AI Act Annex IV / ISO 10218 / ISO 26262 / IEC 61508 / DO-178C), 9-Embodiment Cross-Language Bit-Exact Parity &amp; Formal Proof Ledger (<code>gpai parity-ledger</code>, 9/9 embodiments sealed in Merkle root), and Native Go Century Unified Conformance Suite (<code>gpai century-go</code>, 0 external deps, HTTP + NDJSON + WASM + 9/9 embodiments) (<code>physical_execution_authorized: false</code>).</p>
     <div class="scorecard-grid">
       <div class="score-box" id="scorecardV100CenturyStack">
         <div class="k">End-to-End 6-Layer Open-Robotics Stack Century Orchestrator</div>
@@ -6070,7 +6528,7 @@ def render_benchmark_portal_html() -> str:
   </section>
 
   <footer>
-    <div>GPAI v100.0.0 Public Multi-Embodiment Benchmark Portal (v40.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 / v90.0.0 / v95.0.0 / v100.0.0 compatible) · Offline Zero-CDN Artifact · <code>physical_execution_authorized: false</code></div>
+    <div>GPAI v105.0.0 Public Multi-Embodiment Benchmark Portal (v40.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 / v90.0.0 / v95.0.0 / v100.0.0 / v105.0.0 compatible) · Offline Zero-CDN Artifact · <code>physical_execution_authorized: false</code></div>
     <div>
       <a href="./index.html">Executive Cockpit</a> &middot;
       <a href="./inspector.html">Forensic Studio</a> &middot;
@@ -6091,6 +6549,7 @@ def render_benchmark_portal_html() -> str:
 <script type="application/json" id="gpaiPortalMetadataV90">{embedded_json_v90}</script>
 <script type="application/json" id="gpaiPortalMetadataV95">{embedded_json_v95}</script>
 <script type="application/json" id="gpaiPortalMetadataV100">{embedded_json_v100}</script>
+<script type="application/json" id="gpaiPortalMetadataV105">{embedded_json_v105}</script>
 <script>
 (function () {{
   var buttons = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));

@@ -348,6 +348,30 @@ from gpai.release.century_go_harness import (
     run_v100_century_go_suite,
     verify_v100_century_go_summary,
 )
+from gpai.attestation.model_provenance_gate import (
+    ModelCheckpointArtifact,
+    ModelProvenanceGate,
+    ProvenanceGateVerdict,
+    run_v105_model_provenance_suite,
+)
+from gpai.qualification.benchmark_portal import get_v105_benchmark_portal_data
+from gpai.release.go_merkle_harness import (
+    run_v105_go_merkle_suite,
+    verify_v105_go_merkle_summary,
+)
+from gpai.robotics.hrc_iso15066_governor import (
+    HRCISO15066Governor,
+    HRCStateInput,
+    HRCVerdict,
+    run_v105_hrc_iso15066_suite,
+)
+from gpai.robotics.thermal_power_shield import (
+    ThermalPowerEnvelope,
+    ThermalPowerShield,
+    ThermalPowerTelemetry,
+    ThermalPowerVerdict,
+    run_v105_thermal_power_suite,
+)
 
 __all__ = [
     "AUV3DConfig",
@@ -620,5 +644,21 @@ __all__ = [
     "verify_nine_embodiment_ledger",
     "verify_regulator_submission_package",
     "verify_v100_century_go_summary",
+    "HRCISO15066Governor",
+    "HRCStateInput",
+    "HRCVerdict",
+    "ModelCheckpointArtifact",
+    "ModelProvenanceGate",
+    "ProvenanceGateVerdict",
+    "ThermalPowerEnvelope",
+    "ThermalPowerShield",
+    "ThermalPowerTelemetry",
+    "ThermalPowerVerdict",
+    "get_v105_benchmark_portal_data",
+    "run_v105_go_merkle_suite",
+    "run_v105_hrc_iso15066_suite",
+    "run_v105_model_provenance_suite",
+    "run_v105_thermal_power_suite",
+    "verify_v105_go_merkle_summary",
 ]
-__version__ = "100.0.0"
+__version__ = "105.0.0"
