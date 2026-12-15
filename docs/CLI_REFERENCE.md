@@ -1,6 +1,6 @@
 # GPAI CLI Reference
 
-> Auto-generated directly from `gpai.cli.build_parser()` (version `135.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
+> Auto-generated directly from `gpai.cli.build_parser()` (version `140.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
 
 Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m gpai <command> [options]`.
 
@@ -28,6 +28,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai go-fuzz` | Run Native Go 2,400-Input Property & Fuzz Conformance Suite (-race + js/wasm) | *(none)* |
 | `gpai go-quorum` | Verify Native Go Zero-Dep M-of-N Ed25519 Quorum Receipt Verifier (-race + js/wasm) | *(none)* |
 | `gpai go-bundle-diff` | Verify Native Go Zero-Dep OIF-v2 Structural Bundle Diff & Tamper Locator (-race + js/wasm) | *(none)* |
+| `gpai go-residency` | Verify Native Go Zero-Dep Telemetry PII & Cross-Border Residency Scanner (-race + js/wasm) | *(none)* |
 | `gpai century-go` | Run Native Go Century Unified Conformance Suite (0 external deps, 9/9 embodiments, HTTP + NDJSON + WASM) | *(none)* |
 
 ## 2D, 3D & Sim Bridges
@@ -47,6 +48,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai wear-governor` | Run Predictive Actuator Wear, Palmgren-Miner Fatigue & LOTO Maintenance Governor suite | *(none)* |
 | `gpai coop-load` | Run Multi-Robot Shared-Payload & Cooperative Load-Balance Safety Shield suite | *(none)* |
 | `gpai tactile-grasp` | Run Tactile Slip & Fragile-Object Grasp-Force Safety Shield suite (Coulomb cone + anti-crush) | *(none)* |
+| `gpai acoustic-shield` | Run Acoustic & Ultrasonic Noise-Exposure Safety Shield suite (OSHA/NIOSH dBA + hospital quiet-zone) | *(none)* |
 | `gpai geofence-utm` | Run Multi-Zone 3D Geofence & 4D Corridor UTM Deconfliction Engine suite with signed OIF-v2 | *(none)* |
 | `gpai sensor-firewall` | Run Multi-Modal Sensor-Fusion Spoof & Byzantine Fault Firewall suite (LiDAR/Depth/IMU/Odom) | *(none)* |
 | `gpai auv-shield` | Run Subsea/Maritime AUV 3D 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover | `--iterations` |
@@ -75,6 +77,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai formal` | Run Interval-Arithmetic Formal Reachability Prover & emit certificate | `--grid`, `--output` |
 | `gpai stl-mission` | Run Quantitative Signal Temporal Logic (STL) Multi-Robot Mission Verifier & counterexample gate | *(none)* |
 | `gpai rv-monitor` | Run Deterministic Online O(1)-Memory Runtime Verification (ptMTL/LTL3) Monitor suite | *(none)* |
+| `gpai fault-tree` | Run Deterministic Fault-Tree Analysis & Minimal Cut-Set Probability Verifier suite (IEC 61508 SIL-2/3/4) | *(none)* |
 | `gpai parity-ledger` | Verify & seal 9-Embodiment Cross-Language Bit-Exact Parity & Formal Invariance Master Ledger | *(none)* |
 | `gpai proof-export` | Emit & audit machine-checkable SMT-LIB2 and Lean 4 safety certificates across all 5 embodiments | `--output-dir` |
 | `gpai conformal-calibrate` | Run Split-Conformal & Adaptive Conformal (ACI) Safety Margin Calibration Suite | `--alpha`, `--seed` |
@@ -83,6 +86,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai safety-case-diff` | Run Deterministic Safety-Case Delta & Cross-Version Regression Diff Compiler suite | *(none)* |
 | `gpai fmea-stpa` | Run Automated Deterministic FMEA / STPA Hazard-Matrix & Residual-Risk Analyzer suite | *(none)* |
 | `gpai sbom-gate` | Run Software Supply-Chain CycloneDX 1.5 SBOM & Zero-Trust Policy Gate suite | *(none)* |
+| `gpai residency-redactor` | Run Cross-Border Data Residency & Biometric/PII Telemetry Redaction Governor suite (EU/US/JP) | *(none)* |
 | `gpai fleet-underwrite` | Run Continuous Fleet Compliance & Actuarial Insurance Underwriting Engine (AAA-DECLINED + Merkle certs) | *(none)* |
 | `gpai zkp-audit` | Run Privacy-Preserving Selective-Disclosure Merkle Audit Proof & tamper-rejection demo | *(none)* |
 | `gpai vla-firewall` | Run VLA Foundation-Model 4-Layer Action-Chunk Safety Firewall & signed OIF-v2 demo | *(none)* |

@@ -520,6 +520,38 @@ from gpai.robotics.tactile_grasp_shield import (
     TactileGraspVerdict,
     run_v135_tactile_grasp_suite,
 )
+from gpai.compliance.data_residency_redactor import (
+    DataResidencyRedactor,
+    ResidencyRedactionVerdict,
+    TelemetryExportRequest,
+    run_v140_residency_redactor_suite,
+    verify_residency_verdict,
+)
+from gpai.formal.fault_tree_verifier import (
+    AndGate,
+    BasicEvent,
+    FTAProofBundle,
+    FTAVerdict,
+    FaultTreeVerifier,
+    KOfNGate,
+    OrGate,
+    compute_minimal_cut_sets,
+    evaluate_pfh,
+    run_v140_fault_tree_suite,
+    verify_fta_proof_bundle,
+)
+from gpai.qualification.benchmark_portal import get_v140_benchmark_portal_data
+from gpai.release.go_residency_harness import (
+    run_v140_go_residency_suite,
+    verify_v140_go_residency_summary,
+)
+from gpai.robotics.acoustic_noise_shield import (
+    AcousticNoiseShield,
+    AcousticTelemetry,
+    AcousticVerdict,
+    run_v140_acoustic_shield_suite,
+    verify_acoustic_oif_v2_bundle,
+)
 
 __all__ = [
     "AUV3DConfig",
@@ -908,5 +940,29 @@ __all__ = [
     "run_v135_tactile_grasp_suite",
     "verify_sbom_gate_verdict",
     "verify_v135_go_bundle_diff_summary",
+    "AcousticNoiseShield",
+    "AcousticTelemetry",
+    "AcousticVerdict",
+    "AndGate",
+    "BasicEvent",
+    "DataResidencyRedactor",
+    "FTAProofBundle",
+    "FTAVerdict",
+    "FaultTreeVerifier",
+    "KOfNGate",
+    "OrGate",
+    "ResidencyRedactionVerdict",
+    "TelemetryExportRequest",
+    "compute_minimal_cut_sets",
+    "evaluate_pfh",
+    "get_v140_benchmark_portal_data",
+    "run_v140_acoustic_shield_suite",
+    "run_v140_fault_tree_suite",
+    "run_v140_go_residency_suite",
+    "run_v140_residency_redactor_suite",
+    "verify_acoustic_oif_v2_bundle",
+    "verify_fta_proof_bundle",
+    "verify_residency_verdict",
+    "verify_v140_go_residency_summary",
 ]
-__version__ = "135.0.0"
+__version__ = "140.0.0"

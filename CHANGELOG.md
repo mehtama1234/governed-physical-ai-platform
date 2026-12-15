@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [140.0.0] — 2026-12-15
+
+### Sovereign Telemetry & Acoustic/FTA Governance: Data Residency & Biometric/PII Redactor, Acoustic/Ultrasonic Noise Shield, IEC 61508 Fault-Tree Verifier & Native Go Residency Scanner (5-Workstream Parallel Release)
+- **WS1 — Cross-Border Data Residency & Biometric/PII Telemetry Redaction Governor (`src/gpai/compliance/data_residency_redactor.py`, `gpai residency-redactor`):** Enforces strict jurisdiction-to-region allowlists (`EU -> eu-central-1`, `US -> us-east-1`, `JP -> ap-northeast-1`), fails closed on cross-border export or `physical_execution_authorized: True`, recursively scrubs biometric/PII/secret keys (`face_embedding`, `biometric_id`, `operator_email`, `home_gps`, `api_key`, `bearer_token`) and embedded emails/`sk-`/`ghp_` tokens while preserving kinematic digests, and seals HMAC-SHA256 verdicts (`0` fail-open).
+- **WS2 — Acoustic & Ultrasonic Noise-Exposure Safety Shield (`src/gpai/robotics/acoustic_noise_shield.py`, `gpai acoustic-shield`):** Enforces OSHA/NIOSH dBA and ultrasonic kHz ceilings across industrial, office, and hospital quiet-zone profiles with deterministic throttle derating, `QUIET_ZONE_SILENCE_STOP` on unmitigable spikes, NaN fail-closed handling, and signed OIF-v2 bundles (`0` fail-open).
+- **WS3 — Deterministic Fault-Tree Analysis & Minimal Cut-Set Probability Verifier (`src/gpai/formal/fault_tree_verifier.py`, `gpai fault-tree`):** Pure-stdlib MOCUS minimal cut-set expansion + exact independent `PFH` evaluator (`BasicEvent`, `AndGate`, `OrGate`, `KOfNGate`) gating IEC 61508 `SIL_2` (`1e-6`), `SIL_3` (`1e-7`), and `SIL_4` (`1e-8`) with automatic SPOF (`order == 1`) blocking and HMAC-SHA256 `FTAProofBundle` sealing (`0` fail-open).
+- **WS4 — Native Go Zero-Dep Telemetry PII & Cross-Border Residency Scanner (`native/gpai_oif_verifier/residency_scanner.go`, `residency_scanner_test.go`, `src/gpai/release/go_residency_harness.py`, `gpai go-residency`):** Pure Go stdlib recursive JSON scanner detecting cross-border mismatches, forbidden biometric/PII keys, leaked emails, `sk-`/`ghp_`/`AKIA` tokens, malformed JSON, and `physical_execution_authorized: true` injections (`-race` + `js/wasm` clean).
+- **WS5 — Unified v140 85-Track Portal, External Pilot @ `v135.0.0` & Lab Examples (`site/benchmarks.html`):** Upgraded zero-CDN benchmark portal (**85 tracks**) with `#v140SovereignTelemetryPanel`, upgraded `gpai-external-pilot-demo` to `v135.0.0` (CI green), and pushed `examples/gpai_v140_residency_acoustic_and_fta.py` to `physical-ai-lab` and `robot-autonomy-lab`.
+
 ## [135.0.0] — 2026-12-15
 
 ### Manipulation & Building-Systems Governance: Tactile Slip & Grasp-Force Shield, Building PLC Interlock Governor, CycloneDX 1.5 SBOM Policy Gate & Native Go Bundle Diff (5-Workstream Parallel Release)
