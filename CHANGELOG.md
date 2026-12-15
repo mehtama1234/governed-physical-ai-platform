@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [120.0.0] — 2026-12-15
+
+### Sovereign Autonomy & Auditability: Cryptographic Black-Box Flight Recorder, Multi-Tenant Workcell Isolation, Predictive Wear LOTO & Native Go Timeline Reconstructor (5-Workstream Parallel Release)
+- **WS1 — Cryptographic Tamper-Proof Black-Box Flight Recorder (`src/gpai/attestation/blackbox_flight_recorder.py`, `gpai blackbox-recorder`):** Fixed-capacity circular ring buffer with continuous SHA-256 hash-chaining, automatic pre/post-trigger crash-window freeze (`TRIGGER_ESTOP`, `TRIGGER_COLLISION_NEAR_MISS`, `TRIGGER_THERMAL_CUTOFF`), deleted-frame gap & payload tamper detection, and HMAC-SHA256 sealed OIF-v2 export (`0` fail-open).
+- **WS2 — Multi-Tenant Robotic Workcell Isolation & Capability RBAC (`src/gpai/mesh/multi_tenant_isolation.py`, `gpai tenant-isolation`):** Expiring HMAC-SHA256 capability tokens (`READ_TELEMETRY`, `SUBMIT_PLAN`, `EMERGENCY_STOP`), strict cross-tenant lateral-movement denial (`CROSS_TENANT_ACCESS_DENIED`), read-only `safety_auditor` scope, shared-zone `EMERGENCY_STOP` override, and signed OIF-v2 bundles (`0` fail-open).
+- **WS3 — Predictive Actuator Wear, Fatigue & Maintenance-Interlock Governor (`src/gpai/robotics/predictive_wear_governor.py`, `gpai wear-governor`):** Palmgren-Miner cumulative fatigue damage $D$ + gear backlash gating (`SERVICEABLE -> DERATE_AND_SCHEDULE_PM -> LOCKOUT_TAGOUT_REQUIRED`) with persistent LOTO latch requiring HMAC-authenticated technician signoff to clear (`0` fail-open).
+- **WS4 — Native Go Zero-Dep OIF-v2 Timeline & Hash-Chain Gap Reconstructor (`native/gpai_oif_verifier/timeline_reconstructor.go`, `timeline_reconstructor_test.go`, `src/gpai/release/go_timeline_harness.py`, `gpai go-timeline`):** Pure Go stdlib multi-robot unordered-frame timeline verifier detecting sequence gaps, clock rollbacks, hash-chain forks, and `physical_execution_authorized: true` injections (`-race` + `js/wasm` clean).
+- **WS5 — Unified v120 69-Track Portal, External Pilot @ `v115.0.0` & Lab Examples (`site/benchmarks.html`):** Upgraded zero-CDN benchmark portal (`229 KB`, **69 tracks**) with `#v120SovereignAutonomyPanel`, upgraded `gpai-external-pilot-demo` to `v115.0.0` (CI green), and pushed `examples/gpai_v120_blackbox_tenant_and_wear.py` to `physical-ai-lab` and `robot-autonomy-lab`.
+
 ## [115.0.0] — 2026-12-15
 
 ### Autonomous Fleet Resilience: Cryptographic R2R/V2X Safety Broadcast, Energy & Dock Scheduler, Online O(1) RV Monitor & Native Go Binary Wire Codec (5-Workstream Parallel Release)

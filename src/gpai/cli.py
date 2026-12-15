@@ -1602,11 +1602,59 @@ def _cmd_go_wire(_args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_blackbox_recorder(_args: argparse.Namespace) -> int:
+    from gpai.attestation.blackbox_flight_recorder import run_v120_blackbox_recorder_suite
+
+    rep = run_v120_blackbox_recorder_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_tenant_isolation(_args: argparse.Namespace) -> int:
+    from gpai.mesh.multi_tenant_isolation import run_v120_tenant_isolation_suite
+
+    rep = run_v120_tenant_isolation_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_wear_governor(_args: argparse.Namespace) -> int:
+    from gpai.robotics.predictive_wear_governor import run_v120_wear_governor_suite
+
+    rep = run_v120_wear_governor_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_go_timeline(_args: argparse.Namespace) -> int:
+    from gpai.release.go_timeline_harness import run_v120_go_timeline_suite
+
+    rep = run_v120_go_timeline_suite()
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_passed", False)) and rep.get("physical_execution_authorized") is False
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "go-merkle", "go-crl", "go-wire", "century-go")),
-    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "teleop-governor", "hrc-governor", "thermal-shield", "geofence-utm", "sensor-firewall", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "twin-drift", "auto-calibrate", "plants-bench", "sim3d", "usd-validate", "sandbox")),
-    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "rv-monitor", "parity-ledger", "proof-export", "conformal-calibrate", "cert-dossier", "regulator-export", "fmea-stpa", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "model-provenance", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "security", "sbom", "compliance")),
-    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "century-bench", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "r2r-broadcast", "energy-scheduler", "ota-patcher", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
+    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "go-merkle", "go-crl", "go-wire", "go-timeline", "century-go")),
+    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "teleop-governor", "hrc-governor", "thermal-shield", "wear-governor", "geofence-utm", "sensor-firewall", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "twin-drift", "auto-calibrate", "plants-bench", "sim3d", "usd-validate", "sandbox")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "rv-monitor", "parity-ledger", "proof-export", "conformal-calibrate", "cert-dossier", "regulator-export", "fmea-stpa", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "model-provenance", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "blackbox-recorder", "security", "sbom", "compliance")),
+    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "century-bench", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "r2r-broadcast", "energy-scheduler", "tenant-isolation", "ota-patcher", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "fleet-kms", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
 
@@ -2141,6 +2189,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_gw = sub.add_parser("go-wire", help="Verify Native Go Zero-Dep Compact Binary OIF-v2 Wire Codec (-race + js/wasm + 9 embodiments)")
     p_gw.set_defaults(func=_cmd_go_wire)
+
+    p_bbr = sub.add_parser("blackbox-recorder", help="Run Cryptographic Tamper-Proof Black-Box Flight Recorder & Post-Incident Reconstructor suite")
+    p_bbr.set_defaults(func=_cmd_blackbox_recorder)
+
+    p_ti = sub.add_parser("tenant-isolation", help="Run Multi-Tenant Robotic Workcell Isolation & Zero-Trust Capability RBAC suite")
+    p_ti.set_defaults(func=_cmd_tenant_isolation)
+
+    p_wg = sub.add_parser("wear-governor", help="Run Predictive Actuator Wear, Palmgren-Miner Fatigue & LOTO Maintenance Governor suite")
+    p_wg.set_defaults(func=_cmd_wear_governor)
+
+    p_gt = sub.add_parser("go-timeline", help="Verify Native Go Zero-Dep Multi-Robot OIF-v2 Timeline & Hash-Chain Gap Reconstructor (-race + js/wasm)")
+    p_gt.set_defaults(func=_cmd_go_timeline)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

@@ -422,6 +422,31 @@ from gpai.release.go_wire_harness import (
     run_v115_go_wire_suite,
     verify_v115_go_wire_summary,
 )
+from gpai.attestation.blackbox_flight_recorder import (
+    BlackBoxFlightRecorder,
+    BlackBoxFrame,
+    ReconstructionVerdict,
+    run_v120_blackbox_recorder_suite,
+)
+from gpai.mesh.multi_tenant_isolation import (
+    CapabilityToken,
+    MultiTenantIsolationGuard,
+    TenantAccessVerdict,
+    TenantWorkcellBinding,
+    run_v120_tenant_isolation_suite,
+)
+from gpai.qualification.benchmark_portal import get_v120_benchmark_portal_data
+from gpai.release.go_timeline_harness import (
+    run_v120_go_timeline_suite,
+    verify_v120_go_timeline_summary,
+)
+from gpai.robotics.predictive_wear_governor import (
+    ActuatorWearSpec,
+    ActuatorWearTelemetry,
+    PredictiveWearGovernor,
+    WearGovernorVerdict,
+    run_v120_wear_governor_suite,
+)
 
 __all__ = [
     "AUV3DConfig",
@@ -744,5 +769,22 @@ __all__ = [
     "run_v115_r2r_broadcast_suite",
     "run_v115_rv_monitor_suite",
     "verify_v115_go_wire_summary",
+    "ActuatorWearSpec",
+    "ActuatorWearTelemetry",
+    "BlackBoxFlightRecorder",
+    "BlackBoxFrame",
+    "CapabilityToken",
+    "MultiTenantIsolationGuard",
+    "PredictiveWearGovernor",
+    "ReconstructionVerdict",
+    "TenantAccessVerdict",
+    "TenantWorkcellBinding",
+    "WearGovernorVerdict",
+    "get_v120_benchmark_portal_data",
+    "run_v120_blackbox_recorder_suite",
+    "run_v120_go_timeline_suite",
+    "run_v120_tenant_isolation_suite",
+    "run_v120_wear_governor_suite",
+    "verify_v120_go_timeline_summary",
 ]
-__version__ = "115.0.0"
+__version__ = "120.0.0"
