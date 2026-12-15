@@ -447,6 +447,30 @@ from gpai.robotics.predictive_wear_governor import (
     WearGovernorVerdict,
     run_v120_wear_governor_suite,
 )
+from gpai.attestation.pqc_hash_signatures import (
+    HybridPQCSignature,
+    XMSSKeyPair,
+    run_v125_pqc_suite,
+    verify_hybrid_pqc_signature,
+)
+from gpai.compliance.safety_case_diff import (
+    DeltaItem,
+    SafetyCaseDiffCompiler,
+    SafetyCaseDiffReport,
+    SafetyCaseSnapshot,
+    run_v125_safety_case_diff_suite,
+)
+from gpai.mesh.comms_blackout_governor import (
+    CommsBlackoutGovernor,
+    CommsBlackoutVerdict,
+    RFLinkTelemetry,
+    run_v125_comms_blackout_suite,
+)
+from gpai.qualification.benchmark_portal import get_v125_benchmark_portal_data
+from gpai.release.go_fuzz_harness import (
+    run_v125_go_fuzz_suite,
+    verify_v125_go_fuzz_summary,
+)
 
 __all__ = [
     "AUV3DConfig",
@@ -786,5 +810,21 @@ __all__ = [
     "run_v120_tenant_isolation_suite",
     "run_v120_wear_governor_suite",
     "verify_v120_go_timeline_summary",
+    "CommsBlackoutGovernor",
+    "CommsBlackoutVerdict",
+    "DeltaItem",
+    "HybridPQCSignature",
+    "RFLinkTelemetry",
+    "SafetyCaseDiffCompiler",
+    "SafetyCaseDiffReport",
+    "SafetyCaseSnapshot",
+    "XMSSKeyPair",
+    "get_v125_benchmark_portal_data",
+    "run_v125_comms_blackout_suite",
+    "run_v125_go_fuzz_suite",
+    "run_v125_pqc_suite",
+    "run_v125_safety_case_diff_suite",
+    "verify_hybrid_pqc_signature",
+    "verify_v125_go_fuzz_summary",
 ]
-__version__ = "120.0.0"
+__version__ = "125.0.0"

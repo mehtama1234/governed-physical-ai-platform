@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [125.0.0] — 2026-12-15
+
+### Post-Quantum & Field-Ops Resilience: WOTS+/XMSS Hybrid Signatures, RF Jamming & Comms-Blackout Governor, Safety-Case Delta Diff & Native Go Property/Fuzz Suite (5-Workstream Parallel Release)
+- **WS1 — Post-Quantum Hash-Based (WOTS+ / XMSS-Style) Hybrid Signature Engine (`src/gpai/attestation/pqc_hash_signatures.py`, `gpai pqc-verify`):** Pure-stdlib Winternitz One-Time Signatures (`w=16`, 67 SHA-256 chains) + stateful XMSS-style Merkle tree (`height=4`, 16 OTS leaves) with strict leaf anti-reuse guard (`OTS_KEY_REUSE_BLOCKED`), hybrid classical HMAC verification, and fail-closed tamper rejection (`0` fail-open).
+- **WS2 — RF Jamming, Comms-Blackout & Autonomous Safe-Return Governor (`src/gpai/mesh/comms_blackout_governor.py`, `gpai comms-blackout`):** Deterministic 4-state comms-loss escalation (`CONNECTED_NOMINAL -> DEGRADED_AUTONOMOUS_SLOW -> BLACKOUT_LIMP_HOME_RTH -> ISOLATED_SAFE_STOP`) across 5 embodiments with SNR/packet-loss jamming detection, pre-signed RTH corridor gating, NaN fail-closed, and signed OIF-v2 bundles (`0` fail-open).
+- **WS3 — Deterministic Safety-Case Delta & Cross-Version Regression Diff Compiler (`src/gpai/compliance/safety_case_diff.py`, `gpai safety-case-diff`):** Machine-checkable safety-case diff engine blocking promotion fail-closed on widened velocity/torque/clearance envelopes, looser conformal `alpha`, increased residual RPN, lowered red-team resilience, or dropped GSN evidence digests (`0` fail-open).
+- **WS4 — Native Go 2,400-Input Property & Fuzz Conformance Suite (`native/gpai_oif_verifier/fuzz_property_test.go`, `src/gpai/release/go_fuzz_harness.py`, `gpai go-fuzz`):** Deterministic 2,400-input property suite + native Go `FuzzWireCodecDecode` proving `0` panics, `0` races (`-race`), and `0` fail-open across wire codec, NDJSON stream, timeline reconstructor, and Merkle verifiers (`js/wasm` clean).
+- **WS5 — Unified v125 73-Track Portal, External Pilot @ `v120.0.0` & Lab Examples (`site/benchmarks.html`):** Upgraded zero-CDN benchmark portal (`244 KB`, **73 tracks**) with `#v125PostQuantumFieldOpsPanel`, upgraded `gpai-external-pilot-demo` to `v120.0.0` (CI green), and pushed `examples/gpai_v125_pqc_blackout_and_diff.py` to `physical-ai-lab` and `robot-autonomy-lab`.
+
 ## [120.0.0] — 2026-12-15
 
 ### Sovereign Autonomy & Auditability: Cryptographic Black-Box Flight Recorder, Multi-Tenant Workcell Isolation, Predictive Wear LOTO & Native Go Timeline Reconstructor (5-Workstream Parallel Release)

@@ -1,6 +1,6 @@
 # GPAI CLI Reference
 
-> Auto-generated directly from `gpai.cli.build_parser()` (version `120.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
+> Auto-generated directly from `gpai.cli.build_parser()` (version `125.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
 
 Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m gpai <command> [options]`.
 
@@ -25,6 +25,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai go-crl` | Verify Native Go Zero-Dep Ed25519 Trust-Root Rotation & CRL Verifier (-race + js/wasm) | *(none)* |
 | `gpai go-wire` | Verify Native Go Zero-Dep Compact Binary OIF-v2 Wire Codec (-race + js/wasm + 9 embodiments) | *(none)* |
 | `gpai go-timeline` | Verify Native Go Zero-Dep Multi-Robot OIF-v2 Timeline & Hash-Chain Gap Reconstructor (-race + js/wasm) | *(none)* |
+| `gpai go-fuzz` | Run Native Go 2,400-Input Property & Fuzz Conformance Suite (-race + js/wasm) | *(none)* |
 | `gpai century-go` | Run Native Go Century Unified Conformance Suite (0 external deps, 9/9 embodiments, HTTP + NDJSON + WASM) | *(none)* |
 
 ## 2D, 3D & Sim Bridges
@@ -75,6 +76,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai conformal-calibrate` | Run Split-Conformal & Adaptive Conformal (ACI) Safety Margin Calibration Suite | `--alpha`, `--seed` |
 | `gpai cert-dossier` | Compile fail-closed ISO 26262 / ISO 10218 / DO-178C / EU AI Act Certification Dossier | `--output-dir` |
 | `gpai regulator-export` | Compile Multi-Region GSN Regulator Safety Case (EU AI Act / ISO 10218 / ISO 26262 / IEC 61508 / DO-178C) | *(none)* |
+| `gpai safety-case-diff` | Run Deterministic Safety-Case Delta & Cross-Version Regression Diff Compiler suite | *(none)* |
 | `gpai fmea-stpa` | Run Automated Deterministic FMEA / STPA Hazard-Matrix & Residual-Risk Analyzer suite | *(none)* |
 | `gpai fleet-underwrite` | Run Continuous Fleet Compliance & Actuarial Insurance Underwriting Engine (AAA-DECLINED + Merkle certs) | *(none)* |
 | `gpai zkp-audit` | Run Privacy-Preserving Selective-Disclosure Merkle Audit Proof & tamper-rejection demo | *(none)* |
@@ -88,6 +90,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai nversion` | Run 3-way differential fuzzing across Python, C99 & Rust safety kernels | `--iterations`, `--seed` |
 | `gpai attest` | Run Ed25519 Measured-Boot Attestation self-check (ADR-012) | `--root` |
 | `gpai enclave-attest` | Run Air-Gapped Edge Enclave & TPM 2.0 Remote Attestation suite (PCR[0,4,7,15], anti-downgrade, OIF-v2) | *(none)* |
+| `gpai pqc-verify` | Run Post-Quantum Hash-Based (WOTS+/XMSS) Hybrid OIF-v2 Signature & Anti-Reuse suite | *(none)* |
 | `gpai blackbox-recorder` | Run Cryptographic Tamper-Proof Black-Box Flight Recorder & Post-Incident Reconstructor suite | *(none)* |
 | `gpai security` | Run PII & secret CI scan across production directories | `--root` |
 | `gpai sbom` | Generate and audit CycloneDX 1.5 SBOM | `--root`, `--output` |
@@ -114,6 +117,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai mcp-swarm` | Run Multi-Agent Governed MCP Swarm Coordinator (ACL + HMAC tokens + pairwise CBF + ledger) demo | *(none)* |
 | `gpai swarm-auction` | Run Governed Multi-Robot VCG Task-Allocation & Auction Market suite with signed OIF-v2 proofs | *(none)* |
 | `gpai r2r-broadcast` | Run Cryptographic R2R / V2X Safety-Broadcast & Intent-Sharing Protocol suite with signed OIF-v2 | *(none)* |
+| `gpai comms-blackout` | Run RF Jamming, Comms-Blackout & Autonomous Safe-Return (Limp-Home) Governor suite | *(none)* |
 | `gpai energy-scheduler` | Run Safety-Constrained Multi-Robot Energy & Charging-Dock Scheduler suite (no-stranding + breaker cap) | *(none)* |
 | `gpai tenant-isolation` | Run Multi-Tenant Robotic Workcell Isolation & Zero-Trust Capability RBAC suite | *(none)* |
 | `gpai ota-patcher` | Run Cryptographic Fleet OTA A/B Delta Patcher & Atomic Bank Rollback Gate suite | *(none)* |
