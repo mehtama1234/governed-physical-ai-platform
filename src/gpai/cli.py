@@ -1698,11 +1698,59 @@ def _cmd_go_fuzz(_args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_coop_load(_args: argparse.Namespace) -> int:
+    from gpai.robotics.cooperative_load_shield import run_v130_coop_load_suite
+
+    rep = run_v130_coop_load_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_shadow_splitter(_args: argparse.Namespace) -> int:
+    from gpai.mesh.shadow_policy_splitter import run_v130_shadow_splitter_suite
+
+    rep = run_v130_shadow_splitter_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_quorum_ceremony(_args: argparse.Namespace) -> int:
+    from gpai.attestation.quorum_hsm_ceremony import run_v130_quorum_ceremony_suite
+
+    rep = run_v130_quorum_ceremony_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_go_quorum(_args: argparse.Namespace) -> int:
+    from gpai.release.go_quorum_harness import run_v130_go_quorum_suite
+
+    rep = run_v130_go_quorum_suite()
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_passed", False)) and rep.get("physical_execution_authorized") is False
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "go-merkle", "go-crl", "go-wire", "go-timeline", "go-fuzz", "century-go")),
-    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "teleop-governor", "hrc-governor", "thermal-shield", "wear-governor", "geofence-utm", "sensor-firewall", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "twin-drift", "auto-calibrate", "plants-bench", "sim3d", "usd-validate", "sandbox")),
-    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "rv-monitor", "parity-ledger", "proof-export", "conformal-calibrate", "cert-dossier", "regulator-export", "safety-case-diff", "fmea-stpa", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "model-provenance", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "pqc-verify", "blackbox-recorder", "security", "sbom", "compliance")),
-    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "century-bench", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "r2r-broadcast", "comms-blackout", "energy-scheduler", "tenant-isolation", "ota-patcher", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
+    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "go-merkle", "go-crl", "go-wire", "go-timeline", "go-fuzz", "go-quorum", "century-go")),
+    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "teleop-governor", "hrc-governor", "thermal-shield", "wear-governor", "coop-load", "geofence-utm", "sensor-firewall", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "twin-drift", "auto-calibrate", "plants-bench", "sim3d", "usd-validate", "sandbox")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "rv-monitor", "parity-ledger", "proof-export", "conformal-calibrate", "cert-dossier", "regulator-export", "safety-case-diff", "fmea-stpa", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "model-provenance", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "pqc-verify", "quorum-ceremony", "blackbox-recorder", "security", "sbom", "compliance")),
+    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "century-bench", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "r2r-broadcast", "comms-blackout", "energy-scheduler", "tenant-isolation", "shadow-splitter", "ota-patcher", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "fleet-kms", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
 
@@ -2261,6 +2309,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_gf = sub.add_parser("go-fuzz", help="Run Native Go 2,400-Input Property & Fuzz Conformance Suite (-race + js/wasm)")
     p_gf.set_defaults(func=_cmd_go_fuzz)
+
+    p_cl = sub.add_parser("coop-load", help="Run Multi-Robot Shared-Payload & Cooperative Load-Balance Safety Shield suite")
+    p_cl.set_defaults(func=_cmd_coop_load)
+
+    p_ss = sub.add_parser("shadow-splitter", help="Run Deterministic Shadow-A/B Policy Traffic Splitter & Instant Safety-Regression Demoter suite")
+    p_ss.set_defaults(func=_cmd_shadow_splitter)
+
+    p_qc = sub.add_parser("quorum-ceremony", help="Run M-of-N Quorum Key-Custody & HSM Signing Ceremony Engine suite (3-of-5 custodians)")
+    p_qc.set_defaults(func=_cmd_quorum_ceremony)
+
+    p_gq = sub.add_parser("go-quorum", help="Verify Native Go Zero-Dep M-of-N Ed25519 Quorum Receipt Verifier (-race + js/wasm)")
+    p_gq.set_defaults(func=_cmd_go_quorum)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

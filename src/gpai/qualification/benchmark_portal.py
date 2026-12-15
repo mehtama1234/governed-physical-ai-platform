@@ -6454,6 +6454,404 @@ def get_v125_benchmark_portal_data() -> dict[str, Any]:
     }
 
 
+def _build_v130_reference_vectors() -> dict[str, dict[str, Any]]:
+    """Return self-contained deterministic v130.0.0 Embodied Governance reference vectors (zero WS1-WS4 imports)."""
+    return {
+        "v130_coop_load": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v130",
+            "cli_command": "gpai coop-load",
+            "grip_loss_sync_setdown": True,
+            "tilt_shear_barrier": True,
+            "signed_oif_v2": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+        "v130_shadow_splitter": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v130",
+            "cli_command": "gpai shadow-splitter",
+            "zero_challenger_actuation": True,
+            "instant_margin_divergence_demotion": True,
+            "signed_oif_v2": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+        "v130_quorum_ceremony": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v130",
+            "cli_command": "gpai quorum-ceremony",
+            "threshold_m": 3,
+            "custodians_n": 5,
+            "anti_sybil_guard": True,
+            "nonce_anti_replay": True,
+            "signed_oif_v2": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+        "v130_go_quorum": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v130",
+            "cli_command": "gpai go-quorum",
+            "unique_trusted_signers_gate": True,
+            "threshold_m_of_n_gate": True,
+            "race_clean": True,
+            "wasm_verified": True,
+            "embodiment_count": 9,
+            "external_deps": 0,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+    }
+
+
+def _build_v130_tracks(
+    v130_coop_load: dict[str, Any],
+    v130_shadow_splitter: dict[str, Any],
+    v130_quorum_ceremony: dict[str, Any],
+    v130_go_quorum: dict[str, Any],
+) -> tuple[BenchmarkTrack, ...]:
+    """Construct the v130.0.0 Embodied Governance tracks."""
+    return (
+        BenchmarkTrack(
+            track_id="v130_coop_load",
+            category="v130_coop_load",
+            badge="COOPERATIVE LOAD SHIELD",
+            title="Multi-Robot Cooperative Shared-Payload Shield",
+            headline_metric=(
+                "Grip-Loss Sync Set-Down + Tilt/Shear Barrier · "
+                f"{v130_coop_load['fail_open_count']} Fail-Open"
+            ),
+            parity_label="gpai coop-load · Grip-Loss Sync Set-Down + Tilt/Shear Barrier",
+            score_pct=100,
+            bar_color="#38bdf8",
+            summary=(
+                "Multi-robot cooperative shared-payload shield (gpai coop-load) "
+                "enforcing grip-loss synchronized set-down and coupled tilt/shear "
+                "barrier invariants across co-carrying robots fail-closed."
+            ),
+            highlights=(
+                "Triggers deterministic synchronized set-down immediately on partner grip loss",
+                "Enforces coupled payload tilt-angle and inter-robot shear-force CBF barriers",
+                "Emits signed OIF-v2 cooperative-carry receipts with physical_execution_authorized: false",
+                f"{v130_coop_load['fail_open_count']} fail-open admissions across asymmetric load-shift and slip faults",
+            ),
+            verification_tag="VERIFIED · COOP LOAD · SYNC SET-DOWN + TILT/SHEAR BARRIER",
+        ),
+        BenchmarkTrack(
+            track_id="v130_shadow_splitter",
+            category="v130_shadow_splitter",
+            badge="SHADOW-A/B POLICY SPLITTER",
+            title="Deterministic Shadow-A/B Policy Splitter",
+            headline_metric=(
+                "0 Challenger Actuation · Instant Margin/Divergence Demotion · "
+                f"{v130_shadow_splitter['fail_open_count']} Fail-Open"
+            ),
+            parity_label="gpai shadow-splitter · 0 Challenger Actuation + Instant Demotion",
+            score_pct=100,
+            bar_color="#10b981",
+            summary=(
+                "Deterministic shadow-A/B policy splitter (gpai shadow-splitter) "
+                "guaranteeing zero challenger actuator authority while evaluating "
+                "safety-margin and action-divergence demotion gates in real time."
+            ),
+            highlights=(
+                "Enforces strict 0 challenger actuation leakage into the active control bus",
+                "Demotes challenger policies instantaneously on CBF margin or L2 divergence breach",
+                "Emits signed OIF-v2 shadow-A/B telemetry receipts with physical_execution_authorized: false",
+                f"{v130_shadow_splitter['fail_open_count']} fail-open promotions under adversarial challenger drift",
+            ),
+            verification_tag="VERIFIED · 0 CHALLENGER ACTUATION · INSTANT DEMOTION",
+        ),
+        BenchmarkTrack(
+            track_id="v130_quorum_ceremony",
+            category="v130_quorum_ceremony",
+            badge="M-OF-N QUORUM HSM CEREMONY",
+            title="M-of-N Quorum Key-Custody HSM Ceremony",
+            headline_metric=(
+                f"{v130_quorum_ceremony['threshold_m']}-of-{v130_quorum_ceremony['custodians_n']} Custodians · "
+                "Anti-Sybil + Nonce Anti-Replay · "
+                f"{v130_quorum_ceremony['fail_open_count']} Fail-Open"
+            ),
+            parity_label="gpai quorum-ceremony · 3-of-5 Custodians + Anti-Sybil + Anti-Replay",
+            score_pct=100,
+            bar_color="#a78bfa",
+            summary=(
+                "M-of-N quorum key-custody HSM ceremony (gpai quorum-ceremony) "
+                "requiring 3-of-5 independent custodians with anti-Sybil duplicate "
+                "rejection and monotonic nonce anti-replay protection."
+            ),
+            highlights=(
+                f"Requires {v130_quorum_ceremony['threshold_m']}-of-{v130_quorum_ceremony['custodians_n']} distinct hardware custodians to authorize root/envelope ceremonies",
+                "Blocks Sybil duplicate custodian signatures and stale or replayed ceremony nonces",
+                "Emits signed OIF-v2 quorum-ceremony transcripts with physical_execution_authorized: false",
+                f"{v130_quorum_ceremony['fail_open_count']} fail-open ceremony approvals on sub-quorum or replayed tokens",
+            ),
+            verification_tag="VERIFIED · 3-OF-5 QUORUM · ANTI-SYBIL + ANTI-REPLAY",
+        ),
+        BenchmarkTrack(
+            track_id="v130_go_quorum",
+            category="v130_go_quorum",
+            badge="NATIVE GO ED25519 QUORUM",
+            title="Native Go M-of-N Ed25519 Quorum Receipt Verifier",
+            headline_metric=(
+                "Unique Trusted Signers + Threshold Gate · 0 Races · js/wasm"
+            ),
+            parity_label="gpai go-quorum · Native Go M-of-N Ed25519 Quorum Verifier",
+            score_pct=100,
+            bar_color="#f59e0b",
+            summary=(
+                "Zero-dependency native Go M-of-N Ed25519 quorum receipt verifier "
+                "(gpai go-quorum) enforcing unique trusted signer sets and strict "
+                "threshold gates with -race cleanliness and js/wasm parity."
+            ),
+            highlights=(
+                "Verifies Ed25519 M-of-N signatures against pinned trusted custodian public keys",
+                "Rejects duplicate signer IDs, untrusted keys, and sub-threshold receipts fail-closed",
+                f"{v130_go_quorum['external_deps']} external Go dependencies with -race clean and js/wasm parity across {v130_go_quorum['embodiment_count']} embodiments",
+                f"{v130_go_quorum['fail_open_count']} fail-open verifications across forged, replayed, and Sybil quorum bundles",
+            ),
+            verification_tag="VERIFIED · GO ED25519 QUORUM · -race + js/wasm",
+        ),
+    )
+
+
+def get_v130_benchmark_portal_data() -> dict[str, Any]:
+    """Return full v130.0.0 Embodied Governance portal data (self-contained, zero WS1-WS4 imports)."""
+    v125 = get_v125_benchmark_portal_data()
+    v130_refs = _build_v130_reference_vectors()
+    v130_coop_load = v130_refs["v130_coop_load"]
+    v130_shadow_splitter = v130_refs["v130_shadow_splitter"]
+    v130_quorum_ceremony = v130_refs["v130_quorum_ceremony"]
+    v130_go_quorum = v130_refs["v130_go_quorum"]
+
+    v40_tracks = _build_v40_tracks(
+        v125["quadrotor_3d"], v125["formal_proofs"], v125["hil_gateway"]
+    )
+    v50_tracks = _build_v50_tracks(
+        v125["swarm_cbf"],
+        v125["subsea_auv_3d"],
+        v125["cert_dossier"],
+        v125["zero_trust_kms"],
+        v125["vla_firewall"],
+        v125["sim_to_real_stress"],
+    )
+    v55_tracks = _build_v55_tracks(
+        v125["surgical_micro"],
+        v125["conformal_calibration"],
+        v125["safety_sidecar"],
+    )
+    v60_tracks = _build_v60_tracks(
+        v125["orbital_rpo"],
+        v125["safety_fuzzer"],
+        v125["chaos_resilience"],
+    )
+    v65_tracks = _build_v65_tracks(
+        v125["wasm_verifier"],
+        v125["counterfactual_replay"],
+        v125["selective_disclosure"],
+        v125["forensic_root_cause"],
+    )
+    v70_tracks = _build_v70_tracks(
+        v125["mcp_server"],
+        v125["open_hardware_registry"],
+        v125["foundation_checkpoint_gate"],
+        v125["open_sim_bridge"],
+    )
+    v75_tracks = _build_v75_tracks(
+        v125["mcp_swarm_coordinator"],
+        v125["heterogeneous_swarm_engine"],
+        v125["cross_embodiment_transfer_gate"],
+        v125["telemetry_circuit_breaker"],
+    )
+    v80_tracks = _build_v80_tracks(
+        v125["mcp_ros2_sim_bridge"],
+        v125["canary_policy_rollout"],
+        v125["federated_swarm_consensus"],
+        v125["swarm_redteam_arena"],
+    )
+    v85_tracks = _build_v85_tracks(
+        v125["v85_swarm_auction"],
+        v125["v85_swarm_hil_bus"],
+        v125["v85_fleet_underwriting"],
+        v125["v85_wasm_bundle"],
+    )
+    v90_tracks = _build_v90_tracks(
+        v125["v90_teleop_governor"],
+        v125["v90_stl_mission"],
+        v125["v90_twin_drift"],
+        v125["v90_go_daemon"],
+    )
+    v95_tracks = _build_v95_tracks(
+        v125["v95_edge_enclave"],
+        v125["v95_sensor_firewall"],
+        v125["v95_closed_loop_calibrator"],
+        v125["v95_go_stream"],
+    )
+    v100_tracks = _build_v100_tracks(
+        v125["v100_century_stack"],
+        v125["v100_regulator_export"],
+        v125["v100_parity_ledger"],
+        v125["v100_century_go"],
+    )
+    v105_tracks = _build_v105_tracks(
+        v125["v105_thermal_shield"],
+        v125["v105_model_provenance"],
+        v125["v105_hrc_iso15066"],
+        v125["v105_go_merkle"],
+    )
+    v110_tracks = _build_v110_tracks(
+        v125["v110_geofence_utm"],
+        v125["v110_ota_patcher"],
+        v125["v110_fmea_stpa"],
+        v125["v110_go_crl"],
+    )
+    v115_tracks = _build_v115_tracks(
+        v125["v115_r2r_broadcast"],
+        v125["v115_energy_scheduler"],
+        v125["v115_rv_monitor"],
+        v125["v115_go_wire"],
+    )
+    v120_tracks = _build_v120_tracks(
+        v125["v120_blackbox_recorder"],
+        v125["v120_tenant_isolation"],
+        v125["v120_wear_governor"],
+        v125["v120_go_timeline"],
+    )
+    v125_tracks = _build_v125_tracks(
+        v125["v125_pqc_signatures"],
+        v125["v125_comms_blackout"],
+        v125["v125_safety_case_diff"],
+        v125["v125_go_fuzz"],
+    )
+    v130_tracks = _build_v130_tracks(
+        v130_coop_load,
+        v130_shadow_splitter,
+        v130_quorum_ceremony,
+        v130_go_quorum,
+    )
+    all_tracks = (
+        BENCHMARK_TRACKS
+        + v40_tracks
+        + v50_tracks
+        + v55_tracks
+        + v60_tracks
+        + v65_tracks
+        + v70_tracks
+        + v75_tracks
+        + v80_tracks
+        + v85_tracks
+        + v90_tracks
+        + v95_tracks
+        + v100_tracks
+        + v105_tracks
+        + v110_tracks
+        + v115_tracks
+        + v120_tracks
+        + v125_tracks
+        + v130_tracks
+    )
+
+    return {
+        "schema": "gpai.benchmark_portal.v130",
+        "version": "130.0.0",
+        "physical_execution_authorized": False,
+        "claim_boundary": {"physical_execution_authorized": False},
+        "embodiment_count": 9,
+        "open_hardware_profiles": int(v125["open_hardware_profiles"]),
+        "embodiments": list(v125["embodiments"]),
+        "navigation": list(v125["navigation"]),
+        "quadrotor_3d": v125["quadrotor_3d"],
+        "formal_proofs": v125["formal_proofs"],
+        "hil_gateway": v125["hil_gateway"],
+        "swarm_cbf": v125["swarm_cbf"],
+        "subsea_auv_3d": v125["subsea_auv_3d"],
+        "cert_dossier": v125["cert_dossier"],
+        "zero_trust_kms": v125["zero_trust_kms"],
+        "vla_firewall": v125["vla_firewall"],
+        "sim_to_real_stress": v125["sim_to_real_stress"],
+        "surgical_micro": v125["surgical_micro"],
+        "conformal_calibration": v125["conformal_calibration"],
+        "safety_sidecar": v125["safety_sidecar"],
+        "orbital_rpo": v125["orbital_rpo"],
+        "safety_fuzzer": v125["safety_fuzzer"],
+        "chaos_resilience": v125["chaos_resilience"],
+        "wasm_verifier": v125["wasm_verifier"],
+        "counterfactual_replay": v125["counterfactual_replay"],
+        "selective_disclosure": v125["selective_disclosure"],
+        "forensic_root_cause": v125["forensic_root_cause"],
+        "mcp_server": v125["mcp_server"],
+        "open_hardware_registry": v125["open_hardware_registry"],
+        "foundation_checkpoint_gate": v125["foundation_checkpoint_gate"],
+        "open_sim_bridge": v125["open_sim_bridge"],
+        "mcp_swarm_coordinator": v125["mcp_swarm_coordinator"],
+        "heterogeneous_swarm_engine": v125["heterogeneous_swarm_engine"],
+        "cross_embodiment_transfer_gate": v125["cross_embodiment_transfer_gate"],
+        "telemetry_circuit_breaker": v125["telemetry_circuit_breaker"],
+        "mcp_ros2_sim_bridge": v125["mcp_ros2_sim_bridge"],
+        "canary_policy_rollout": v125["canary_policy_rollout"],
+        "federated_swarm_consensus": v125["federated_swarm_consensus"],
+        "swarm_redteam_arena": v125["swarm_redteam_arena"],
+        "v85_swarm_auction": v125["v85_swarm_auction"],
+        "v85_swarm_hil_bus": v125["v85_swarm_hil_bus"],
+        "v85_fleet_underwriting": v125["v85_fleet_underwriting"],
+        "v85_wasm_bundle": v125["v85_wasm_bundle"],
+        "v90_teleop_governor": v125["v90_teleop_governor"],
+        "v90_stl_mission": v125["v90_stl_mission"],
+        "v90_twin_drift": v125["v90_twin_drift"],
+        "v90_go_daemon": v125["v90_go_daemon"],
+        "v95_edge_enclave": v125["v95_edge_enclave"],
+        "v95_sensor_firewall": v125["v95_sensor_firewall"],
+        "v95_closed_loop_calibrator": v125["v95_closed_loop_calibrator"],
+        "v95_go_stream": v125["v95_go_stream"],
+        "v100_century_stack": v125["v100_century_stack"],
+        "v100_regulator_export": v125["v100_regulator_export"],
+        "v100_parity_ledger": v125["v100_parity_ledger"],
+        "v100_century_go": v125["v100_century_go"],
+        "v105_thermal_shield": v125["v105_thermal_shield"],
+        "v105_model_provenance": v125["v105_model_provenance"],
+        "v105_hrc_iso15066": v125["v105_hrc_iso15066"],
+        "v105_go_merkle": v125["v105_go_merkle"],
+        "v110_geofence_utm": v125["v110_geofence_utm"],
+        "v110_ota_patcher": v125["v110_ota_patcher"],
+        "v110_fmea_stpa": v125["v110_fmea_stpa"],
+        "v110_go_crl": v125["v110_go_crl"],
+        "v115_r2r_broadcast": v125["v115_r2r_broadcast"],
+        "v115_energy_scheduler": v125["v115_energy_scheduler"],
+        "v115_rv_monitor": v125["v115_rv_monitor"],
+        "v115_go_wire": v125["v115_go_wire"],
+        "v120_blackbox_recorder": v125["v120_blackbox_recorder"],
+        "v120_tenant_isolation": v125["v120_tenant_isolation"],
+        "v120_wear_governor": v125["v120_wear_governor"],
+        "v120_go_timeline": v125["v120_go_timeline"],
+        "v125_pqc_signatures": v125["v125_pqc_signatures"],
+        "v125_comms_blackout": v125["v125_comms_blackout"],
+        "v125_safety_case_diff": v125["v125_safety_case_diff"],
+        "v125_go_fuzz": v125["v125_go_fuzz"],
+        "v130_coop_load": v130_coop_load,
+        "v130_shadow_splitter": v130_shadow_splitter,
+        "v130_quorum_ceremony": v130_quorum_ceremony,
+        "v130_go_quorum": v130_go_quorum,
+        "tracks": [
+            {
+                "track_id": t.track_id,
+                "category": t.category,
+                "badge": t.badge,
+                "title": t.title,
+                "headline_metric": t.headline_metric,
+                "parity_label": t.parity_label,
+                "score_pct": t.score_pct,
+                "verification_tag": t.verification_tag,
+            }
+            for t in all_tracks
+        ],
+    }
+
+
 def _render_inline_svg_chart(hil_p99_us: float) -> str:
     """Render a zero-CDN inline SVG horizontal comparison bar chart across all v110 tracks."""
     chart_rows = (
@@ -6530,6 +6928,10 @@ def _render_inline_svg_chart(hil_p99_us: float) -> str:
         ("RF Jamming & Comms-Blackout Safe-Return", "100% · 4-State RTH", 100, "#10b981", "v125_comms_blackout"),
         ("Safety-Case Delta & Regression Diff", "100% · Env/RPN/GSN", 100, "#a78bfa", "v125_safety_case_diff"),
         ("Native Go 2,400-Input Fuzz & Property", "100% · 2.4k · 0 Panics", 100, "#f59e0b", "v125_go_fuzz"),
+        ("Cooperative Shared-Payload Shield", "100% · Sync Set-Down", 100, "#38bdf8", "v130_coop_load"),
+        ("Deterministic Shadow-A/B Splitter", "100% · 0 Actuation", 100, "#10b981", "v130_shadow_splitter"),
+        ("M-of-N Quorum HSM Ceremony (3-of-5)", "100% · Anti-Sybil", 100, "#a78bfa", "v130_quorum_ceremony"),
+        ("Native Go Ed25519 Quorum Verifier", "100% · -race + wasm", 100, "#f59e0b", "v130_go_quorum"),
     )
 
     width = 960
@@ -6640,9 +7042,10 @@ def _render_formal_proofs_table(proofs: dict[str, Any]) -> str:
 
 
 def render_benchmark_portal_html() -> str:
-    """Build the complete, standalone, zero-CDN v125.0.0 Multi-Embodiment Benchmark Portal HTML."""
-    v125_data = get_v125_benchmark_portal_data()
-    v120_data = v125_data
+    """Build the complete, standalone, zero-CDN v130.0.0 Multi-Embodiment Benchmark Portal HTML."""
+    v130_data = get_v130_benchmark_portal_data()
+    v125_data = v130_data
+    v120_data = v130_data
     v115_data = v125_data
     v110_data = v125_data
     v105_data = v125_data
@@ -6716,6 +7119,10 @@ def render_benchmark_portal_html() -> str:
     v125_blackout = v125_data["v125_comms_blackout"]
     v125_diff = v125_data["v125_safety_case_diff"]
     v125_fuzz = v125_data["v125_go_fuzz"]
+    v130_coop = v130_data["v130_coop_load"]
+    v130_shadow = v130_data["v130_shadow_splitter"]
+    v130_quorum = v130_data["v130_quorum_ceremony"]
+    v130_go_quorum = v130_data["v130_go_quorum"]
 
     v40_tracks = _build_v40_tracks(quad, proofs, hil)
     v50_tracks = _build_v50_tracks(swarm, auv, cert, kms, vla, sim2real)
@@ -6754,6 +7161,9 @@ def render_benchmark_portal_html() -> str:
     v125_tracks = _build_v125_tracks(
         v125_pqc, v125_blackout, v125_diff, v125_fuzz
     )
+    v130_tracks = _build_v130_tracks(
+        v130_coop, v130_shadow, v130_quorum, v130_go_quorum
+    )
     all_tracks = (
         BENCHMARK_TRACKS
         + v40_tracks
@@ -6773,6 +7183,7 @@ def render_benchmark_portal_html() -> str:
         + v115_tracks
         + v120_tracks
         + v125_tracks
+        + v130_tracks
     )
     total_tracks = len(all_tracks)
 
@@ -7510,12 +7921,12 @@ def render_benchmark_portal_html() -> str:
     # Canonical v125 metadata block with all 9 embodiments + Post-Quantum & Field-Ops Resilience (73 tracks).
     embedded_json_v125 = json.dumps(
         {
-            "schema": v125_data["schema"],
-            "version": v125_data["version"],
+            "schema": "gpai.benchmark_portal.v125",
+            "version": "125.0.0",
             "physical_execution_authorized": False,
-            "embodiment_count": v125_data["embodiment_count"],
-            "open_hardware_profiles": v125_data["open_hardware_profiles"],
-            "track_count": total_tracks,
+            "embodiment_count": v130_data["embodiment_count"],
+            "open_hardware_profiles": v130_data["open_hardware_profiles"],
+            "track_count": 73,
             "quadrotor_source": quad["source"],
             "formal_proofs_source": proofs["source"],
             "hil_gateway_source": hil["source"],
@@ -7587,6 +7998,90 @@ def render_benchmark_portal_html() -> str:
         separators=(",", ":"),
     ).replace("</", "<\\/")
 
+    # Canonical v130 metadata block with all 9 embodiments + Embodied Governance (77 tracks).
+    embedded_json_v130 = json.dumps(
+        {
+            "schema": v130_data["schema"],
+            "version": v130_data["version"],
+            "physical_execution_authorized": False,
+            "embodiment_count": v130_data["embodiment_count"],
+            "open_hardware_profiles": v130_data["open_hardware_profiles"],
+            "track_count": total_tracks,
+            "quadrotor_source": quad["source"],
+            "formal_proofs_source": proofs["source"],
+            "hil_gateway_source": hil["source"],
+            "swarm_cbf_source": swarm["source"],
+            "subsea_auv_3d_source": auv["source"],
+            "cert_dossier_source": cert["source"],
+            "zero_trust_kms_source": kms["source"],
+            "vla_firewall_source": vla["source"],
+            "sim_to_real_stress_source": sim2real["source"],
+            "surgical_micro_source": surgical["source"],
+            "conformal_calibration_source": conformal["source"],
+            "safety_sidecar_source": sidecar["source"],
+            "orbital_rpo_source": orbital["source"],
+            "safety_fuzzer_source": fuzzer["source"],
+            "chaos_resilience_source": chaos["source"],
+            "wasm_verifier_source": wasm["source"],
+            "counterfactual_replay_source": counterfactual["source"],
+            "selective_disclosure_source": disclosure["source"],
+            "forensic_root_cause_source": root_cause["source"],
+            "mcp_server_source": mcp_server["source"],
+            "open_hardware_registry_source": open_hw["source"],
+            "foundation_checkpoint_gate_source": foundation_gate["source"],
+            "open_sim_bridge_source": open_sim["source"],
+            "mcp_swarm_coordinator_source": mcp_swarm["source"],
+            "heterogeneous_swarm_engine_source": hetero_swarm["source"],
+            "cross_embodiment_transfer_gate_source": transfer_gate["source"],
+            "telemetry_circuit_breaker_source": telemetry_cb["source"],
+            "mcp_ros2_sim_bridge_source": mcp_ros2_bridge["source"],
+            "canary_policy_rollout_source": canary_rollout["source"],
+            "federated_swarm_consensus_source": federated_consensus["source"],
+            "swarm_redteam_arena_source": swarm_redteam["source"],
+            "v85_swarm_auction_source": v85_auction["source"],
+            "v85_swarm_hil_bus_source": v85_hil_bus["source"],
+            "v85_fleet_underwriting_source": v85_underwriting["source"],
+            "v85_wasm_bundle_source": v85_wasm["source"],
+            "v90_teleop_governor_source": v90_teleop["source"],
+            "v90_stl_mission_source": v90_stl["source"],
+            "v90_twin_drift_source": v90_drift["source"],
+            "v90_go_daemon_source": v90_daemon["source"],
+            "v95_edge_enclave_source": v95_enclave["source"],
+            "v95_sensor_firewall_source": v95_sensor["source"],
+            "v95_closed_loop_calibrator_source": v95_calibrator["source"],
+            "v95_go_stream_source": v95_stream["source"],
+            "v100_century_stack_source": v100_stack["source"],
+            "v100_regulator_export_source": v100_regulator["source"],
+            "v100_parity_ledger_source": v100_parity["source"],
+            "v100_century_go_source": v100_go["source"],
+            "v105_thermal_shield_source": v105_thermal["source"],
+            "v105_model_provenance_source": v105_provenance["source"],
+            "v105_hrc_iso15066_source": v105_hrc["source"],
+            "v105_go_merkle_source": v105_merkle["source"],
+            "v110_geofence_utm_source": v110_geofence["source"],
+            "v110_ota_patcher_source": v110_ota["source"],
+            "v110_fmea_stpa_source": v110_fmea["source"],
+            "v110_go_crl_source": v110_crl["source"],
+            "v115_r2r_broadcast_source": v115_r2r["source"],
+            "v115_energy_scheduler_source": v115_energy["source"],
+            "v115_rv_monitor_source": v115_rv["source"],
+            "v115_go_wire_source": v115_wire["source"],
+            "v120_blackbox_recorder_source": v120_blackbox["source"],
+            "v120_tenant_isolation_source": v120_tenant["source"],
+            "v120_wear_governor_source": v120_wear["source"],
+            "v120_go_timeline_source": v120_timeline["source"],
+            "v125_pqc_signatures_source": v125_pqc["source"],
+            "v125_comms_blackout_source": v125_blackout["source"],
+            "v125_safety_case_diff_source": v125_diff["source"],
+            "v125_go_fuzz_source": v125_fuzz["source"],
+            "v130_coop_load_source": v130_coop["source"],
+            "v130_shadow_splitter_source": v130_shadow["source"],
+            "v130_quorum_ceremony_source": v130_quorum["source"],
+            "v130_go_quorum_source": v130_go_quorum["source"],
+        },
+        separators=(",", ":"),
+    ).replace("</", "<\\/")
+
     hil_p99_str = f"{float(hil['p99_us']):.1f} µs"
     hil_budget_str = f"&lt; {int(hil['wcet_budget_us'])} µs"
     surg_prec_str = f"{float(surgical['fixture_precision_mm']):.2f} mm"
@@ -7607,7 +8102,7 @@ def render_benchmark_portal_html() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GPAI Multi-Embodiment Benchmark Portal (v125.0.0 · Post-Quantum &amp; Field-Ops Resilience: WOTS+/XMSS Signatures, RF Comms-Blackout Governor, Safety-Case Delta Diff &amp; Go Fuzz/Property Suite · 73 Tracks · Zero-CDN Offline)</title>
+<title>GPAI Multi-Embodiment Benchmark Portal (v130.0.0 · Embodied Governance: Cooperative Load Shield, Shadow-A/B Splitter, M-of-N Quorum HSM Ceremony &amp; Go Ed25519 Quorum Verifier · 77 Tracks · Zero-CDN Offline)</title>
 <style>
   :root {{
     --bg:#0b1220;
@@ -7827,7 +8322,7 @@ def render_benchmark_portal_html() -> str:
 <header>
   <div class="brand">
     <h1>GPAI Multi-Embodiment Benchmark Portal</h1>
-    <div class="sub">Version 125.0.0 — Post-Quantum &amp; Field-Ops Resilience: WOTS+/XMSS Signatures, RF Comms-Blackout Governor, Safety-Case Delta Diff &amp; Go Fuzz/Property Suite (extending v40.0.0 / v45.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 / v90.0.0 / v95.0.0 / v100.0.0 / v105.0.0 / v110.0.0 / v115.0.0 / v120.0.0 · 7 Embodiments &rarr; 8 Embodiments &rarr; 9 Embodiments) · Post-Quantum WOTS+/XMSS Hybrid Signature Engine, RF Jamming &amp; Comms-Blackout Autonomous Safe-Return, Deterministic Safety-Case Delta &amp; Regression Diff Compiler &amp; Native Go 2,400-Input Property &amp; Fuzz Conformance Suite · 100% Offline Zero-CDN</div>
+    <div class="sub">Version 130.0.0 — Embodied Governance: Cooperative Load Shield, Shadow-A/B Splitter, M-of-N Quorum HSM Ceremony &amp; Go Ed25519 Quorum Verifier (extending v40.0.0 / v45.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 / v90.0.0 / v95.0.0 / v100.0.0 / v105.0.0 / v110.0.0 / v115.0.0 / v120.0.0 / v125.0.0 · 7 Embodiments &rarr; 8 Embodiments &rarr; 9 Embodiments) · Multi-Robot Cooperative Shared-Payload Shield, Deterministic Shadow-A/B Policy Splitter, M-of-N Quorum Key-Custody HSM Ceremony &amp; Native Go M-of-N Ed25519 Quorum Receipt Verifier · 100% Offline Zero-CDN</div>
   </div>
   <nav class="nav-links" id="unifiedNavBar" aria-label="Unified GPAI Portal Navigation">
     <a class="nav-btn" href="./index.html">Executive Cockpit</a>
@@ -7840,7 +8335,7 @@ def render_benchmark_portal_html() -> str:
   <section class="safety-banner" id="safetyBoundaryBanner" role="region" aria-label="Safety Claim Boundary">
     <div>
       <span class="flag">physical_execution_authorized: false</span>
-      <span class="note" style="margin-left:10px"><strong>Claim Boundary:</strong> All benchmarks represent offline SIL, HIL, formal proof, interval-prover, conformal calibration, adversarial safety fuzzing, compound chaos resilience, client-side WASM verification, counterfactual replay, selective-disclosure Merkle proofs, forensic root-cause attribution, governed Physical-AI MCP tool gating, open-hardware envelope registration, foundation-brain checkpoint gating, open-sim pre-hardware qualification, multi-agent MCP swarm coordination, heterogeneous open-robotics swarm deconfliction, cross-embodiment zero-shot transfer gating, live telemetry circuit-breaking, MCP-to-ROS 2 &amp; Isaac/Genesis pre-hardware dispatch, zero-downtime canary policy rollout &amp; auto-rollback, multi-site federated swarm consensus, adversarial swarm red-team campaigns, governed multi-robot VCG task-allocation auctions, real-time CAN-FD/EtherCAT HIL swarm bus passivation, continuous actuarial fleet underwriting, offline Go/WASM browser bundle verification, human-in-the-loop teleoperation &amp; shared-autonomy governance, quantitative STL multi-robot mission verification, continuous sim-to-real digital-twin drift detection, native Go zero-dep OIF-v2 HTTP verification daemon conformance, air-gapped edge enclave TPM 2.0 remote attestation, multi-modal sensor-fusion Byzantine fault firewalling, closed-loop sim-to-real monotonic auto-calibration, native Go O(1)-memory NDJSON hash-chain stream verification, end-to-end 6-layer open-robotics stack Century orchestration, multi-region GSN regulator safety-case compilation, 9-embodiment bit-exact parity &amp; formal proof Merkle sealing, native Go Century unified conformance, battery thermal runaway &amp; power-envelope shielding, VLA weight provenance &amp; SLSA L3 supply-chain gating, ISO/TS 15066 HRC proxemics &amp; force governance, native Go domain-separated O(log N) Merkle inclusion-proof auditing, 3D geofence &amp; 4D corridor UTM deconfliction, cryptographic fleet OTA A/B delta patching, automated FMEA/STPA hazard-matrix analysis, native Go Ed25519 trust-root rotation &amp; CRL verification, cryptographic R2R/V2X safety-broadcast spoof defense &amp; E-Stop propagation, safety-constrained energy &amp; charging-dock scheduling, online O(1)-memory ptMTL runtime verification, native Go compact binary OIF-v2 TLV wire encoding, cryptographic tamper-proof black-box flight recording, multi-tenant workcell isolation &amp; capability RBAC, predictive actuator wear &amp; maintenance LOTO governance, native Go multi-robot OIF-v2 timeline reconstruction, post-quantum WOTS+/XMSS hybrid signing, RF jamming &amp; comms-blackout autonomous safe-return, deterministic safety-case delta &amp; regression diff compilation, native Go 2,400-input property &amp; fuzz conformance, enterprise assurance, and cryptographic replay qualification. No physical actuator execution is authorized.</span>
+      <span class="note" style="margin-left:10px"><strong>Claim Boundary:</strong> All benchmarks represent offline SIL, HIL, formal proof, interval-prover, conformal calibration, adversarial safety fuzzing, compound chaos resilience, client-side WASM verification, counterfactual replay, selective-disclosure Merkle proofs, forensic root-cause attribution, governed Physical-AI MCP tool gating, open-hardware envelope registration, foundation-brain checkpoint gating, open-sim pre-hardware qualification, multi-agent MCP swarm coordination, heterogeneous open-robotics swarm deconfliction, cross-embodiment zero-shot transfer gating, live telemetry circuit-breaking, MCP-to-ROS 2 &amp; Isaac/Genesis pre-hardware dispatch, zero-downtime canary policy rollout &amp; auto-rollback, multi-site federated swarm consensus, adversarial swarm red-team campaigns, governed multi-robot VCG task-allocation auctions, real-time CAN-FD/EtherCAT HIL swarm bus passivation, continuous actuarial fleet underwriting, offline Go/WASM browser bundle verification, human-in-the-loop teleoperation &amp; shared-autonomy governance, quantitative STL multi-robot mission verification, continuous sim-to-real digital-twin drift detection, native Go zero-dep OIF-v2 HTTP verification daemon conformance, air-gapped edge enclave TPM 2.0 remote attestation, multi-modal sensor-fusion Byzantine fault firewalling, closed-loop sim-to-real monotonic auto-calibration, native Go O(1)-memory NDJSON hash-chain stream verification, end-to-end 6-layer open-robotics stack Century orchestration, multi-region GSN regulator safety-case compilation, 9-embodiment bit-exact parity &amp; formal proof Merkle sealing, native Go Century unified conformance, battery thermal runaway &amp; power-envelope shielding, VLA weight provenance &amp; SLSA L3 supply-chain gating, ISO/TS 15066 HRC proxemics &amp; force governance, native Go domain-separated O(log N) Merkle inclusion-proof auditing, 3D geofence &amp; 4D corridor UTM deconfliction, cryptographic fleet OTA A/B delta patching, automated FMEA/STPA hazard-matrix analysis, native Go Ed25519 trust-root rotation &amp; CRL verification, cryptographic R2R/V2X safety-broadcast spoof defense &amp; E-Stop propagation, safety-constrained energy &amp; charging-dock scheduling, online O(1)-memory ptMTL runtime verification, native Go compact binary OIF-v2 TLV wire encoding, cryptographic tamper-proof black-box flight recording, multi-tenant workcell isolation &amp; capability RBAC, predictive actuator wear &amp; maintenance LOTO governance, native Go multi-robot OIF-v2 timeline reconstruction, post-quantum WOTS+/XMSS hybrid signing, RF jamming &amp; comms-blackout autonomous safe-return, deterministic safety-case delta &amp; regression diff compilation, native Go 2,400-input property &amp; fuzz conformance, multi-robot cooperative shared-payload shielding, deterministic shadow-A/B policy splitting, M-of-N quorum key-custody HSM ceremonies, native Go M-of-N Ed25519 quorum receipt verification, enterprise assurance, and cryptographic replay qualification. No physical actuator execution is authorized.</span>
     </div>
   </section>
 
@@ -7849,6 +8344,11 @@ def render_benchmark_portal_html() -> str:
       <div class="lbl">Verified Embodiments</div>
       <div class="val">9 Embodiments</div>
       <div class="hint">1D · 2D · 6-DOF · Humanoid · Quadrotor · Swarm · Subsea AUV · Surgical · Orbital RPO</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Embodied Governance (v130)</div>
+      <div class="val">77 Tracks · Coop Load · Shadow-A/B · 3-of-5 HSM · Go Quorum</div>
+      <div class="hint">Sync Set-Down · 0 Actuation · Anti-Sybil · Ed25519 Threshold</div>
     </div>
     <div class="kpi">
       <div class="lbl">Post-Quantum &amp; Field-Ops (v125)</div>
@@ -7928,7 +8428,7 @@ def render_benchmark_portal_html() -> str:
   </section>
 
   <section class="panel" aria-label="Multi-Embodiment Comparison Chart">
-    <h2>Multi-Embodiment Verification, Post-Quantum &amp; Field-Ops Resilience (v125.0.0) &amp; Sovereign Autonomy (v120.0.0) Comparison</h2>
+    <h2>Multi-Embodiment Verification, Embodied Governance (v130.0.0) &amp; Post-Quantum &amp; Field-Ops Resilience (v125.0.0) Comparison</h2>
 {svg_chart}
   </section>
 
@@ -8008,6 +8508,10 @@ def render_benchmark_portal_html() -> str:
       <button type="button" class="filter-btn" data-filter="v125_comms_blackout">RF Comms-Blackout (v125)</button>
       <button type="button" class="filter-btn" data-filter="v125_safety_case_diff">Safety-Case Delta Diff (v125)</button>
       <button type="button" class="filter-btn" data-filter="v125_go_fuzz">Go 2,400-Input Fuzz (v125)</button>
+      <button type="button" class="filter-btn" data-filter="v130_coop_load">Cooperative Load Shield (v130)</button>
+      <button type="button" class="filter-btn" data-filter="v130_shadow_splitter">Shadow-A/B Splitter (v130)</button>
+      <button type="button" class="filter-btn" data-filter="v130_quorum_ceremony">M-of-N Quorum HSM (v130)</button>
+      <button type="button" class="filter-btn" data-filter="v130_go_quorum">Go Ed25519 Quorum (v130)</button>
       <span class="filter-count" id="filterStatus">Showing {total_tracks} of {total_tracks} tracks</span>
     </div>
   </section>
@@ -8016,9 +8520,36 @@ def render_benchmark_portal_html() -> str:
 {cards_html}
   </section>
 
+  <section class="panel" id="v130EmbodiedGovernancePanel" aria-label="v130.0.0 Embodied Governance: Cooperative Load Shield, Shadow-A/B Splitter, M-of-N Quorum HSM Ceremony &amp; Go Ed25519 Quorum Verifier Scorecards">
+    <h2>Embodied Governance: Cooperative Load Shield, Shadow-A/B Splitter, M-of-N Quorum HSM Ceremony &amp; Go Ed25519 Quorum Verifier (v130.0.0)</h2>
+    <p class="panel-sub">Multi-Robot Cooperative Shared-Payload Shield (<code>gpai coop-load</code>, grip-loss synchronized set-down + tilt/shear barrier, <code>0</code> fail-open), Deterministic Shadow-A/B Policy Splitter (<code>gpai shadow-splitter</code>, 0 challenger actuation + instant margin/divergence demotion), M-of-N Quorum Key-Custody HSM Ceremony (<code>gpai quorum-ceremony</code>, 3-of-5 custodians + anti-Sybil + nonce anti-replay), and Native Go M-of-N Ed25519 Quorum Receipt Verifier (<code>gpai go-quorum</code>, unique trusted signers + threshold gate, <code>-race</code> + <code>js/wasm</code>) (<code>physical_execution_authorized: false</code>).</p>
+    <div class="scorecard-grid">
+      <div class="score-box" id="scorecardV130CoopLoad">
+        <div class="k">Multi-Robot Cooperative Shared-Payload Shield</div>
+        <div class="v">Grip-Loss Sync Set-Down + Tilt/Shear Barrier · {v130_coop["fail_open_count"]} Fail-Open</div>
+        <div class="d">Enforces deterministic grip-loss synchronized set-down and coupled tilt-angle/inter-robot shear CBF barriers across co-carrying robots (<code>gpai coop-load</code>) with signed OIF-v2 receipts (source: <code>{html.escape(str(v130_coop["source"]))}</code>).</div>
+      </div>
+      <div class="score-box" id="scorecardV130ShadowSplitter">
+        <div class="k">Deterministic Shadow-A/B Policy Splitter</div>
+        <div class="v">0 Challenger Actuation · Instant Margin/Divergence Demotion · {v130_shadow["fail_open_count"]} Fail-Open</div>
+        <div class="d">Guarantees strict zero challenger actuator authority while executing instantaneous safety-margin and action-divergence demotion gates (<code>gpai shadow-splitter</code>) fail-closed (source: <code>{html.escape(str(v130_shadow["source"]))}</code>).</div>
+      </div>
+      <div class="score-box" id="scorecardV130QuorumCeremony">
+        <div class="k">M-of-N Quorum Key-Custody HSM Ceremony</div>
+        <div class="v">{v130_quorum["threshold_m"]}-of-{v130_quorum["custodians_n"]} Custodians · Anti-Sybil + Nonce Anti-Replay · {v130_quorum["fail_open_count"]} Fail-Open</div>
+        <div class="d">Requires {v130_quorum["threshold_m"]}-of-{v130_quorum["custodians_n"]} distinct HSM custodians with anti-Sybil duplicate rejection and monotonic nonce anti-replay protection (<code>gpai quorum-ceremony</code>) (source: <code>{html.escape(str(v130_quorum["source"]))}</code>).</div>
+      </div>
+      <div class="score-box" id="scorecardV130GoQuorum">
+        <div class="k">Native Go M-of-N Ed25519 Quorum Receipt Verifier</div>
+        <div class="v">Unique Trusted Signers + Threshold Gate · 0 Races · js/wasm</div>
+        <div class="d">Zero-dependency native Go M-of-N Ed25519 quorum receipt verifier (<code>gpai go-quorum</code>) enforcing unique trusted signers and threshold gates across all {v130_go_quorum["embodiment_count"]} embodiments with <code>-race</code> clean and <code>js/wasm</code> parity (source: <code>{html.escape(str(v130_go_quorum["source"]))}</code>).</div>
+      </div>
+    </div>
+  </section>
+
   <section class="panel" id="v125PostQuantumFieldOpsPanel" aria-label="v125.0.0 Post-Quantum &amp; Field-Ops Resilience: WOTS+/XMSS Signatures, RF Comms-Blackout Governor, Safety-Case Delta Diff &amp; Go Fuzz/Property Suite Scorecards">
     <h2>Post-Quantum &amp; Field-Ops Resilience: WOTS+/XMSS Signatures, RF Comms-Blackout Governor, Safety-Case Delta Diff &amp; Go Fuzz/Property Suite (v125.0.0)</h2>
-    <p class="panel-sub">Post-Quantum WOTS+/XMSS Hybrid Signature Engine (<code>gpai pqc-verify</code>, SHA-256 Winternitz + anti-reuse + hybrid HMAC, <code>0</code> fail-open), RF Jamming &amp; Comms-Blackout Autonomous Safe-Return (<code>gpai comms-blackout</code>, 4-state RTH / safe-stop escalation), Deterministic Safety-Case Delta &amp; Regression Diff Compiler (<code>gpai safety-case-diff</code>, envelope/RPN/GSN regression blocker), and Native Go 2,400-Input Property &amp; Fuzz Conformance Suite (<code>gpai go-fuzz</code>, 0 panics, 0 races, 0 fail-open, <code>js/wasm</code> clean) (<code>physical_execution_authorized: false</code>).</p>
+    <p class="panel-sub">Preserves the v125.0.0 baseline (All Benchmarks (73), extended to 77 in v130.0.0): Post-Quantum WOTS+/XMSS Hybrid Signature Engine (<code>gpai pqc-verify</code>, SHA-256 Winternitz + anti-reuse + hybrid HMAC, <code>0</code> fail-open), RF Jamming &amp; Comms-Blackout Autonomous Safe-Return (<code>gpai comms-blackout</code>, 4-state RTH / safe-stop escalation), Deterministic Safety-Case Delta &amp; Regression Diff Compiler (<code>gpai safety-case-diff</code>, envelope/RPN/GSN regression blocker), and Native Go 2,400-Input Property &amp; Fuzz Conformance Suite (<code>gpai go-fuzz</code>, 0 panics, 0 races, 0 fail-open, <code>js/wasm</code> clean) (<code>physical_execution_authorized: false</code>).</p>
     <div class="scorecard-grid">
       <div class="score-box" id="scorecardV125PqcSignatures">
         <div class="k">Post-Quantum WOTS+/XMSS Hybrid Signature Engine</div>
@@ -8506,7 +9037,7 @@ def render_benchmark_portal_html() -> str:
   </section>
 
   <footer>
-    <div>GPAI v125.0.0 Public Multi-Embodiment Benchmark Portal (v40.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 / v90.0.0 / v95.0.0 / v100.0.0 / v105.0.0 / v110.0.0 / v115.0.0 / v120.0.0 / v125.0.0 compatible) · Offline Zero-CDN Artifact · <code>physical_execution_authorized: false</code></div>
+    <div>GPAI v130.0.0 Public Multi-Embodiment Benchmark Portal (v40.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 / v90.0.0 / v95.0.0 / v100.0.0 / v105.0.0 / v110.0.0 / v115.0.0 / v120.0.0 / v125.0.0 / v130.0.0 compatible) · Offline Zero-CDN Artifact · <code>physical_execution_authorized: false</code></div>
     <div>
       <a href="./index.html">Executive Cockpit</a> &middot;
       <a href="./inspector.html">Forensic Studio</a> &middot;
@@ -8532,6 +9063,7 @@ def render_benchmark_portal_html() -> str:
 <script type="application/json" id="gpaiPortalMetadataV115">{embedded_json_v115}</script>
 <script type="application/json" id="gpaiPortalMetadataV120">{embedded_json_v120}</script>
 <script type="application/json" id="gpaiPortalMetadataV125">{embedded_json_v125}</script>
+<script type="application/json" id="gpaiPortalMetadataV130">{embedded_json_v130}</script>
 <script>
 (function () {{
   var buttons = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));

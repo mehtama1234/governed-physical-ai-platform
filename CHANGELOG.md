@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [130.0.0] — 2026-12-15
+
+### Embodied Intelligence Governance: Cooperative Shared-Payload Shield, Shadow-A/B Policy Splitter, M-of-N Quorum HSM Ceremony & Native Go Ed25519 Quorum Verifier (5-Workstream Parallel Release)
+- **WS1 — Multi-Robot Shared-Payload & Cooperative Load-Balance Shield (`src/gpai/robotics/cooperative_load_shield.py`, `gpai coop-load`):** Enforces per-carrier load share, tilt angle (`<= 12 deg`), internal shear (`<= 80 N`), and immediate synchronized `SYNCHRONIZED_SAFE_SET_DOWN` on single-robot grip loss or overload across 2–4 peer carriers (`0` fail-open).
+- **WS2 — Deterministic Shadow-A/B Policy Traffic Splitter & Instant Safety-Regression Demoter (`src/gpai/mesh/shadow_policy_splitter.py`, `gpai shadow-splitter`):** Executes `challenger` in read-only shadow mode (`challenger_actuation_blocked: True`) alongside live `champion`, latching `CHALLENGER_DEMOTED` on margin breach, L2 divergence spike, intervention-rate regression, or NaN output (`0` fail-open).
+- **WS3 — M-of-N Quorum Key-Custody & HSM Signing Ceremony Engine (`src/gpai/attestation/quorum_hsm_ceremony.py`, `gpai quorum-ceremony`):** 3-of-5 independent custodian approval ceremony with domain-separated HSM keys, duplicate-custodian anti-Sybil, revocation, expiry, nonce anti-replay, and sealed `QuorumCeremonyCertificate` (`0` fail-open).
+- **WS4 — Native Go Zero-Dep M-of-N Ed25519 Quorum Receipt Verifier (`native/gpai_oif_verifier/quorum_receipt.go`, `quorum_receipt_test.go`, `src/gpai/release/go_quorum_harness.py`, `gpai go-quorum`):** Pure Go stdlib Ed25519 multi-signature verifier enforcing unique trusted signers, threshold `M`, canonical digest binding, and unconditional `physical_execution_authorized: false` (`-race` + `js/wasm` clean).
+- **WS5 — Unified v130 77-Track Portal, External Pilot @ `v125.0.0` & Lab Examples (`site/benchmarks.html`):** Upgraded zero-CDN benchmark portal (`260 KB`, **77 tracks**) with `#v130EmbodiedGovernancePanel`, upgraded `gpai-external-pilot-demo` to `v125.0.0` (CI green), and pushed `examples/gpai_v130_coop_load_shadow_and_quorum.py` to `physical-ai-lab` and `robot-autonomy-lab`.
+
 ## [125.0.0] — 2026-12-15
 
 ### Post-Quantum & Field-Ops Resilience: WOTS+/XMSS Hybrid Signatures, RF Jamming & Comms-Blackout Governor, Safety-Case Delta Diff & Native Go Property/Fuzz Suite (5-Workstream Parallel Release)

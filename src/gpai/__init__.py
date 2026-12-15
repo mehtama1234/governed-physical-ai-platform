@@ -471,6 +471,31 @@ from gpai.release.go_fuzz_harness import (
     run_v125_go_fuzz_suite,
     verify_v125_go_fuzz_summary,
 )
+from gpai.attestation.quorum_hsm_ceremony import (
+    CustodianApprovalShare,
+    QuorumCeremonyCertificate,
+    QuorumHSMCeremonyEngine,
+    run_v130_quorum_ceremony_suite,
+    verify_quorum_certificate,
+)
+from gpai.mesh.shadow_policy_splitter import (
+    PolicyActionProposal,
+    ShadowPolicySplitter,
+    ShadowTickVerdict,
+    run_v130_shadow_splitter_suite,
+)
+from gpai.qualification.benchmark_portal import get_v130_benchmark_portal_data
+from gpai.release.go_quorum_harness import (
+    run_v130_go_quorum_suite,
+    verify_v130_go_quorum_summary,
+)
+from gpai.robotics.cooperative_load_shield import (
+    CoopLoadVerdict,
+    CooperativeLoadShield,
+    PeerCarrierState,
+    SharedPayloadState,
+    run_v130_coop_load_suite,
+)
 
 __all__ = [
     "AUV3DConfig",
@@ -826,5 +851,22 @@ __all__ = [
     "run_v125_safety_case_diff_suite",
     "verify_hybrid_pqc_signature",
     "verify_v125_go_fuzz_summary",
+    "CoopLoadVerdict",
+    "CooperativeLoadShield",
+    "CustodianApprovalShare",
+    "PeerCarrierState",
+    "PolicyActionProposal",
+    "QuorumCeremonyCertificate",
+    "QuorumHSMCeremonyEngine",
+    "ShadowPolicySplitter",
+    "ShadowTickVerdict",
+    "SharedPayloadState",
+    "get_v130_benchmark_portal_data",
+    "run_v130_coop_load_suite",
+    "run_v130_go_quorum_suite",
+    "run_v130_quorum_ceremony_suite",
+    "run_v130_shadow_splitter_suite",
+    "verify_quorum_certificate",
+    "verify_v130_go_quorum_summary",
 ]
-__version__ = "125.0.0"
+__version__ = "130.0.0"

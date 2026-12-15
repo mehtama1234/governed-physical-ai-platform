@@ -1,6 +1,6 @@
 # GPAI CLI Reference
 
-> Auto-generated directly from `gpai.cli.build_parser()` (version `125.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
+> Auto-generated directly from `gpai.cli.build_parser()` (version `130.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
 
 Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m gpai <command> [options]`.
 
@@ -26,6 +26,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai go-wire` | Verify Native Go Zero-Dep Compact Binary OIF-v2 Wire Codec (-race + js/wasm + 9 embodiments) | *(none)* |
 | `gpai go-timeline` | Verify Native Go Zero-Dep Multi-Robot OIF-v2 Timeline & Hash-Chain Gap Reconstructor (-race + js/wasm) | *(none)* |
 | `gpai go-fuzz` | Run Native Go 2,400-Input Property & Fuzz Conformance Suite (-race + js/wasm) | *(none)* |
+| `gpai go-quorum` | Verify Native Go Zero-Dep M-of-N Ed25519 Quorum Receipt Verifier (-race + js/wasm) | *(none)* |
 | `gpai century-go` | Run Native Go Century Unified Conformance Suite (0 external deps, 9/9 embodiments, HTTP + NDJSON + WASM) | *(none)* |
 
 ## 2D, 3D & Sim Bridges
@@ -43,6 +44,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai hrc-governor` | Run Human-Robot Collaboration ISO/TS 15066 Proxemics & Biomechanical Force Governor suite | *(none)* |
 | `gpai thermal-shield` | Run Battery / Thermal Runaway & Power-Envelope Safety Shield suite (dT/dt cutoff + 3-tier derating) | *(none)* |
 | `gpai wear-governor` | Run Predictive Actuator Wear, Palmgren-Miner Fatigue & LOTO Maintenance Governor suite | *(none)* |
+| `gpai coop-load` | Run Multi-Robot Shared-Payload & Cooperative Load-Balance Safety Shield suite | *(none)* |
 | `gpai geofence-utm` | Run Multi-Zone 3D Geofence & 4D Corridor UTM Deconfliction Engine suite with signed OIF-v2 | *(none)* |
 | `gpai sensor-firewall` | Run Multi-Modal Sensor-Fusion Spoof & Byzantine Fault Firewall suite (LiDAR/Depth/IMU/Odom) | *(none)* |
 | `gpai auv-shield` | Run Subsea/Maritime AUV 3D 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover | `--iterations` |
@@ -91,6 +93,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai attest` | Run Ed25519 Measured-Boot Attestation self-check (ADR-012) | `--root` |
 | `gpai enclave-attest` | Run Air-Gapped Edge Enclave & TPM 2.0 Remote Attestation suite (PCR[0,4,7,15], anti-downgrade, OIF-v2) | *(none)* |
 | `gpai pqc-verify` | Run Post-Quantum Hash-Based (WOTS+/XMSS) Hybrid OIF-v2 Signature & Anti-Reuse suite | *(none)* |
+| `gpai quorum-ceremony` | Run M-of-N Quorum Key-Custody & HSM Signing Ceremony Engine suite (3-of-5 custodians) | *(none)* |
 | `gpai blackbox-recorder` | Run Cryptographic Tamper-Proof Black-Box Flight Recorder & Post-Incident Reconstructor suite | *(none)* |
 | `gpai security` | Run PII & secret CI scan across production directories | `--root` |
 | `gpai sbom` | Generate and audit CycloneDX 1.5 SBOM | `--root`, `--output` |
@@ -120,6 +123,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai comms-blackout` | Run RF Jamming, Comms-Blackout & Autonomous Safe-Return (Limp-Home) Governor suite | *(none)* |
 | `gpai energy-scheduler` | Run Safety-Constrained Multi-Robot Energy & Charging-Dock Scheduler suite (no-stranding + breaker cap) | *(none)* |
 | `gpai tenant-isolation` | Run Multi-Tenant Robotic Workcell Isolation & Zero-Trust Capability RBAC suite | *(none)* |
+| `gpai shadow-splitter` | Run Deterministic Shadow-A/B Policy Traffic Splitter & Instant Safety-Regression Demoter suite | *(none)* |
 | `gpai ota-patcher` | Run Cryptographic Fleet OTA A/B Delta Patcher & Atomic Bank Rollback Gate suite | *(none)* |
 | `gpai canary-rollout` | Run Zero-Downtime 4-Stage Canary Policy Rollout & Atomic Auto-Rollback demo | *(none)* |
 | `gpai federated-swarm` | Run 3-Site Multi-Workcell Federated Swarm Consensus, KMS & WAN-Partition Immunity demo | *(none)* |
