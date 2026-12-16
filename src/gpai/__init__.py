@@ -552,6 +552,36 @@ from gpai.robotics.acoustic_noise_shield import (
     run_v140_acoustic_shield_suite,
     verify_acoustic_oif_v2_bundle,
 )
+from gpai.formal.fmeda_dc_verifier import (
+    ASIL_TARGETS,
+    FMEDADCVerifier,
+    FMEDAMetrics,
+    FMEDAProofBundle,
+    FMEDAVerdict,
+    HardwareFailureMode,
+    compute_fmeda_metrics,
+    run_v145_fmeda_dc_suite,
+    verify_fmeda_proof_bundle,
+)
+from gpai.mesh.intersection_row_governor import (
+    IntersectionROWGovernor,
+    IntersectionROWVerdict,
+    IntersectionReservationRequest,
+    run_v145_intersection_row_suite,
+    verify_intersection_oif_v2_bundle,
+)
+from gpai.qualification.benchmark_portal import get_v145_benchmark_portal_data
+from gpai.release.go_envelope_harness import (
+    run_v145_go_envelope_suite,
+    verify_v145_go_envelope_summary,
+)
+from gpai.robotics.atex_hazmat_shield import (
+    ATEXHazmatShield,
+    ATEXTelemetry,
+    ATEXVerdict,
+    run_v145_atex_hazmat_suite,
+    verify_atex_oif_v2_bundle,
+)
 
 __all__ = [
     "AUV3DConfig",
@@ -964,5 +994,27 @@ __all__ = [
     "verify_fta_proof_bundle",
     "verify_residency_verdict",
     "verify_v140_go_residency_summary",
+    "ASIL_TARGETS",
+    "ATEXHazmatShield",
+    "ATEXTelemetry",
+    "ATEXVerdict",
+    "FMEDADCVerifier",
+    "FMEDAMetrics",
+    "FMEDAProofBundle",
+    "FMEDAVerdict",
+    "HardwareFailureMode",
+    "IntersectionROWGovernor",
+    "IntersectionROWVerdict",
+    "IntersectionReservationRequest",
+    "compute_fmeda_metrics",
+    "get_v145_benchmark_portal_data",
+    "run_v145_atex_hazmat_suite",
+    "run_v145_fmeda_dc_suite",
+    "run_v145_go_envelope_suite",
+    "run_v145_intersection_row_suite",
+    "verify_atex_oif_v2_bundle",
+    "verify_fmeda_proof_bundle",
+    "verify_intersection_oif_v2_bundle",
+    "verify_v145_go_envelope_summary",
 ]
-__version__ = "140.0.0"
+__version__ = "145.0.0"

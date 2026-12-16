@@ -1842,11 +1842,59 @@ def _cmd_go_residency(_args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_atex_shield(_args: argparse.Namespace) -> int:
+    from gpai.robotics.atex_hazmat_shield import run_v145_atex_hazmat_suite
+
+    rep = run_v145_atex_hazmat_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_intersection_row(_args: argparse.Namespace) -> int:
+    from gpai.mesh.intersection_row_governor import run_v145_intersection_row_suite
+
+    rep = run_v145_intersection_row_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_fmeda_dc(_args: argparse.Namespace) -> int:
+    from gpai.formal.fmeda_dc_verifier import run_v145_fmeda_dc_suite
+
+    rep = run_v145_fmeda_dc_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_go_envelope(_args: argparse.Namespace) -> int:
+    from gpai.release.go_envelope_harness import run_v145_go_envelope_suite
+
+    rep = run_v145_go_envelope_suite()
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_passed", False)) and rep.get("physical_execution_authorized") is False
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "go-merkle", "go-crl", "go-wire", "go-timeline", "go-fuzz", "go-quorum", "go-bundle-diff", "go-residency", "century-go")),
-    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "teleop-governor", "hrc-governor", "thermal-shield", "wear-governor", "coop-load", "tactile-grasp", "acoustic-shield", "geofence-utm", "sensor-firewall", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "twin-drift", "auto-calibrate", "plants-bench", "sim3d", "usd-validate", "sandbox")),
-    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "rv-monitor", "fault-tree", "parity-ledger", "proof-export", "conformal-calibrate", "cert-dossier", "regulator-export", "safety-case-diff", "fmea-stpa", "sbom-gate", "residency-redactor", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "model-provenance", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "pqc-verify", "quorum-ceremony", "blackbox-recorder", "security", "sbom", "compliance")),
-    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "century-bench", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "r2r-broadcast", "comms-blackout", "building-interlock", "energy-scheduler", "tenant-isolation", "shadow-splitter", "ota-patcher", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
+    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "go-merkle", "go-crl", "go-wire", "go-timeline", "go-fuzz", "go-quorum", "go-bundle-diff", "go-residency", "go-envelope", "century-go")),
+    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "teleop-governor", "hrc-governor", "thermal-shield", "wear-governor", "coop-load", "tactile-grasp", "acoustic-shield", "atex-shield", "geofence-utm", "sensor-firewall", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "twin-drift", "auto-calibrate", "plants-bench", "sim3d", "usd-validate", "sandbox")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "rv-monitor", "fault-tree", "fmeda-dc", "parity-ledger", "proof-export", "conformal-calibrate", "cert-dossier", "regulator-export", "safety-case-diff", "fmea-stpa", "sbom-gate", "residency-redactor", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "model-provenance", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "pqc-verify", "quorum-ceremony", "blackbox-recorder", "security", "sbom", "compliance")),
+    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "century-bench", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "r2r-broadcast", "comms-blackout", "building-interlock", "intersection-row", "energy-scheduler", "tenant-isolation", "shadow-splitter", "ota-patcher", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "fleet-kms", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
 
@@ -2441,6 +2489,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_gr = sub.add_parser("go-residency", help="Verify Native Go Zero-Dep Telemetry PII & Cross-Border Residency Scanner (-race + js/wasm)")
     p_gr.set_defaults(func=_cmd_go_residency)
+
+    p_ax = sub.add_parser("atex-shield", help="Run Hazardous-Atmosphere & ATEX/IECEx Intrinsically-Safe Energy Governor suite (Zone 0/1/2 + T1..T6)")
+    p_ax.set_defaults(func=_cmd_atex_shield)
+
+    p_ir = sub.add_parser("intersection-row", help="Run Dynamic Fleet Traffic-Intersection & Deadlock-Free Right-of-Way Reservation Governor suite")
+    p_ir.set_defaults(func=_cmd_intersection_row)
+
+    p_fd = sub.add_parser("fmeda-dc", help="Run ISO 26262 / IEC 61508 FMEDA & Hardware Diagnostic-Coverage (SPFM/LFM/PMHF) Verifier suite")
+    p_fd.set_defaults(func=_cmd_fmeda_dc)
+
+    p_ge = sub.add_parser("go-envelope", help="Verify Native Go Zero-Dep OIF-v2 Canonical Policy-Envelope & Rate-Limit Verifier (-race + js/wasm)")
+    p_ge.set_defaults(func=_cmd_go_envelope)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

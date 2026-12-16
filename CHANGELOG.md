@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [145.0.0] — 2026-12-15
+
+### Hazardous-Environment & Formal Assurance Governance: ATEX/IECEx Intrinsically-Safe Shield, Intersection ROW & Deadlock Governor, ISO 26262 FMEDA/DC Verifier & Native Go Policy-Envelope Verifier (5-Workstream Parallel Release)
+- **WS1 — Hazardous-Atmosphere & ATEX/IECEx Intrinsically-Safe Energy Governor (`src/gpai/robotics/atex_hazmat_shield.py`, `gpai atex-shield`):** Enforces IEC 60079 Zone 0/1/2 ceilings on explosive gas (`% LEL`, derate `>= 10%`, trip `>= 20%`), surface temperature classes (`T1..T6`), spark ignition energy (`<= 20 uJ`), and purge pressure (`>= 50 Pa`), with NaN fail-closed `INTRINSIC_SAFE_CUTOFF` and HMAC-SHA256 OIF-v2 bundles (`0` fail-open).
+- **WS2 — Dynamic Fleet Traffic-Intersection & Deadlock-Free Right-of-Way Reservation Governor (`src/gpai/mesh/intersection_row_governor.py`, `gpai intersection-row`):** Authenticated spatio-temporal reservation mutex for multi-robot intersections with wait-for graph cycle detection and priority-ordered deadlock breaking (`DEADLOCK_YIELD_BREAK`), emergency vehicle preemption (`EMERGENCY_PREEMPT_CLEAR`), forged-signature/invalid-window rejection, and HMAC-signed OIF-v2 bundles (`0` fail-open).
+- **WS3 — Deterministic ISO 26262 / IEC 61508 FMEDA & Hardware Diagnostic-Coverage Verifier (`src/gpai/formal/fmeda_dc_verifier.py`, `gpai fmeda-dc`):** Computes exact `SPFM`, `LFM`, and `PMHF` (FIT) against ISO 26262 `ASIL_B`, `ASIL_C`, and `ASIL_D` ceilings, rejecting non-finite/negative FITs and sealing HMAC-SHA256 `FMEDAProofBundle` (`0` fail-open).
+- **WS4 — Native Go Zero-Dep OIF-v2 Canonical Policy-Envelope & Rate-Limit Verifier (`native/gpai_oif_verifier/envelope_verifier.go`, `envelope_verifier_test.go`, `src/gpai/release/go_envelope_harness.py`, `gpai go-envelope`):** Pure Go stdlib telemetry-stream verifier flagging velocity/force/temperature/LEL/slew-rate breaches, timestamp rollbacks, non-finite values, invalid ceilings, and `physical_execution_authorized: true` injections (`-race` + `js/wasm` clean).
+- **WS5 — Unified v145 89-Track Portal, External Pilot @ `v140.0.0` & Lab Examples (`site/benchmarks.html`):** Upgraded zero-CDN benchmark portal (**89 tracks**) with `#v145HazmatFormalPanel`, upgraded `gpai-external-pilot-demo` to `v140.0.0` (CI green), and pushed `examples/gpai_v145_atex_intersection_and_fmeda.py` to `physical-ai-lab` and `robot-autonomy-lab`.
+
 ## [140.0.0] — 2026-12-15
 
 ### Sovereign Telemetry & Acoustic/FTA Governance: Data Residency & Biometric/PII Redactor, Acoustic/Ultrasonic Noise Shield, IEC 61508 Fault-Tree Verifier & Native Go Residency Scanner (5-Workstream Parallel Release)
