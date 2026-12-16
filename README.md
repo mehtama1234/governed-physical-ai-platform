@@ -1,8 +1,8 @@
 # Governed Physical AI & Autonomy Platform (`gpai`)
 
-**v100.0.0 Century Milestone — Unified Layer `[06]` Verifiable Physical-AI OS: Production Python SDK (0 runtime deps), 100% Zero-Python Single-Binary Go CI Gate, 9/9 4-Way Bit-Exact Embodiments, 53 Verified Benchmark Tracks, and Open Incident Format (OIF-v1 / OIF-v2) verification platform for robotics and physical AI.**
+**v150.0.0 Sesquicentennial Milestone — Unified Layer `[06]` Verifiable Physical-AI OS: 93 Verified Benchmark Tracks, 10-Domain Orchestrator & Master Merkle Ledger, 6-Standard Global Regulatory Matrix, Compositional Assume-Guarantee Verifier, Go Unified Conformance (0 runtime deps), 9/9 4-Way Bit-Exact Embodiments, and Open Incident Format (OIF-v1 / OIF-v2) verification platform for robotics and physical AI.**
 
-[![Version](https://img.shields.io/badge/release-v100.0.0-blue)](https://github.com/mehtama1234/governed-physical-ai-platform/releases/tag/v100.0.0)
+[![Version](https://img.shields.io/badge/release-v150.0.0-blue)](https://github.com/mehtama1234/governed-physical-ai-platform/releases/tag/v150.0.0)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
 [![Runtime Deps](https://img.shields.io/badge/runtime%20deps-0-brightgreen)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -11,7 +11,7 @@
 
 - **Live Mission Control Cockpit:** [mehtama1234.github.io/governed-physical-ai-platform/](https://mehtama1234.github.io/governed-physical-ai-platform/)
 - **Offline Browser Forensic Inspector:** [mehtama1234.github.io/governed-physical-ai-platform/inspector.html](https://mehtama1234.github.io/governed-physical-ai-platform/inspector.html)
-- **Multi-Embodiment Benchmark Portal (53 Tracks, Zero-CDN):** [mehtama1234.github.io/governed-physical-ai-platform/benchmarks.html](https://mehtama1234.github.io/governed-physical-ai-platform/benchmarks.html)
+- **Multi-Embodiment Benchmark Portal (93 Tracks, Zero-CDN):** [mehtama1234.github.io/governed-physical-ai-platform/benchmarks.html](https://mehtama1234.github.io/governed-physical-ai-platform/benchmarks.html)
 - **Live External Pilot Demo (9 CI jobs; latest run status not recorded in this repo):** [mehtama1234/gpai-external-pilot-demo](https://github.com/mehtama1234/gpai-external-pilot-demo)
 - **Full Documentation Hub:** [docs/README.md](docs/README.md)
 
@@ -22,12 +22,12 @@
 ### 1. Drop-In Zero-Python GitHub Actions PR Gate (8 seconds, no Python, no Go)
 
 ```yaml
-- uses: mehtama1234/governed-physical-ai-platform/.github/actions/gpai-policy-gate@v100.0.0
+- uses: mehtama1234/governed-physical-ai-platform/.github/actions/gpai-policy-gate@v145.0.0
   with:
     use-prebuilt-binary: "true"
     zero-python: "true"
     comment-on-pr: "true"
-    release-tag: "v100.0.0"
+    release-tag: "v145.0.0"
     bundle: incidents/bicycle2d_intersection.tar.gz
     baseline-outputs: outputs/baseline.jsonl
     candidate-outputs: outputs/candidate.jsonl
@@ -67,10 +67,14 @@ client.diff_envelope(
 ### 3. Production CLI (`gpai` / `python3 -m gpai`)
 
 ```bash
-gpai --version                                     # gpai 100.0.0
+gpai --version                                     # gpai 150.0.0
 gpai version --json                                # Version + C99/Rust/Go native status
 gpai doctor --format summary                       # 8/8 pre-flight systems diagnostics
 gpai self-audit --format summary                   # 8/8 adversarial audit + 12/12 Go==Python OIF parity
+gpai sesqui-bench                                  # v150 10-Domain Sesquicentennial Orchestrator & Master Merkle Ledger
+gpai global-reg-matrix                             # v150 6-Standard Global Regulatory Compliance Matrix (EU/ISO/IEC/DO/FDA)
+gpai ag-contract                                   # v150 Compositional Assume-Guarantee Contract Verifier
+gpai sesqui-go                                     # v150 Native Go Sesquicentennial Unified Conformance Suite (0 external deps)
 gpai century-bench                                 # v100 End-to-End 6-Layer Open-Robotics Stack Merkle Master Ledger
 gpai regulator-export                              # v100 Multi-Region GSN Safety-Case Compiler (EU AI Act / ISO / DO-178C)
 gpai parity-ledger                                 # v100 9/9 Embodiment Cross-Language Parity & Formal Proof Ledger
@@ -91,18 +95,18 @@ See [docs/CLI_REFERENCE.md](docs/CLI_REFERENCE.md) for every command and flag.
 | Pillar | What It Proves / Enforces | Implementation |
 |---|---|---|
 | **Open Incident Format (OIF-v1.1 / OIF-v2)** | RFC-8785 JCS UTF-8 canonicalization, SHA-256 manifest, Ed25519 trust roots, 12-case Go==Python conformance corpus + canonical byte vectors | [`docs/OPEN_INCIDENT_FORMAT_V1.md`](docs/OPEN_INCIDENT_FORMAT_V1.md), [`corpus/oif_v1_conformance/`](corpus/oif_v1_conformance/) |
-| **100% Zero-Python Single-Binary CI Gate** | Prebuilt `linux/darwin/windows` Go binary (`gpai-oif-verify`) runs OIF-v1/v2 verify + HTTP daemon + O(1) NDJSON stream + WASM + 9/9 embodiment parity with zero Python/Go installs | [`native/gpai_oif_verifier/`](native/gpai_oif_verifier/), [`.github/actions/gpai-policy-gate/action.yml`](.github/actions/gpai-policy-gate/action.yml) |
+| **100% Zero-Python Single-Binary CI Gate** | Prebuilt `linux/darwin/windows` Go binary (`gpai-oif-verify`) runs OIF-v1/v2 verify + HTTP daemon + O(1) NDJSON stream + WASM + 9/9 embodiment parity + v150 Sesquicentennial conformance with zero Python/Go installs | [`native/gpai_oif_verifier/`](native/gpai_oif_verifier/), [`.github/actions/gpai-policy-gate/action.yml`](.github/actions/gpai-policy-gate/action.yml) |
 | **4-Way Bit-Exact N-Version Shields (9/9 Embodiments)** | Zero-heap C99, Rust, Go, and Python safety filters with 0-ULP polynomial trig and 0/5,000+ disagreements across all 9 embodiments | [`native/gpai_rt_core/`](native/gpai_rt_core/), [`native/gpai_rt_rust/`](native/gpai_rt_rust/), [`src/gpai/systems/bicycle_2d.py`](src/gpai/systems/bicycle_2d.py) |
-| **Formal Interval-Arithmetic Reachability** | Outward-rounded interval invariance certificates, SMT-LIB2, and Lean 4 proofs sealed into the v100 parity Merkle root | [`src/gpai/formal/`](src/gpai/formal/), [`src/gpai/systems/bicycle_2d.py`](src/gpai/systems/bicycle_2d.py) |
+| **Formal Interval-Arithmetic & Compositional A-G Proofs** | Outward-rounded interval invariance certificates, SMT-LIB2, Lean 4 proofs, and v150 compositional Assume-Guarantee contracts sealed into the Master Merkle Ledger | [`src/gpai/formal/`](src/gpai/formal/), [`src/gpai/systems/bicycle_2d.py`](src/gpai/systems/bicycle_2d.py) |
 | **Telemetry Ingestors** | Native converters for CSV, NDJSON, LeRobot episodes, 123D Self-Play scenes, and ROS 2 Twist traces with persisted `field_provenance` | [`src/gpai/release/trace_ingest.py`](src/gpai/release/trace_ingest.py), [`src/gpai/sim/self_play_bridge.py`](src/gpai/sim/self_play_bridge.py) |
-| **Zero-CDN Cockpit, Inspector & 53-Track Portal** | Offline Mission Control Cockpit (`site/index.html`), WebCrypto Ed25519 Forensic Inspector (`site/inspector.html`), and 53-track Benchmark Portal (`site/benchmarks.html`) | [`src/gpai/qualification/`](src/gpai/qualification/) |
-| **Independent Re-Audit Readiness** | 800+ automated tests, 8/8 adversarial self-audit, 0 PII/secret leaks, CycloneDX 1.5 SBOM, and `v15.0.1 → v100.0.0` closure brief | [`docs/REAUDIT_BRIEF_V21.md`](docs/REAUDIT_BRIEF_V21.md) |
+| **Zero-CDN Cockpit, Inspector & 93-Track Portal** | Offline Mission Control Cockpit (`site/index.html`), WebCrypto Ed25519 Forensic Inspector (`site/inspector.html`), and 93-track Benchmark Portal (`site/benchmarks.html`) | [`src/gpai/qualification/`](src/gpai/qualification/) |
+| **Independent Re-Audit Readiness** | 1,000+ automated tests, 8/8 adversarial self-audit, 0 PII/secret leaks, CycloneDX 1.5 SBOM, 6-standard global regulatory matrix, and `v15.0.1 → v150.0.0` closure brief | [`docs/REAUDIT_BRIEF_V21.md`](docs/REAUDIT_BRIEF_V21.md) |
 
 ---
 
-## 9-Embodiment 4-Way Bit-Exact Shield Matrix & Unified Layer `[06]` Verifiable Physical-AI OS (`v100.0.0`)
+## 9-Embodiment 4-Way Bit-Exact Shield Matrix & Unified Layer `[06]` Verifiable Physical-AI OS (`v150.0.0`)
 
-GPAI `v100.0.0` (The Century Milestone) unifies the **6-Layer Open-Robotics Stack** with GPAI as **Layer `[06]` Verifiable Physical-AI OS**, spanning **9/9 4-way bit-exact embodiments** (`Python == C99 == Rust == Go`), **53 verified benchmark tracks**, zero third-party runtime dependencies, formal reachability / SMT-LIB2 / Lean 4 certificates, and a zero-CDN offline assurance stack (`physical_execution_authorized: false`). This builds directly on the **9-Embodiment 4-Way Bit-Exact Shield Matrix & Verifiable Physical-AI OS (`v65.0.0`)** foundation through `v100.0.0`.
+GPAI `v150.0.0` (The Sesquicentennial Milestone) unifies the **6-Layer Open-Robotics Stack** with GPAI as **Layer `[06]` Verifiable Physical-AI OS**, spanning **9/9 4-way bit-exact embodiments** (`Python == C99 == Rust == Go`), **93 verified benchmark tracks**, **10-domain orchestrator & master Merkle ledger**, **6-standard global regulatory matrix**, **compositional Assume-Guarantee verifier**, **Go unified conformance**, zero third-party runtime dependencies, formal reachability / SMT-LIB2 / Lean 4 certificates, and a zero-CDN offline assurance stack (`physical_execution_authorized: false`). This builds directly on the **9-Embodiment 4-Way Bit-Exact Shield Matrix & Verifiable Physical-AI OS (`v65.0.0`)** foundation through `v150.0.0`.
 
 ### 6-Layer Open-Robotics Stack (GPAI = Layer `[06]`)
 

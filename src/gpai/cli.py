@@ -1890,11 +1890,59 @@ def _cmd_go_envelope(_args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_sesqui_bench(_args: argparse.Namespace) -> int:
+    from gpai.qualification.sesquicentennial_orchestrator import run_v150_sesquicentennial_suite
+
+    rep = run_v150_sesquicentennial_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_global_reg_matrix(_args: argparse.Namespace) -> int:
+    from gpai.compliance.global_regulatory_matrix import run_v150_global_reg_matrix_suite
+
+    rep = run_v150_global_reg_matrix_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_ag_contract(_args: argparse.Namespace) -> int:
+    from gpai.formal.assume_guarantee_verifier import run_v150_assume_guarantee_suite
+
+    rep = run_v150_assume_guarantee_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_sesqui_go(_args: argparse.Namespace) -> int:
+    from gpai.release.go_sesqui_harness import run_v150_go_sesqui_suite
+
+    rep = run_v150_go_sesqui_suite()
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_passed", False)) and rep.get("physical_execution_authorized") is False
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "go-merkle", "go-crl", "go-wire", "go-timeline", "go-fuzz", "go-quorum", "go-bundle-diff", "go-residency", "go-envelope", "century-go")),
+    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "go-merkle", "go-crl", "go-wire", "go-timeline", "go-fuzz", "go-quorum", "go-bundle-diff", "go-residency", "go-envelope", "century-go", "sesqui-go")),
     ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "teleop-governor", "hrc-governor", "thermal-shield", "wear-governor", "coop-load", "tactile-grasp", "acoustic-shield", "atex-shield", "geofence-utm", "sensor-firewall", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "twin-drift", "auto-calibrate", "plants-bench", "sim3d", "usd-validate", "sandbox")),
-    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "rv-monitor", "fault-tree", "fmeda-dc", "parity-ledger", "proof-export", "conformal-calibrate", "cert-dossier", "regulator-export", "safety-case-diff", "fmea-stpa", "sbom-gate", "residency-redactor", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "model-provenance", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "pqc-verify", "quorum-ceremony", "blackbox-recorder", "security", "sbom", "compliance")),
-    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "century-bench", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "r2r-broadcast", "comms-blackout", "building-interlock", "intersection-row", "energy-scheduler", "tenant-isolation", "shadow-splitter", "ota-patcher", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "rv-monitor", "fault-tree", "fmeda-dc", "ag-contract", "parity-ledger", "proof-export", "conformal-calibrate", "cert-dossier", "regulator-export", "global-reg-matrix", "safety-case-diff", "fmea-stpa", "sbom-gate", "residency-redactor", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "model-provenance", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "pqc-verify", "quorum-ceremony", "blackbox-recorder", "security", "sbom", "compliance")),
+    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "century-bench", "sesqui-bench", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "r2r-broadcast", "comms-blackout", "building-interlock", "intersection-row", "energy-scheduler", "tenant-isolation", "shadow-splitter", "ota-patcher", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "fleet-kms", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
 
@@ -2501,6 +2549,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_ge = sub.add_parser("go-envelope", help="Verify Native Go Zero-Dep OIF-v2 Canonical Policy-Envelope & Rate-Limit Verifier (-race + js/wasm)")
     p_ge.set_defaults(func=_cmd_go_envelope)
+
+    p_sb = sub.add_parser("sesqui-bench", help="Run Sesquicentennial 10-Domain End-to-End Physical-AI Safety-Stack Orchestrator (v105..v145)")
+    p_sb.set_defaults(func=_cmd_sesqui_bench)
+
+    p_grm = sub.add_parser("global-reg-matrix", help="Run Global Multi-Jurisdiction 6-Standard Regulatory Harmonization Matrix compiler")
+    p_grm.set_defaults(func=_cmd_global_reg_matrix)
+
+    p_agc = sub.add_parser("ag-contract", help="Run Formal Compositional Assume-Guarantee (A/G) Contract Verifier suite")
+    p_agc.set_defaults(func=_cmd_ag_contract)
+
+    p_sgo = sub.add_parser("sesqui-go", help="Verify Native Go Zero-Dep Sesquicentennial Unified Conformance Matrix (-race + js/wasm)")
+    p_sgo.set_defaults(func=_cmd_sesqui_go)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

@@ -1,6 +1,6 @@
 # GPAI CLI Reference
 
-> Auto-generated directly from `gpai.cli.build_parser()` (version `145.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
+> Auto-generated directly from `gpai.cli.build_parser()` (version `150.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
 
 Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m gpai <command> [options]`.
 
@@ -31,6 +31,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai go-residency` | Verify Native Go Zero-Dep Telemetry PII & Cross-Border Residency Scanner (-race + js/wasm) | *(none)* |
 | `gpai go-envelope` | Verify Native Go Zero-Dep OIF-v2 Canonical Policy-Envelope & Rate-Limit Verifier (-race + js/wasm) | *(none)* |
 | `gpai century-go` | Run Native Go Century Unified Conformance Suite (0 external deps, 9/9 embodiments, HTTP + NDJSON + WASM) | *(none)* |
+| `gpai sesqui-go` | Verify Native Go Zero-Dep Sesquicentennial Unified Conformance Matrix (-race + js/wasm) | *(none)* |
 
 ## 2D, 3D & Sim Bridges
 
@@ -81,11 +82,13 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai rv-monitor` | Run Deterministic Online O(1)-Memory Runtime Verification (ptMTL/LTL3) Monitor suite | *(none)* |
 | `gpai fault-tree` | Run Deterministic Fault-Tree Analysis & Minimal Cut-Set Probability Verifier suite (IEC 61508 SIL-2/3/4) | *(none)* |
 | `gpai fmeda-dc` | Run ISO 26262 / IEC 61508 FMEDA & Hardware Diagnostic-Coverage (SPFM/LFM/PMHF) Verifier suite | *(none)* |
+| `gpai ag-contract` | Run Formal Compositional Assume-Guarantee (A/G) Contract Verifier suite | *(none)* |
 | `gpai parity-ledger` | Verify & seal 9-Embodiment Cross-Language Bit-Exact Parity & Formal Invariance Master Ledger | *(none)* |
 | `gpai proof-export` | Emit & audit machine-checkable SMT-LIB2 and Lean 4 safety certificates across all 5 embodiments | `--output-dir` |
 | `gpai conformal-calibrate` | Run Split-Conformal & Adaptive Conformal (ACI) Safety Margin Calibration Suite | `--alpha`, `--seed` |
 | `gpai cert-dossier` | Compile fail-closed ISO 26262 / ISO 10218 / DO-178C / EU AI Act Certification Dossier | `--output-dir` |
 | `gpai regulator-export` | Compile Multi-Region GSN Regulator Safety Case (EU AI Act / ISO 10218 / ISO 26262 / IEC 61508 / DO-178C) | *(none)* |
+| `gpai global-reg-matrix` | Run Global Multi-Jurisdiction 6-Standard Regulatory Harmonization Matrix compiler | *(none)* |
 | `gpai safety-case-diff` | Run Deterministic Safety-Case Delta & Cross-Version Regression Diff Compiler suite | *(none)* |
 | `gpai fmea-stpa` | Run Automated Deterministic FMEA / STPA Hazard-Matrix & Residual-Risk Analyzer suite | *(none)* |
 | `gpai sbom-gate` | Run Software Supply-Chain CycloneDX 1.5 SBOM & Zero-Trust Policy Gate suite | *(none)* |
@@ -118,6 +121,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai benchmark` | Run full-stack industrial benchmark suite | `--root`, `--output` |
 | `gpai benchmark-portal` | Generate zero-CDN Multi-Embodiment Benchmark Portal HTML (site/benchmarks.html) | `--output` |
 | `gpai century-bench` | Run End-to-End 6-Layer Open-Robotics Stack Century Grand-Challenge Orchestrator & Merkle Ledger | *(none)* |
+| `gpai sesqui-bench` | Run Sesquicentennial 10-Domain End-to-End Physical-AI Safety-Stack Orchestrator (v105..v145) | *(none)* |
 | `gpai soak` | Run continuous load/soak test verifying 0 FD/thread leaks | `--steps` |
 | `gpai chaos` | Run compound multi-fault chaos suite | `--storm-steps`, `--seed` |
 | `gpai chaos-resilience` | Run Compound Hardware-Fault Chaos & Sidecar/HIL/KMS Resilience Suite with signed OIF-v2 export | `--concurrency`, `--seed` |

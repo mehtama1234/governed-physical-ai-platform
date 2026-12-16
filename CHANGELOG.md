@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [150.0.0] — 2026-12-15
+
+### Sesquicentennial Milestone: 10-Domain End-to-End Orchestrator, 6-Standard Global Regulatory Matrix, Compositional Assume-Guarantee Verifier & Native Go Unified Conformance (5-Workstream Parallel Release)
+- **WS1 — Sesquicentennial 10-Domain End-to-End Physical-AI Safety-Stack Orchestrator (`src/gpai/qualification/sesquicentennial_orchestrator.py`, `gpai sesqui-bench`):** Executes 10 live internal GPAI governance suites spanning `v105..v145` (Thermal Runaway, Geofence UTM, R2R Broadcast, Black-Box Flight Recorder, Post-Quantum WOTS+/XMSS, Cooperative Load Shield, Tactile Grasp Shield, Data Residency Redactor, ATEX/IECEx Shield, and ISO 26262 FMEDA/DC), computes a domain-separated binary SHA-256 Merkle root, and seals an HMAC-SHA256 `SesquicentennialCertificate` (`0` fail-open).
+- **WS2 — Global Multi-Jurisdiction Regulatory Harmonization & Cross-Standard Safety-Case Matrix (`src/gpai/compliance/global_regulatory_matrix.py`, `gpai global-reg-matrix`):** Cross-maps mandatory SHA-256 evidence artifacts across 6 international standards (`EU_AI_ACT_HIGH_RISK`, `ISO_10218_2025`, `ISO_TS_15066`, `IEC_61508_SIL3`, `ISO_26262_ASIL_D`, `IEC_60079_ATEX`), fails closed on missing/malformed digests or `physical_execution_authorized: True`, and seals an HMAC-SHA256 `GlobalRegulatoryDossier` (`0` fail-open).
+- **WS3 — Formal Compositional Assume-Guarantee (`A/G`) Contract Verifier (`src/gpai/formal/assume_guarantee_verifier.py`, `gpai ag-contract`):** Verifies DAG acyclicity (Kahn topological sort) and interval entailment across chained perception -> planner -> safety-shield -> actuator-interlock contracts, surfacing exact `AGContractGap` counterexamples and sealing an HMAC-SHA256 `AGProofBundle` (`0` fail-open).
+- **WS4 — Native Go Zero-Dep Sesquicentennial Unified Conformance Matrix (`native/gpai_oif_verifier/sesqui_conformance.go`, `sesqui_conformance_test.go`, `src/gpai/release/go_sesqui_harness.py`, `gpai sesqui-go`):** Pure Go stdlib unified conformance matrix cross-verifying `ScanTelemetryPayload`, `VerifyEnvelopeStream`, `DiffCanonicalJSON`, and `VerifyQuorumReceipt` under 8-goroutine `-race` determinism and `js/wasm` compilation (`0` fail-open).
+- **WS5 — Unified v150 93-Track Portal, Refreshed Flagship `README.md`, External Pilot @ `v145.0.0` & Lab Examples (`site/benchmarks.html`):** Upgraded zero-CDN benchmark portal (**93 tracks**) with `#v150SesquicentennialPanel`, refreshed flagship `README.md` for `v150.0.0`, upgraded `gpai-external-pilot-demo` to `v145.0.0` (CI green), and pushed `examples/gpai_v150_sesquicentennial_full_stack.py` to `physical-ai-lab` and `robot-autonomy-lab`.
+
 ## [145.0.0] — 2026-12-15
 
 ### Hazardous-Environment & Formal Assurance Governance: ATEX/IECEx Intrinsically-Safe Shield, Intersection ROW & Deadlock Governor, ISO 26262 FMEDA/DC Verifier & Native Go Policy-Envelope Verifier (5-Workstream Parallel Release)

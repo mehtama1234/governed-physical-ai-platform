@@ -582,6 +582,36 @@ from gpai.robotics.atex_hazmat_shield import (
     run_v145_atex_hazmat_suite,
     verify_atex_oif_v2_bundle,
 )
+from gpai.compliance.global_regulatory_matrix import (
+    GlobalRegulatoryDossier,
+    GlobalRegulatoryMatrixCompiler,
+    StandardComplianceResult,
+    StandardEvidenceClaim,
+    run_v150_global_reg_matrix_suite,
+    verify_global_regulatory_dossier,
+)
+from gpai.formal.assume_guarantee_verifier import (
+    AGContractGap,
+    AGProofBundle,
+    AGVerdict,
+    AssumeGuaranteeVerifier,
+    BoundConstraint,
+    ModuleContract,
+    run_v150_assume_guarantee_suite,
+    verify_ag_proof_bundle,
+)
+from gpai.qualification.benchmark_portal import get_v150_benchmark_portal_data
+from gpai.qualification.sesquicentennial_orchestrator import (
+    DomainExecutionRecord,
+    SesquicentennialCertificate,
+    SesquicentennialOrchestrator,
+    run_v150_sesquicentennial_suite,
+    verify_sesquicentennial_certificate,
+)
+from gpai.release.go_sesqui_harness import (
+    run_v150_go_sesqui_suite,
+    verify_v150_go_sesqui_summary,
+)
 
 __all__ = [
     "AUV3DConfig",
@@ -1016,5 +1046,27 @@ __all__ = [
     "verify_fmeda_proof_bundle",
     "verify_intersection_oif_v2_bundle",
     "verify_v145_go_envelope_summary",
+    "AGContractGap",
+    "AGProofBundle",
+    "AGVerdict",
+    "AssumeGuaranteeVerifier",
+    "BoundConstraint",
+    "DomainExecutionRecord",
+    "GlobalRegulatoryDossier",
+    "GlobalRegulatoryMatrixCompiler",
+    "ModuleContract",
+    "SesquicentennialCertificate",
+    "SesquicentennialOrchestrator",
+    "StandardComplianceResult",
+    "StandardEvidenceClaim",
+    "get_v150_benchmark_portal_data",
+    "run_v150_assume_guarantee_suite",
+    "run_v150_global_reg_matrix_suite",
+    "run_v150_go_sesqui_suite",
+    "run_v150_sesquicentennial_suite",
+    "verify_ag_proof_bundle",
+    "verify_global_regulatory_dossier",
+    "verify_sesquicentennial_certificate",
+    "verify_v150_go_sesqui_summary",
 ]
-__version__ = "145.0.0"
+__version__ = "150.0.0"
