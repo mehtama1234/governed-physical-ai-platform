@@ -1,0 +1,10 @@
+# Words and phrases EVERY site bans (hype and vague claims). A site list adds to this; it never removes from it.
+# Format: a plain line is a whole-word, case-insensitive match.
+cutting-edge
+game changer
+leverage synergies
+paradigm shift
+seamless
+seamlessly
+unlock the power
+world-class

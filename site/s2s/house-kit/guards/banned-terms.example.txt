@@ -1,0 +1,9 @@
+# An EXAMPLE banned-terms list. Copy it to your project, replace the entries, and keep your real list private.
+# What belongs here: names, codes and words your project must never publish (internal names, codenames, people,
+# product or customer names, words that over-claim). The guard fails on any match in any scanned file.
+#   word or phrase     whole-word, case-insensitive
+#   re:PATTERN         regular expression, case-insensitive
+internal codename
+lorem ipsum
+re:\bJOB-\d{4}\b
+re:\bTODO\b

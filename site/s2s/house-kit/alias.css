@@ -1,0 +1,26 @@
+/* GENERATED from tokens.json by tokens/generate.py. Do not edit by hand. */
+/* s2s: Sense to Silicon portal names (signaldesk-tokens.css). Portal --page is kit --paper. Portal --paper is kit --card, so it is NOT aliased: a same-name alias would be circular. Use var(--card) where the portal wrote var(--paper). --line-strong, --sand, --ink, --rust, --espresso, --font-display, --font-mono and --measure already share a name; the kit value wins. */
+/* Load after tokens.css. Each name below follows the kit, in light and in dark. */
+:root{
+  --page:var(--paper);
+  --muted:var(--mute);
+  --font-body:var(--font-read);
+  --font-label:var(--font-ui);
+  --space-1:var(--s1);
+  --space-2:var(--s2);
+  --space-3:var(--s3);
+  --space-4:var(--s4);
+  --space-6:var(--s5);
+  --space-8:var(--s6);
+  --gutter-phone:var(--gutter);
+  --target-min:var(--hit);
+  --radius-research:var(--r);
+  --on-espresso:var(--on-dark);
+  --focus:var(--ink);
+}
+/* Not aliased:
+   --paper  collides: portal paper is kit --card
+   --hold  no kit twin: rust is never a status colour
+   --peach  no kit twin
+   --blueprint  no kit twin
+*/

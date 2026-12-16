@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Whitepaper — Governed Physical AI</title>
+<meta name="description" content="Six-plane architectural whitepaper for Governed Physical AI Platform.">
+<link rel="stylesheet" href="house-kit/fonts.css">
+<link rel="stylesheet" href="house-kit/tokens.css">
+<link rel="stylesheet" href="house-kit/alias.css">
+<link rel="stylesheet" href="house-kit/components.css">
+<link rel="stylesheet" href="house-kit/premium.css">
+<link rel="stylesheet" href="house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="gpai-s2s.css">
+<script src="house-kit/premium.js"></script>
+<script src="house-kit/components.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to content</a>
+<header class="hk-appbar">
+  <div class="hk-wrap gpai-nav-wrap" style="justify-content:space-between;width:100%">
+    <a class="hk-appbar__brand" href="index.html">GPAI v150.0.0</a>
+    <nav class="hk-appbar__nav" aria-label="Primary">
+      <a href="index.html">Start</a><a href="whitepaper.html" aria-current="page">Whitepaper</a><a href="workbench.html">Workbench</a><a href="ledger.html">Ledger</a><a href="../benchmarks.html">93-Track Atlas</a><a href="../inspector.html">Inspector</a>
+    </nav>
+    <div class="hk-appbar__end">
+      <button type="button" class="gpai-theme-btn" id="gpaiThemeToggle" aria-label="Toggle light or dark theme">Theme</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="hk-wrap" style="padding-top:var(--s4)">
+
+<section class="hk-section">
+  <p class="gpai-kicker">Technical Whitepaper · GPAI v150.0.0</p>
+  <h1>Six deterministic planes for governed physical AI</h1>
+  <p class="hk-lede">Every plane follows four beats: the physical problem, why obvious shortcuts fail, the exact mechanism, and where software proof stops.</p>
+  <figure class="hk-figure hk-drawn " data-hk-loupe data-hk-first><div class="hk-stage" style="--ar:1.695"><svg class="dk" viewBox="-163.62 -20.40 507.37 299.40" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Six-plane governed physical AI stack"><title>Six-plane governed physical AI stack</title><polygon class="gp" points="0.0,-13.0 337.7,182.0 180.1,273.0 -157.6,78.0"/><polygon class="ft e" points="0.0,-7.8 315.2,174.2 180.1,252.2 -135.1,70.2"/><polygon class="fl e" points="-135.1,78.0 180.1,260.0 180.1,252.2 -135.1,70.2"/><polygon class="fr e" points="315.2,182.0 180.1,260.0 180.1,252.2 315.2,174.2"/><polygon class="side-h" points="-135.1,78.0 180.1,260.0 180.1,252.2 -135.1,70.2"/><path class="gl" d="M22.5 5.2L-112.6 83.2M45.0 18.2L-90.1 96.2M67.5 31.2L-67.5 109.2M90.1 44.2L-45.0 122.2M112.6 57.2L-22.5 135.2M135.1 70.2L0.0 148.2M157.6 83.2L22.5 161.2M180.1 96.2L45.0 174.2M202.6 109.2L67.5 187.2M225.2 122.2L90.1 200.2M247.7 135.2L112.6 213.2M270.2 148.2L135.1 226.2M292.7 161.2L157.6 239.2M-22.5 5.2L292.7 187.2M-45.0 18.2L270.2 200.2M-67.5 31.2L247.7 213.2M-90.1 44.2L225.2 226.2M-112.6 57.2L202.6 239.2"/><g data-part="p1"><polygon class="ft e" points="-31.5,-2.6 4.5,18.2 -40.5,44.2 -76.6,23.4"/><polygon class="fl e" points="-76.6,52.0 -40.5,72.8 -40.5,44.2 -76.6,23.4"/><polygon class="fr e" points="4.5,46.8 -40.5,72.8 -40.5,44.2 4.5,18.2"/></g><g data-part="p2"><polygon class="ft e" points="15.8,19.5 51.8,40.3 6.8,66.3 -29.3,45.5"/><polygon class="fl e" points="-29.3,79.3 6.8,100.1 6.8,66.3 -29.3,45.5"/><polygon class="fr e" points="51.8,74.1 6.8,100.1 6.8,66.3 51.8,40.3"/></g><g class="focus" data-part="p3"><polygon class="ft e" points="65.3,27.3 105.8,50.7 56.3,79.3 15.8,55.9"/><polygon class="fl e" points="15.8,107.9 56.3,131.3 56.3,79.3 15.8,55.9"/><polygon class="fr e" points="105.8,102.7 56.3,131.3 56.3,79.3 105.8,50.7"/></g><g data-part="p4"><polygon class="ft e" points="114.8,71.5 150.9,92.3 105.8,118.3 69.8,97.5"/><polygon class="fl e" points="69.8,136.5 105.8,157.3 105.8,118.3 69.8,97.5"/><polygon class="fr e" points="150.9,131.3 105.8,157.3 105.8,118.3 150.9,92.3"/></g><g data-part="p5"><polygon class="ft e" points="162.1,96.2 198.1,117.0 153.1,143.0 117.1,122.2"/><polygon class="fl e" points="117.1,163.8 153.1,184.6 153.1,143.0 117.1,122.2"/><polygon class="fr e" points="198.1,158.6 153.1,184.6 153.1,143.0 198.1,117.0"/></g><g data-state="notrun"><polygon class="tex" points="211.7,166.4 252.2,189.8 207.2,215.8 166.6,192.4"/><path class="ghost" d="M211.7 166.4L252.2 189.8M252.2 189.8L207.2 215.8M207.2 215.8L166.6 192.4M166.6 192.4L211.7 166.4M211.7 127.4L252.2 150.8M252.2 150.8L207.2 176.8M207.2 176.8L166.6 153.4M166.6 153.4L211.7 127.4M211.7 166.4L211.7 127.4M252.2 189.8L252.2 150.8M207.2 215.8L207.2 176.8M166.6 192.4L166.6 153.4"/></g><polygon class="halo" points="93.4,123.5 88.9,125.8 83.9,127.7 78.5,129.3 72.7,130.4 66.8,131.1 60.8,131.3 54.8,131.1 48.8,130.4 43.1,129.3 37.7,127.7 32.7,125.8 28.1,123.5 24.2,120.9 20.8,118.0 18.1,114.9 16.2,111.5 15.0,108.1 14.6,104.6 15.0,101.2 16.2,97.8 18.1,94.4 20.8,91.3 24.2,88.4 28.1,85.8 32.7,83.5 37.7,81.6 43.1,80.0 48.8,78.9 54.8,78.2 60.8,78.0 66.8,78.2 72.7,78.9 78.5,80.0 83.9,81.6 88.9,83.5 93.4,85.8 97.4,88.4 100.8,91.3 103.5,94.4 105.4,97.8 106.6,101.2 107.0,104.6 106.6,108.1 105.4,111.5 103.5,114.9 100.8,118.0 97.4,120.9"/><path class="co-l" d="M-36.0 20.8L-38.2 15.6"/><circle class="co-d" cx="-36.0" cy="20.8" r="2.6"/><path class="co-l co-off" d="M11.3 42.9L10.3 47.4"/><circle class="co-d co-off" cx="11.3" cy="42.9" r="2.6"/><path class="co-l co-f" d="M60.8 53.3L60.8 48.3"/><circle class="co-d co-f" cx="60.8" cy="53.3" r="2.6"/><path class="co-l co-off" d="M110.3 94.9L111.8 99.4"/><circle class="co-d co-off" cx="110.3" cy="94.9" r="2.6"/><path class="co-l" d="M157.6 119.6L159.4 114.6"/><circle class="co-d" cx="157.6" cy="119.6" r="2.6"/><path class="co-l" d="M209.4 152.1L211.8 156.1"/><circle class="co-d" cx="209.4" cy="152.1" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="above" style="--x:24.71%;--y:12.02%"><span class="hk-co__k" aria-hidden="true">1</span><b>Shields</b><span class="hk-co__v">forces &amp; limits</span></span><span class="hk-co" data-side="below" data-phone="off" style="--x:34.27%;--y:22.65%"><span class="hk-co__k" aria-hidden="true">2</span><b>Fleet Mesh</b><span class="hk-co__v">PLC &amp; traffic</span></span><span class="hk-co" data-side="above" data-state="focus" style="--x:44.23%;--y:22.95%"><span class="hk-co__k" aria-hidden="true">3</span><b>Formal Proofs</b><span class="hk-co__v">FTA / FMEDA / A-G</span></span><span class="hk-co" data-side="below" data-phone="off" style="--x:54.29%;--y:40.01%"><span class="hk-co__k" aria-hidden="true">4</span><b>Black Box</b><span class="hk-co__v">PQC &amp; quorum</span></span><span class="hk-co" data-side="above" style="--x:63.67%;--y:45.09%"><span class="hk-co__k" aria-hidden="true">5</span><b>Go &amp; WASM</b><span class="hk-co__v">zero-Python gate</span></span><span class="hk-co" data-side="below" data-state="notrun" style="--x:73.99%;--y:58.95%"><span class="hk-co__k" aria-hidden="true">6</span><b>Field Robot</b><span class="hk-co__v">Not run</span></span></div></div><ul class="hk-sr"><li>1: Shields, forces &amp; limits</li><li>2: Fleet Mesh, PLC &amp; traffic</li><li>3: Formal Proofs, FTA / FMEDA / A-G</li><li>4: Black Box, PQC &amp; quorum</li><li>5: Go &amp; WASM, zero-Python gate</li><li>6: Field Robot, Not run</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 01</b><span class="hk-figplate__t">Six deterministic software planes verify actions, proofs, and audit trails before release. Hardware deployment stays out of scope.</span><span class="hk-pill hk-label" data-hk-label>Architecture diagram</span></figcaption></figure>
+</section>
+
+
+<section class="hk-section" id="plane-1">
+  <p class="gpai-kicker">Plane 01 · Physical Safety Shields</p>
+  <h2>Stopping force, heat, gas, and noise hazards before actuation</h2>
+  <div class="gpai-beat-grid">
+    <div class="gpai-beat">
+      <p class="gpai-kicker">01 · The Problem</p>
+      <p>AI policies optimize task completion, not physical limits. A slight slip, battery overheat, or explosive gas leak can cause real harm.</p>
+    </div>
+    <div class="gpai-beat">
+      <p class="gpai-kicker">02 · Why Shortcuts Fail</p>
+      <p>Simple post-hoc clipping ignores coupled physics. Clipping grip force without checking Coulomb friction drops fragile objects or crushes them.</p>
+    </div>
+    <div class="gpai-beat">
+      <p class="gpai-kicker">03 · The Mechanism</p>
+      <p>Deterministic shields check Coulomb cones, OSHA noise ceilings, ATEX Zone 0/1/2 limits, and thermal budgets on every tick. Bad inputs trigger an immediate safe stop.</p>
+    </div>
+    <div class="gpai-beat">
+      <p class="gpai-kicker">04 · Where Proof Stops</p>
+      <p>Shields verify kinematics and sensor limits in software. Real actuator lag and mechanical wear require hardware-in-the-loop qualification.</p>
+    </div>
+  </div>
+  <details class="hk-fold">
+    <summary>Worked check and reproducible CLI command</summary>
+    <div class="hk-fold__body">
+      <p>ATEX Zone 0 trips at 20% LEL or 20 uJ spark energy. Tactile shield enforces friction cone F_t &lt;= mu * F_n and anti-crush ceiling.</p>
+      <pre class="gpai-code">gpai atex-shield &amp;&amp; gpai tactile-grasp &amp;&amp; gpai acoustic-shield</pre>
+    </div>
+  </details>
+</section>
+
+<section class="hk-section" id="plane-2">
+  <p class="gpai-kicker">Plane 02 · Fleet &amp; Building Interlocks</p>
+  <h2>Coordinating elevators, fire doors, and multi-robot intersections</h2>
+  <div class="gpai-beat-grid">
+    <div class="gpai-beat">
+      <p class="gpai-kicker">01 · The Problem</p>
+      <p>Robots share corridors, elevators, and heavy loads with humans and other machines. Uncoordinated fleets deadlock or block emergency exits.</p>
+    </div>
+    <div class="gpai-beat">
+      <p class="gpai-kicker">02 · Why Shortcuts Fail</p>
+      <p>First-come polling without signed permits fails under network drops. A stale elevator signal or missing fire-alarm override traps people.</p>
+    </div>
+    <div class="gpai-beat">
+      <p class="gpai-kicker">03 · The Mechanism</p>
+      <p>Authenticated PLC permits expire within 30 seconds. A wait-for graph breaks intersection deadlocks by priority, and fire alarms always force clear egress.</p>
+    </div>
+    <div class="gpai-beat">
+      <p class="gpai-kicker">04 · Where Proof Stops</p>
+      <p>Simulated PLC handshakes prove protocol logic. Live field deployment still requires certified hardware safety PLCs wired to physical relays.</p>
+    </div>
+  </div>
+  <details class="hk-fold">
+    <summary>Worked check and reproducible CLI command</summary>
+    <div class="hk-fold__body">
+      <p>3-robot circular wait-for cycle A-&gt;B-&gt;C-&gt;A resolves by yielding the lowest-priority unit. Fire alarm overrides all active permits.</p>
+      <pre class="gpai-code">gpai building-interlock &amp;&amp; gpai intersection-row &amp;&amp; gpai coop-load</pre>
+    </div>
+  </details>
+</section>
+
+<section class="hk-section" id="plane-3">
+  <p class="gpai-kicker">Plane 03 · Formal Verification</p>
+  <h2>Computing exact Fault-Tree, FMEDA, and Assume-Guarantee proofs</h2>
+  <div class="gpai-beat-grid">
+    <div class="gpai-beat">
+      <p class="gpai-kicker">01 · The Problem</p>
+      <p>Running a few happy-path tests never proves rare hardware failures stay below safety targets. Regulators require quantitative reliability bounds.</p>
+    </div>
+    <div class="gpai-beat">
+      <p class="gpai-kicker">02 · Why Shortcuts Fail</p>
+      <p>Spreadsheet estimates drift from code and hide single points of failure. Informal checklists miss broken assumptions between perception and planning.</p>
+    </div>
+    <div class="gpai-beat">
+      <p class="gpai-kicker">03 · The Mechanism</p>
+      <p>Pure-stdlib engines compute exact MOCUS minimal cut-sets, IEC 61508 PFH, ISO 26262 SPFM/LFM/PMHF, and compositional Assume-Guarantee interval entailment.</p>
+    </div>
+    <div class="gpai-beat">
+      <p class="gpai-kicker">04 · Where Proof Stops</p>
+      <p>Formal models assume independent basic events and accurate component FIT tables. Common-cause field failures need physical stress testing.</p>
+    </div>
+  </div>
+  <details class="hk-fold">
+    <summary>Worked check and reproducible CLI command</summary>
+    <div class="hk-fold__body">
+      <p>ISO 26262 ASIL-D requires SPFM &gt;= 99%, LFM &gt;= 90%, and PMHF &lt;= 10 FIT. Any order-1 cut-set fails closed immediately.</p>
+      <pre class="gpai-code">gpai fault-tree &amp;&amp; gpai fmeda-dc &amp;&amp; gpai ag-contract</pre>
+    </div>
+  </details>
+</section>
+
+<section class="hk-section" id="plane-4">
+  <p class="gpai-kicker">Plane 04 · Cryptographic &amp; Post-Quantum Attestation</p>
+  <h2>Sealing black-box evidence so incidents cannot be altered</h2>
+  <div class="gpai-beat-grid">
+    <div class="gpai-beat">
+      <p class="gpai-kicker">01 · The Problem</p>
+      <p>After a near-miss, teams need proof of what the robot saw and commanded. Plain log files can be edited, truncated, or forged.</p>
+    </div>
+    <div class="gpai-beat">
+      <p class="gpai-kicker">02 · Why Shortcuts Fail</p>
+      <p>Unsigned JSON logs or single-key signatures break when one key leaks. Classical-only signatures also face future quantum harvest risks.</p>
+    </div>
+    <div class="gpai-beat">
+      <p class="gpai-kicker">03 · The Mechanism</p>
+      <p>A ring-buffer flight recorder chains every frame with SHA-256. WOTS+/XMSS hash signatures and 3-of-5 quorum HSM ceremonies seal release approvals.</p>
+    </div>
+    <div class="gpai-beat">
+      <p class="gpai-kicker">04 · Where Proof Stops</p>
+      <p>Software key custody proves signature math and anti-replay rules. Production fleets must store custodian keys inside FIPS-certified hardware modules.</p>
+    </div>
+  </div>
+  <details class="hk-fold">
+    <summary>Worked check and reproducible CLI command</summary>
+    <div class="hk-fold__body">
+      <p>WOTS+ uses 67 SHA-256 chains per signature with strict one-time leaf tracking. Reusing any leaf triggers OTS_KEY_REUSE_BLOCKED.</p>
+      <pre class="gpai-code">gpai blackbox-recorder &amp;&amp; gpai pqc-verify &amp;&amp; gpai quorum-ceremony</pre>
+    </div>
+  </details>
+</section>
+
+<section class="hk-section" id="plane-5">
+  <p class="gpai-kicker">Plane 05 · Zero-Python Go/WASM Gate &amp; Data Residency</p>
+  <h2>Verifying bundles and scrubbing PII without trusting the runtime</h2>
+  <div class="gpai-beat-grid">
+    <div class="gpai-beat">
+      <p class="gpai-kicker">01 · The Problem</p>
+      <p>CI pipelines and auditors should not need a heavy Python stack to check safety evidence. Robot telemetry can also leak faces, GPS, or API keys across borders.</p>
+    </div>
+    <div class="gpai-beat">
+      <p class="gpai-kicker">02 · Why Shortcuts Fail</p>
+      <p>Letting the same codebase verify its own logs hides serialization bugs. Regex-only log scrubbing misses nested biometric fields and regional rules.</p>
+    </div>
+    <div class="gpai-beat">
+      <p class="gpai-kicker">03 · The Mechanism</p>
+      <p>An independent zero-dependency Go binary verifies OIF-v2 streams, envelopes, diffs, and EU/US/JP residency rules natively and in browser WebAssembly.</p>
+    </div>
+    <div class="gpai-beat">
+      <p class="gpai-kicker">04 · Where Proof Stops</p>
+      <p>Static scanners catch known PII keys and token patterns. Unstructured camera pixels still need dedicated edge blurring before export.</p>
+    </div>
+  </div>
+  <details class="hk-fold">
+    <summary>Worked check and reproducible CLI command</summary>
+    <div class="hk-fold__body">
+      <p>EU telemetry may export only to eu-central-1. Cross-border exports or leaked face_embedding keys fail closed with zero data emitted.</p>
+      <pre class="gpai-code">gpai residency-redactor &amp;&amp; gpai go-residency &amp;&amp; gpai go-envelope &amp;&amp; gpai sesqui-go</pre>
+    </div>
+  </details>
+</section>
+
+<section class="hk-section" id="plane-6">
+  <p class="gpai-kicker">Plane 06 · Global Regulatory Harmonization</p>
+  <h2>Mapping measured artifacts across six international standards</h2>
+  <div class="gpai-beat-grid">
+    <div class="gpai-beat">
+      <p class="gpai-kicker">01 · The Problem</p>
+      <p>Global fleets face overlapping rules across Europe, North America, and industrial robotics bodies. Manual cross-mapping slows every release.</p>
+    </div>
+    <div class="gpai-beat">
+      <p class="gpai-kicker">02 · Why Shortcuts Fail</p>
+      <p>Maintaining six separate PDF checklists guarantees drift between releases. A missing SBOM digest or stale safety case slips past review.</p>
+    </div>
+    <div class="gpai-beat">
+      <p class="gpai-kicker">03 · The Mechanism</p>
+      <p>One compiler maps 64-hex SHA-256 evidence digests across EU AI Act, ISO 10218, ISO/TS 15066, IEC 61508, ISO 26262, and IEC 60079 ATEX.</p>
+    </div>
+    <div class="gpai-beat">
+      <p class="gpai-kicker">04 · Where Proof Stops</p>
+      <p>Automated dossiers assemble verifiable engineering evidence. Final legal conformity still requires an accredited notified body assessment.</p>
+    </div>
+  </div>
+  <details class="hk-fold">
+    <summary>Worked check and reproducible CLI command</summary>
+    <div class="hk-fold__body">
+      <p>All 6 standards require 100% artifact coverage and physical_execution_authorized: false before the dossier HMAC is sealed.</p>
+      <pre class="gpai-code">gpai global-reg-matrix &amp;&amp; gpai sesqui-bench &amp;&amp; gpai sbom-gate</pre>
+    </div>
+  </details>
+</section>
+
+
+<section class="hk-section">
+  <div class="gpai-card gpai-card--sand">
+    <p class="gpai-kicker">Honesty Boundary</p>
+    <h2>What this platform does not claim</h2>
+    <p>Every module enforces `physical_execution_authorized: false`. Software proofs and deterministic simulations never replace certified hardware safety relays or notified-body inspection.</p>
+    <span class="hk-pill hk-pill--notrun">Not run</span>
+  </div>
+</section>
+
+</main>
+
+<footer class="gpai-footer">
+  <div class="hk-wrap">
+    <div class="hk-seal">
+      <div class="hk-seal__wax" aria-hidden="true">GP</div>
+      <div>
+        <p class="hk-seal__note"><strong>Governed Physical AI Platform v150.0.0</strong>. Software verification and qualification engine only. Live motor actuation stays disabled (`physical_execution_authorized: false`).</p>
+        <p class="hk-seal__hash">Evidence manifest SHA-256: 91c5c49c32659115… · <a href="ledger.html">Full audit ledger</a> · <a href="../index.html">Executive cockpit</a></p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root = document.documentElement;
+  var saved = null;
+  try { saved = localStorage.getItem('gpai-s2s-theme'); } catch (e) {}
+  if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+  var btn = document.getElementById('gpaiThemeToggle');
+  if (btn) {
+    btn.addEventListener('click', function(){
+      var cur = root.getAttribute('data-theme');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('gpai-s2s-theme', next); } catch (e) {}
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,248 @@
+/* Governed Physical AI Platform — Sense-to-Silicon site styles.
+   Uses house-kit v2.0.0 tokens exclusively (no raw hex, no raw px font sizes, no green).
+   Rust (--rust) is reserved strictly for the single focus element per page/scope. */
+
+.gpai-nav-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.gpai-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s15);
+  margin-top: var(--s3);
+}
+
+.gpai-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--s3);
+}
+
+.gpai-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--s2);
+}
+
+.gpai-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: var(--s3);
+}
+
+.gpai-card--sand {
+  background: var(--sand);
+}
+
+.gpai-card h3 {
+  margin-bottom: var(--s1);
+}
+
+.gpai-kicker {
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  letter-spacing: var(--track-kicker);
+  text-transform: uppercase;
+  color: var(--mute);
+  margin: 0 0 var(--s1);
+}
+
+.gpai-stat-val {
+  font-family: var(--font-display);
+  font-size: var(--t-display);
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums lining-nums;
+  margin: 0 0 var(--s1);
+}
+
+.gpai-stat-label {
+  font-family: var(--font-ui);
+  font-size: var(--t-label);
+  color: var(--mute);
+  margin: 0 0 var(--s1);
+}
+
+.gpai-ladder {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: var(--s2);
+  list-style: none;
+  margin: var(--s3) 0 0;
+  padding: 0;
+}
+
+.gpai-ladder li {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: var(--s2);
+}
+
+.gpai-beat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--s2);
+  margin: var(--s2) 0;
+}
+
+.gpai-beat {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: var(--s2);
+}
+
+.gpai-code {
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  background: var(--sand);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: var(--s2);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: var(--s2) 0 0;
+}
+
+.gpai-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card);
+}
+
+.gpai-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-ui);
+  font-size: var(--t-label);
+}
+
+.gpai-table th,
+.gpai-table td {
+  text-align: left;
+  padding: var(--s15) var(--s2);
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.gpai-table th {
+  font-family: var(--font-mono);
+  color: var(--mute);
+  border-bottom: 1px solid var(--line-strong);
+  white-space: nowrap;
+}
+
+.gpai-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.gpai-mono {
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  overflow-wrap: anywhere;
+}
+
+.gpai-workbench-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  margin-bottom: var(--s2);
+}
+
+.gpai-wb-btn {
+  min-height: var(--hit);
+  min-width: var(--hit);
+  padding: var(--s1) var(--s2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  cursor: pointer;
+}
+
+.gpai-wb-btn[aria-pressed="true"] {
+  background: var(--espresso);
+  color: var(--on-dark);
+  border-color: var(--espresso);
+}
+
+.gpai-footer {
+  background: var(--espresso);
+  color: var(--on-dark);
+  padding: var(--s5) 0;
+  margin-top: var(--s6);
+}
+
+.gpai-footer a {
+  color: var(--on-dark);
+}
+
+.gpai-footer p {
+  color: var(--on-bar-mute);
+}
+
+.gpai-door-list {
+  list-style: none;
+  margin: var(--s3) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line-strong);
+}
+
+.gpai-door-list li {
+  border-bottom: 1px solid var(--line);
+}
+
+.gpai-door-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s2);
+  align-items: center;
+  min-height: var(--hit);
+  padding: var(--s2) 0;
+  text-decoration: none;
+}
+
+.gpai-door-link:hover .gpai-door-title {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.gpai-door-title {
+  font-family: var(--font-display);
+  font-size: var(--t-h3);
+  display: block;
+}
+
+.gpai-door-desc {
+  font-family: var(--font-ui);
+  font-size: var(--t-body);
+  color: var(--mute);
+  display: block;
+}
+
+.gpai-door-arrow {
+  font-family: var(--font-mono);
+  font-size: var(--t-body);
+}
+
+.gpai-theme-btn {
+  min-height: var(--hit);
+  min-width: var(--hit);
+  padding: 0 var(--s15);
+  border: 1px solid var(--bar-line);
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--on-bar);
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  cursor: pointer;
+}

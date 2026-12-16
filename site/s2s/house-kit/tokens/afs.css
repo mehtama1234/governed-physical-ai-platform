@@ -1,0 +1,22 @@
+/* GENERATED from tokens.json by tokens/generate.py. Do not edit by hand. */
+/* afs: AI for Sciences names (apps/portfolio-hub/frontend/styles.css). AFS --card and --paper are not aliased: --card has the same name as the kit token, and AFS --paper is a sand band, which collides with kit --paper; use var(--sand). AFS --accent is kit --rust (the one thing in focus). */
+/* Load after tokens.css. Each name below follows the kit, in light and in dark. */
+:root{
+  --bg:var(--paper);
+  --surface:var(--card);
+  --muted:var(--mute);
+  --accent:var(--rust);
+  --serif:var(--font-read);
+  --display:var(--font-display);
+  --label:var(--font-ui);
+  --mono:var(--font-mono);
+  --on-accent:var(--card);
+}
+/* Not aliased:
+   --paper  collides: AFS paper is a sand band, use --sand
+   --accent-deep  no kit twin
+   --peach  no kit twin
+   --blueprint  no kit twin: not in the kit palette
+   --seal  no kit twin: kit seal is --wax
+   --soft  no kit twin
+*/

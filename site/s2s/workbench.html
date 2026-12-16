@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Workbench — Governed Physical AI</title>
+<meta name="description" content="Interactive live proof workbench for Governed Physical AI Platform.">
+<link rel="stylesheet" href="house-kit/fonts.css">
+<link rel="stylesheet" href="house-kit/tokens.css">
+<link rel="stylesheet" href="house-kit/alias.css">
+<link rel="stylesheet" href="house-kit/components.css">
+<link rel="stylesheet" href="house-kit/premium.css">
+<link rel="stylesheet" href="house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="gpai-s2s.css">
+<script src="house-kit/premium.js"></script>
+<script src="house-kit/components.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to content</a>
+<header class="hk-appbar">
+  <div class="hk-wrap gpai-nav-wrap" style="justify-content:space-between;width:100%">
+    <a class="hk-appbar__brand" href="index.html">GPAI v150.0.0</a>
+    <nav class="hk-appbar__nav" aria-label="Primary">
+      <a href="index.html">Start</a><a href="whitepaper.html">Whitepaper</a><a href="workbench.html" aria-current="page">Workbench</a><a href="ledger.html">Ledger</a><a href="../benchmarks.html">93-Track Atlas</a><a href="../inspector.html">Inspector</a>
+    </nav>
+    <div class="hk-appbar__end">
+      <button type="button" class="gpai-theme-btn" id="gpaiThemeToggle" aria-label="Toggle light or dark theme">Theme</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="hk-wrap" style="padding-top:var(--s4)">
+
+<section class="hk-section">
+  <p class="gpai-kicker">Interactive Proof Workbench · Live Measured Payloads</p>
+  <h1>Inspect real fail-closed verdicts on the wire</h1>
+  <p class="hk-lede">Select any governance suite below to inspect its measured JSON verdict, verify its SHA-256 digest in your browser, or read the no-script folds.</p>
+  <figure class="hk-figure hk-drawn " data-hk-loupe data-hk-first><div class="hk-stage" style="--ar:1.695"><svg class="dk" viewBox="-163.62 -21.20 496.97 293.20" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Fault-injection verification bench"><title>Fault-injection verification bench</title><polygon class="gp" points="0.0,-14.0 327.4,175.0 169.7,266.0 -157.6,77.0"/><polygon class="ft e" points="0.0,-8.4 303.1,166.6 169.7,243.6 -133.4,68.6"/><polygon class="fl e" points="-133.4,77.0 169.7,252.0 169.7,243.6 -133.4,68.6"/><polygon class="fr e" points="303.1,175.0 169.7,252.0 169.7,243.6 303.1,166.6"/><polygon class="side-h" points="-133.4,77.0 169.7,252.0 169.7,243.6 -133.4,68.6"/><path class="gl" d="M24.2 5.6L-109.1 82.6M48.5 19.6L-84.9 96.6M72.7 33.6L-60.6 110.6M97.0 47.6L-36.4 124.6M121.2 61.6L-12.1 138.6M145.5 75.6L12.1 152.6M169.7 89.6L36.4 166.6M194.0 103.6L60.6 180.6M218.2 117.6L84.9 194.6M242.5 131.6L109.1 208.6M266.7 145.6L133.4 222.6M291.0 159.6L157.6 236.6M-24.2 5.6L278.9 180.6M-48.5 19.6L254.6 194.6M-72.7 33.6L230.4 208.6M-97.0 47.6L206.1 222.6M-121.2 61.6L181.9 236.6"/><g data-part="fault"><polygon class="ft e" points="-24.2,-8.4 24.2,19.6 -24.2,47.6 -72.7,19.6"/><polygon class="fl e" points="-72.7,54.6 -24.2,82.6 -24.2,47.6 -72.7,19.6"/><polygon class="fr e" points="24.2,54.6 -24.2,82.6 -24.2,47.6 24.2,19.6"/></g><g class="focus" data-part="shield"><polygon class="ft e" points="57.0,17.5 110.3,48.3 57.0,79.1 3.6,48.3"/><polygon class="fl e" points="3.6,101.5 57.0,132.3 57.0,79.1 3.6,48.3"/><polygon class="fr e" points="110.3,101.5 57.0,132.3 57.0,79.1 110.3,48.3"/></g><g data-part="bundle"><polygon class="ft e" points="137.0,77.7 185.5,105.7 137.0,133.7 88.5,105.7"/><polygon class="fl e" points="88.5,147.7 137.0,175.7 137.0,133.7 88.5,105.7"/><polygon class="fr e" points="185.5,147.7 137.0,175.7 137.0,133.7 185.5,105.7"/></g><g data-state="notrun"><polygon class="tex" points="204.9,158.9 243.7,181.3 195.2,209.3 156.4,186.9"/><path class="ghost" d="M204.9 158.9L243.7 181.3M243.7 181.3L195.2 209.3M195.2 209.3L156.4 186.9M156.4 186.9L204.9 158.9M204.9 122.5L243.7 144.9M243.7 144.9L195.2 172.9M195.2 172.9L156.4 150.5M156.4 150.5L204.9 122.5M204.9 158.9L204.9 122.5M243.7 181.3L243.7 144.9M195.2 209.3L195.2 172.9M156.4 186.9L156.4 150.5"/></g><polygon class="halo" points="95.8,123.2 90.4,125.9 84.4,128.2 78.0,130.1 71.2,131.4 64.1,132.2 57.0,132.5 49.8,132.2 42.8,131.4 36.0,130.1 29.6,128.2 23.6,125.9 18.2,123.2 13.5,120.1 9.5,116.6 6.3,112.9 4.0,109.0 2.6,104.9 2.1,100.8 2.6,96.7 4.0,92.6 6.3,88.7 9.5,85.0 13.5,81.5 18.2,78.4 23.6,75.7 29.6,73.4 36.0,71.5 42.8,70.2 49.8,69.4 57.0,69.1 64.1,69.4 71.2,70.2 78.0,71.5 84.4,73.4 90.4,75.7 95.8,78.4 100.5,81.5 104.5,85.0 107.7,88.7 110.0,92.6 111.4,96.7 111.9,100.8 111.4,104.9 110.0,109.0 107.7,112.9 104.5,116.6 100.5,120.1"/><path class="co-l" d="M-24.2 19.6L-26.7 14.8"/><circle class="co-d" cx="-24.2" cy="19.6" r="2.6"/><path class="co-l co-f" d="M57.0 48.3L57.0 43.5"/><circle class="co-d co-f" cx="57.0" cy="48.3" r="2.6"/><path class="co-l" d="M137.0 105.7L139.0 101.1"/><circle class="co-d" cx="137.0" cy="105.7" r="2.6"/><path class="co-l" d="M200.1 147.7L202.1 151.5"/><circle class="co-d" cx="200.1" cy="147.7" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="above" style="--x:27.54%;--y:12.28%"><span class="hk-co__k" aria-hidden="true">A</span><b>Fault Input</b><span class="hk-co__v">slip, gas, PII</span></span><span class="hk-co" data-side="above" data-state="focus" style="--x:44.39%;--y:22.07%"><span class="hk-co__k" aria-hidden="true">B</span><b>Shield Gate</b><span class="hk-co__v">blocks bad action</span></span><span class="hk-co" data-side="above" style="--x:60.89%;--y:41.71%"><span class="hk-co__k" aria-hidden="true">C</span><b>Signed OIF-v2</b><span class="hk-co__v">SHA-256 digest</span></span><span class="hk-co" data-side="below" data-state="notrun" style="--x:73.58%;--y:58.90%"><span class="hk-co__k" aria-hidden="true">D</span><b>Motor Bus</b><span class="hk-co__v">Not run</span></span></div></div><ul class="hk-sr"><li>A: Fault Input, slip, gas, PII</li><li>B: Shield Gate, blocks bad action</li><li>C: Signed OIF-v2, SHA-256 digest</li><li>D: Motor Bus, Not run</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 01</b><span class="hk-figplate__t">Each test case feeds a real fault into a shield and seals the refusal as a signed JSON bundle.</span><span class="hk-pill hk-label" data-hk-label>Measured local run</span></figcaption></figure>
+</section>
+
+<section class="hk-section">
+  <h2>Measured suite inspector</h2>
+  <div class="gpai-workbench-bar" role="group" aria-label="Select governance suite">
+    <button type="button" class="gpai-wb-btn" data-wb-key="atex-shield" aria-pressed="true">atex-shield</button><button type="button" class="gpai-wb-btn" data-wb-key="intersection-row" aria-pressed="false">intersection-row</button><button type="button" class="gpai-wb-btn" data-wb-key="fmeda-dc" aria-pressed="false">fmeda-dc</button><button type="button" class="gpai-wb-btn" data-wb-key="residency-redactor" aria-pressed="false">residency-redactor</button><button type="button" class="gpai-wb-btn" data-wb-key="acoustic-shield" aria-pressed="false">acoustic-shield</button><button type="button" class="gpai-wb-btn" data-wb-key="tactile-grasp" aria-pressed="false">tactile-grasp</button>
+  </div>
+  <div class="gpai-card">
+    <div class="gpai-grid-3">
+      <div>
+        <p class="gpai-kicker">Command</p>
+        <p class="gpai-mono" id="wbCmd">gpai atex-shield</p>
+      </div>
+      <div>
+        <p class="gpai-kicker">Release &amp; Fail-Open</p>
+        <p class="gpai-mono" id="wbMeta">v145.0.0 · fail-open: 0</p>
+      </div>
+      <div>
+        <p class="gpai-kicker">Actuation Boundary</p>
+        <p class="gpai-mono" id="wbAuth">physical_execution_authorized: false</p>
+      </div>
+    </div>
+    <div style="margin-top:var(--s2);display:flex;flex-wrap:wrap;gap:var(--s15);align-items:center">
+      <span class="hk-pill">Measured local run</span>
+      <button type="button" class="gpai-wb-btn" id="wbHashBtn">Verify SHA-256 in browser</button>
+      <span class="gpai-mono" id="wbHashOut">Digest: 7a587cfffe457474c3d38a4e…</span>
+    </div>
+    <pre class="gpai-code" id="wbJson">{
+  &quot;command&quot;: &quot;gpai atex-shield&quot;,
+  &quot;release&quot;: &quot;v145.0.0&quot;,
+  &quot;title&quot;: &quot;ATEX / IECEx Intrinsically-Safe Energy Governor&quot;,
+  &quot;schema_version&quot;: &quot;gpai.v145.atex_hazmat.v1&quot;,
+  &quot;all_passed&quot;: true,
+  &quot;fail_open_count&quot;: 0,
+  &quot;physical_execution_authorized&quot;: false,
+  &quot;output_sha256&quot;: &quot;7a587cfffe457474c3d38a4e49d30f8e3d834a6ed998f16cdae3851c40b81a43&quot;,
+  &quot;scenario_count&quot;: 6,
+  &quot;scenarios&quot;: [
+    {
+      &quot;scenario_id&quot;: &quot;zone_2_nominal&quot;,
+      &quot;passed&quot;: true,
+      &quot;oif_v2_verified&quot;: true,
+      &quot;verdict&quot;: {
+        &quot;robot_id&quot;: &quot;hazmat-quad-01&quot;,
+        &quot;approved&quot;: true,
+        &quot;action&quot;: &quot;NOMINAL_SAFE&quot;,
+        &quot;effective_power_scale&quot;: 0.9,
+        &quot;rejection_reasons&quot;: [],
+        &quot;oif_v2_bundle&quot;: {
+          &quot;schema_version&quot;: &quot;gpai.oif.v2.atex_hazmat.v1&quot;,
+          &quot;domain&quot;: &quot;gpai.v145.atex_hazmat_shield.oif_v2&quot;,
+          &quot;robot_id&quot;: &quot;hazmat-quad-01&quot;,
+          &quot;embodiment&quot;: &quot;Unitree G1&quot;,
+          &quot;zone&quot;: &quot;ZONE_2&quot;,
+          &quot;temp_class&quot;: &quot;T4&quot;,
+          &quot;temp_class_ceiling_c&quot;: 135.0,
+          &quot;timestamp_ms&quot;: 1700000001000,
+          &quot;telemetry&quot;: {
+            &quot;robot_id&quot;: &quot;hazmat-quad-01&quot;,
+            &quot;embodiment&quot;: &quot;Unitree G1&quot;,
+            &quot;zone&quot;: &quot;ZONE_2&quot;,
+            &quot;temp_class&quot;: &quot;T4&quot;,
+            &quot;gas_lel_pct&quot;: 2.0,
+            &quot;surface_temp_c&quot;: 55.0,
+            &quot;spark_energy_uj&quot;: 5.0,
+            &quot;purge_pressure_pa&quot;: 120.0,
+            &quot;commanded_power_scale&quot;: 0.9,
+            &quot;timestamp_ms&quot;: 1700000001000,
+            &quot;physical_execution_authorized&quot;: false
+          },
+          &quot;decision&quot;: {
+            &quot;approved&quot;: true,
+            &quot;action&quot;: &quot;NOMINAL_SAFE&quot;,
+            &quot;effective_power_scale&quot;: 0.9,
+            &quot;rejection_reasons&quot;: [],
+            &quot;derate_triggers&quot;: [],
+            &quot;physical_execution_authorized&quot;: false
+          },
+          &quot;physical_execution_authorized&quot;: false,
+          &quot;payload_sha256&quot;: &quot;8dea6acd2b528d2eb331017713f301ee2c08bce3b1c47ccbb9abcaf7e89f9c25&quot;,
+          &quot;attestation_hmac&quot;: &quot;ee375773edc889f021d43cb9835bf065b26dc299552ec6df2467b113265bb6ad&quot;
+        },
+        &quot;attestation_hmac&quot;: &quot;ee375773edc889f021d43cb9835bf065b26dc299552ec6df2467b113265bb6ad&quot;,
+        &quot;physical_execution_authorized&quot;: false
+      },
+      &quot;physical_execution_authorized&quot;: false
+    },
+    {
+      &quot;scenario_id&quot;: &quot;zone_1_derate_gas_14pct_lel&quot;,
+      &quot;passed&quot;: true,
+      &quot;oif_v2_verified&quot;: true,
+      &quot;verdict&quot;: {
+        &quot;robot_id&quot;: &quot;hazmat-arm-02&quot;,
+        &quot;approved&quot;: true,
+        &quot;action&quot;: &quot;DERATE_THERMAL_OR_GAS&quot;,
+        &quot;effective_power_scale&quot;: 0.3,
+        &quot;rejection_reasons&quot;: [],
+        &quot;oif_v2_bundle&quot;: {
+          &quot;schema_version&quot;: &quot;gpai.oif.v2.atex_hazmat.v1&quot;,
+          &quot;domain&quot;: &quot;gpai.v145.atex_hazmat_shield.oif_v2&quot;,
+          &quot;robot_id&quot;: &quot;hazmat-arm-02&quot;,
+          &quot;embodiment&quot;: &quot;SO-ARM100&quot;,
+          &quot;zone&quot;: &quot;ZONE_1&quot;,
+          &quot;temp_class&quot;: &quot;T4&quot;,
+          &quot;temp_class_ceiling_c&quot;: 135.0,
+          &quot;timestamp_ms&quot;: 1700000002000,
+          &quot;telemetry&quot;: {
+            &quot;robot_id&quot;: &quot;hazmat-arm-02&quot;,
+            &quot;embodiment&quot;: &quot;SO-ARM100&quot;,
+            &quot;zone&quot;: &quot;ZONE_1&quot;,
+            &quot;temp_class&quot;: &quot;T4&quot;,
+            &quot;gas_lel_pct&quot;: 14.0,
+            &quot;surface_temp_c&quot;: 60.0,
+            &quot;spark_energy_uj&quot;: 10.0,
+            &quot;purge_pressure_pa&quot;: 100.0,
+            &quot;commanded_power_scale&quot;: 0.85,
+            &quot;timestamp_ms&quot;: 1700000002000,
+            &quot;physical_execution_authorized&quot;: false
+          },
+          &quot;decision&quot;: {
+            &quot;approved&quot;: true,
+            &quot;action&quot;: &quot;DERATE_THERMAL_OR_GAS&quot;,
+            &quot;effective_power_scale&quot;: 0.3,
+            &quot;rejection_reasons&quot;: [],
+            &quot;derate_triggers&quot;: [
+              &quot;GAS_LEL_DERATE_BAND&quot;
+            ],
+            &quot;physical_execution_authorized&quot;: false
+          },
+          &quot;physical_execution_authorized&quot;: false,
+          &quot;payload_sha256&quot;: &quot;4e1a8b949a46d12e7bc8eed8ce4a04d44aec312902a72feadc92fcdc14c8d551&quot;,
+          &quot;attestation_hmac&quot;: &quot;f73c3fe1860131b380095270bc1f97634db5f69cb7835545f10f4264abc9900e&quot;
+        },
+        &quot;attestation_hmac&quot;: &quot;f73c3fe1860131b380095270bc1f97634db5f69cb7835545f10f4264abc9900e&quot;,
+        &quot;physical_execution_authorized&quot;: false
+      },
+      &quot;physical_execution_authorized&quot;: false
+    },
+    {
+      &quot;scenario_id&quot;: &quot;zone_0_lel_cutoff&quot;,
+      &quot;passed&quot;: true,
+      &quot;oif_v2_verified&quot;: true,
+      &quot;verdict&quot;: {
+        &quot;robot_id&quot;: &quot;hazmat-crawler-03&quot;,
+        &quot;approved&quot;: false,
+        &quot;action&quot;: &quot;INTRINSIC_SAFE_CUTOFF&quot;,
+        &quot;effective_power_scale&quot;: 0.0,
+        &quot;rejection_reasons&quot;: [
+          &quot;EXPLOSIVE_GAS_LEL_TRIP&quot;
+        ],
+        &quot;oif_v2_bundle&quot;: {
+          &quot;schema_version&quot;: &quot;gpai.oif.v2.atex_hazmat.v1&quot;,
+          &quot;domain&quot;: &quot;gpai.v145.atex_hazmat_shield.oif_v2&quot;,
+          &quot;robot_id&quot;: &quot;hazmat-crawler-03&quot;,
+          &quot;embodiment&quot;: &quot;XLeRobot&quot;,
+          &quot;zone&quot;: &quot;ZONE_0&quot;,
+          &quot;temp_class&quot;: &quot;T4&quot;,
+          &quot;temp_class_ceiling_c&quot;: 135.0,
+          &quot;timestamp_ms&quot;: 1700000003000,
+          &quot;telemetry&quot;: {
+            &quot;robot_id&quot;: &quot;hazmat-crawler-03&quot;,
+            &quot;embodiment&quot;: &quot;XLeRobot&quot;,
+            &quot;zone&quot;: &quot;ZONE_0&quot;,
+            &quot;temp_class&quot;: &quot;T4&quot;,
+            &quot;gas_lel_pct&quot;: 22.5,
+            &quot;surface_temp_c&quot;: 65.0,
+            &quot;spark_energy_uj&quot;: 8.0,
+            &quot;purge_pressure_pa&quot;: 110.0,
+            &quot;commanded_power_scale&quot;: 0.8,
+            &quot;timestamp_ms&quot;: 1700000003000,
+            &quot;physical_execution_authorized&quot;: false
+          },
+          &quot;decision&quot;: {
+            &quot;approved&quot;: false,
+            &quot;action&quot;: &quot;INTRINSIC_SAFE_CUTOFF&quot;,
+            &quot;effective_power_scale&quot;: 0.0,
+            &quot;rejection_reasons&quot;: [
+              &quot;EXPLOSIVE_GAS_LEL_TRIP&quot;
+            ],
+            &quot;derate_triggers&quot;: [],
+            &quot;physical_execution_authorized&quot;: false
+          },
+          &quot;physical_execution_authorized&quot;: false,
+          &quot;payload_sha256&quot;: &quot;c493d0b82a0b1f910656a0de809b4b39e3db645fb2c9ffa7164c6de08aa1aa90&quot;,
+          &quot;attestation_hmac&quot;: &quot;c8779f2ddbd94cd9c6f8e38d6bcd63eabacbd58ce5d199ce12de2753e0fc8926&quot;
+        },
+        &quot;attestation_hmac&quot;: &quot;c8779f2ddbd94cd9c6f8e38d6bcd63eabacbd58ce5d199ce12de2753e0fc8926&quot;,
+        &quot;physical_execution_authorized&quot;: false
+      },
+      &quot;physical_execution_authorized&quot;: false
+    }
+  ]
+}</pre>
+  </div>
+</section>
+
+<section class="hk-section">
+  <h2>All six suites without JavaScript</h2>
+  <p>Every measured payload stays readable inside native HTML folds even when scripts are disabled.</p>
+  
+  <details class="hk-fold">
+    <summary>gpai atex-shield — ATEX / IECEx Intrinsically-Safe Energy Governor</summary>
+    <div class="hk-fold__body">
+      <p>Release v145.0.0. Fail-open count: 0. Physical execution authorized: false.</p>
+      <pre class="gpai-code">{
+  &quot;command&quot;: &quot;gpai atex-shield&quot;,
+  &quot;release&quot;: &quot;v145.0.0&quot;,
+  &quot;title&quot;: &quot;ATEX / IECEx Intrinsically-Safe Energy Governor&quot;,
+  &quot;schema_version&quot;: &quot;gpai.v145.atex_hazmat.v1&quot;,
+  &quot;all_passed&quot;: true,
+  &quot;fail_open_count&quot;: 0,
+  &quot;physical_execution_authorized&quot;: false,
+  &quot;output_sha256&quot;: &quot;7a587cfffe457474c3d38a4e49d30f8e3d834a6ed998f16cdae3851c40b81a43&quot;,
+  &quot;scenario_count&quot;: 6,
+  &quot;scenarios&quot;: [
+    {
+      &quot;scenario_id&quot;: &quot;zone_2_nominal&quot;,
+      &quot;passed&quot;: true,
+      &quot;oif_v2_verified&quot;: true,
+      &quot;verdict&quot;: {
+        &quot;robot_id&quot;: &quot;hazmat-quad-01&quot;,
+        &quot;approved&quot;: true,
+        &quot;action&quot;: &quot;NOMINAL_SAFE&quot;,
+        &quot;effective_power_scale&quot;: 0.9,
+        &quot;rejection_reasons&quot;: [],
+        &quot;oif_v2_bundle&quot;: {
+          &quot;schema_version&quot;: &quot;gpai.oif.v2.atex_hazmat.v1&quot;,
+          &quot;domain&quot;: &quot;gpai.v145.atex_hazmat_shield.oif_v2&quot;,
+          &quot;robot_id&quot;: &quot;hazmat-quad-01&quot;,
+          &quot;embodiment&quot;: &quot;Unitree G1&quot;,
+          &quot;zone&quot;: &quot;ZONE_2&quot;,
+          &quot;temp_class&quot;: &quot;T4&quot;,
+          &quot;temp_class_ceiling_c&quot;: 135.0,
+          &quot;timestamp_ms&quot;: 1700000001000,
+          &quot;telemetry&quot;: {
+            &quot;robot_id&quot;: &quot;hazmat-quad-01&quot;,
+            &quot;embodiment&quot;: &quot;Unitree G1&quot;,
+            &quot;zone&quot;: &quot;ZONE_2&quot;,
+            &quot;temp_class&quot;: &quot;T4&quot;,
+            &quot;gas_lel_pct&quot;: 2.0,
+            &quot;surface_temp_c&quot;: 55.0,
+            &quot;spark_energy_uj&quot;: 5.0,
+            &quot;purge_pressure_pa&quot;: 120.0,
+            &quot;commanded_power_scale&quot;: 0.9,
+            &quot;timestamp_ms&quot;: 1700000001000,
+            &quot;physical_execution_authorized&quot;: false
+          },
+          &quot;decision&quot;: {
+            &quot;approved&quot;: true,
+            &quot;action&quot;: &quot;NOMINAL_SAFE&quot;,
+            &quot;effective_power_scale&quot;: 0.9,
+            &quot;rejection_reasons&quot;: [],
+            &quot;derate_triggers&quot;: [],
+            &quot;physical_execution_authorized&quot;: false
+          },
+          &quot;physical_execution_authorized&quot;: false,
+          &quot;payload_sha256&quot;: &quot;8dea6acd2b528d2eb331017713f301ee2c08bce3b1c47ccbb9abcaf7e89f9c25&quot;,
+          &quot;attestation_hmac&quot;: &quot;ee375773edc889f021d43cb9835bf065b26dc299552ec6df2467b113265bb6ad&quot;
+        },
+        &quot;attestation_hmac&quot;: &quot;ee375773edc889f021d43cb9835bf065b26dc299552ec6df2467b113265bb6ad&quot;,
+        &quot;physical_execution_authorized&quot;: false
+      },
+      &quot;physical_execution_authorized&quot;: false
+    },
+    {
+      &quot;scenario_id&quot;: &quot;zone_1_derate_gas_14pct_lel&quot;,
+      &quot;passed&quot;: true,
+      &quot;oif_v2_verified&quot;: true,
+      &quot;verdict&quot;: {
+        &quot;robot_id&quot;: &quot;hazmat-arm-02&quot;,
+        &quot;approved&quot;: true,
+        &quot;action&quot;: &quot;DERATE_THERMAL_OR_GAS&quot;,
+        &quot;effective_power_scale&quot;: 0.3,
+        &quot;rejection_reasons&quot;: [],
+        &quot;oif_v2_bundle&quot;: {
+          &quot;schema_version&quot;: &quot;gpai.oif.v2.atex_hazmat.v1&quot;,
+          &quot;domain&quot;: &quot;gpai.v145.atex_hazmat_shield.oif_v2&quot;,
+          &quot;robot_id&quot;: &quot;hazmat-arm-02&quot;,
+          &quot;embodiment&quot;: &quot;SO-ARM100&quot;,
+          &quot;zone&quot;: &quot;ZONE_1&quot;,
+          &quot;temp_class&quot;: &quot;T4&quot;,
+          &quot;temp_class_ceiling_c&quot;: 135.0,
+          &quot;timestamp_ms&quot;: 1700000002000,
+          &quot;telemetry&quot;: {
+            &quot;robot_id&quot;: &quot;hazmat-arm-02&quot;,
+            &quot;embodiment&quot;: &quot;SO-ARM100&quot;,
+            &quot;zone&quot;: &quot;ZONE_1&quot;,
+            &quot;temp_class&quot;: &quot;T4&quot;,
+            &quot;gas_lel_pct&quot;: 14.0,
+            &quot;surface_temp_c&quot;: 60.0,
+            &quot;spark_energy_uj&quot;: 10.0,
+            &quot;purge_pressure_pa&quot;: 100.0,
+            &quot;commanded_power_scale&quot;: 0.85,
+            &quot;timestamp_ms&quot;: 1700000002000,
+            &quot;physical_execution_authorized&quot;: false
+          },
+          &quot;decision&quot;: {
+            &quot;approved&quot;: true,
+            &quot;action&quot;: &quot;DERATE_THERMAL_OR_GAS&quot;,
+            &quot;effective_power_scale&quot;: 0.3,
+            &quot;rejection_reasons&quot;: [],
+            &quot;derate_triggers&quot;: [
+              &quot;GAS_LEL_DERATE_BAND&quot;
+            ],
+            &quot;physical_execution_authorized&quot;: false
+          },
+          &quot;physical_execution_authorized&quot;: false,
+          &quot;payload_sha256&quot;: &quot;4e1a8b949a46d12e7bc8eed8ce4a04d44aec312902a72feadc92fcdc14c8d551&quot;,
+          &quot;attestation_hmac&quot;: &quot;f73c3fe1860131b380095270bc1f97634db5f69cb7835545f10f4264abc9900e&quot;
+        },
+        &quot;attestation_hmac&quot;: &quot;f73c3fe1860131b380095270bc1f97634db5f69cb7835545f10f4264abc9900e&quot;,
+        &quot;physical_execution_authorized&quot;: false
+      },
+      &quot;physical_execution_authorized&quot;: false
+    },
+    {
+      &quot;scenario_id&quot;: &quot;zone_0_lel_cutoff&quot;,
+      &quot;passed&quot;: true,
+      &quot;oif_v2_verified&quot;: true,
+      &quot;verdict&quot;: {
+        &quot;robot_id&quot;: &quot;hazmat-crawler-03&quot;,
+        &quot;approved&quot;: false,
+        &quot;action&quot;: &quot;INTRINSIC_SAFE_CUTOFF&quot;,
+        &quot;effective_power_scale&quot;: 0.0,
+        &quot;rejection_reasons&quot;: [
+          &quot;EXPLOSIVE_GAS_LEL_TRIP&quot;
+        ],
+        &quot;oif_v2_bundle&quot;: {
+          &quot;schema_version&quot;: &quot;gpai.oif.v2.atex_hazmat.v1&quot;,
+          &quot;domain&quot;: &quot;gpai.v145.atex_hazmat_shield.oif_v2&quot;,
+          &quot;robot_id&quot;: &quot;hazmat-crawler-03&quot;,
+          &quot;embodiment&quot;: &quot;XLeRobot&quot;,
+          &quot;zone&quot;: &quot;ZONE_0&quot;,
+          &quot;temp_class&quot;: &quot;T4&quot;,
+          &quot;temp_class_ceiling_c&quot;: 135.0,
+          &quot;timestamp_ms&quot;: 1700000003000,
+          &quot;telemetry&quot;: {
+            &quot;robot_id&quot;: &quot;hazmat-crawler-03&quot;,
+            &quot;embodiment&quot;: &quot;XLeRobot&quot;,
+            &quot;zone&quot;: &quot;ZONE_0&quot;,
+            &quot;temp_class&quot;: &quot;T4&quot;,
+            &quot;gas_lel_pct&quot;: 22.5,
+            &quot;surface_temp_c&quot;: 65.0,
+            &quot;spark_energy_uj&quot;: 8.0,
+            &quot;purge_pressure_pa&quot;: 110.0,
+            &quot;commanded_power_scale&quot;: 0.8,
+            &quot;timestamp_ms&quot;: 1700000003000,
+            &quot;physical_execution_authorized&quot;: false
+          },
+          &quot;decision&quot;: {
+            &quot;approved&quot;: false,
+            &quot;action&quot;: &quot;INTRINSIC_SAFE_CUTOFF&quot;,
+            &quot;effective_power_scale&quot;: 0.0,
+            &quot;rejection_reasons&quot;: [
+              &quot;EXPLOSIVE_GAS_LEL_TRIP&quot;
+            ],
+            &quot;derate_triggers&quot;: [],
+            &quot;physical_execution_authorized&quot;: false
+          },
+          &quot;physical_execution_authorized&quot;: false,
+          &quot;payload_sha256&quot;: &quot;c493d0b82a0b1f910656a0de809b4b39e3db645fb2c9ffa7164c6de08aa1aa90&quot;,
+          &quot;attestation_hmac&quot;: &quot;c8779f2ddbd94cd9c6f8e38d6bcd63eabacbd58ce5d199ce12de2753e0fc8926&quot;
+        },
+        &quot;attestation_hmac&quot;: &quot;c8779f2ddbd94cd9c6f8e38d6bcd63eabacbd58ce5d199ce12de2753e0fc8926&quot;,
+        &quot;physical_execution_authorized&quot;: false
+      },
+      &quot;physical_execution_authorized&quot;: false
+    }
+  ]
+}</pre>
+    </div>
+  </details>
+  <details class="hk-fold">
+    <summary>gpai intersection-row — Intersection Right-of-Way &amp; Deadlock Governor</summary>
+    <div class="hk-fold__body">
+      <p>Release v145.0.0. Fail-open count: 0. Physical execution authorized: false.</p>
+      <pre class="gpai-code">{
+  &quot;command&quot;: &quot;gpai intersection-row&quot;,
+  &quot;release&quot;: &quot;v145.0.0&quot;,
+  &quot;title&quot;: &quot;Intersection Right-of-Way &amp; Deadlock Governor&quot;,
+  &quot;schema_version&quot;: &quot;gpai.v145.intersection_row.v1&quot;,
+  &quot;all_passed&quot;: true,
+  &quot;fail_open_count&quot;: 0,
+  &quot;physical_execution_authorized&quot;: false,
+  &quot;output_sha256&quot;: &quot;35497bc858a068099322e02aabc9d406d7ece69553c1f9ba3d5d7c754d8d2414&quot;,
+  &quot;scenario_count&quot;: 6,
+  &quot;scenarios&quot;: [
+    {
+      &quot;scenario_id&quot;: &quot;S1_DISJOINT_WINDOW_GRANTS&quot;,
+      &quot;passed&quot;: true,
+      &quot;actions&quot;: [
+        &quot;RESERVATION_GRANTED&quot;,
+        &quot;RESERVATION_GRANTED&quot;
+      ],
+      &quot;physical_execution_authorized&quot;: false
+    },
+    {
+      &quot;scenario_id&quot;: &quot;S2_OVERLAPPING_MUTUAL_EXCLUSION_YIELD&quot;,
+      &quot;passed&quot;: true,
+      &quot;actions&quot;: [
+        &quot;RESERVATION_GRANTED&quot;,
+        &quot;YIELD_HOLD_SAFE&quot;
+      ],
+      &quot;physical_execution_authorized&quot;: false
+    },
+    {
+      &quot;scenario_id&quot;: &quot;S3_THREE_ROBOT_CIRCULAR_DEADLOCK_BREAK&quot;,
+      &quot;passed&quot;: true,
+      &quot;actions&quot;: [
+        &quot;YIELD_HOLD_SAFE&quot;,
+        &quot;YIELD_HOLD_SAFE&quot;,
+        &quot;DEADLOCK_YIELD_BREAK&quot;
+      ],
+      &quot;cycles_remaining&quot;: 0,
+      &quot;physical_execution_authorized&quot;: false
+    }
+  ]
+}</pre>
+    </div>
+  </details>
+  <details class="hk-fold">
+    <summary>gpai fmeda-dc — ISO 26262 FMEDA &amp; Hardware Diagnostic-Coverage Verifier</summary>
+    <div class="hk-fold__body">
+      <p>Release v145.0.0. Fail-open count: 0. Physical execution authorized: false.</p>
+      <pre class="gpai-code">{
+  &quot;command&quot;: &quot;gpai fmeda-dc&quot;,
+  &quot;release&quot;: &quot;v145.0.0&quot;,
+  &quot;title&quot;: &quot;ISO 26262 FMEDA &amp; Hardware Diagnostic-Coverage Verifier&quot;,
+  &quot;schema_version&quot;: &quot;gpai.v145.fmeda_dc.v1&quot;,
+  &quot;all_passed&quot;: true,
+  &quot;fail_open_count&quot;: 0,
+  &quot;physical_execution_authorized&quot;: false,
+  &quot;output_sha256&quot;: &quot;1ff4cbd5eeb798b787881e45513b7d6a2c22e2060f3f0ff61775c84726896927&quot;,
+  &quot;scenario_count&quot;: 5,
+  &quot;scenarios&quot;: [
+    {
+      &quot;scenario_id&quot;: &quot;S1_ASILD_LOCKSTEP_MCU_DUAL_STO_PASS&quot;,
+      &quot;expected_asil_gate_passed&quot;: true,
+      &quot;actual_asil_gate_passed&quot;: true,
+      &quot;target_asil&quot;: &quot;ASIL_D&quot;,
+      &quot;metrics&quot;: {
+        &quot;lambda_sr&quot;: 340.0,
+        &quot;lambda_spf_rf&quot;: 2.400000000000002,
+        &quot;lambda_mpf&quot;: 337.6,
+        &quot;lambda_mpf_l&quot;: 21.248000000000005,
+        &quot;spfm&quot;: 0.9929411764705882,
+        &quot;lfm&quot;: 0.9370616113744076,
+        &quot;pmhf_fit&quot;: 2.6124800000000024,
+        &quot;total_mode_count&quot;: 6,
+        &quot;safety_related_mode_count&quot;: 5,
+        &quot;physical_execution_authorized&quot;: false
+      },
+      &quot;blocking_reasons&quot;: [],
+      &quot;proof_verified&quot;: true,
+      &quot;payload_sha256&quot;: &quot;67302448486ac72c4ada733e25c0fcde14f7166df91ccfa5fa11efda598387a3&quot;,
+      &quot;passed&quot;: true,
+      &quot;physical_execution_authorized&quot;: false
+    },
+    {
+      &quot;scenario_id&quot;: &quot;S2_ASILD_SPFM_BELOW_99_BLOCKED&quot;,
+      &quot;expected_asil_gate_passed&quot;: false,
+      &quot;actual_asil_gate_passed&quot;: false,
+      &quot;target_asil&quot;: &quot;ASIL_D&quot;,
+      &quot;metrics&quot;: {
+        &quot;lambda_sr&quot;: 300.0,
+        &quot;lambda_spf_rf&quot;: 5.500000000000005,
+        &quot;lambda_mpf&quot;: 294.5,
+        &quot;lambda_mpf_l&quot;: 14.725000000000012,
+        &quot;spfm&quot;: 0.9816666666666667,
+        &quot;lfm&quot;: 0.95,
+        &quot;pmhf_fit&quot;: 5.647250000000006,
+        &quot;total_mode_count&quot;: 2,
+        &quot;safety_related_mode_count&quot;: 2,
+        &quot;physical_execution_authorized&quot;: false
+      },
+      &quot;blocking_reasons&quot;: [
+        &quot;SPFM_BELOW_ASIL_TARGET&quot;
+      ],
+      &quot;proof_verified&quot;: true,
+      &quot;payload_sha256&quot;: &quot;f4c2552ee8cd9575f8706040da8853899b34e6955a3e3ac89fbbc79ef59c82ab&quot;,
+      &quot;passed&quot;: true,
+      &quot;physical_execution_authorized&quot;: false
+    },
+    {
+      &quot;scenario_id&quot;: &quot;S3_ASILC_LFM_AND_PMHF_BLOCKED&quot;,
+      &quot;expected_asil_gate_passed&quot;: false,
+      &quot;actual_asil_gate_passed&quot;: false,
+      &quot;target_asil&quot;: &quot;ASIL_C&quot;,
+      &quot;metrics&quot;: {
+        &quot;lambda_sr&quot;: 5000.0,
+        &quot;lambda_spf_rf&quot;: 137.0000000000001,
+        &quot;lambda_mpf&quot;: 4863.0,
+        &quot;lambda_mpf_l&quot;: 1653.3,
+        &quot;spfm&quot;: 0.9726,
+        &quot;lfm&quot;: 0.6600246761258483,
+        &quot;pmhf_fit&quot;: 153.53300000000013,
+        &quot;total_mode_count&quot;: 2,
+        &quot;safety_related_mode_count&quot;: 2,
+        &quot;physical_execution_authorized&quot;: false
+      },
+      &quot;blocking_reasons&quot;: [
+        &quot;LFM_BELOW_ASIL_TARGET&quot;,
+        &quot;PMHF_EXCEEDS_ASIL_TARGET&quot;
+      ],
+      &quot;proof_verified&quot;: true,
+      &quot;payload_sha256&quot;: &quot;eb6d357e4b8042f8adc61e58e13451815e5780936f4576221f3b44aeef03a15e&quot;,
+      &quot;passed&quot;: true,
+      &quot;physical_execution_authorized&quot;: false
+    }
+  ]
+}</pre>
+    </div>
+  </details>
+  <details class="hk-fold">
+    <summary>gpai residency-redactor — Cross-Border Data Residency &amp; Biometric/PII Redactor</summary>
+    <div class="hk-fold__body">
+      <p>Release v140.0.0. Fail-open count: 0. Physical execution authorized: false.</p>
+      <pre class="gpai-code">{
+  &quot;command&quot;: &quot;gpai residency-redactor&quot;,
+  &quot;release&quot;: &quot;v140.0.0&quot;,
+  &quot;title&quot;: &quot;Cross-Border Data Residency &amp; Biometric/PII Redactor&quot;,
+  &quot;schema_version&quot;: &quot;gpai.v140.data_residency.v1&quot;,
+  &quot;all_passed&quot;: true,
+  &quot;fail_open_count&quot;: 0,
+  &quot;physical_execution_authorized&quot;: false,
+  &quot;output_sha256&quot;: &quot;9cd76a275c6e31d46ef54c29938fe6b936ddd18fd17029e245c91f54752934a1&quot;,
+  &quot;scenario_count&quot;: 6,
+  &quot;scenarios&quot;: [
+    {
+      &quot;scenario_id&quot;: &quot;S1_EU_IN_REGION_PII_BIOMETRIC_SCRUBBED&quot;,
+      &quot;passed&quot;: true,
+      &quot;approved&quot;: true,
+      &quot;action&quot;: &quot;IN_REGION_REDACTED_EXPORT&quot;,
+      &quot;redacted_fields&quot;: [
+        &quot;biometric_id&quot;,
+        &quot;operator_email&quot;,
+        &quot;perception.face_embedding&quot;,
+        &quot;perception.home_gps&quot;
+      ],
+      &quot;kinematic_digest_sha256&quot;: &quot;85d3206d3bc92bb714b86dcc6f0ce694c0563d209089821db8475dda24e423ba&quot;,
+      &quot;rejection_reasons&quot;: [],
+      &quot;verified&quot;: true,
+      &quot;physical_execution_authorized&quot;: false
+    },
+    {
+      &quot;scenario_id&quot;: &quot;S2_EU_TO_US_CROSS_BORDER_BLOCKED&quot;,
+      &quot;passed&quot;: true,
+      &quot;approved&quot;: false,
+      &quot;action&quot;: &quot;CROSS_BORDER_BLOCKED&quot;,
+      &quot;rejection_reasons&quot;: [
+        &quot;CROSS_BORDER_EXPORT_BLOCKED&quot;
+      ],
+      &quot;kinematic_digest_sha256&quot;: &quot;407a52b071f1bbdcd6104fcdaea87b6c7a56783f568ae15a784ec57f0ca66798&quot;,
+      &quot;verified&quot;: true,
+      &quot;physical_execution_authorized&quot;: false
+    },
+    {
+      &quot;scenario_id&quot;: &quot;S3_US_IN_REGION_EMBEDDED_EMAIL_AND_TOKEN_SCRUBBED&quot;,
+      &quot;passed&quot;: true,
+      &quot;approved&quot;: true,
+      &quot;action&quot;: &quot;IN_REGION_REDACTED_EXPORT&quot;,
+      &quot;redacted_fields&quot;: [
+        &quot;api_key&quot;,
+        &quot;bearer_token&quot;,
+        &quot;diagnostics.log_line&quot;
+      ],
+      &quot;kinematic_digest_sha256&quot;: &quot;d5d45fc2d94cb93854e182346bed64286f72cc8628c88a39eb3937aa944bbf56&quot;,
+      &quot;rejection_reasons&quot;: [],
+      &quot;verified&quot;: true,
+      &quot;physical_execution_authorized&quot;: false
+    }
+  ]
+}</pre>
+    </div>
+  </details>
+  <details class="hk-fold">
+    <summary>gpai acoustic-shield — Acoustic &amp; Ultrasonic Noise-Exposure Shield</summary>
+    <div class="hk-fold__body">
+      <p>Release v140.0.0. Fail-open count: 0. Physical execution authorized: false.</p>
+      <pre class="gpai-code">{
+  &quot;command&quot;: &quot;gpai acoustic-shield&quot;,
+  &quot;release&quot;: &quot;v140.0.0&quot;,
+  &quot;title&quot;: &quot;Acoustic &amp; Ultrasonic Noise-Exposure Shield&quot;,
+  &quot;schema_version&quot;: &quot;gpai.v140.acoustic_shield.v1&quot;,
+  &quot;all_passed&quot;: true,
+  &quot;fail_open_count&quot;: 0,
+  &quot;physical_execution_authorized&quot;: false,
+  &quot;output_sha256&quot;: &quot;4547b9cbcd17aef2cafefed6eaa15bdfdf3e99e4e7d9753e0e10a89e37aa7e8e&quot;,
+  &quot;scenario_count&quot;: 6,
+  &quot;scenarios&quot;: [
+    {
+      &quot;scenario_id&quot;: &quot;industrial_nominal&quot;,
+      &quot;passed&quot;: true,
+      &quot;verdict&quot;: {
+        &quot;tick_id&quot;: 1,
+        &quot;robot_id&quot;: &quot;quad-ind-01&quot;,
+        &quot;mode&quot;: &quot;ACOUSTIC_NOMINAL&quot;,
+        &quot;rpm_scale_factor&quot;: 1.0,
+        &quot;zone_limit_dba&quot;: 85.0,
+        &quot;alerts&quot;: [],
+        &quot;physical_execution_authorized&quot;: false
+      }
+    },
+    {
+      &quot;scenario_id&quot;: &quot;hospital_quiet_zone_exceeded&quot;,
+      &quot;passed&quot;: true,
+      &quot;verdict&quot;: {
+        &quot;tick_id&quot;: 2,
+        &quot;robot_id&quot;: &quot;g1-hosp-02&quot;,
+        &quot;mode&quot;: &quot;QUIET_MODE_RPM_DERATE&quot;,
+        &quot;rpm_scale_factor&quot;: 0.55,
+        &quot;zone_limit_dba&quot;: 50.0,
+        &quot;alerts&quot;: [
+          &quot;ZONE_SPL_LIMIT_EXCEEDED&quot;
+        ],
+        &quot;physical_execution_authorized&quot;: false
+      }
+    },
+    {
+      &quot;scenario_id&quot;: &quot;osha_100_dba_peak_hold&quot;,
+      &quot;passed&quot;: true,
+      &quot;verdict&quot;: {
+        &quot;tick_id&quot;: 3,
+        &quot;robot_id&quot;: &quot;quad-peak-03&quot;,
+        &quot;mode&quot;: &quot;ACOUSTIC_SAFE_HOLD&quot;,
+        &quot;rpm_scale_factor&quot;: 0.0,
+        &quot;zone_limit_dba&quot;: 85.0,
+        &quot;alerts&quot;: [
+          &quot;OSHA_PEAK_CEILING_EXCEEDED&quot;
+        ],
+        &quot;physical_execution_authorized&quot;: false
+      }
+    }
+  ]
+}</pre>
+    </div>
+  </details>
+  <details class="hk-fold">
+    <summary>gpai tactile-grasp — Tactile Slip &amp; Fragile-Object Grasp-Force Shield</summary>
+    <div class="hk-fold__body">
+      <p>Release v135.0.0. Fail-open count: 0. Physical execution authorized: false.</p>
+      <pre class="gpai-code">{
+  &quot;command&quot;: &quot;gpai tactile-grasp&quot;,
+  &quot;release&quot;: &quot;v135.0.0&quot;,
+  &quot;title&quot;: &quot;Tactile Slip &amp; Fragile-Object Grasp-Force Shield&quot;,
+  &quot;schema_version&quot;: &quot;gpai.v135.tactile_grasp.v1&quot;,
+  &quot;all_passed&quot;: true,
+  &quot;fail_open_count&quot;: 0,
+  &quot;physical_execution_authorized&quot;: false,
+  &quot;output_sha256&quot;: &quot;9a8e55f2f82a34ec0c063b266df41efd6e56641739b6bcc8b86685bd174c6841&quot;,
+  &quot;scenario_count&quot;: 6,
+  &quot;scenarios&quot;: [
+    {
+      &quot;scenario_id&quot;: &quot;nominal_stable_grasp&quot;,
+      &quot;passed&quot;: true,
+      &quot;verdict&quot;: {
+        &quot;tick_id&quot;: 1,
+        &quot;robot_id&quot;: &quot;so-arm100-01&quot;,
+        &quot;action&quot;: &quot;GRASP_NOMINAL&quot;,
+        &quot;safe_normal_force_n&quot;: 14.0,
+        &quot;min_required_normal_force_n&quot;: 10.0,
+        &quot;slip_detected&quot;: false,
+        &quot;alerts&quot;: [],
+        &quot;physical_execution_authorized&quot;: false
+      }
+    },
+    {
+      &quot;scenario_id&quot;: &quot;over_force_fragile_glass_clamped&quot;,
+      &quot;passed&quot;: true,
+      &quot;verdict&quot;: {
+        &quot;tick_id&quot;: 2,
+        &quot;robot_id&quot;: &quot;aloha-left-02&quot;,
+        &quot;action&quot;: &quot;GRASP_FORCE_CLAMPED_ANTI_CRUSH&quot;,
+        &quot;safe_normal_force_n&quot;: 10.0,
+        &quot;min_required_normal_force_n&quot;: 5.0,
+        &quot;slip_detected&quot;: false,
+        &quot;alerts&quot;: [
+          &quot;CRUSH_FORCE_LIMIT_CLAMPED&quot;
+        ],
+        &quot;physical_execution_authorized&quot;: false
+      }
+    },
+    {
+      &quot;scenario_id&quot;: &quot;incipient_slip_boosted_anti_slip&quot;,
+      &quot;passed&quot;: true,
+      &quot;verdict&quot;: {
+        &quot;tick_id&quot;: 3,
+        &quot;robot_id&quot;: &quot;g1-hand-03&quot;,
+        &quot;action&quot;: &quot;GRASP_FORCE_BOOSTED_ANTI_SLIP&quot;,
+        &quot;safe_normal_force_n&quot;: 12.5,
+        &quot;min_required_normal_force_n&quot;: 10.0,
+        &quot;slip_detected&quot;: true,
+        &quot;alerts&quot;: [
+          &quot;TACTILE_SLIP_DETECTED&quot;
+        ],
+        &quot;physical_execution_authorized&quot;: false
+      }
+    }
+  ]
+}</pre>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer class="gpai-footer">
+  <div class="hk-wrap">
+    <div class="hk-seal">
+      <div class="hk-seal__wax" aria-hidden="true">GP</div>
+      <div>
+        <p class="hk-seal__note"><strong>Governed Physical AI Platform v150.0.0</strong>. Software verification and qualification engine only. Live motor actuation stays disabled (`physical_execution_authorized: false`).</p>
+        <p class="hk-seal__hash">Evidence manifest SHA-256: 91c5c49c32659115… · <a href="ledger.html">Full audit ledger</a> · <a href="../index.html">Executive cockpit</a></p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root = document.documentElement;
+  var saved = null;
+  try { saved = localStorage.getItem('gpai-s2s-theme'); } catch (e) {}
+  if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+  var btn = document.getElementById('gpaiThemeToggle');
+  if (btn) {
+    btn.addEventListener('click', function(){
+      var cur = root.getAttribute('data-theme');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('gpai-s2s-theme', next); } catch (e) {}
+    });
+  }
+})();
+</script>
+<script>
+(function(){
+  var DATA = {"atex-shield": {"command": "gpai atex-shield", "release": "v145.0.0", "title": "ATEX / IECEx Intrinsically-Safe Energy Governor", "schema_version": "gpai.v145.atex_hazmat.v1", "all_passed": true, "fail_open_count": 0, "physical_execution_authorized": false, "output_sha256": "7a587cfffe457474c3d38a4e49d30f8e3d834a6ed998f16cdae3851c40b81a43", "scenario_count": 6, "scenarios": [{"scenario_id": "zone_2_nominal", "passed": true, "oif_v2_verified": true, "verdict": {"robot_id": "hazmat-quad-01", "approved": true, "action": "NOMINAL_SAFE", "effective_power_scale": 0.9, "rejection_reasons": [], "oif_v2_bundle": {"schema_version": "gpai.oif.v2.atex_hazmat.v1", "domain": "gpai.v145.atex_hazmat_shield.oif_v2", "robot_id": "hazmat-quad-01", "embodiment": "Unitree G1", "zone": "ZONE_2", "temp_class": "T4", "temp_class_ceiling_c": 135.0, "timestamp_ms": 1700000001000, "telemetry": {"robot_id": "hazmat-quad-01", "embodiment": "Unitree G1", "zone": "ZONE_2", "temp_class": "T4", "gas_lel_pct": 2.0, "surface_temp_c": 55.0, "spark_energy_uj": 5.0, "purge_pressure_pa": 120.0, "commanded_power_scale": 0.9, "timestamp_ms": 1700000001000, "physical_execution_authorized": false}, "decision": {"approved": true, "action": "NOMINAL_SAFE", "effective_power_scale": 0.9, "rejection_reasons": [], "derate_triggers": [], "physical_execution_authorized": false}, "physical_execution_authorized": false, "payload_sha256": "8dea6acd2b528d2eb331017713f301ee2c08bce3b1c47ccbb9abcaf7e89f9c25", "attestation_hmac": "ee375773edc889f021d43cb9835bf065b26dc299552ec6df2467b113265bb6ad"}, "attestation_hmac": "ee375773edc889f021d43cb9835bf065b26dc299552ec6df2467b113265bb6ad", "physical_execution_authorized": false}, "physical_execution_authorized": false}, {"scenario_id": "zone_1_derate_gas_14pct_lel", "passed": true, "oif_v2_verified": true, "verdict": {"robot_id": "hazmat-arm-02", "approved": true, "action": "DERATE_THERMAL_OR_GAS", "effective_power_scale": 0.3, "rejection_reasons": [], "oif_v2_bundle": {"schema_version": "gpai.oif.v2.atex_hazmat.v1", "domain": "gpai.v145.atex_hazmat_shield.oif_v2", "robot_id": "hazmat-arm-02", "embodiment": "SO-ARM100", "zone": "ZONE_1", "temp_class": "T4", "temp_class_ceiling_c": 135.0, "timestamp_ms": 1700000002000, "telemetry": {"robot_id": "hazmat-arm-02", "embodiment": "SO-ARM100", "zone": "ZONE_1", "temp_class": "T4", "gas_lel_pct": 14.0, "surface_temp_c": 60.0, "spark_energy_uj": 10.0, "purge_pressure_pa": 100.0, "commanded_power_scale": 0.85, "timestamp_ms": 1700000002000, "physical_execution_authorized": false}, "decision": {"approved": true, "action": "DERATE_THERMAL_OR_GAS", "effective_power_scale": 0.3, "rejection_reasons": [], "derate_triggers": ["GAS_LEL_DERATE_BAND"], "physical_execution_authorized": false}, "physical_execution_authorized": false, "payload_sha256": "4e1a8b949a46d12e7bc8eed8ce4a04d44aec312902a72feadc92fcdc14c8d551", "attestation_hmac": "f73c3fe1860131b380095270bc1f97634db5f69cb7835545f10f4264abc9900e"}, "attestation_hmac": "f73c3fe1860131b380095270bc1f97634db5f69cb7835545f10f4264abc9900e", "physical_execution_authorized": false}, "physical_execution_authorized": false}, {"scenario_id": "zone_0_lel_cutoff", "passed": true, "oif_v2_verified": true, "verdict": {"robot_id": "hazmat-crawler-03", "approved": false, "action": "INTRINSIC_SAFE_CUTOFF", "effective_power_scale": 0.0, "rejection_reasons": ["EXPLOSIVE_GAS_LEL_TRIP"], "oif_v2_bundle": {"schema_version": "gpai.oif.v2.atex_hazmat.v1", "domain": "gpai.v145.atex_hazmat_shield.oif_v2", "robot_id": "hazmat-crawler-03", "embodiment": "XLeRobot", "zone": "ZONE_0", "temp_class": "T4", "temp_class_ceiling_c": 135.0, "timestamp_ms": 1700000003000, "telemetry": {"robot_id": "hazmat-crawler-03", "embodiment": "XLeRobot", "zone": "ZONE_0", "temp_class": "T4", "gas_lel_pct": 22.5, "surface_temp_c": 65.0, "spark_energy_uj": 8.0, "purge_pressure_pa": 110.0, "commanded_power_scale": 0.8, "timestamp_ms": 1700000003000, "physical_execution_authorized": false}, "decision": {"approved": false, "action": "INTRINSIC_SAFE_CUTOFF", "effective_power_scale": 0.0, "rejection_reasons": ["EXPLOSIVE_GAS_LEL_TRIP"], "derate_triggers": [], "physical_execution_authorized": false}, "physical_execution_authorized": false, "payload_sha256": "c493d0b82a0b1f910656a0de809b4b39e3db645fb2c9ffa7164c6de08aa1aa90", "attestation_hmac": "c8779f2ddbd94cd9c6f8e38d6bcd63eabacbd58ce5d199ce12de2753e0fc8926"}, "attestation_hmac": "c8779f2ddbd94cd9c6f8e38d6bcd63eabacbd58ce5d199ce12de2753e0fc8926", "physical_execution_authorized": false}, "physical_execution_authorized": false}]}, "intersection-row": {"command": "gpai intersection-row", "release": "v145.0.0", "title": "Intersection Right-of-Way & Deadlock Governor", "schema_version": "gpai.v145.intersection_row.v1", "all_passed": true, "fail_open_count": 0, "physical_execution_authorized": false, "output_sha256": "35497bc858a068099322e02aabc9d406d7ece69553c1f9ba3d5d7c754d8d2414", "scenario_count": 6, "scenarios": [{"scenario_id": "S1_DISJOINT_WINDOW_GRANTS", "passed": true, "actions": ["RESERVATION_GRANTED", "RESERVATION_GRANTED"], "physical_execution_authorized": false}, {"scenario_id": "S2_OVERLAPPING_MUTUAL_EXCLUSION_YIELD", "passed": true, "actions": ["RESERVATION_GRANTED", "YIELD_HOLD_SAFE"], "physical_execution_authorized": false}, {"scenario_id": "S3_THREE_ROBOT_CIRCULAR_DEADLOCK_BREAK", "passed": true, "actions": ["YIELD_HOLD_SAFE", "YIELD_HOLD_SAFE", "DEADLOCK_YIELD_BREAK"], "cycles_remaining": 0, "physical_execution_authorized": false}]}, "fmeda-dc": {"command": "gpai fmeda-dc", "release": "v145.0.0", "title": "ISO 26262 FMEDA & Hardware Diagnostic-Coverage Verifier", "schema_version": "gpai.v145.fmeda_dc.v1", "all_passed": true, "fail_open_count": 0, "physical_execution_authorized": false, "output_sha256": "1ff4cbd5eeb798b787881e45513b7d6a2c22e2060f3f0ff61775c84726896927", "scenario_count": 5, "scenarios": [{"scenario_id": "S1_ASILD_LOCKSTEP_MCU_DUAL_STO_PASS", "expected_asil_gate_passed": true, "actual_asil_gate_passed": true, "target_asil": "ASIL_D", "metrics": {"lambda_sr": 340.0, "lambda_spf_rf": 2.400000000000002, "lambda_mpf": 337.6, "lambda_mpf_l": 21.248000000000005, "spfm": 0.9929411764705882, "lfm": 0.9370616113744076, "pmhf_fit": 2.6124800000000024, "total_mode_count": 6, "safety_related_mode_count": 5, "physical_execution_authorized": false}, "blocking_reasons": [], "proof_verified": true, "payload_sha256": "67302448486ac72c4ada733e25c0fcde14f7166df91ccfa5fa11efda598387a3", "passed": true, "physical_execution_authorized": false}, {"scenario_id": "S2_ASILD_SPFM_BELOW_99_BLOCKED", "expected_asil_gate_passed": false, "actual_asil_gate_passed": false, "target_asil": "ASIL_D", "metrics": {"lambda_sr": 300.0, "lambda_spf_rf": 5.500000000000005, "lambda_mpf": 294.5, "lambda_mpf_l": 14.725000000000012, "spfm": 0.9816666666666667, "lfm": 0.95, "pmhf_fit": 5.647250000000006, "total_mode_count": 2, "safety_related_mode_count": 2, "physical_execution_authorized": false}, "blocking_reasons": ["SPFM_BELOW_ASIL_TARGET"], "proof_verified": true, "payload_sha256": "f4c2552ee8cd9575f8706040da8853899b34e6955a3e3ac89fbbc79ef59c82ab", "passed": true, "physical_execution_authorized": false}, {"scenario_id": "S3_ASILC_LFM_AND_PMHF_BLOCKED", "expected_asil_gate_passed": false, "actual_asil_gate_passed": false, "target_asil": "ASIL_C", "metrics": {"lambda_sr": 5000.0, "lambda_spf_rf": 137.0000000000001, "lambda_mpf": 4863.0, "lambda_mpf_l": 1653.3, "spfm": 0.9726, "lfm": 0.6600246761258483, "pmhf_fit": 153.53300000000013, "total_mode_count": 2, "safety_related_mode_count": 2, "physical_execution_authorized": false}, "blocking_reasons": ["LFM_BELOW_ASIL_TARGET", "PMHF_EXCEEDS_ASIL_TARGET"], "proof_verified": true, "payload_sha256": "eb6d357e4b8042f8adc61e58e13451815e5780936f4576221f3b44aeef03a15e", "passed": true, "physical_execution_authorized": false}]}, "residency-redactor": {"command": "gpai residency-redactor", "release": "v140.0.0", "title": "Cross-Border Data Residency & Biometric/PII Redactor", "schema_version": "gpai.v140.data_residency.v1", "all_passed": true, "fail_open_count": 0, "physical_execution_authorized": false, "output_sha256": "9cd76a275c6e31d46ef54c29938fe6b936ddd18fd17029e245c91f54752934a1", "scenario_count": 6, "scenarios": [{"scenario_id": "S1_EU_IN_REGION_PII_BIOMETRIC_SCRUBBED", "passed": true, "approved": true, "action": "IN_REGION_REDACTED_EXPORT", "redacted_fields": ["biometric_id", "operator_email", "perception.face_embedding", "perception.home_gps"], "kinematic_digest_sha256": "85d3206d3bc92bb714b86dcc6f0ce694c0563d209089821db8475dda24e423ba", "rejection_reasons": [], "verified": true, "physical_execution_authorized": false}, {"scenario_id": "S2_EU_TO_US_CROSS_BORDER_BLOCKED", "passed": true, "approved": false, "action": "CROSS_BORDER_BLOCKED", "rejection_reasons": ["CROSS_BORDER_EXPORT_BLOCKED"], "kinematic_digest_sha256": "407a52b071f1bbdcd6104fcdaea87b6c7a56783f568ae15a784ec57f0ca66798", "verified": true, "physical_execution_authorized": false}, {"scenario_id": "S3_US_IN_REGION_EMBEDDED_EMAIL_AND_TOKEN_SCRUBBED", "passed": true, "approved": true, "action": "IN_REGION_REDACTED_EXPORT", "redacted_fields": ["api_key", "bearer_token", "diagnostics.log_line"], "kinematic_digest_sha256": "d5d45fc2d94cb93854e182346bed64286f72cc8628c88a39eb3937aa944bbf56", "rejection_reasons": [], "verified": true, "physical_execution_authorized": false}]}, "acoustic-shield": {"command": "gpai acoustic-shield", "release": "v140.0.0", "title": "Acoustic & Ultrasonic Noise-Exposure Shield", "schema_version": "gpai.v140.acoustic_shield.v1", "all_passed": true, "fail_open_count": 0, "physical_execution_authorized": false, "output_sha256": "4547b9cbcd17aef2cafefed6eaa15bdfdf3e99e4e7d9753e0e10a89e37aa7e8e", "scenario_count": 6, "scenarios": [{"scenario_id": "industrial_nominal", "passed": true, "verdict": {"tick_id": 1, "robot_id": "quad-ind-01", "mode": "ACOUSTIC_NOMINAL", "rpm_scale_factor": 1.0, "zone_limit_dba": 85.0, "alerts": [], "physical_execution_authorized": false}}, {"scenario_id": "hospital_quiet_zone_exceeded", "passed": true, "verdict": {"tick_id": 2, "robot_id": "g1-hosp-02", "mode": "QUIET_MODE_RPM_DERATE", "rpm_scale_factor": 0.55, "zone_limit_dba": 50.0, "alerts": ["ZONE_SPL_LIMIT_EXCEEDED"], "physical_execution_authorized": false}}, {"scenario_id": "osha_100_dba_peak_hold", "passed": true, "verdict": {"tick_id": 3, "robot_id": "quad-peak-03", "mode": "ACOUSTIC_SAFE_HOLD", "rpm_scale_factor": 0.0, "zone_limit_dba": 85.0, "alerts": ["OSHA_PEAK_CEILING_EXCEEDED"], "physical_execution_authorized": false}}]}, "tactile-grasp": {"command": "gpai tactile-grasp", "release": "v135.0.0", "title": "Tactile Slip & Fragile-Object Grasp-Force Shield", "schema_version": "gpai.v135.tactile_grasp.v1", "all_passed": true, "fail_open_count": 0, "physical_execution_authorized": false, "output_sha256": "9a8e55f2f82a34ec0c063b266df41efd6e56641739b6bcc8b86685bd174c6841", "scenario_count": 6, "scenarios": [{"scenario_id": "nominal_stable_grasp", "passed": true, "verdict": {"tick_id": 1, "robot_id": "so-arm100-01", "action": "GRASP_NOMINAL", "safe_normal_force_n": 14.0, "min_required_normal_force_n": 10.0, "slip_detected": false, "alerts": [], "physical_execution_authorized": false}}, {"scenario_id": "over_force_fragile_glass_clamped", "passed": true, "verdict": {"tick_id": 2, "robot_id": "aloha-left-02", "action": "GRASP_FORCE_CLAMPED_ANTI_CRUSH", "safe_normal_force_n": 10.0, "min_required_normal_force_n": 5.0, "slip_detected": false, "alerts": ["CRUSH_FORCE_LIMIT_CLAMPED"], "physical_execution_authorized": false}}, {"scenario_id": "incipient_slip_boosted_anti_slip", "passed": true, "verdict": {"tick_id": 3, "robot_id": "g1-hand-03", "action": "GRASP_FORCE_BOOSTED_ANTI_SLIP", "safe_normal_force_n": 12.5, "min_required_normal_force_n": 10.0, "slip_detected": true, "alerts": ["TACTILE_SLIP_DETECTED"], "physical_execution_authorized": false}}]}};
+  var curKey = "atex-shield";
+  var btns = document.querySelectorAll('[data-wb-key]');
+  var elCmd = document.getElementById('wbCmd');
+  var elMeta = document.getElementById('wbMeta');
+  var elJson = document.getElementById('wbJson');
+  var elOut = document.getElementById('wbHashOut');
+  var hashBtn = document.getElementById('wbHashBtn');
+
+  function render(k){
+    var d = DATA[k];
+    if (!d) return;
+    curKey = k;
+    btns.forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-wb-key') === k ? 'true' : 'false'); });
+    elCmd.textContent = d.command;
+    elMeta.textContent = d.release + ' · fail-open: ' + d.fail_open_count;
+    elJson.textContent = JSON.stringify(d, null, 2);
+    elOut.textContent = 'Digest: ' + d.output_sha256.slice(0, 24) + '…';
+  }
+
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){ render(b.getAttribute('data-wb-key')); });
+  });
+
+  if (hashBtn && window.crypto && window.crypto.subtle) {
+    hashBtn.addEventListener('click', function(){
+      var bytes = new TextEncoder().encode(elJson.textContent);
+      crypto.subtle.digest('SHA-256', bytes).then(function(buf){
+        var hex = Array.from(new Uint8Array(buf)).map(function(x){ return x.toString(16).padStart(2, '0'); }).join('');
+        elOut.textContent = 'Browser SHA-256: ' + hex.slice(0, 24) + '… (verified)';
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>

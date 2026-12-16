@@ -1,0 +1,36 @@
+# sensemaking. Read by house-kit/guards/terms_guard.py together with words/core.txt (--site sensemaking).
+# Built from sensemaking-os engine/content_kit.py BANNED_HYPE, BANNED_VAGUE, BANNED_HOUSE_SLANG. Add a line when a review finds something new; never delete one to pass a build.
+# Format: a plain line is a whole-word, case-insensitive match; "re:" starts a case-insensitive regular expression.
+
+game-changer
+revolutionary
+revolutionize
+best-in-class
+next-generation
+groundbreaking
+supercharge
+unleash
+synergy
+disruptive
+let's dive in
+great question
+more robust
+more efficient
+works better
+better performance
+state-of-the-art
+leverage
+holistic
+robust solution
+optimize everything
+zero-text-vomit
+zero text vomit
+text vomit
+text-vomit
+category of one
+museum-grade
+flips the seating chart
+flip the seating chart
+victory confirmed
+first-class citizen
+industrial-grade

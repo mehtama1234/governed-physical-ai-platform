@@ -1,0 +1,6 @@
+# Honesty evidence labels for Governed Physical AI Platform (Sense-to-Silicon site)
+Measured local run
+Cross-platform CI verified
+Architecture diagram
+Simulation only
+Not run
