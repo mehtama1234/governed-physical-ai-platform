@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [160.0.0] — 2026-12-21
+
+### 101-Track Universal Physical-AI World OS: Rail/PTC Transit, Clinical/USP <797> Pharmacy, SEMI S2 Fab/Cryo, Wildfire/SAR Disaster Shields & Native Go World-OS Verifier (5-Workstream Parallel Release)
+- **WS1 — EN 50126 / EN 50129 / PTC Autonomous Rail & Transit Safety Shield (`src/gpai/robotics/rail_transit_shield.py`, `gpai rail-transit-shield`):** Computes deterministic stopping curves (`1.15 * v^2 / 2a`) before red signals, enforces level-crossing gate-closed interlocks, platform screen door checks, broken-rail track-circuit occupancy trips, and signed OIF-v2 bundles (`0` fail-open).
+- **WS2 — IEC 60601 / ISO 13482 / USP <797> Clinical, Pharmacy-Compounding & Patient-Care Robot Shield (`src/gpai/robotics/clinical_robot_shield.py`, `gpai clinical-robot-shield`):** Enforces barcode verification, therapeutic dosage ceilings, `>= 90%` pharmacist review holds, sterile positive-pressure interlocks (`>= 15 Pa`), patient-lift tilt cutoffs (`>= 12 deg`), and bio-containment airlocks (`0` fail-open).
+- **WS3 — SEMI S2/S8 Semiconductor-Fab OHT/Cryo & Wildfire/SAR Disaster Shields (`src/gpai/robotics/fab_cryo_shield.py`, `src/gpai/robotics/sar_disaster_shield.py`, `gpai fab-cryo-shield`, `gpai sar-disaster-shield`):** Enforces wafer-FOUP shock (`< 0.35 g`), LN2 `O2 >= 19.5%`, ISO Class 5 particle ceilings, seismic P-wave (`>= 0.08 g`) safe-park, radiant heat flux (`>= 4.5 kW/m2`), toxic `CO`/`H2S`, structural tilt (`>= 15 deg`), and survivor no-crushing buffers (`0` fail-open).
+- **WS4 — Native Go Zero-Dep 101-Track World-OS Verifier (`native/gpai_oif_verifier/world_os_verifier.go`, `world_os_verifier_test.go`, `src/gpai/release/go_world_os_harness.py`, `gpai go-world-os`):** Pure Go stdlib verifier cross-checking `RAIL_PTC`, `CLINICAL_USP`, `FAB_SEMI`, and `SAR_DISASTER` hard bounds under 8-goroutine `-race` determinism and `js/wasm` compilation (`0` fail-open).
+- **WS5 — 101-Track Benchmark Atlas, 12-Domain Sense-to-Silicon Atlas (`site/s2s/domains.html`), External Pilot @ `v155.0.0` & Lab Examples:** Crossed the **100-track** milestone (**101 tracks**, `#v160WorldOSPanel`), expanded `site/s2s/domains.html` to all **12 governed physical-AI domains** (14/14 guards green), upgraded `gpai-external-pilot-demo` to `v155.0.0` (CI green), and pushed `examples/gpai_v160_world_os_rail_clinical_fab_sar.py` to `physical-ai-lab` and `robot-autonomy-lab`.
+
 ## [155.0.0] — 2026-12-21
 
 ### Universal Critical-Infrastructure Physical-AI North Star: Agriculture/Forestry, Energy-Grid HV, Mining/Excavation, Maritime/Port-Crane Shields, Native Go 4-Domain Verifier & Sense-to-Silicon Domain Atlas (5-Workstream Parallel Release)

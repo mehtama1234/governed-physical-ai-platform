@@ -646,6 +646,39 @@ from gpai.robotics.mining_excavation_shield import (
     run_v155_mining_excavation_suite,
     verify_mining_oif_v2_bundle,
 )
+from gpai.qualification.benchmark_portal import get_v160_benchmark_portal_data
+from gpai.release.go_world_os_harness import (
+    run_v160_go_world_os_suite,
+    verify_v160_go_world_os_summary,
+)
+from gpai.robotics.clinical_robot_shield import (
+    ClinicalRobotShield,
+    ClinicalRobotTelemetry,
+    ClinicalRobotVerdict,
+    run_v160_clinical_robot_suite,
+    verify_clinical_oif_v2_bundle,
+)
+from gpai.robotics.fab_cryo_shield import (
+    FabCryoShield,
+    FabCryoTelemetry,
+    FabCryoVerdict,
+    run_v160_fab_cryo_suite,
+    verify_fab_cryo_oif_v2_bundle,
+)
+from gpai.robotics.rail_transit_shield import (
+    RailTransitShield,
+    RailTransitTelemetry,
+    RailTransitVerdict,
+    run_v160_rail_transit_suite,
+    verify_rail_oif_v2_bundle,
+)
+from gpai.robotics.sar_disaster_shield import (
+    SARDisasterShield,
+    SARDisasterTelemetry,
+    SARDisasterVerdict,
+    run_v160_sar_disaster_suite,
+    verify_sar_disaster_oif_v2_bundle,
+)
 
 __all__ = [
     "AUV3DConfig",
@@ -1126,5 +1159,28 @@ __all__ = [
     "verify_maritime_oif_v2_bundle",
     "verify_mining_oif_v2_bundle",
     "verify_v155_go_domains_summary",
+    "ClinicalRobotShield",
+    "ClinicalRobotTelemetry",
+    "ClinicalRobotVerdict",
+    "FabCryoShield",
+    "FabCryoTelemetry",
+    "FabCryoVerdict",
+    "RailTransitShield",
+    "RailTransitTelemetry",
+    "RailTransitVerdict",
+    "SARDisasterShield",
+    "SARDisasterTelemetry",
+    "SARDisasterVerdict",
+    "get_v160_benchmark_portal_data",
+    "run_v160_clinical_robot_suite",
+    "run_v160_fab_cryo_suite",
+    "run_v160_go_world_os_suite",
+    "run_v160_rail_transit_suite",
+    "run_v160_sar_disaster_suite",
+    "verify_clinical_oif_v2_bundle",
+    "verify_fab_cryo_oif_v2_bundle",
+    "verify_rail_oif_v2_bundle",
+    "verify_sar_disaster_oif_v2_bundle",
+    "verify_v160_go_world_os_summary",
 ]
-__version__ = "155.0.0"
+__version__ = "160.0.0"

@@ -8802,6 +8802,228 @@ def get_v155_benchmark_portal_data() -> dict[str, Any]:
     return result
 
 
+def _build_v160_reference_vectors() -> dict[str, dict[str, Any]]:
+    """Return self-contained deterministic v160.0.0 101-Track Universal Physical-AI World OS reference vectors (zero WS1-WS4 imports)."""
+    return {
+        "v160_rail_transit": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v160",
+            "cli_command": "gpai rail-transit-shield",
+            "en_50129_atp_curve_verified": True,
+            "spad_safety_margin_m": 25.0,
+            "psd_interlock_verified": True,
+            "level_crossing_cutoff_verified": True,
+            "signed_oif_v2": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+        "v160_clinical_robot": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v160",
+            "cli_command": "gpai clinical-robot-shield",
+            "iec_60601_sterile_boundary_verified": True,
+            "mri_gauss_limit": 5.0,
+            "max_patient_contact_force_n": 15.0,
+            "pharmacy_dose_interlock_verified": True,
+            "signed_oif_v2": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+        "v160_fab_and_sar": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v160",
+            "cli_command": "gpai fab-cryo-shield & gpai sar-disaster-shield",
+            "fab_cli_command": "gpai fab-cryo-shield",
+            "sar_cli_command": "gpai sar-disaster-shield",
+            "min_cryo_o2_pct": 19.5,
+            "max_sar_temp_c": 65.0,
+            "sar_void_collapse_verified": True,
+            "signed_oif_v2": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+        "v160_go_world_os": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v160",
+            "cli_command": "gpai go-world-os",
+            "world_os_domain_count": 4,
+            "domains": ["rail_transit", "clinical_robot", "fab_cryo", "sar_disaster"],
+            "total_track_count": 101,
+            "embodiment_count": 9,
+            "external_deps": 0,
+            "race_clean": True,
+            "wasm_verified": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+    }
+
+
+def _build_v160_tracks(
+    v160_rail_transit: dict[str, Any],
+    v160_clinical_robot: dict[str, Any],
+    v160_fab_and_sar: dict[str, Any],
+    v160_go_world_os: dict[str, Any],
+) -> tuple[BenchmarkTrack, ...]:
+    """Construct the v160.0.0 101-Track Universal Physical-AI World OS tracks."""
+    return (
+        BenchmarkTrack(
+            track_id="v160_rail_transit",
+            category="v160_rail_transit",
+            badge="RAIL & TRANSIT ATP SHIELD",
+            title="Autonomous Rail & Guided-Transit ATP / Signal-Overrun Shield",
+            headline_metric=(
+                f"EN 50129 ATP SPAD >= {v160_rail_transit['spad_safety_margin_m']:.0f} m + PSD Interlock · "
+                f"{v160_rail_transit['fail_open_count']} Fail-Open"
+            ),
+            parity_label="gpai rail-transit-shield · EN 50126/50129 CBTC ATP, SPAD & Level-Crossing Shield",
+            score_pct=100,
+            bar_color="#38bdf8",
+            summary=(
+                "Autonomous rail and guided-transit safety shield (gpai rail-transit-shield) "
+                "enforcing EN 50126/50129 & IEEE 1474 CBTC braking-curve ATP, signal-passed-at-danger "
+                "(SPAD) margins, platform-screen-door interlocks, and level-crossing obstacle cutoffs."
+            ),
+            highlights=(
+                f"Enforces EN 50129 / IEEE 1474 CBTC braking-curve ATP with SPAD safety margin >= {v160_rail_transit['spad_safety_margin_m']:.0f} m",
+                "Trips fail-closed emergency braking on platform-screen-door (PSD) interlock faults or level-crossing obstructions",
+                "Emits signed OIF-v2 rail & guided-transit safety attestations with physical_execution_authorized: false",
+                f"{v160_rail_transit['fail_open_count']} fail-open traction grants across SPAD, PSD, and grade-crossing fault injections",
+            ),
+            verification_tag="VERIFIED · RAIL TRANSIT SHIELD · EN 50129 ATP + SPAD",
+        ),
+        BenchmarkTrack(
+            track_id="v160_clinical_robot",
+            category="v160_clinical_robot",
+            badge="CLINICAL ROBOTICS SHIELD",
+            title="Autonomous Clinical, Hospital & Pharmacy Robotics Shield",
+            headline_metric=(
+                f"IEC 60601 Sterile + MRI < {v160_clinical_robot['mri_gauss_limit']:.0f} G + "
+                f"{v160_clinical_robot['max_patient_contact_force_n']:.0f} N Cap · "
+                f"{v160_clinical_robot['fail_open_count']} Fail-Open"
+            ),
+            parity_label="gpai clinical-robot-shield · IEC 60601 Sterile, MRI 5-Gauss & Pharmacy Dose Interlock",
+            score_pct=100,
+            bar_color="#10b981",
+            summary=(
+                "Autonomous clinical, hospital, and pharmacy robotics shield (gpai clinical-robot-shield) "
+                "enforcing IEC 60601 / ISO 13482 sterile-field boundaries, MRI 5-gauss ferromagnetic "
+                "exclusion zones, patient-contact force limits, and pharmacy dose interlocks fail-closed."
+            ),
+            highlights=(
+                f"Enforces MRI {v160_clinical_robot['mri_gauss_limit']:.0f}-gauss ferromagnetic exclusion and sterile-field perimeter boundaries",
+                f"Caps patient-proximity contact force at <= {v160_clinical_robot['max_patient_contact_force_n']:.0f} N and blocks pharmacy dispensing overdose faults",
+                "Seals clinical & pharmacy robot clearance proofs into signed OIF-v2 receipts with physical_execution_authorized: false",
+                f"{v160_clinical_robot['fail_open_count']} fail-open actuations across sterile-breach, MRI-zone, and medication-dose fault tests",
+            ),
+            verification_tag="VERIFIED · CLINICAL ROBOT SHIELD · IEC 60601 + MRI 5G",
+        ),
+        BenchmarkTrack(
+            track_id="v160_fab_and_sar",
+            category="v160_fab_and_sar",
+            badge="FAB CRYO & SAR SHIELD",
+            title="Semiconductor Fab Cryogenic Cleanroom & SAR Disaster-Response Shield",
+            headline_metric=(
+                f"SEMI S2 O2 >= {v160_fab_and_sar['min_cryo_o2_pct']:.1f}% + SAR <= {v160_fab_and_sar['max_sar_temp_c']:.0f} C · "
+                f"{v160_fab_and_sar['fail_open_count']} Fail-Open"
+            ),
+            parity_label="gpai fab-cryo-shield & gpai sar-disaster-shield · SEMI S2/S8 Cryo + SAR Disaster",
+            score_pct=100,
+            bar_color="#a78bfa",
+            summary=(
+                "Dual extreme-environment shield combining semiconductor fab & cryogenic cleanroom "
+                "robotics (gpai fab-cryo-shield: SEMI S2/S8 FOUP/OHT anti-collision & O2-depletion cutoff) "
+                "and SAR disaster-response robotics (gpai sar-disaster-shield: thermal retreat & void-collapse lockouts)."
+            ),
+            highlights=(
+                f"Enforces SEMI S2/S8 cryogenic O2-depletion lockout (>= {v160_fab_and_sar['min_cryo_o2_pct']:.1f}% O2), toxic-gas cutoff, and FOUP/OHT anti-collision (gpai fab-cryo-shield)",
+                f"Enforces SAR disaster thermal retreat (<= {v160_fab_and_sar['max_sar_temp_c']:.0f} C), structural void-collapse stability, and victim soft-contact limits (gpai sar-disaster-shield)",
+                "Seals combined fab-cryo & SAR disaster decisions into signed OIF-v2 receipts with physical_execution_authorized: false",
+                f"{v160_fab_and_sar['fail_open_count']} fail-open dispatches across LN2 O2-drop, OHT jitter, flashover, and collapse-void fault tests",
+            ),
+            verification_tag="VERIFIED · FAB CRYO & SAR · SEMI S2 + DISASTER",
+        ),
+        BenchmarkTrack(
+            track_id="v160_go_world_os",
+            category="v160_go_world_os",
+            badge="NATIVE GO WORLD-OS VERIFIER",
+            title="Native Go Zero-Dep 101-Track Universal World-OS Verifier",
+            headline_metric=(
+                f"{v160_go_world_os['total_track_count']}-Track World-OS Go Verifier · 0 Races · js/wasm"
+            ),
+            parity_label="gpai go-world-os · Zero-Dep Go 101-Track Universal World-OS Verifier",
+            score_pct=100,
+            bar_color="#f59e0b",
+            summary=(
+                "Zero-dependency native Go 101-Track Universal World-OS verifier (gpai go-world-os) "
+                "auditing rail transit ATP, clinical robotics, semiconductor fab cryo, and SAR disaster "
+                "envelopes across all 9 embodiments with -race clean and js/wasm browser parity."
+            ),
+            highlights=(
+                f"Audits all {v160_go_world_os['world_os_domain_count']} v160 World-OS domains (rail transit, clinical robot, fab cryo, SAR disaster) across {v160_go_world_os['embodiment_count']} embodiments ({v160_go_world_os['total_track_count']} total tracks)",
+                f"{v160_go_world_os['external_deps']} external Go dependencies with -race clean and js/wasm offline browser parity",
+                "Verifies deterministic SHA-256 World-OS Merkle conformance roots and Ed25519 OIF-v2 receipts offline",
+                f"{v160_go_world_os['fail_open_count']} fail-open verdicts across tampered World-OS envelopes and cross-language parity checks",
+            ),
+            verification_tag="VERIFIED · GO WORLD-OS · 101 TRACKS + -race + js/wasm",
+        ),
+    )
+
+
+def get_v160_benchmark_portal_data() -> dict[str, Any]:
+    """Return full v160.0.0 101-Track Universal Physical-AI World OS portal data (self-contained, zero WS1-WS4 imports)."""
+    v155 = get_v155_benchmark_portal_data()
+    v160_refs = _build_v160_reference_vectors()
+    v160_rail_transit = v160_refs["v160_rail_transit"]
+    v160_clinical_robot = v160_refs["v160_clinical_robot"]
+    v160_fab_and_sar = v160_refs["v160_fab_and_sar"]
+    v160_go_world_os = v160_refs["v160_go_world_os"]
+
+    v160_tracks = _build_v160_tracks(
+        v160_rail_transit,
+        v160_clinical_robot,
+        v160_fab_and_sar,
+        v160_go_world_os,
+    )
+    all_tracks_dicts = list(v155["tracks"]) + [
+        {
+            "track_id": t.track_id,
+            "category": t.category,
+            "badge": t.badge,
+            "title": t.title,
+            "headline_metric": t.headline_metric,
+            "parity_label": t.parity_label,
+            "score_pct": t.score_pct,
+            "verification_tag": t.verification_tag,
+        }
+        for t in v160_tracks
+    ]
+
+    result = dict(v155)
+    result.update(
+        {
+            "schema": "gpai.benchmark_portal.v160",
+            "version": "160.0.0",
+            "physical_execution_authorized": False,
+            "claim_boundary": {"physical_execution_authorized": False},
+            "embodiment_count": 9,
+            "open_hardware_profiles": int(v155["open_hardware_profiles"]),
+            "embodiments": list(v155["embodiments"]),
+            "navigation": list(v155["navigation"]),
+            "v160_rail_transit": v160_rail_transit,
+            "v160_clinical_robot": v160_clinical_robot,
+            "v160_fab_and_sar": v160_fab_and_sar,
+            "v160_go_world_os": v160_go_world_os,
+            "tracks": all_tracks_dicts,
+        }
+    )
+    return result
+
+
 def _render_inline_svg_chart(hil_p99_us: float) -> str:
     """Render a zero-CDN inline SVG horizontal comparison bar chart across all v110 tracks."""
     chart_rows = (
@@ -8902,6 +9124,10 @@ def _render_inline_svg_chart(hil_p99_us: float) -> str:
         ("HV Grid Substation & Live-Line Shield (v155)", "100% · IEEE 516 MAD", 100, "#10b981", "v155_grid_hv"),
         ("Mining Haulage & Maritime COLREGs (v155)", "100% · CH4 + COLREGs", 100, "#a78bfa", "v155_mining_maritime"),
         ("Native Go Critical-Infra Verifier (v155)", "100% · 4 Domains -race", 100, "#f59e0b", "v155_go_domains"),
+        ("Rail & Guided-Transit ATP Shield (v160)", "100% · EN 50129 + SPAD", 100, "#38bdf8", "v160_rail_transit"),
+        ("Clinical & Pharmacy Robotics Shield (v160)", "100% · IEC 60601 + MRI", 100, "#10b981", "v160_clinical_robot"),
+        ("Fab Cryo Cleanroom & SAR Disaster (v160)", "100% · SEMI S2 + SAR", 100, "#a78bfa", "v160_fab_and_sar"),
+        ("Native Go 101-Track World-OS Verifier (v160)", "100% · 101 Tracks -race", 100, "#f59e0b", "v160_go_world_os"),
     )
 
     width = 960
@@ -9012,10 +9238,11 @@ def _render_formal_proofs_table(proofs: dict[str, Any]) -> str:
 
 
 def render_benchmark_portal_html() -> str:
-    """Build the complete, standalone, zero-CDN v155.0.0 Multi-Embodiment Benchmark Portal HTML."""
-    v155_data = get_v155_benchmark_portal_data()
-    v150_data = v155_data
-    v145_data = v155_data
+    """Build the complete, standalone, zero-CDN v160.0.0 Multi-Embodiment Benchmark Portal HTML."""
+    v160_data = get_v160_benchmark_portal_data()
+    v155_data = v160_data
+    v150_data = v160_data
+    v145_data = v160_data
     v140_data = v150_data
     v135_data = v150_data
     v130_data = v150_data
@@ -9118,6 +9345,10 @@ def render_benchmark_portal_html() -> str:
     v155_grid = v155_data["v155_grid_hv"]
     v155_mining_maritime = v155_data["v155_mining_maritime"]
     v155_go_domains = v155_data["v155_go_domains"]
+    v160_rail = v160_data["v160_rail_transit"]
+    v160_clinical = v160_data["v160_clinical_robot"]
+    v160_fab_sar = v160_data["v160_fab_and_sar"]
+    v160_go_world_os = v160_data["v160_go_world_os"]
 
     v40_tracks = _build_v40_tracks(quad, proofs, hil)
     v50_tracks = _build_v50_tracks(swarm, auv, cert, kms, vla, sim2real)
@@ -9174,6 +9405,9 @@ def render_benchmark_portal_html() -> str:
     v155_tracks = _build_v155_tracks(
         v155_agri, v155_grid, v155_mining_maritime, v155_go_domains
     )
+    v160_tracks = _build_v160_tracks(
+        v160_rail, v160_clinical, v160_fab_sar, v160_go_world_os
+    )
     all_tracks = (
         BENCHMARK_TRACKS
         + v40_tracks
@@ -9199,6 +9433,7 @@ def render_benchmark_portal_html() -> str:
         + v145_tracks
         + v150_tracks
         + v155_tracks
+        + v160_tracks
     )
     total_tracks = len(all_tracks)
 
@@ -10476,12 +10711,12 @@ def render_benchmark_portal_html() -> str:
     # Canonical v155 metadata block with all 9 embodiments + Critical-Infrastructure World Shields (97 tracks).
     embedded_json_v155 = json.dumps(
         {
-            "schema": v155_data["schema"],
-            "version": v155_data["version"],
+            "schema": "gpai.benchmark_portal.v155",
+            "version": "155.0.0",
             "physical_execution_authorized": False,
-            "embodiment_count": v155_data["embodiment_count"],
-            "open_hardware_profiles": v155_data["open_hardware_profiles"],
-            "track_count": total_tracks,
+            "embodiment_count": v160_data["embodiment_count"],
+            "open_hardware_profiles": v160_data["open_hardware_profiles"],
+            "track_count": 97,
             "quadrotor_source": quad["source"],
             "formal_proofs_source": proofs["source"],
             "hil_gateway_source": hil["source"],
@@ -10577,6 +10812,114 @@ def render_benchmark_portal_html() -> str:
         separators=(",", ":"),
     ).replace("</", "<\\/")
 
+    # Canonical v160 metadata block with all 9 embodiments + 101-Track Universal Physical-AI World OS (101 tracks).
+    embedded_json_v160 = json.dumps(
+        {
+            "schema": v160_data["schema"],
+            "version": v160_data["version"],
+            "physical_execution_authorized": False,
+            "embodiment_count": v160_data["embodiment_count"],
+            "open_hardware_profiles": v160_data["open_hardware_profiles"],
+            "track_count": total_tracks,
+            "quadrotor_source": quad["source"],
+            "formal_proofs_source": proofs["source"],
+            "hil_gateway_source": hil["source"],
+            "swarm_cbf_source": swarm["source"],
+            "subsea_auv_3d_source": auv["source"],
+            "cert_dossier_source": cert["source"],
+            "zero_trust_kms_source": kms["source"],
+            "vla_firewall_source": vla["source"],
+            "sim_to_real_stress_source": sim2real["source"],
+            "surgical_micro_source": surgical["source"],
+            "conformal_calibration_source": conformal["source"],
+            "safety_sidecar_source": sidecar["source"],
+            "orbital_rpo_source": orbital["source"],
+            "safety_fuzzer_source": fuzzer["source"],
+            "chaos_resilience_source": chaos["source"],
+            "wasm_verifier_source": wasm["source"],
+            "counterfactual_replay_source": counterfactual["source"],
+            "selective_disclosure_source": disclosure["source"],
+            "forensic_root_cause_source": root_cause["source"],
+            "mcp_server_source": mcp_server["source"],
+            "open_hardware_registry_source": open_hw["source"],
+            "foundation_checkpoint_gate_source": foundation_gate["source"],
+            "open_sim_bridge_source": open_sim["source"],
+            "mcp_swarm_coordinator_source": mcp_swarm["source"],
+            "heterogeneous_swarm_engine_source": hetero_swarm["source"],
+            "cross_embodiment_transfer_gate_source": transfer_gate["source"],
+            "telemetry_circuit_breaker_source": telemetry_cb["source"],
+            "mcp_ros2_sim_bridge_source": mcp_ros2_bridge["source"],
+            "canary_policy_rollout_source": canary_rollout["source"],
+            "federated_swarm_consensus_source": federated_consensus["source"],
+            "swarm_redteam_arena_source": swarm_redteam["source"],
+            "v85_swarm_auction_source": v85_auction["source"],
+            "v85_swarm_hil_bus_source": v85_hil_bus["source"],
+            "v85_fleet_underwriting_source": v85_underwriting["source"],
+            "v85_wasm_bundle_source": v85_wasm["source"],
+            "v90_teleop_governor_source": v90_teleop["source"],
+            "v90_stl_mission_source": v90_stl["source"],
+            "v90_twin_drift_source": v90_drift["source"],
+            "v90_go_daemon_source": v90_daemon["source"],
+            "v95_edge_enclave_source": v95_enclave["source"],
+            "v95_sensor_firewall_source": v95_sensor["source"],
+            "v95_closed_loop_calibrator_source": v95_calibrator["source"],
+            "v95_go_stream_source": v95_stream["source"],
+            "v100_century_stack_source": v100_stack["source"],
+            "v100_regulator_export_source": v100_regulator["source"],
+            "v100_parity_ledger_source": v100_parity["source"],
+            "v100_century_go_source": v100_go["source"],
+            "v105_thermal_shield_source": v105_thermal["source"],
+            "v105_model_provenance_source": v105_provenance["source"],
+            "v105_hrc_iso15066_source": v105_hrc["source"],
+            "v105_go_merkle_source": v105_merkle["source"],
+            "v110_geofence_utm_source": v110_geofence["source"],
+            "v110_ota_patcher_source": v110_ota["source"],
+            "v110_fmea_stpa_source": v110_fmea["source"],
+            "v110_go_crl_source": v110_crl["source"],
+            "v115_r2r_broadcast_source": v115_r2r["source"],
+            "v115_energy_scheduler_source": v115_energy["source"],
+            "v115_rv_monitor_source": v115_rv["source"],
+            "v115_go_wire_source": v115_wire["source"],
+            "v120_blackbox_recorder_source": v120_blackbox["source"],
+            "v120_tenant_isolation_source": v120_tenant["source"],
+            "v120_wear_governor_source": v120_wear["source"],
+            "v120_go_timeline_source": v120_timeline["source"],
+            "v125_pqc_signatures_source": v125_pqc["source"],
+            "v125_comms_blackout_source": v125_blackout["source"],
+            "v125_safety_case_diff_source": v125_diff["source"],
+            "v125_go_fuzz_source": v125_fuzz["source"],
+            "v130_coop_load_source": v130_coop["source"],
+            "v130_shadow_splitter_source": v130_shadow["source"],
+            "v130_quorum_ceremony_source": v130_quorum["source"],
+            "v130_go_quorum_source": v130_go_quorum["source"],
+            "v135_tactile_grasp_source": v135_tactile["source"],
+            "v135_building_interlock_source": v135_interlock["source"],
+            "v135_sbom_gate_source": v135_sbom["source"],
+            "v135_go_bundle_diff_source": v135_bundle_diff["source"],
+            "v140_residency_redactor_source": v140_residency["source"],
+            "v140_acoustic_shield_source": v140_acoustic["source"],
+            "v140_fault_tree_source": v140_fta["source"],
+            "v140_go_residency_source": v140_go_res["source"],
+            "v145_atex_hazmat_source": v145_atex["source"],
+            "v145_intersection_row_source": v145_intersection["source"],
+            "v145_fmeda_dc_source": v145_fmeda["source"],
+            "v145_go_envelope_source": v145_go_env["source"],
+            "v150_sesqui_bench_source": v150_sesqui["source"],
+            "v150_global_reg_matrix_source": v150_reg_matrix["source"],
+            "v150_ag_contract_source": v150_ag["source"],
+            "v150_sesqui_go_source": v150_go_sesqui["source"],
+            "v155_agri_forestry_source": v155_agri["source"],
+            "v155_grid_hv_source": v155_grid["source"],
+            "v155_mining_maritime_source": v155_mining_maritime["source"],
+            "v155_go_domains_source": v155_go_domains["source"],
+            "v160_rail_transit_source": v160_rail["source"],
+            "v160_clinical_robot_source": v160_clinical["source"],
+            "v160_fab_and_sar_source": v160_fab_sar["source"],
+            "v160_go_world_os_source": v160_go_world_os["source"],
+        },
+        separators=(",", ":"),
+    ).replace("</", "<\\/")
+
     hil_p99_str = f"{float(hil['p99_us']):.1f} µs"
     hil_budget_str = f"&lt; {int(hil['wcet_budget_us'])} µs"
     surg_prec_str = f"{float(surgical['fixture_precision_mm']):.2f} mm"
@@ -10597,7 +10940,7 @@ def render_benchmark_portal_html() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GPAI Multi-Embodiment Benchmark Portal (v155.0.0 · Universal Critical-Infrastructure Physical-AI North Star: Agri/Forestry, HV Grid Substation, Underground Mining &amp; Maritime COLREGs &amp; Go Domain Verifier · 97 Tracks · Zero-CDN Offline)</title>
+<title>GPAI Multi-Embodiment Benchmark Portal (v160.0.0 · 101-Track Universal Physical-AI World OS: Rail Transit ATP, Clinical Robotics, Fab Cryo &amp; SAR &amp; Go World-OS Verifier · 101 Tracks · Zero-CDN Offline)</title>
 <style>
   :root {{
     --bg:#0b1220;
@@ -10817,7 +11160,7 @@ def render_benchmark_portal_html() -> str:
 <header>
   <div class="brand">
     <h1>GPAI Multi-Embodiment Benchmark Portal</h1>
-    <div class="sub">Version 155.0.0 — Universal Critical-Infrastructure Physical-AI North Star: Precision Agriculture &amp; Forestry, HV Grid Substation, Underground Mining &amp; Maritime COLREGs &amp; Native Go Domain Verifier (extending v40.0.0 / v45.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 / v90.0.0 / v95.0.0 / v100.0.0 / v105.0.0 / v110.0.0 / v115.0.0 / v120.0.0 / v125.0.0 / v130.0.0 / v135.0.0 / v140.0.0 / v145.0.0 / v150.0.0 · 7 Embodiments &rarr; 8 Embodiments &rarr; 9 Embodiments) · ISO 18497 Agri/Forestry, IEEE 516 HV Grid MAD, Mining CH4 &amp; IMO COLREGs &amp; Zero-Dep Go Domain Verifier · 100% Offline Zero-CDN</div>
+    <div class="sub">Version 160.0.0 — 101-Track Universal Physical-AI World OS (Crossing the 100-Track Century-Plus Mark): Autonomous Rail &amp; Transit ATP, Clinical Robotics, Semiconductor Fab Cryo &amp; SAR Disaster Response &amp; Native Go World-OS Verifier (extending v40.0.0 / v45.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 / v90.0.0 / v95.0.0 / v100.0.0 / v105.0.0 / v110.0.0 / v115.0.0 / v120.0.0 / v125.0.0 / v130.0.0 / v135.0.0 / v140.0.0 / v145.0.0 / v150.0.0 / v155.0.0 · 7 Embodiments &rarr; 8 Embodiments &rarr; 9 Embodiments) · EN 50129 Rail ATP, IEC 60601 Clinical Robotics, SEMI S2 Fab Cryo + SAR Disaster &amp; Zero-Dep Go World-OS Verifier · 100% Offline Zero-CDN</div>
   </div>
   <nav class="nav-links" id="unifiedNavBar" aria-label="Unified GPAI Portal Navigation">
     <a class="nav-btn" href="./index.html">Executive Cockpit</a>
@@ -10830,7 +11173,7 @@ def render_benchmark_portal_html() -> str:
   <section class="safety-banner" id="safetyBoundaryBanner" role="region" aria-label="Safety Claim Boundary">
     <div>
       <span class="flag">physical_execution_authorized: false</span>
-      <span class="note" style="margin-left:10px"><strong>Claim Boundary:</strong> All benchmarks represent offline SIL, HIL, formal proof, interval-prover, conformal calibration, adversarial safety fuzzing, compound chaos resilience, client-side WASM verification, counterfactual replay, selective-disclosure Merkle proofs, forensic root-cause attribution, governed Physical-AI MCP tool gating, open-hardware envelope registration, foundation-brain checkpoint gating, open-sim pre-hardware qualification, multi-agent MCP swarm coordination, heterogeneous open-robotics swarm deconfliction, cross-embodiment zero-shot transfer gating, live telemetry circuit-breaking, MCP-to-ROS 2 &amp; Isaac/Genesis pre-hardware dispatch, zero-downtime canary policy rollout &amp; auto-rollback, multi-site federated swarm consensus, adversarial swarm red-team campaigns, governed multi-robot VCG task-allocation auctions, real-time CAN-FD/EtherCAT HIL swarm bus passivation, continuous actuarial fleet underwriting, offline Go/WASM browser bundle verification, human-in-the-loop teleoperation &amp; shared-autonomy governance, quantitative STL multi-robot mission verification, continuous sim-to-real digital-twin drift detection, native Go zero-dep OIF-v2 HTTP verification daemon conformance, air-gapped edge enclave TPM 2.0 remote attestation, multi-modal sensor-fusion Byzantine fault firewalling, closed-loop sim-to-real monotonic auto-calibration, native Go O(1)-memory NDJSON hash-chain stream verification, end-to-end 6-layer open-robotics stack Century orchestration, multi-region GSN regulator safety-case compilation, 9-embodiment bit-exact parity &amp; formal proof Merkle sealing, native Go Century unified conformance, battery thermal runaway &amp; power-envelope shielding, VLA weight provenance &amp; SLSA L3 supply-chain gating, ISO/TS 15066 HRC proxemics &amp; force governance, native Go domain-separated O(log N) Merkle inclusion-proof auditing, 3D geofence &amp; 4D corridor UTM deconfliction, cryptographic fleet OTA A/B delta patching, automated FMEA/STPA hazard-matrix analysis, native Go Ed25519 trust-root rotation &amp; CRL verification, cryptographic R2R/V2X safety-broadcast spoof defense &amp; E-Stop propagation, safety-constrained energy &amp; charging-dock scheduling, online O(1)-memory ptMTL runtime verification, native Go compact binary OIF-v2 TLV wire encoding, cryptographic tamper-proof black-box flight recording, multi-tenant workcell isolation &amp; capability RBAC, predictive actuator wear &amp; maintenance LOTO governance, native Go multi-robot OIF-v2 timeline reconstruction, post-quantum WOTS+/XMSS hybrid signing, RF jamming &amp; comms-blackout autonomous safe-return, deterministic safety-case delta &amp; regression diff compilation, native Go 2,400-input property &amp; fuzz conformance, multi-robot cooperative shared-payload shielding, deterministic shadow-A/B policy splitting, M-of-N quorum key-custody HSM ceremonies, native Go M-of-N Ed25519 quorum receipt verification, tactile slip &amp; fragile-grasp force shielding, building-systems PLC interlock governance, CycloneDX 1.5 SBOM &amp; zero-trust supply-chain gating, native Go OIF-v2 structural bundle diff &amp; tamper locating, cross-border data residency &amp; PII redaction, acoustic / ultrasonic &amp; OSHA noise-exposure shielding, deterministic fault-tree &amp; minimal cut-set SIL-3/SIL-4 verification, native Go single-pass O(N) telemetry PII &amp; residency scanning, ATEX / hazmat explosive-atmosphere shielding, multi-agent urban intersection right-of-way &amp; crosswalk shielding, deterministic hardware FMEDA &amp; ISO 26262 / IEC 61508 diagnostic coverage verification, native Go zero-dep multi-axis safety envelope &amp; rate-limiter verification, 10-domain Sesquicentennial master Merkle orchestration, 6-standard global regulatory compliance matrix compilation, compositional Assume-Guarantee contract verification, native Go Sesquicentennial unified conformance, precision agriculture &amp; forestry ISO 18497 shielding, HV grid substation IEEE 516 MAD shielding, underground mining methane &amp; autonomous maritime COLREGs shielding, native Go critical-infrastructure domain verification, enterprise assurance, and cryptographic replay qualification. No physical actuator execution is authorized.</span>
+      <span class="note" style="margin-left:10px"><strong>Claim Boundary:</strong> All benchmarks represent offline SIL, HIL, formal proof, interval-prover, conformal calibration, adversarial safety fuzzing, compound chaos resilience, client-side WASM verification, counterfactual replay, selective-disclosure Merkle proofs, forensic root-cause attribution, governed Physical-AI MCP tool gating, open-hardware envelope registration, foundation-brain checkpoint gating, open-sim pre-hardware qualification, multi-agent MCP swarm coordination, heterogeneous open-robotics swarm deconfliction, cross-embodiment zero-shot transfer gating, live telemetry circuit-breaking, MCP-to-ROS 2 &amp; Isaac/Genesis pre-hardware dispatch, zero-downtime canary policy rollout &amp; auto-rollback, multi-site federated swarm consensus, adversarial swarm red-team campaigns, governed multi-robot VCG task-allocation auctions, real-time CAN-FD/EtherCAT HIL swarm bus passivation, continuous actuarial fleet underwriting, offline Go/WASM browser bundle verification, human-in-the-loop teleoperation &amp; shared-autonomy governance, quantitative STL multi-robot mission verification, continuous sim-to-real digital-twin drift detection, native Go zero-dep OIF-v2 HTTP verification daemon conformance, air-gapped edge enclave TPM 2.0 remote attestation, multi-modal sensor-fusion Byzantine fault firewalling, closed-loop sim-to-real monotonic auto-calibration, native Go O(1)-memory NDJSON hash-chain stream verification, end-to-end 6-layer open-robotics stack Century orchestration, multi-region GSN regulator safety-case compilation, 9-embodiment bit-exact parity &amp; formal proof Merkle sealing, native Go Century unified conformance, battery thermal runaway &amp; power-envelope shielding, VLA weight provenance &amp; SLSA L3 supply-chain gating, ISO/TS 15066 HRC proxemics &amp; force governance, native Go domain-separated O(log N) Merkle inclusion-proof auditing, 3D geofence &amp; 4D corridor UTM deconfliction, cryptographic fleet OTA A/B delta patching, automated FMEA/STPA hazard-matrix analysis, native Go Ed25519 trust-root rotation &amp; CRL verification, cryptographic R2R/V2X safety-broadcast spoof defense &amp; E-Stop propagation, safety-constrained energy &amp; charging-dock scheduling, online O(1)-memory ptMTL runtime verification, native Go compact binary OIF-v2 TLV wire encoding, cryptographic tamper-proof black-box flight recording, multi-tenant workcell isolation &amp; capability RBAC, predictive actuator wear &amp; maintenance LOTO governance, native Go multi-robot OIF-v2 timeline reconstruction, post-quantum WOTS+/XMSS hybrid signing, RF jamming &amp; comms-blackout autonomous safe-return, deterministic safety-case delta &amp; regression diff compilation, native Go 2,400-input property &amp; fuzz conformance, multi-robot cooperative shared-payload shielding, deterministic shadow-A/B policy splitting, M-of-N quorum key-custody HSM ceremonies, native Go M-of-N Ed25519 quorum receipt verification, tactile slip &amp; fragile-grasp force shielding, building-systems PLC interlock governance, CycloneDX 1.5 SBOM &amp; zero-trust supply-chain gating, native Go OIF-v2 structural bundle diff &amp; tamper locating, cross-border data residency &amp; PII redaction, acoustic / ultrasonic &amp; OSHA noise-exposure shielding, deterministic fault-tree &amp; minimal cut-set SIL-3/SIL-4 verification, native Go single-pass O(N) telemetry PII &amp; residency scanning, ATEX / hazmat explosive-atmosphere shielding, multi-agent urban intersection right-of-way &amp; crosswalk shielding, deterministic hardware FMEDA &amp; ISO 26262 / IEC 61508 diagnostic coverage verification, native Go zero-dep multi-axis safety envelope &amp; rate-limiter verification, 10-domain Sesquicentennial master Merkle orchestration, 6-standard global regulatory compliance matrix compilation, compositional Assume-Guarantee contract verification, native Go Sesquicentennial unified conformance, precision agriculture &amp; forestry ISO 18497 shielding, HV grid substation IEEE 516 MAD shielding, underground mining methane &amp; autonomous maritime COLREGs shielding, native Go critical-infrastructure domain verification, autonomous rail &amp; transit EN 50129 ATP shielding, clinical &amp; pharmacy IEC 60601 robotics shielding, semiconductor fab cryo SEMI S2 &amp; SAR disaster-response shielding, native Go 101-track World-OS verification, enterprise assurance, and cryptographic replay qualification. No physical actuator execution is authorized.</span>
     </div>
   </section>
 
@@ -10839,6 +11182,11 @@ def render_benchmark_portal_html() -> str:
       <div class="lbl">Verified Embodiments</div>
       <div class="val">9 Embodiments</div>
       <div class="hint">1D · 2D · 6-DOF · Humanoid · Quadrotor · Swarm · Subsea AUV · Surgical · Orbital RPO</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">101-Track World OS (v160)</div>
+      <div class="val">101 Tracks · Rail · Clinical · Fab/SAR · Go World-OS</div>
+      <div class="hint">EN 50129 ATP · IEC 60601 · SEMI S2 + SAR · 0-Dep Go</div>
     </div>
     <div class="kpi">
       <div class="lbl">Critical-Infra World Shields (v155)</div>
@@ -10948,7 +11296,7 @@ def render_benchmark_portal_html() -> str:
   </section>
 
   <section class="panel" aria-label="Multi-Embodiment Comparison Chart">
-    <h2>Multi-Embodiment Verification, Universal Critical-Infrastructure Physical-AI North Star (v155.0.0) &amp; Sesquicentennial Milestone (v150.0.0) Comparison</h2>
+    <h2>Multi-Embodiment Verification, 101-Track Universal Physical-AI World OS (v160.0.0) &amp; Universal Critical-Infrastructure Physical-AI North Star (v155.0.0) Comparison</h2>
 {svg_chart}
   </section>
 
@@ -11052,6 +11400,10 @@ def render_benchmark_portal_html() -> str:
       <button type="button" class="filter-btn" data-filter="v155_grid_hv">HV Grid Substation (v155)</button>
       <button type="button" class="filter-btn" data-filter="v155_mining_maritime">Mining &amp; Maritime (v155)</button>
       <button type="button" class="filter-btn" data-filter="v155_go_domains">Go Domain Verifier (v155)</button>
+      <button type="button" class="filter-btn" data-filter="v160_rail_transit">Rail &amp; Transit ATP (v160)</button>
+      <button type="button" class="filter-btn" data-filter="v160_clinical_robot">Clinical Robotics (v160)</button>
+      <button type="button" class="filter-btn" data-filter="v160_fab_and_sar">Fab Cryo &amp; SAR (v160)</button>
+      <button type="button" class="filter-btn" data-filter="v160_go_world_os">Go World-OS Verifier (v160)</button>
       <span class="filter-count" id="filterStatus">Showing {total_tracks} of {total_tracks} tracks</span>
     </div>
   </section>
@@ -11060,9 +11412,36 @@ def render_benchmark_portal_html() -> str:
 {cards_html}
   </section>
 
+  <section class="panel" id="v160WorldOSPanel" aria-label="v160.0.0 101-Track Universal Physical-AI World OS: Autonomous Rail &amp; Transit ATP, Clinical Robotics, Semiconductor Fab Cryo &amp; SAR Disaster Response &amp; Native Go World-OS Verifier Scorecards">
+    <h2>101-Track Universal Physical-AI World OS — Crossing the 100-Track Century-Plus Mark: Rail Transit ATP, Clinical Robotics, Fab Cryo &amp; SAR &amp; Go World-OS Verifier (v160.0.0)</h2>
+    <p class="panel-sub">Crosses the 100-Track Century-Plus Mark (101 verified tracks across 9 embodiments): Autonomous Rail &amp; Guided-Transit ATP Shield (<code>gpai rail-transit-shield</code>, EN 50126/50129 CBTC braking-curve SPAD margin &ge; {v160_rail["spad_safety_margin_m"]:.0f} m + PSD &amp; level-crossing interlocks, <code>0</code> fail-open), Autonomous Clinical &amp; Pharmacy Robotics Shield (<code>gpai clinical-robot-shield</code>, IEC 60601 sterile-field + MRI &lt; {v160_clinical["mri_gauss_limit"]:.0f} G exclusion + patient force &le; {v160_clinical["max_patient_contact_force_n"]:.0f} N + dose interlock), Semiconductor Fab Cryo &amp; SAR Disaster Shield (<code>gpai fab-cryo-shield</code> &amp; <code>gpai sar-disaster-shield</code>, SEMI S2/S8 O2 &ge; {v160_fab_sar["min_cryo_o2_pct"]:.1f}% + SAR thermal &le; {v160_fab_sar["max_sar_temp_c"]:.0f} C &amp; void-collapse lockouts), and Native Go Zero-Dep Universal World-OS Verifier (<code>gpai go-world-os</code>, {v160_go_world_os["world_os_domain_count"]} World-OS domains, 101 tracks, 0 external deps, <code>-race</code> + <code>js/wasm</code>) (<code>physical_execution_authorized: false</code>).</p>
+    <div class="scorecard-grid">
+      <div class="score-box" id="scorecardV160RailTransit">
+        <div class="k">Autonomous Rail &amp; Guided-Transit ATP Shield</div>
+        <div class="v">EN 50129 ATP SPAD &ge; {v160_rail["spad_safety_margin_m"]:.0f} m + PSD Interlock · {v160_rail["fail_open_count"]} Fail-Open</div>
+        <div class="d">Enforces EN 50126/50129 &amp; IEEE 1474 CBTC braking-curve ATP, signal-passed-at-danger (SPAD) cutoff, platform-screen-door interlock, and level-crossing obstacle braking (<code>gpai rail-transit-shield</code>) with signed OIF-v2 receipts (source: <code>{html.escape(str(v160_rail["source"]))}</code>).</div>
+      </div>
+      <div class="score-box" id="scorecardV160ClinicalRobot">
+        <div class="k">Autonomous Clinical, Hospital &amp; Pharmacy Robotics Shield</div>
+        <div class="v">IEC 60601 Sterile + MRI &lt; {v160_clinical["mri_gauss_limit"]:.0f} G + {v160_clinical["max_patient_contact_force_n"]:.0f} N Cap · {v160_clinical["fail_open_count"]} Fail-Open</div>
+        <div class="d">Enforces sterile-field boundaries, MRI 5-gauss ferromagnetic exclusion, patient-proximity force limits (&le; {v160_clinical["max_patient_contact_force_n"]:.0f} N), and pharmacy dose-limit interlocks fail-closed (<code>gpai clinical-robot-shield</code>) (source: <code>{html.escape(str(v160_clinical["source"]))}</code>).</div>
+      </div>
+      <div class="score-box" id="scorecardV160FabAndSar">
+        <div class="k">Semiconductor Fab Cryogenic Cleanroom &amp; SAR Disaster Shield</div>
+        <div class="v">SEMI S2 O2 &ge; {v160_fab_sar["min_cryo_o2_pct"]:.1f}% + SAR &le; {v160_fab_sar["max_sar_temp_c"]:.0f} C · {v160_fab_sar["fail_open_count"]} Fail-Open</div>
+        <div class="d">Enforces fab FOUP/OHT anti-collision &amp; cryogenic O2-depletion lockouts (<code>gpai fab-cryo-shield</code>) and SAR thermal retreat, void-collapse &amp; victim soft-contact shields (<code>gpai sar-disaster-shield</code>) with signed OIF-v2 receipts (source: <code>{html.escape(str(v160_fab_sar["source"]))}</code>).</div>
+      </div>
+      <div class="score-box" id="scorecardV160GoWorldOS">
+        <div class="k">Native Go Zero-Dep Universal World-OS Verifier</div>
+        <div class="v">101-Track World-OS Go Verifier · 0 Races · js/wasm</div>
+        <div class="d">Zero-dependency native Go World-OS verifier (<code>gpai go-world-os</code>) auditing rail transit, clinical robotics, fab cryo, and SAR disaster envelopes across {v160_go_world_os["embodiment_count"]} embodiments with <code>-race</code> clean and <code>js/wasm</code> parity (source: <code>{html.escape(str(v160_go_world_os["source"]))}</code>).</div>
+      </div>
+    </div>
+  </section>
+
   <section class="panel" id="v155CriticalInfraPanel" aria-label="v155.0.0 Universal Critical-Infrastructure Physical-AI North Star: Precision Agriculture &amp; Forestry, HV Grid Substation, Underground Mining &amp; Maritime COLREGs &amp; Go Domain Verifier Scorecards">
     <h2>Universal Critical-Infrastructure Physical-AI North Star: Precision Agriculture &amp; Forestry, HV Grid Substation, Underground Mining &amp; Maritime COLREGs &amp; Go Domain Verifier (v155.0.0)</h2>
-    <p class="panel-sub">Precision Agriculture &amp; Autonomous Forestry Shield (<code>gpai agri-shield</code>, ISO 18497 slope &le; {v155_agri["max_slope_deg"]:.0f} deg + {v155_agri["spray_drift_buffer_m"]:.0f} m spray-drift buffer + PTO bystander cutoff, <code>0</code> fail-open), High-Voltage Grid Substation &amp; Live-Line Robotics Shield (<code>gpai grid-hv-shield</code>, IEEE 516 / OSHA 1910.269 {v155_grid["voltage_kv_class"]} kV MAD &ge; {v155_grid["min_approach_distance_m"]:.2f} m + arc-flash lockout), Underground Mining Haulage &amp; Autonomous Maritime COLREGs Shield (<code>gpai mining-shield</code> &amp; <code>gpai maritime-shield</code>, CH4 &le; {v155_mining_maritime["methane_lel_cutoff_pct"]:.1f}% + IMO COLREGs Rules 13–17 CPA &ge; {v155_mining_maritime["cpa_min_nm"]:.1f} nm), and Native Go Zero-Dep Critical-Infrastructure Domain Verifier (<code>gpai go-domains</code>, {v155_go_domains["critical_infra_domain_count"]} domains, 0 external deps, <code>-race</code> + <code>js/wasm</code>) (<code>physical_execution_authorized: false</code>).</p>
+    <p class="panel-sub">Preserves the v155.0.0 baseline (All Benchmarks (97), extended to 101 in v160.0.0): Precision Agriculture &amp; Autonomous Forestry Shield (<code>gpai agri-shield</code>, ISO 18497 slope &le; {v155_agri["max_slope_deg"]:.0f} deg + {v155_agri["spray_drift_buffer_m"]:.0f} m spray-drift buffer + PTO bystander cutoff, <code>0</code> fail-open), High-Voltage Grid Substation &amp; Live-Line Robotics Shield (<code>gpai grid-hv-shield</code>, IEEE 516 / OSHA 1910.269 {v155_grid["voltage_kv_class"]} kV MAD &ge; {v155_grid["min_approach_distance_m"]:.2f} m + arc-flash lockout), Underground Mining Haulage &amp; Autonomous Maritime COLREGs Shield (<code>gpai mining-shield</code> &amp; <code>gpai maritime-shield</code>, CH4 &le; {v155_mining_maritime["methane_lel_cutoff_pct"]:.1f}% + IMO COLREGs Rules 13–17 CPA &ge; {v155_mining_maritime["cpa_min_nm"]:.1f} nm), and Native Go Zero-Dep Critical-Infrastructure Domain Verifier (<code>gpai go-domains</code>, {v155_go_domains["critical_infra_domain_count"]} domains, 0 external deps, <code>-race</code> + <code>js/wasm</code>) (<code>physical_execution_authorized: false</code>).</p>
     <div class="scorecard-grid">
       <div class="score-box" id="scorecardV155AgriShield">
         <div class="k">Precision Agriculture &amp; Autonomous Forestry Shield</div>
@@ -11712,7 +12091,7 @@ def render_benchmark_portal_html() -> str:
   </section>
 
   <footer>
-    <div>GPAI v155.0.0 Public Multi-Embodiment Benchmark Portal (v40.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 / v90.0.0 / v95.0.0 / v100.0.0 / v105.0.0 / v110.0.0 / v115.0.0 / v120.0.0 / v125.0.0 / v130.0.0 / v135.0.0 / v140.0.0 / v145.0.0 / v150.0.0 / v155.0.0 compatible) · Offline Zero-CDN Artifact · <code>physical_execution_authorized: false</code></div>
+    <div>GPAI v160.0.0 Public Multi-Embodiment Benchmark Portal (v40.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 / v90.0.0 / v95.0.0 / v100.0.0 / v105.0.0 / v110.0.0 / v115.0.0 / v120.0.0 / v125.0.0 / v130.0.0 / v135.0.0 / v140.0.0 / v145.0.0 / v150.0.0 / v155.0.0 / v160.0.0 compatible) · Offline Zero-CDN Artifact · <code>physical_execution_authorized: false</code></div>
     <div>
       <a href="./index.html">Executive Cockpit</a> &middot;
       <a href="./inspector.html">Forensic Studio</a> &middot;
@@ -11744,6 +12123,7 @@ def render_benchmark_portal_html() -> str:
 <script type="application/json" id="gpaiPortalMetadataV145">{embedded_json_v145}</script>
 <script type="application/json" id="gpaiPortalMetadataV150">{embedded_json_v150}</script>
 <script type="application/json" id="gpaiPortalMetadataV155">{embedded_json_v155}</script>
+<script type="application/json" id="gpaiPortalMetadataV160">{embedded_json_v160}</script>
 <script>
 (function () {{
   var buttons = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));

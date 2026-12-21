@@ -750,14 +750,18 @@ def _build_ledger(ev: dict[str, Any]) -> str:
 
 def _build_domains(ev: dict[str, Any]) -> str:
     domains = [
-        ("Agriculture & Forestry", "ISO 18497 / ASABE", "gpai agri-shield", "Pedestrian and livestock exclusion under 5 m, PTO kill-switch, 22 deg slope rollover stop, and wind spray-drift cutoff."),
-        ("Energy Grid & High Voltage", "NFPA 70E / IEEE 516", "gpai grid-hv-shield", "Minimum approach distances from 15 kV to 500 kV, arc-flash trips at 8 cal/cm2, EMI saturation, and transformer heat cutoffs."),
-        ("Mining & Excavation", "ISO 17757 / MSHA", "gpai mining-shield", "UWB worker proximity under 8 m, buried utility clearance under 0.6 m, haul-truck brake fade at 260 C, and blast-zone lockout."),
-        ("Maritime & Port Cranes", "COLREGs / Port Ops", "gpai maritime-shield", "Closest-point-of-approach floor at 50 m, under-keel clearance at 1.5 m, storm wind lockout at 20 m/s, and load-sway trips."),
-        ("Factory & Manipulation", "ISO 10218 / ISO 15066", "gpai tactile-grasp", "Coulomb friction-cone slip control, anti-crush grasp ceilings, cooperative load sharing, and human-robot force limits."),
-        ("Hospitals & Buildings", "OSHA / NIOSH / PLC", "gpai building-interlock", "Authenticated elevator and fire-door permits, unconditional fire-alarm egress override, and hospital quiet-zone noise caps."),
-        ("Hazardous Atmospheres", "IEC 60079 ATEX", "gpai atex-shield", "Zone 0/1/2 explosive gas trips at 20% LEL, T1 to T6 surface temperature limits, 20 uJ spark ceilings, and purge pressure checks."),
-        ("Airspace, Sea & Space", "UTM / AUV / RPO", "gpai geofence-utm", "4D aerial corridor deconfliction, underwater buoyancy limits, surgical force envelopes, and orbital rendezvous safety bounds."),
+        ("Rail & Transit PTC", "EN 50129 / CENELEC", "gpai rail-transit-shield", "Stopping curves before red signals, level-crossing gates, platform doors, and broken-rail occupancy trips."),
+        ("Clinical & Pharmacy", "IEC 60601 / USP 797", "gpai clinical-robot-shield", "Barcode checks, dosage ceilings, sterile positive pressure, patient-lift tilt caps, and bio-containment airlocks."),
+        ("Semiconductor Fab & Cryo", "SEMI S2 / S8", "gpai fab-cryo-shield", "Wafer-FOUP shock under 0.35 g, LN2 oxygen floor at 19.5%, ISO 5 particle caps, and seismic P-wave safe-park."),
+        ("Wildfire & Disaster SAR", "NFPA / SAR Ops", "gpai sar-disaster-shield", "Radiant heat flux under 4.5 kW/m2, toxic CO and H2S trips, collapse tilt limits, and survivor standoff buffers."),
+        ("Agriculture & Forestry", "ISO 18497 / ASABE", "gpai agri-shield", "Pedestrian and livestock exclusion under 5 m, PTO kill-switch, 22 deg slope stop, and spray-drift wind cutoff."),
+        ("Energy Grid & High Voltage", "NFPA 70E / IEEE 516", "gpai grid-hv-shield", "Approach distances from 15 kV to 500 kV, arc-flash trips at 8 cal/cm2, EMI saturation, and transformer heat cutoffs."),
+        ("Mining & Excavation", "ISO 17757 / MSHA", "gpai mining-shield", "UWB worker proximity under 8 m, buried utility clearance under 0.6 m, brake fade at 260 C, and blast lockout."),
+        ("Maritime & Port Cranes", "COLREGs / Port Ops", "gpai maritime-shield", "CPA floor at 50 m, under-keel clearance at 1.5 m, storm wind lockout at 20 m/s, and crane load-sway trips."),
+        ("Factory & Manipulation", "ISO 10218 / ISO 15066", "gpai tactile-grasp", "Coulomb friction-cone slip control, anti-crush grasp ceilings, cooperative load sharing, and human force limits."),
+        ("Hospitals & Buildings", "OSHA / NIOSH / PLC", "gpai building-interlock", "Signed elevator and fire-door permits, unconditional fire-alarm egress override, and hospital quiet-zone noise caps."),
+        ("Hazardous Atmospheres", "IEC 60079 ATEX", "gpai atex-shield", "Zone 0/1/2 gas trips at 20% LEL, T1 to T6 surface heat limits, 20 uJ spark caps, and purge pressure checks."),
+        ("Airspace, Sea & Space", "UTM / AUV / RPO", "gpai geofence-utm", "4D aerial corridor deconfliction, underwater buoyancy limits, surgical force envelopes, and orbital rendezvous bounds."),
     ]
     cards = []
     for name, std, cmd, desc in domains:
@@ -772,14 +776,14 @@ def _build_domains(ev: dict[str, Any]) -> str:
     body = f"""
 <section class="hk-section">
   <p class="gpai-kicker">Universal Physical-AI Domain Atlas · GPAI v{_e(ev["inventory"]["version"])}</p>
-  <h1>One safety operating system across every physical domain</h1>
-  <p class="hk-lede">The same fail-closed gateway, signed OIF-v2 ledger, and zero-Python Go verifier now cover indoor factories and outdoor critical infrastructure.</p>
+  <h1>One safety operating system across twelve physical domains</h1>
+  <p class="hk-lede">One fail-closed gateway, signed OIF-v2 ledger, and zero-Python Go verifier now cover factories, hospitals, transit, fabs, and disaster zones.</p>
   {_draw_domains_scene()}
 </section>
 
 <section class="hk-section">
-  <h2>Eight governed physical-AI domains</h2>
-  <div class="gpai-grid-2">
+  <h2>Twelve governed physical-AI domains</h2>
+  <div class="gpai-grid-3">
     {"".join(cards)}
   </div>
 </section>
@@ -788,7 +792,7 @@ def _build_domains(ev: dict[str, Any]) -> str:
   <div class="gpai-card gpai-card--sand">
     <p class="gpai-kicker">Cross-Language Verification</p>
     <h2>Verified natively in Go and WebAssembly</h2>
-    <p>Run `gpai go-domains` to check Agriculture, Energy Grid, Mining, and Maritime safety bounds without Python. Physical actuation remains disabled.</p>
+    <p>Run `gpai go-domains` and `gpai go-world-os` to verify eight critical domains without Python. Physical actuation remains disabled.</p>
     <span class="hk-pill">Measured local run</span>
   </div>
 </section>
