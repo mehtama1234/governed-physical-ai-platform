@@ -1,6 +1,6 @@
 # GPAI CLI Reference
 
-> Auto-generated directly from `gpai.cli.build_parser()` (version `150.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
+> Auto-generated directly from `gpai.cli.build_parser()` (version `155.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
 
 Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m gpai <command> [options]`.
 
@@ -30,6 +30,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai go-bundle-diff` | Verify Native Go Zero-Dep OIF-v2 Structural Bundle Diff & Tamper Locator (-race + js/wasm) | *(none)* |
 | `gpai go-residency` | Verify Native Go Zero-Dep Telemetry PII & Cross-Border Residency Scanner (-race + js/wasm) | *(none)* |
 | `gpai go-envelope` | Verify Native Go Zero-Dep OIF-v2 Canonical Policy-Envelope & Rate-Limit Verifier (-race + js/wasm) | *(none)* |
+| `gpai go-domains` | Verify Native Go Zero-Dep 4-Domain Critical-Infrastructure Envelope Verifier (-race + js/wasm) | *(none)* |
 | `gpai century-go` | Run Native Go Century Unified Conformance Suite (0 external deps, 9/9 embodiments, HTTP + NDJSON + WASM) | *(none)* |
 | `gpai sesqui-go` | Verify Native Go Zero-Dep Sesquicentennial Unified Conformance Matrix (-race + js/wasm) | *(none)* |
 
@@ -52,6 +53,10 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai tactile-grasp` | Run Tactile Slip & Fragile-Object Grasp-Force Safety Shield suite (Coulomb cone + anti-crush) | *(none)* |
 | `gpai acoustic-shield` | Run Acoustic & Ultrasonic Noise-Exposure Safety Shield suite (OSHA/NIOSH dBA + hospital quiet-zone) | *(none)* |
 | `gpai atex-shield` | Run Hazardous-Atmosphere & ATEX/IECEx Intrinsically-Safe Energy Governor suite (Zone 0/1/2 + T1..T6) | *(none)* |
+| `gpai agri-shield` | Run ISO 18497 / ASABE Autonomous Agriculture & Forestry Safety Shield suite | *(none)* |
+| `gpai grid-hv-shield` | Run NFPA 70E / IEEE 516 Autonomous Energy-Grid & High-Voltage Substation Shield suite | *(none)* |
+| `gpai mining-shield` | Run ISO 17757 / MSHA Autonomous Mining & Excavation Safety Shield suite | *(none)* |
+| `gpai maritime-shield` | Run COLREGs & Autonomous Port-Crane Logistics Safety Shield suite | *(none)* |
 | `gpai geofence-utm` | Run Multi-Zone 3D Geofence & 4D Corridor UTM Deconfliction Engine suite with signed OIF-v2 | *(none)* |
 | `gpai sensor-firewall` | Run Multi-Modal Sensor-Fusion Spoof & Byzantine Fault Firewall suite (LiDAR/Depth/IMU/Odom) | *(none)* |
 | `gpai auv-shield` | Run Subsea/Maritime AUV 3D 4-Way Bit-Exact Shield (Py==C99==Rust==Go) & Interval Prover | `--iterations` |

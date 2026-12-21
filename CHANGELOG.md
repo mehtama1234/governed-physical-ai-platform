@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [155.0.0] — 2026-12-21
+
+### Universal Critical-Infrastructure Physical-AI North Star: Agriculture/Forestry, Energy-Grid HV, Mining/Excavation, Maritime/Port-Crane Shields, Native Go 4-Domain Verifier & Sense-to-Silicon Domain Atlas (5-Workstream Parallel Release)
+- **WS1 — ISO 18497 / ASABE Autonomous Agriculture & Forestry Safety Shield (`src/gpai/robotics/agri_forestry_shield.py`, `gpai agri-shield`):** Enforces pedestrian/livestock `< 5.0 m` exclusion, PTO/implement kill-switch, slope rollover `>= 22 deg` cutoff, chemical spray-drift wind `> 6.5 m/s` cutoff, field geofence checks, and signed OIF-v2 bundles (`0` fail-open).
+- **WS2 — NFPA 70E / IEEE 516 Autonomous Energy-Grid & High-Voltage Substation Shield (`src/gpai/robotics/grid_hv_shield.py`, `gpai grid-hv-shield`):** Enforces voltage-class Minimum Approach Distances (`15 kV` to `500 kV`), arc-flash incident energy (`>= 8.0 cal/cm2`), EMI/corona sensor saturation (`>= 85 dB`), transformer thermal trips (`>= 115 C`), and signed OIF-v2 bundles (`0` fail-open).
+- **WS3 — ISO 17757 / MSHA Mining-Excavation & COLREGs Maritime-Port Shields (`src/gpai/robotics/mining_excavation_shield.py`, `src/gpai/robotics/maritime_port_shield.py`, `gpai mining-shield`, `gpai maritime-shield`):** Enforces UWB personnel proximity (`< 8.0 m`), buried-utility clearance (`< 0.6 m`), haul-grade brake-fade (`>= 260 C`), blast-zone lockout, COLREGs CPA (`< 50 m`), under-keel clearance (`< 1.5 m`), storm wind gusts (`>= 20 m/s`), load sway (`>= 6 deg`), and shore-power interlocks (`0` fail-open).
+- **WS4 — Native Go Zero-Dep 4-Domain Critical-Infrastructure Verifier (`native/gpai_oif_verifier/critical_infra_verifier.go`, `critical_infra_verifier_test.go`, `src/gpai/release/go_domains_harness.py`, `gpai go-domains`):** Pure Go stdlib verifier cross-checking `AGRI`, `GRID_HV`, `MINING`, and `MARITIME` hard safety envelopes under 8-goroutine `-race` determinism and `js/wasm` compilation (`0` fail-open).
+- **WS5 — Unified v155 97-Track Portal, Sense-to-Silicon Domain Atlas (`site/s2s/domains.html`), External Pilot @ `v150.0.0` & Lab Examples:** Upgraded zero-CDN benchmark portal (**97 tracks**) with `#v155CriticalInfraPanel`, added the 5th `house-kit` v2.0.0 Sense-to-Silicon editorial page (`site/s2s/domains.html`, 14/14 guards green), upgraded `gpai-external-pilot-demo` to `v150.0.0` (CI green), and pushed `examples/gpai_v155_critical_infra_world_shields.py` to `physical-ai-lab` and `robot-autonomy-lab`.
+
 ## [150.0.0] — 2026-12-15
 
 ### Sesquicentennial Milestone: 10-Domain End-to-End Orchestrator, 6-Standard Global Regulatory Matrix, Compositional Assume-Guarantee Verifier & Native Go Unified Conformance (5-Workstream Parallel Release)

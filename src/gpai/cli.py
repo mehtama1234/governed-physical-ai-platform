@@ -1938,9 +1938,70 @@ def _cmd_sesqui_go(_args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_agri_shield(_args: argparse.Namespace) -> int:
+    from gpai.robotics.agri_forestry_shield import run_v155_agri_forestry_suite
+
+    rep = run_v155_agri_forestry_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_grid_hv_shield(_args: argparse.Namespace) -> int:
+    from gpai.robotics.grid_hv_shield import run_v155_grid_hv_suite
+
+    rep = run_v155_grid_hv_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_mining_shield(_args: argparse.Namespace) -> int:
+    from gpai.robotics.mining_excavation_shield import run_v155_mining_excavation_suite
+
+    rep = run_v155_mining_excavation_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_maritime_shield(_args: argparse.Namespace) -> int:
+    from gpai.robotics.maritime_port_shield import run_v155_maritime_port_suite
+
+    rep = run_v155_maritime_port_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_go_domains(_args: argparse.Namespace) -> int:
+    from gpai.release.go_domains_harness import run_v155_go_domains_suite
+
+    rep = run_v155_go_domains_suite()
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_passed", False)) and rep.get("physical_execution_authorized") is False
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "go-merkle", "go-crl", "go-wire", "go-timeline", "go-fuzz", "go-quorum", "go-bundle-diff", "go-residency", "go-envelope", "century-go", "sesqui-go")),
-    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "teleop-governor", "hrc-governor", "thermal-shield", "wear-governor", "coop-load", "tactile-grasp", "acoustic-shield", "atex-shield", "geofence-utm", "sensor-firewall", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "twin-drift", "auto-calibrate", "plants-bench", "sim3d", "usd-validate", "sandbox")),
+    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "go-merkle", "go-crl", "go-wire", "go-timeline", "go-fuzz", "go-quorum", "go-bundle-diff", "go-residency", "go-envelope", "go-domains", "century-go", "sesqui-go")),
+    ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "teleop-governor", "hrc-governor", "thermal-shield", "wear-governor", "coop-load", "tactile-grasp", "acoustic-shield", "atex-shield", "agri-shield", "grid-hv-shield", "mining-shield", "maritime-shield", "geofence-utm", "sensor-firewall", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "twin-drift", "auto-calibrate", "plants-bench", "sim3d", "usd-validate", "sandbox")),
     ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "rv-monitor", "fault-tree", "fmeda-dc", "ag-contract", "parity-ledger", "proof-export", "conformal-calibrate", "cert-dossier", "regulator-export", "global-reg-matrix", "safety-case-diff", "fmea-stpa", "sbom-gate", "residency-redactor", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "model-provenance", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "pqc-verify", "quorum-ceremony", "blackbox-recorder", "security", "sbom", "compliance")),
     ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "century-bench", "sesqui-bench", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "r2r-broadcast", "comms-blackout", "building-interlock", "intersection-row", "energy-scheduler", "tenant-isolation", "shadow-splitter", "ota-patcher", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "fleet-kms", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
@@ -2561,6 +2622,21 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_sgo = sub.add_parser("sesqui-go", help="Verify Native Go Zero-Dep Sesquicentennial Unified Conformance Matrix (-race + js/wasm)")
     p_sgo.set_defaults(func=_cmd_sesqui_go)
+
+    p_ag = sub.add_parser("agri-shield", help="Run ISO 18497 / ASABE Autonomous Agriculture & Forestry Safety Shield suite")
+    p_ag.set_defaults(func=_cmd_agri_shield)
+
+    p_ghv = sub.add_parser("grid-hv-shield", help="Run NFPA 70E / IEEE 516 Autonomous Energy-Grid & High-Voltage Substation Shield suite")
+    p_ghv.set_defaults(func=_cmd_grid_hv_shield)
+
+    p_mn = sub.add_parser("mining-shield", help="Run ISO 17757 / MSHA Autonomous Mining & Excavation Safety Shield suite")
+    p_mn.set_defaults(func=_cmd_mining_shield)
+
+    p_mp = sub.add_parser("maritime-shield", help="Run COLREGs & Autonomous Port-Crane Logistics Safety Shield suite")
+    p_mp.set_defaults(func=_cmd_maritime_shield)
+
+    p_gd = sub.add_parser("go-domains", help="Verify Native Go Zero-Dep 4-Domain Critical-Infrastructure Envelope Verifier (-race + js/wasm)")
+    p_gd.set_defaults(func=_cmd_go_domains)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

@@ -612,6 +612,40 @@ from gpai.release.go_sesqui_harness import (
     run_v150_go_sesqui_suite,
     verify_v150_go_sesqui_summary,
 )
+from gpai.qualification.benchmark_portal import get_v155_benchmark_portal_data
+from gpai.release.go_domains_harness import (
+    run_v155_go_domains_suite,
+    verify_v155_go_domains_summary,
+)
+from gpai.robotics.agri_forestry_shield import (
+    AgriForestryShield,
+    AgriTelemetry,
+    AgriVerdict,
+    run_v155_agri_forestry_suite,
+    verify_agri_oif_v2_bundle,
+)
+from gpai.robotics.grid_hv_shield import (
+    VOLTAGE_MAD_M,
+    GridHVShield,
+    GridHVTelemetry,
+    GridHVVerdict,
+    run_v155_grid_hv_suite,
+    verify_grid_hv_oif_v2_bundle,
+)
+from gpai.robotics.maritime_port_shield import (
+    MaritimePortShield,
+    MaritimePortTelemetry,
+    MaritimePortVerdict,
+    run_v155_maritime_port_suite,
+    verify_maritime_oif_v2_bundle,
+)
+from gpai.robotics.mining_excavation_shield import (
+    MiningExcavationShield,
+    MiningTelemetry,
+    MiningVerdict,
+    run_v155_mining_excavation_suite,
+    verify_mining_oif_v2_bundle,
+)
 
 __all__ = [
     "AUV3DConfig",
@@ -1068,5 +1102,29 @@ __all__ = [
     "verify_global_regulatory_dossier",
     "verify_sesquicentennial_certificate",
     "verify_v150_go_sesqui_summary",
+    "AgriForestryShield",
+    "AgriTelemetry",
+    "AgriVerdict",
+    "GridHVShield",
+    "GridHVTelemetry",
+    "GridHVVerdict",
+    "MaritimePortShield",
+    "MaritimePortTelemetry",
+    "MaritimePortVerdict",
+    "MiningExcavationShield",
+    "MiningTelemetry",
+    "MiningVerdict",
+    "VOLTAGE_MAD_M",
+    "get_v155_benchmark_portal_data",
+    "run_v155_agri_forestry_suite",
+    "run_v155_go_domains_suite",
+    "run_v155_grid_hv_suite",
+    "run_v155_maritime_port_suite",
+    "run_v155_mining_excavation_suite",
+    "verify_agri_oif_v2_bundle",
+    "verify_grid_hv_oif_v2_bundle",
+    "verify_maritime_oif_v2_bundle",
+    "verify_mining_oif_v2_bundle",
+    "verify_v155_go_domains_summary",
 ]
-__version__ = "150.0.0"
+__version__ = "155.0.0"

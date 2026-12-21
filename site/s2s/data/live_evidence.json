@@ -1,28 +1,28 @@
 {
   "schema_version": "gpai.s2s.live_evidence.v1",
-  "generated_utc": "2026-12-16T01:25:54Z",
+  "generated_utc": "2026-12-21T16:57:46Z",
   "all_passed": true,
   "physical_execution_authorized": false,
-  "total_elapsed_ms": 47391.85,
+  "total_elapsed_ms": 60615.04,
   "inventory": {
-    "version": "150.0.0",
-    "benchmark_track_count": 93,
-    "cli_subcommand_count": 135,
-    "python_module_count": 318,
-    "test_file_count": 228,
-    "go_file_count": 65,
+    "version": "155.0.0",
+    "benchmark_track_count": 97,
+    "cli_subcommand_count": 140,
+    "python_module_count": 323,
+    "test_file_count": 234,
+    "go_file_count": 67,
     "physical_execution_authorized": false,
     "evidence_label": "Measured local run"
   },
   "clean_wheel_install": {
     "passed": true,
-    "version": "150.0.0",
+    "version": "155.0.0",
     "runtime_dependencies": [],
     "runtime_dependency_count": 0,
     "isolated_stdlib_import_passed": true,
-    "isolated_stdlib_import_ms": 1373.55,
+    "isolated_stdlib_import_ms": 1427.36,
     "isolated_import_result": {
-      "version": "150.0.0",
+      "version": "155.0.0",
       "all_passed": true,
       "physical_execution_authorized": false
     },
@@ -33,15 +33,75 @@
   },
   "cli_matrix": {
     "passed": true,
-    "suite_count": 16,
-    "suites_passed": 16,
+    "suite_count": 21,
+    "suites_passed": 21,
     "total_fail_open": 0,
     "security_scan": {
       "passed": true,
       "finding_count": 0,
-      "elapsed_ms": 3713.8
+      "elapsed_ms": 3944.89
     },
     "suites": [
+      {
+        "command": "gpai agri-shield",
+        "release": "v155.0.0",
+        "title": "ISO 18497 / ASABE Agriculture & Forestry Shield",
+        "passed": true,
+        "exit_code": 0,
+        "fail_open_count": 0,
+        "physical_execution_authorized": false,
+        "elapsed_ms": 1473.78,
+        "output_sha256": "ad3ea1ef6652b5464770939d9959d9f7befef4dac126e3682ea0ec0fab1f0e48",
+        "schema_version": "gpai.v155.agri_forestry.v1"
+      },
+      {
+        "command": "gpai grid-hv-shield",
+        "release": "v155.0.0",
+        "title": "NFPA 70E / IEEE 516 Energy-Grid High-Voltage Shield",
+        "passed": true,
+        "exit_code": 0,
+        "fail_open_count": 0,
+        "physical_execution_authorized": false,
+        "elapsed_ms": 1546.4,
+        "output_sha256": "ad90046b8fe8d4095ee32997b6811fda5257f6459379453e1a98344b6cc207ef",
+        "schema_version": "gpai.v155.grid_hv.v1"
+      },
+      {
+        "command": "gpai mining-shield",
+        "release": "v155.0.0",
+        "title": "ISO 17757 / MSHA Mining & Excavation Shield",
+        "passed": true,
+        "exit_code": 0,
+        "fail_open_count": 0,
+        "physical_execution_authorized": false,
+        "elapsed_ms": 1577.28,
+        "output_sha256": "632cc3b261e4b8b1accce6975facaa19710c89685b9a17cb692b6465520d3ab0",
+        "schema_version": "gpai.v155.mining_excavation.v1"
+      },
+      {
+        "command": "gpai maritime-shield",
+        "release": "v155.0.0",
+        "title": "COLREGs & Autonomous Port-Crane Shield",
+        "passed": true,
+        "exit_code": 0,
+        "fail_open_count": 0,
+        "physical_execution_authorized": false,
+        "elapsed_ms": 1566.08,
+        "output_sha256": "a90eb7c286598428bd497fd94074a13fe28410f976635101d1908944df0f5d78",
+        "schema_version": "gpai.v155.maritime_port.v1"
+      },
+      {
+        "command": "gpai go-domains",
+        "release": "v155.0.0",
+        "title": "Native Go 4-Domain Critical-Infrastructure Verifier",
+        "passed": true,
+        "exit_code": 0,
+        "fail_open_count": 0,
+        "physical_execution_authorized": false,
+        "elapsed_ms": 2884.1,
+        "output_sha256": "2931438055171693fe3d6c6b3804e8894152ed271ad7ea4cb104d0515f361fd3",
+        "schema_version": "gpai.v155.go_domains.v1"
+      },
       {
         "command": "gpai sesqui-bench",
         "release": "v150.0.0",
@@ -50,7 +110,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1465.49,
+        "elapsed_ms": 1591.44,
         "output_sha256": "489709ec45f86198cb388cbd310e54f3e8292cf2eab6a2a48da17f2d3d0822bb",
         "schema_version": "gpai.v150.sesquicentennial.v1"
       },
@@ -62,7 +122,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1424.94,
+        "elapsed_ms": 1464.32,
         "output_sha256": "fb747249e14d5691cfbda6e1bae00fe689e18748a1e979838a8c725f49c78f44",
         "schema_version": "gpai.v150.global_reg_matrix.v1"
       },
@@ -74,7 +134,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1401.39,
+        "elapsed_ms": 1490.5,
         "output_sha256": "1618be48a30334c8a9514ed8cb96635bab4cd9ee8cee134eb4c7b8cabccb4c7a",
         "schema_version": "gpai.v150.assume_guarantee.v1"
       },
@@ -86,8 +146,8 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 2634.36,
-        "output_sha256": "8e0fad85de43324f80c2619a102c657999c1a527bdd58d05e132dfc41aef462b",
+        "elapsed_ms": 4186.82,
+        "output_sha256": "a2173093a1da9951fa43eff6fa39995476bece88ba7b0b2dc0a4956666e57b9e",
         "schema_version": "gpai.v150.sesqui_go.v1"
       },
       {
@@ -98,7 +158,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1441.39,
+        "elapsed_ms": 1526.55,
         "output_sha256": "7a587cfffe457474c3d38a4e49d30f8e3d834a6ed998f16cdae3851c40b81a43",
         "schema_version": "gpai.v145.atex_hazmat.v1"
       },
@@ -110,7 +170,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1404.13,
+        "elapsed_ms": 1468.05,
         "output_sha256": "35497bc858a068099322e02aabc9d406d7ece69553c1f9ba3d5d7c754d8d2414",
         "schema_version": "gpai.v145.intersection_row.v1"
       },
@@ -122,7 +182,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1398.84,
+        "elapsed_ms": 1492.49,
         "output_sha256": "1ff4cbd5eeb798b787881e45513b7d6a2c22e2060f3f0ff61775c84726896927",
         "schema_version": "gpai.v145.fmeda_dc.v1"
       },
@@ -134,8 +194,8 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 2751.32,
-        "output_sha256": "cdab48cb34868e13e1077e8e7383124238343749a9d5df517214e3edc0aff9a0",
+        "elapsed_ms": 4156.62,
+        "output_sha256": "152a7b57e81a8173fcd319d20018231a5d2335493243942e4936e919948e2741",
         "schema_version": "gpai.v145.go_envelope.v1"
       },
       {
@@ -146,7 +206,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 2045.25,
+        "elapsed_ms": 1471.6,
         "output_sha256": "9cd76a275c6e31d46ef54c29938fe6b936ddd18fd17029e245c91f54752934a1",
         "schema_version": "gpai.v140.data_residency.v1"
       },
@@ -158,7 +218,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 2078.22,
+        "elapsed_ms": 1453.16,
         "output_sha256": "4547b9cbcd17aef2cafefed6eaa15bdfdf3e99e4e7d9753e0e10a89e37aa7e8e",
         "schema_version": "gpai.v140.acoustic_shield.v1"
       },
@@ -170,7 +230,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1984.94,
+        "elapsed_ms": 1462.14,
         "output_sha256": "7317a3c26db2a6bc9bc43b4e9e9039781ac59bc991d02d300fa95e030733e1d0",
         "schema_version": "gpai.v140.fault_tree.v1"
       },
@@ -182,8 +242,8 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 3981.29,
-        "output_sha256": "e6f00c2a328153a2eebd560cdb584c9465c2604b65503a10e97db420d0b336ba",
+        "elapsed_ms": 4140.49,
+        "output_sha256": "91ac963b701b3a4250ef4279beff9048ffb573a3b9c4a87640d1cd350d10e10d",
         "schema_version": "gpai.v140.go_residency.v1"
       },
       {
@@ -194,7 +254,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1917.83,
+        "elapsed_ms": 1491.35,
         "output_sha256": "9a8e55f2f82a34ec0c063b266df41efd6e56641739b6bcc8b86685bd174c6841",
         "schema_version": "gpai.v135.tactile_grasp.v1"
       },
@@ -206,7 +266,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1752.18,
+        "elapsed_ms": 1487.65,
         "output_sha256": "5f5da527249a1ec64aaafb845d85ea486eef70f7c5272f8989f276c2ca38844f",
         "schema_version": "gpai.v135.building_interlock.v1"
       },
@@ -218,7 +278,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1453.7,
+        "elapsed_ms": 1498.54,
         "output_sha256": "de0a267fef674d314e488917c6a228f06f33b3691ff3dfcfa0de6422201252d0",
         "schema_version": "gpai.v135.sbom_policy_gate.v1"
       },
@@ -230,8 +290,8 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 2680.24,
-        "output_sha256": "f7860be5d3508b3f6e3f51308f989fee18d60573db37a956de91622eb5f2c364",
+        "elapsed_ms": 4207.51,
+        "output_sha256": "d9b070efe598413f53883f5f164f65c806870e57cca90012dcee5a7621a5ca41",
         "schema_version": "gpai.v135.go_bundle_diff.v1"
       }
     ],
@@ -708,13 +768,13 @@
   "native_go_wasm": {
     "passed": true,
     "external_go_deps": 0,
-    "go_source_file_count": 32,
+    "go_source_file_count": 33,
     "race_test_passed": true,
-    "race_test_ms": 6021.97,
+    "race_test_ms": 6458.54,
     "wasm_build_passed": true,
-    "wasm_build_ms": 627.85,
-    "wasm_bytes": 7586675,
-    "wasm_sha256": "b10ff418d782a37ea9fff533aeda09fa9fd40b926dbd3073d985a6ed7d7f1cee",
+    "wasm_build_ms": 680.29,
+    "wasm_bytes": 7586664,
+    "wasm_sha256": "e3c8583f730f872331b86ca2ea0a0a2e1d768d9e0060b1a53b2886571d3f3d03",
     "evidence_label": "Measured local run"
   },
   "hardware_scope_honesty": {
@@ -722,5 +782,5 @@
     "reason": "Live physical robot motor actuation is intentionally disabled in software qualification.",
     "evidence_label": "Not run"
   },
-  "manifest_sha256": "91c5c49c3265911535776dc435951e139c2f4d50bfd45f2b64c51867494fe17d"
+  "manifest_sha256": "93dc0c262cb17e13a120a61bc9c28384caef53ba903cef1c17b05e95cdb6b36b"
 }

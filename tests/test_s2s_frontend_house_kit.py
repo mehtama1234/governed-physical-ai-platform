@@ -28,8 +28,9 @@ class TestS2SHouseKitFrontend(unittest.TestCase):
         self.assertEqual(ev["clean_wheel_install"]["runtime_dependency_count"], 0)
         self.assertEqual(ev["native_go_wasm"]["external_go_deps"], 0)
 
-    def test_all_four_s2s_pages_exist_and_pass_static_guards(self) -> None:
-        for name in ("index.html", "whitepaper.html", "workbench.html", "ledger.html"):
+    def test_all_five_s2s_pages_exist_and_pass_static_guards(self) -> None:
+        page_names = ("index.html", "domains.html", "whitepaper.html", "workbench.html", "ledger.html")
+        for name in page_names:
             p = S2S_DIR / name
             self.assertTrue(p.is_file(), f"Missing {p}")
             html = p.read_text(encoding="utf-8")
@@ -38,7 +39,7 @@ class TestS2SHouseKitFrontend(unittest.TestCase):
             self.assertIn("svg class=\"dk", html)
 
         guards_dir = S2S_DIR / "house-kit" / "guards"
-        pages = [str(S2S_DIR / n) for n in ("index.html", "whitepaper.html", "workbench.html", "ledger.html")]
+        pages = [str(S2S_DIR / n) for n in page_names]
         checks = [
             ["h1_guard.py", *pages],
             ["token_guard.py", str(S2S_DIR), "--token-file", str(S2S_DIR / "house-kit" / "tokens.css")],

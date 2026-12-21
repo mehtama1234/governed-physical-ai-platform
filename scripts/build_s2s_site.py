@@ -135,6 +135,31 @@ def _draw_ledger_scene() -> str:
     )
 
 
+def _draw_domains_scene() -> str:
+    s = dk.Scene(k=13, gp=True)
+    s.slab(0, 0, 28, 12, h=0.6, grid=2)
+    s.box(1.2, 4.0, 0.6, 3.2, 4.0, 2.4, part="agri")
+    s.callout((2.8, 6.0, 3.0), -2.2, -5.0, "1", "Agri & Forest", "ISO 18497", side="above")
+    s.box(5.4, 4.0, 0.6, 3.2, 4.0, 2.8, part="grid")
+    s.callout((7.0, 6.0, 3.4), -0.8, 4.4, "2", "Energy Grid", "NFPA 70E HV", side="below", phone=False)
+    s.halo((11.4, 6.0, 0.65), 2.9)
+    s.box(9.6, 3.8, 0.6, 3.6, 4.4, 4.0, cls="focus", part="core")
+    s.callout((11.4, 6.0, 4.6), 0.0, -5.0, "3", "Universal OS", "10+ domains", state="focus", side="above")
+    s.box(14.2, 4.0, 0.6, 3.2, 4.0, 3.0, part="mine")
+    s.callout((15.8, 6.0, 3.6), 1.4, 4.4, "4", "Mining & Civil", "ISO 17757", side="below", phone=False)
+    s.box(18.4, 4.0, 0.6, 3.2, 4.0, 3.2, part="sea")
+    s.callout((20.0, 6.0, 3.8), 1.8, -5.0, "5", "Sea & Ports", "COLREGs", side="above")
+    s.ghost(22.8, 4.0, 0.6, 3.6, 4.0, 3.0)
+    s.callout((24.6, 6.0, 3.6), 2.4, 4.0, "6", "Field Fleet", "Not run", state="notrun", side="below")
+    return s.figure(
+        title="Universal physical AI critical-infrastructure domain atlas",
+        label="Architecture diagram",
+        n="01",
+        caption="One deterministic safety kernel governs indoor factories and outdoor critical infrastructure. Live machine actuation remains disabled.",
+        labels_ok=ALLOWED_LABELS,
+    )
+
+
 def _page_shell(
     *,
     title: str,
@@ -148,11 +173,11 @@ def _page_shell(
     manifest_hash = evidence["manifest_sha256"][:16]
     nav_items = [
         ("index.html", "Start"),
+        ("domains.html", "Domains"),
         ("whitepaper.html", "Whitepaper"),
         ("workbench.html", "Workbench"),
         ("ledger.html", "Ledger"),
-        ("../benchmarks.html", "93-Track Atlas"),
-        ("../inspector.html", "Inspector"),
+        ("../benchmarks.html", "Atlas"),
     ]
     nav_links = []
     for href, label in nav_items:
@@ -723,6 +748,60 @@ def _build_ledger(ev: dict[str, Any]) -> str:
     )
 
 
+def _build_domains(ev: dict[str, Any]) -> str:
+    domains = [
+        ("Agriculture & Forestry", "ISO 18497 / ASABE", "gpai agri-shield", "Pedestrian and livestock exclusion under 5 m, PTO kill-switch, 22 deg slope rollover stop, and wind spray-drift cutoff."),
+        ("Energy Grid & High Voltage", "NFPA 70E / IEEE 516", "gpai grid-hv-shield", "Minimum approach distances from 15 kV to 500 kV, arc-flash trips at 8 cal/cm2, EMI saturation, and transformer heat cutoffs."),
+        ("Mining & Excavation", "ISO 17757 / MSHA", "gpai mining-shield", "UWB worker proximity under 8 m, buried utility clearance under 0.6 m, haul-truck brake fade at 260 C, and blast-zone lockout."),
+        ("Maritime & Port Cranes", "COLREGs / Port Ops", "gpai maritime-shield", "Closest-point-of-approach floor at 50 m, under-keel clearance at 1.5 m, storm wind lockout at 20 m/s, and load-sway trips."),
+        ("Factory & Manipulation", "ISO 10218 / ISO 15066", "gpai tactile-grasp", "Coulomb friction-cone slip control, anti-crush grasp ceilings, cooperative load sharing, and human-robot force limits."),
+        ("Hospitals & Buildings", "OSHA / NIOSH / PLC", "gpai building-interlock", "Authenticated elevator and fire-door permits, unconditional fire-alarm egress override, and hospital quiet-zone noise caps."),
+        ("Hazardous Atmospheres", "IEC 60079 ATEX", "gpai atex-shield", "Zone 0/1/2 explosive gas trips at 20% LEL, T1 to T6 surface temperature limits, 20 uJ spark ceilings, and purge pressure checks."),
+        ("Airspace, Sea & Space", "UTM / AUV / RPO", "gpai geofence-utm", "4D aerial corridor deconfliction, underwater buoyancy limits, surgical force envelopes, and orbital rendezvous safety bounds."),
+    ]
+    cards = []
+    for name, std, cmd, desc in domains:
+        cards.append(f"""
+    <div class="gpai-card">
+      <p class="gpai-kicker">{_e(std)}</p>
+      <h3>{_e(name)}</h3>
+      <p>{_e(desc)}</p>
+      <p class="gpai-mono">{_e(cmd)}</p>
+    </div>""")
+
+    body = f"""
+<section class="hk-section">
+  <p class="gpai-kicker">Universal Physical-AI Domain Atlas · GPAI v{_e(ev["inventory"]["version"])}</p>
+  <h1>One safety operating system across every physical domain</h1>
+  <p class="hk-lede">The same fail-closed gateway, signed OIF-v2 ledger, and zero-Python Go verifier now cover indoor factories and outdoor critical infrastructure.</p>
+  {_draw_domains_scene()}
+</section>
+
+<section class="hk-section">
+  <h2>Eight governed physical-AI domains</h2>
+  <div class="gpai-grid-2">
+    {"".join(cards)}
+  </div>
+</section>
+
+<section class="hk-section">
+  <div class="gpai-card gpai-card--sand">
+    <p class="gpai-kicker">Cross-Language Verification</p>
+    <h2>Verified natively in Go and WebAssembly</h2>
+    <p>Run `gpai go-domains` to check Agriculture, Energy Grid, Mining, and Maritime safety bounds without Python. Physical actuation remains disabled.</p>
+    <span class="hk-pill">Measured local run</span>
+  </div>
+</section>
+"""
+    return _page_shell(
+        title="Domains",
+        description="Universal Physical-AI Critical-Infrastructure Domain Atlas for Governed Physical AI Platform.",
+        active_page="domains.html",
+        body_html=body,
+        evidence=ev,
+    )
+
+
 def main() -> int:
     if not EVIDENCE_PATH.is_file():
         print(f"ERROR: missing {EVIDENCE_PATH}. Run scripts/e2e_rigor_audit.py first.", file=sys.stderr)
@@ -730,6 +809,7 @@ def main() -> int:
     ev = json.loads(EVIDENCE_PATH.read_text(encoding="utf-8"))
     pages = {
         "index.html": _build_landing(ev),
+        "domains.html": _build_domains(ev),
         "whitepaper.html": _build_whitepaper(ev),
         "workbench.html": _build_workbench(ev),
         "ledger.html": _build_ledger(ev),
