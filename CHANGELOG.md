@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [165.0.0] — 2026-12-21
+
+### Autonomous Fleet Federation, Parametric Insurance & Continuous Safety-Loop OS: Cross-Org Near-Miss Exchange, Parametric Risk Oracle, Incident-to-Invariant Compiler & Native Go Federation Verifier (5-Workstream Parallel Release)
+- **WS1 — Cross-Organization Federated Safety-Incident & Near-Miss Threat-Intelligence Exchange (`src/gpai/mesh/federated_incident_exchange.py`, `gpai incident-exchange`):** Privacy-preserving cross-org near-miss exchange enforcing per-org HMAC credentials, recursive PII/biometric/token blocking (`PII_LEAK_BLOCKED`), anti-Sybil deduplication, `k >= 3` unique-org k-anonymity, and HMAC-sealed `FederatedAdvisoryBulletin` (`0` fail-open).
+- **WS2 — Real-Time Parametric Robotics Insurance & Dynamic Risk-Pool Pricing Oracle (`src/gpai/compliance/parametric_insurance_oracle.py`, `gpai insurance-oracle`):** Computes risk-adjusted underwriting quotes from verified SIL/ASIL proof digests, safety margins, and wear indices, suspends coverage fail-closed on `fail_open_count > 0` or broken black-box chains, and settles/denies parametric claims with HMAC-sealed verdicts (`0` fail-open).
+- **WS3 — Closed-Loop Field-Incident to Formal-Invariant Synthesis Compiler (`src/gpai/formal/incident_to_invariant_compiler.py`, `gpai invariant-compiler`):** Synthesizes strictly tightened `UPPER`/`LOWER` envelope bounds from verified near-miss traces, blocks any weakening (`INVARIANT_WEAKENING_BLOCKED`), proves historical counterexamples are eliminated, and seals HMAC-SHA256 `SynthesizedInvariantProof` (`0` fail-open).
+- **WS4 — Native Go Zero-Dep Cross-Org Federation & Parametric Claim Verifier (`native/gpai_oif_verifier/federation_oracle_verifier.go`, `federation_oracle_verifier_test.go`, `src/gpai/release/go_federation_harness.py`, `gpai go-federation`):** Pure Go stdlib verifier validating k-anonymous bulletins and parametric claim bundles under 8-goroutine `-race` determinism and `js/wasm` compilation (`0` fail-open).
+- **WS5 — 105-Track Benchmark Atlas, External Pilot @ `v160.0.0` & Lab Examples (`site/benchmarks.html`):** Upgraded zero-CDN benchmark portal (**105 tracks**, `#v165FederationInsurancePanel`), upgraded `gpai-external-pilot-demo` to `v160.0.0` (CI green), and pushed `examples/gpai_v165_federation_insurance_and_invariants.py` to `physical-ai-lab` and `robot-autonomy-lab`.
+
 ## [160.0.0] — 2026-12-21
 
 ### 101-Track Universal Physical-AI World OS: Rail/PTC Transit, Clinical/USP <797> Pharmacy, SEMI S2 Fab/Cryo, Wildfire/SAR Disaster Shields & Native Go World-OS Verifier (5-Workstream Parallel Release)

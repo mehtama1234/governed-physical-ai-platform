@@ -1,6 +1,6 @@
 # GPAI CLI Reference
 
-> Auto-generated directly from `gpai.cli.build_parser()` (version `160.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
+> Auto-generated directly from `gpai.cli.build_parser()` (version `165.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
 
 Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m gpai <command> [options]`.
 
@@ -32,6 +32,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai go-envelope` | Verify Native Go Zero-Dep OIF-v2 Canonical Policy-Envelope & Rate-Limit Verifier (-race + js/wasm) | *(none)* |
 | `gpai go-domains` | Verify Native Go Zero-Dep 4-Domain Critical-Infrastructure Envelope Verifier (-race + js/wasm) | *(none)* |
 | `gpai go-world-os` | Verify Native Go Zero-Dep 101-Track World-OS Domain Verifier (-race + js/wasm) | *(none)* |
+| `gpai go-federation` | Verify Native Go Zero-Dep Cross-Org Federation & Parametric Claim Verifier (-race + js/wasm) | *(none)* |
 | `gpai century-go` | Run Native Go Century Unified Conformance Suite (0 external deps, 9/9 embodiments, HTTP + NDJSON + WASM) | *(none)* |
 | `gpai sesqui-go` | Verify Native Go Zero-Dep Sesquicentennial Unified Conformance Matrix (-race + js/wasm) | *(none)* |
 
@@ -93,6 +94,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai fault-tree` | Run Deterministic Fault-Tree Analysis & Minimal Cut-Set Probability Verifier suite (IEC 61508 SIL-2/3/4) | *(none)* |
 | `gpai fmeda-dc` | Run ISO 26262 / IEC 61508 FMEDA & Hardware Diagnostic-Coverage (SPFM/LFM/PMHF) Verifier suite | *(none)* |
 | `gpai ag-contract` | Run Formal Compositional Assume-Guarantee (A/G) Contract Verifier suite | *(none)* |
+| `gpai invariant-compiler` | Run Closed-Loop Field-Incident to Formal-Invariant Synthesis Compiler suite | *(none)* |
 | `gpai parity-ledger` | Verify & seal 9-Embodiment Cross-Language Bit-Exact Parity & Formal Invariance Master Ledger | *(none)* |
 | `gpai proof-export` | Emit & audit machine-checkable SMT-LIB2 and Lean 4 safety certificates across all 5 embodiments | `--output-dir` |
 | `gpai conformal-calibrate` | Run Split-Conformal & Adaptive Conformal (ACI) Safety Margin Calibration Suite | `--alpha`, `--seed` |
@@ -104,6 +106,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai sbom-gate` | Run Software Supply-Chain CycloneDX 1.5 SBOM & Zero-Trust Policy Gate suite | *(none)* |
 | `gpai residency-redactor` | Run Cross-Border Data Residency & Biometric/PII Telemetry Redaction Governor suite (EU/US/JP) | *(none)* |
 | `gpai fleet-underwrite` | Run Continuous Fleet Compliance & Actuarial Insurance Underwriting Engine (AAA-DECLINED + Merkle certs) | *(none)* |
+| `gpai insurance-oracle` | Run Real-Time Parametric Robotics Insurance & Risk-Pool Oracle suite | *(none)* |
 | `gpai zkp-audit` | Run Privacy-Preserving Selective-Disclosure Merkle Audit Proof & tamper-rejection demo | *(none)* |
 | `gpai vla-firewall` | Run VLA Foundation-Model 4-Layer Action-Chunk Safety Firewall & signed OIF-v2 demo | *(none)* |
 | `gpai open-vla-gate` | Run Open Foundation-Brain Adapters (openpi, GR00T, OpenVLA, Diffusion, ACT++) & LeRobot Checkpoint Gate | *(none)* |
@@ -147,6 +150,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai comms-blackout` | Run RF Jamming, Comms-Blackout & Autonomous Safe-Return (Limp-Home) Governor suite | *(none)* |
 | `gpai building-interlock` | Run Building-Systems PLC Interlock Governor suite (elevator/fire-door/conveyor + fire-alarm override) | *(none)* |
 | `gpai intersection-row` | Run Dynamic Fleet Traffic-Intersection & Deadlock-Free Right-of-Way Reservation Governor suite | *(none)* |
+| `gpai incident-exchange` | Run Cross-Org Federated Near-Miss Threat-Intelligence Exchange suite (k>=3, zero PII) | *(none)* |
 | `gpai energy-scheduler` | Run Safety-Constrained Multi-Robot Energy & Charging-Dock Scheduler suite (no-stranding + breaker cap) | *(none)* |
 | `gpai tenant-isolation` | Run Multi-Tenant Robotic Workcell Isolation & Zero-Trust Capability RBAC suite | *(none)* |
 | `gpai shadow-splitter` | Run Deterministic Shadow-A/B Policy Traffic Splitter & Instant Safety-Regression Demoter suite | *(none)* |

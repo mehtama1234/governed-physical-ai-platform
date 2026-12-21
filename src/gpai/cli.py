@@ -2060,11 +2060,59 @@ def _cmd_go_world_os(_args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_incident_exchange(_args: argparse.Namespace) -> int:
+    from gpai.mesh.federated_incident_exchange import run_v165_federated_exchange_suite
+
+    rep = run_v165_federated_exchange_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_insurance_oracle(_args: argparse.Namespace) -> int:
+    from gpai.compliance.parametric_insurance_oracle import run_v165_parametric_insurance_suite
+
+    rep = run_v165_parametric_insurance_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_invariant_compiler(_args: argparse.Namespace) -> int:
+    from gpai.formal.incident_to_invariant_compiler import run_v165_invariant_compiler_suite
+
+    rep = run_v165_invariant_compiler_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_go_federation(_args: argparse.Namespace) -> int:
+    from gpai.release.go_federation_harness import run_v165_go_federation_suite
+
+    rep = run_v165_go_federation_suite()
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_passed", False)) and rep.get("physical_execution_authorized") is False
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "go-merkle", "go-crl", "go-wire", "go-timeline", "go-fuzz", "go-quorum", "go-bundle-diff", "go-residency", "go-envelope", "go-domains", "go-world-os", "century-go", "sesqui-go")),
+    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "go-merkle", "go-crl", "go-wire", "go-timeline", "go-fuzz", "go-quorum", "go-bundle-diff", "go-residency", "go-envelope", "go-domains", "go-world-os", "go-federation", "century-go", "sesqui-go")),
     ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "teleop-governor", "hrc-governor", "thermal-shield", "wear-governor", "coop-load", "tactile-grasp", "acoustic-shield", "atex-shield", "agri-shield", "grid-hv-shield", "mining-shield", "maritime-shield", "rail-transit-shield", "clinical-robot-shield", "fab-cryo-shield", "sar-disaster-shield", "geofence-utm", "sensor-firewall", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "twin-drift", "auto-calibrate", "plants-bench", "sim3d", "usd-validate", "sandbox")),
-    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "rv-monitor", "fault-tree", "fmeda-dc", "ag-contract", "parity-ledger", "proof-export", "conformal-calibrate", "cert-dossier", "regulator-export", "global-reg-matrix", "safety-case-diff", "fmea-stpa", "sbom-gate", "residency-redactor", "fleet-underwrite", "zkp-audit", "vla-firewall", "open-vla-gate", "model-provenance", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "pqc-verify", "quorum-ceremony", "blackbox-recorder", "security", "sbom", "compliance")),
-    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "century-bench", "sesqui-bench", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "r2r-broadcast", "comms-blackout", "building-interlock", "intersection-row", "energy-scheduler", "tenant-isolation", "shadow-splitter", "ota-patcher", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "rv-monitor", "fault-tree", "fmeda-dc", "ag-contract", "invariant-compiler", "parity-ledger", "proof-export", "conformal-calibrate", "cert-dossier", "regulator-export", "global-reg-matrix", "safety-case-diff", "fmea-stpa", "sbom-gate", "residency-redactor", "fleet-underwrite", "insurance-oracle", "zkp-audit", "vla-firewall", "open-vla-gate", "model-provenance", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "pqc-verify", "quorum-ceremony", "blackbox-recorder", "security", "sbom", "compliance")),
+    ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "century-bench", "sesqui-bench", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "r2r-broadcast", "comms-blackout", "building-interlock", "intersection-row", "incident-exchange", "energy-scheduler", "tenant-isolation", "shadow-splitter", "ota-patcher", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "fleet-kms", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
 
@@ -2713,6 +2761,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_gwo = sub.add_parser("go-world-os", help="Verify Native Go Zero-Dep 101-Track World-OS Domain Verifier (-race + js/wasm)")
     p_gwo.set_defaults(func=_cmd_go_world_os)
+
+    p_ie = sub.add_parser("incident-exchange", help="Run Cross-Org Federated Near-Miss Threat-Intelligence Exchange suite (k>=3, zero PII)")
+    p_ie.set_defaults(func=_cmd_incident_exchange)
+
+    p_io = sub.add_parser("insurance-oracle", help="Run Real-Time Parametric Robotics Insurance & Risk-Pool Oracle suite")
+    p_io.set_defaults(func=_cmd_insurance_oracle)
+
+    p_ic = sub.add_parser("invariant-compiler", help="Run Closed-Loop Field-Incident to Formal-Invariant Synthesis Compiler suite")
+    p_ic.set_defaults(func=_cmd_invariant_compiler)
+
+    p_gf = sub.add_parser("go-federation", help="Verify Native Go Zero-Dep Cross-Org Federation & Parametric Claim Verifier (-race + js/wasm)")
+    p_gf.set_defaults(func=_cmd_go_federation)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

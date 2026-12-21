@@ -679,6 +679,36 @@ from gpai.robotics.sar_disaster_shield import (
     run_v160_sar_disaster_suite,
     verify_sar_disaster_oif_v2_bundle,
 )
+from gpai.compliance.parametric_insurance_oracle import (
+    FleetUnderwritingSnapshot,
+    ParametricClaimRequest,
+    ParametricInsuranceOracle,
+    ParametricOracleVerdict,
+    run_v165_parametric_insurance_suite,
+    verify_parametric_oracle_verdict,
+)
+from gpai.formal.incident_to_invariant_compiler import (
+    EnvelopeBound,
+    IncidentToInvariantCompiler,
+    NearMissTrace,
+    SynthesizedInvariantProof,
+    run_v165_invariant_compiler_suite,
+    verify_monotone_tightening,
+    verify_synthesized_invariant_proof,
+)
+from gpai.mesh.federated_incident_exchange import (
+    FederatedAdvisoryBulletin,
+    FederatedIncidentExchange,
+    RedactedIncidentSubmission,
+    SubmissionVerdict,
+    run_v165_federated_exchange_suite,
+    verify_federated_bulletin,
+)
+from gpai.qualification.benchmark_portal import get_v165_benchmark_portal_data
+from gpai.release.go_federation_harness import (
+    run_v165_go_federation_suite,
+    verify_v165_go_federation_summary,
+)
 
 __all__ = [
     "AUV3DConfig",
@@ -1182,5 +1212,27 @@ __all__ = [
     "verify_rail_oif_v2_bundle",
     "verify_sar_disaster_oif_v2_bundle",
     "verify_v160_go_world_os_summary",
+    "EnvelopeBound",
+    "FederatedAdvisoryBulletin",
+    "FederatedIncidentExchange",
+    "FleetUnderwritingSnapshot",
+    "IncidentToInvariantCompiler",
+    "NearMissTrace",
+    "ParametricClaimRequest",
+    "ParametricInsuranceOracle",
+    "ParametricOracleVerdict",
+    "RedactedIncidentSubmission",
+    "SubmissionVerdict",
+    "SynthesizedInvariantProof",
+    "get_v165_benchmark_portal_data",
+    "run_v165_federated_exchange_suite",
+    "run_v165_go_federation_suite",
+    "run_v165_invariant_compiler_suite",
+    "run_v165_parametric_insurance_suite",
+    "verify_federated_bulletin",
+    "verify_monotone_tightening",
+    "verify_parametric_oracle_verdict",
+    "verify_synthesized_invariant_proof",
+    "verify_v165_go_federation_summary",
 ]
-__version__ = "160.0.0"
+__version__ = "165.0.0"

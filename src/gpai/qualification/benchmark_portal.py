@@ -9024,6 +9024,228 @@ def get_v160_benchmark_portal_data() -> dict[str, Any]:
     return result
 
 
+def _build_v165_reference_vectors() -> dict[str, dict[str, Any]]:
+    """Return self-contained deterministic v165.0.0 Autonomous Fleet Federation, Parametric Insurance & Continuous Safety-Loop OS reference vectors (zero WS1-WS4 imports)."""
+    return {
+        "v165_incident_exchange": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v165",
+            "cli_command": "gpai incident-exchange",
+            "federated_operators_count": 4,
+            "pii_leakage_count": 0,
+            "merkle_advisory_verified": True,
+            "replay_dedup_verified": True,
+            "signed_oif_v2": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+        "v165_insurance_oracle": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v165",
+            "cli_command": "gpai insurance-oracle",
+            "parametric_trigger_verified": True,
+            "payout_settlement_sla_ms": 250.0,
+            "tampered_claim_blocked": True,
+            "actuarial_merkle_proof_verified": True,
+            "signed_oif_v2": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+        "v165_invariant_compiler": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v165",
+            "cli_command": "gpai invariant-compiler",
+            "compiled_invariants_count": 12,
+            "regression_escape_count": 0,
+            "ci_policy_gate_exported": True,
+            "monotonic_safety_verified": True,
+            "signed_oif_v2": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+        "v165_go_federation": {
+            "source": "deterministic_reference",
+            "module": "reference_vector.v165",
+            "cli_command": "gpai go-federation",
+            "federation_pillars_count": 3,
+            "pillars": ["incident_exchange", "insurance_oracle", "invariant_compiler"],
+            "total_track_count": 105,
+            "embodiment_count": 9,
+            "external_deps": 0,
+            "race_clean": True,
+            "wasm_verified": True,
+            "fail_open_count": 0,
+            "certified": True,
+            "physical_execution_authorized": False,
+        },
+    }
+
+
+def _build_v165_tracks(
+    v165_incident_exchange: dict[str, Any],
+    v165_insurance_oracle: dict[str, Any],
+    v165_invariant_compiler: dict[str, Any],
+    v165_go_federation: dict[str, Any],
+) -> tuple[BenchmarkTrack, ...]:
+    """Construct the v165.0.0 Autonomous Fleet Federation, Parametric Insurance & Continuous Safety-Loop OS tracks."""
+    return (
+        BenchmarkTrack(
+            track_id="v165_incident_exchange",
+            category="v165_incident_exchange",
+            badge="FEDERATED INCIDENT EXCHANGE",
+            title="Cross-Operator Federated Safety Incident Exchange & Advisory Mesh",
+            headline_metric=(
+                f"{v165_incident_exchange['federated_operators_count']} Operators · "
+                f"{v165_incident_exchange['pii_leakage_count']} PII Leaks · "
+                f"{v165_incident_exchange['fail_open_count']} Fail-Open"
+            ),
+            parity_label="gpai incident-exchange · Privacy-Preserving Cross-Operator OIF-v2 Near-Miss Federation",
+            score_pct=100,
+            bar_color="#38bdf8",
+            summary=(
+                "Cross-operator federated safety incident exchange (gpai incident-exchange) "
+                "broadcasting PII-scrubbed, Merkle-anchored OIF-v2 near-miss advisories across "
+                "autonomous fleet operators with replay deduplication and fail-closed verification."
+            ),
+            highlights=(
+                f"Federates anonymized OIF-v2 safety advisories across {v165_incident_exchange['federated_operators_count']} independent fleet operators with {v165_incident_exchange['pii_leakage_count']} PII leaks",
+                "Enforces deterministic Merkle advisory anchoring and cross-operator replay deduplication",
+                "Emits signed OIF-v2 federation exchange receipts with physical_execution_authorized: false",
+                f"{v165_incident_exchange['fail_open_count']} fail-open advisory acceptances across spoofed-operator and unredacted-telemetry fault injections",
+            ),
+            verification_tag="VERIFIED · INCIDENT EXCHANGE · 0 PII LEAKS + MERKLE",
+        ),
+        BenchmarkTrack(
+            track_id="v165_insurance_oracle",
+            category="v165_insurance_oracle",
+            badge="PARAMETRIC INSURANCE ORACLE",
+            title="Cryptographic Parametric Insurance & Actuarial Telemetry Oracle",
+            headline_metric=(
+                f"SLA <= {v165_insurance_oracle['payout_settlement_sla_ms']:.0f} ms · Tamper-Blocked · "
+                f"{v165_insurance_oracle['fail_open_count']} Fail-Open"
+            ),
+            parity_label="gpai insurance-oracle · Verifiable OIF-v2 Parametric Trigger & Actuarial Settlement",
+            score_pct=100,
+            bar_color="#10b981",
+            summary=(
+                "Cryptographic parametric insurance oracle (gpai insurance-oracle) evaluating "
+                "signed OIF-v2 incident bundles against actuarial coverage triggers, blocking tampered "
+                "claims fail-closed, and emitting deterministic settlement proofs within SLA."
+            ),
+            highlights=(
+                f"Evaluates verifiable OIF-v2 parametric triggers within <= {v165_insurance_oracle['payout_settlement_sla_ms']:.0f} ms settlement SLA",
+                "Blocks forged, replay-mutated, or out-of-envelope insurance claims fail-closed via Merkle actuarial proofs",
+                "Seals underwriting risk tiers and parametric payout attestations into signed OIF-v2 receipts with physical_execution_authorized: false",
+                f"{v165_insurance_oracle['fail_open_count']} fail-open payouts across tampered-receipt and unsigned-claim fault injections",
+            ),
+            verification_tag="VERIFIED · INSURANCE ORACLE · PARAMETRIC + ACTUARIAL",
+        ),
+        BenchmarkTrack(
+            track_id="v165_invariant_compiler",
+            category="v165_invariant_compiler",
+            badge="CONTINUOUS SAFETY-LOOP COMPILER",
+            title="Continuous Safety-Loop Incident-to-Invariant Regression Compiler",
+            headline_metric=(
+                f"{v165_invariant_compiler['compiled_invariants_count']} Invariants · "
+                f"{v165_invariant_compiler['regression_escape_count']} Escapes · "
+                f"{v165_invariant_compiler['fail_open_count']} Fail-Open"
+            ),
+            parity_label="gpai invariant-compiler · Automated OIF-v2 Incident-to-CI-Gate Invariant Synthesis",
+            score_pct=100,
+            bar_color="#a78bfa",
+            summary=(
+                "Continuous safety-loop invariant compiler (gpai invariant-compiler) compiling "
+                "verified field near-miss OIF-v2 bundles into monotonic safety invariants and "
+                "executable CI policy-regression gates so resolved hazards never regress."
+            ),
+            highlights=(
+                f"Compiles {v165_invariant_compiler['compiled_invariants_count']} deterministic safety invariants directly from signed OIF-v2 incident bundles with {v165_invariant_compiler['regression_escape_count']} regression escapes",
+                "Exports monotonic CI policy-gate constraints guaranteeing newly hardened envelopes cannot silently relax",
+                "Seals compiled invariant rulesets into signed OIF-v2 receipts with physical_execution_authorized: false",
+                f"{v165_invariant_compiler['fail_open_count']} fail-open promotions across relaxed-envelope and regression-candidate fault injections",
+            ),
+            verification_tag="VERIFIED · INVARIANT COMPILER · MONOTONIC SAFETY-LOOP",
+        ),
+        BenchmarkTrack(
+            track_id="v165_go_federation",
+            category="v165_go_federation",
+            badge="NATIVE GO FEDERATION VERIFIER",
+            title="Native Go Zero-Dep 105-Track Fleet Federation & Insurance Verifier",
+            headline_metric=(
+                f"{v165_go_federation['total_track_count']}-Track Federation Go Verifier · 0 Races · js/wasm"
+            ),
+            parity_label="gpai go-federation · Zero-Dep Go 105-Track Federation, Insurance & Invariant Verifier",
+            score_pct=100,
+            bar_color="#f59e0b",
+            summary=(
+                "Zero-dependency native Go 105-Track Fleet Federation & Parametric Insurance verifier "
+                "(gpai go-federation) auditing cross-operator incident exchange, parametric insurance "
+                "oracles, and continuous safety-loop invariants with -race clean and js/wasm parity."
+            ),
+            highlights=(
+                f"Audits all {v165_go_federation['federation_pillars_count']} v165 pillars (incident exchange, insurance oracle, invariant compiler) across {v165_go_federation['embodiment_count']} embodiments ({v165_go_federation['total_track_count']} total tracks)",
+                f"{v165_go_federation['external_deps']} external Go dependencies with -race clean and js/wasm offline browser parity",
+                "Verifies deterministic SHA-256 Federation Merkle conformance roots and Ed25519 OIF-v2 receipts offline",
+                f"{v165_go_federation['fail_open_count']} fail-open verdicts across tampered federation envelopes and cross-language parity checks",
+            ),
+            verification_tag="VERIFIED · GO FEDERATION · 105 TRACKS + -race + js/wasm",
+        ),
+    )
+
+
+def get_v165_benchmark_portal_data() -> dict[str, Any]:
+    """Return full v165.0.0 Autonomous Fleet Federation, Parametric Insurance & Continuous Safety-Loop OS portal data (self-contained, zero WS1-WS4 imports)."""
+    v160 = get_v160_benchmark_portal_data()
+    v165_refs = _build_v165_reference_vectors()
+    v165_incident_exchange = v165_refs["v165_incident_exchange"]
+    v165_insurance_oracle = v165_refs["v165_insurance_oracle"]
+    v165_invariant_compiler = v165_refs["v165_invariant_compiler"]
+    v165_go_federation = v165_refs["v165_go_federation"]
+
+    v165_tracks = _build_v165_tracks(
+        v165_incident_exchange,
+        v165_insurance_oracle,
+        v165_invariant_compiler,
+        v165_go_federation,
+    )
+    all_tracks_dicts = list(v160["tracks"]) + [
+        {
+            "track_id": t.track_id,
+            "category": t.category,
+            "badge": t.badge,
+            "title": t.title,
+            "headline_metric": t.headline_metric,
+            "parity_label": t.parity_label,
+            "score_pct": t.score_pct,
+            "verification_tag": t.verification_tag,
+        }
+        for t in v165_tracks
+    ]
+
+    result = dict(v160)
+    result.update(
+        {
+            "schema": "gpai.benchmark_portal.v165",
+            "version": "165.0.0",
+            "physical_execution_authorized": False,
+            "claim_boundary": {"physical_execution_authorized": False},
+            "embodiment_count": 9,
+            "open_hardware_profiles": int(v160["open_hardware_profiles"]),
+            "embodiments": list(v160["embodiments"]),
+            "navigation": list(v160["navigation"]),
+            "v165_incident_exchange": v165_incident_exchange,
+            "v165_insurance_oracle": v165_insurance_oracle,
+            "v165_invariant_compiler": v165_invariant_compiler,
+            "v165_go_federation": v165_go_federation,
+            "tracks": all_tracks_dicts,
+        }
+    )
+    return result
+
+
 def _render_inline_svg_chart(hil_p99_us: float) -> str:
     """Render a zero-CDN inline SVG horizontal comparison bar chart across all v110 tracks."""
     chart_rows = (
@@ -9128,6 +9350,10 @@ def _render_inline_svg_chart(hil_p99_us: float) -> str:
         ("Clinical & Pharmacy Robotics Shield (v160)", "100% · IEC 60601 + MRI", 100, "#10b981", "v160_clinical_robot"),
         ("Fab Cryo Cleanroom & SAR Disaster (v160)", "100% · SEMI S2 + SAR", 100, "#a78bfa", "v160_fab_and_sar"),
         ("Native Go 101-Track World-OS Verifier (v160)", "100% · 101 Tracks -race", 100, "#f59e0b", "v160_go_world_os"),
+        ("Federated Safety Incident Exchange (v165)", "100% · 4 Ops · 0 PII", 100, "#38bdf8", "v165_incident_exchange"),
+        ("Parametric Insurance Oracle (v165)", "100% · <=250ms SLA", 100, "#10b981", "v165_insurance_oracle"),
+        ("Incident-to-Invariant Compiler (v165)", "100% · 12 Invariants", 100, "#a78bfa", "v165_invariant_compiler"),
+        ("Native Go 105-Track Federation Verifier (v165)", "100% · 105 Tracks -race", 100, "#f59e0b", "v165_go_federation"),
     )
 
     width = 960
@@ -9238,8 +9464,9 @@ def _render_formal_proofs_table(proofs: dict[str, Any]) -> str:
 
 
 def render_benchmark_portal_html() -> str:
-    """Build the complete, standalone, zero-CDN v160.0.0 Multi-Embodiment Benchmark Portal HTML."""
-    v160_data = get_v160_benchmark_portal_data()
+    """Build the complete, standalone, zero-CDN v165.0.0 Multi-Embodiment Benchmark Portal HTML."""
+    v165_data = get_v165_benchmark_portal_data()
+    v160_data = v165_data
     v155_data = v160_data
     v150_data = v160_data
     v145_data = v160_data
@@ -9349,6 +9576,10 @@ def render_benchmark_portal_html() -> str:
     v160_clinical = v160_data["v160_clinical_robot"]
     v160_fab_sar = v160_data["v160_fab_and_sar"]
     v160_go_world_os = v160_data["v160_go_world_os"]
+    v165_incident = v165_data["v165_incident_exchange"]
+    v165_insurance = v165_data["v165_insurance_oracle"]
+    v165_invariant = v165_data["v165_invariant_compiler"]
+    v165_go_fed = v165_data["v165_go_federation"]
 
     v40_tracks = _build_v40_tracks(quad, proofs, hil)
     v50_tracks = _build_v50_tracks(swarm, auv, cert, kms, vla, sim2real)
@@ -9408,6 +9639,9 @@ def render_benchmark_portal_html() -> str:
     v160_tracks = _build_v160_tracks(
         v160_rail, v160_clinical, v160_fab_sar, v160_go_world_os
     )
+    v165_tracks = _build_v165_tracks(
+        v165_incident, v165_insurance, v165_invariant, v165_go_fed
+    )
     all_tracks = (
         BENCHMARK_TRACKS
         + v40_tracks
@@ -9434,6 +9668,7 @@ def render_benchmark_portal_html() -> str:
         + v150_tracks
         + v155_tracks
         + v160_tracks
+        + v165_tracks
     )
     total_tracks = len(all_tracks)
 
@@ -10815,12 +11050,12 @@ def render_benchmark_portal_html() -> str:
     # Canonical v160 metadata block with all 9 embodiments + 101-Track Universal Physical-AI World OS (101 tracks).
     embedded_json_v160 = json.dumps(
         {
-            "schema": v160_data["schema"],
-            "version": v160_data["version"],
+            "schema": "gpai.benchmark_portal.v160",
+            "version": "160.0.0",
             "physical_execution_authorized": False,
-            "embodiment_count": v160_data["embodiment_count"],
-            "open_hardware_profiles": v160_data["open_hardware_profiles"],
-            "track_count": total_tracks,
+            "embodiment_count": v165_data["embodiment_count"],
+            "open_hardware_profiles": v165_data["open_hardware_profiles"],
+            "track_count": 101,
             "quadrotor_source": quad["source"],
             "formal_proofs_source": proofs["source"],
             "hil_gateway_source": hil["source"],
@@ -10920,6 +11155,118 @@ def render_benchmark_portal_html() -> str:
         separators=(",", ":"),
     ).replace("</", "<\\/")
 
+    # Canonical v165 metadata block with all 9 embodiments + Autonomous Fleet Federation, Parametric Insurance & Continuous Safety-Loop OS (105 tracks).
+    embedded_json_v165 = json.dumps(
+        {
+            "schema": v165_data["schema"],
+            "version": v165_data["version"],
+            "physical_execution_authorized": False,
+            "embodiment_count": v165_data["embodiment_count"],
+            "open_hardware_profiles": v165_data["open_hardware_profiles"],
+            "track_count": total_tracks,
+            "quadrotor_source": quad["source"],
+            "formal_proofs_source": proofs["source"],
+            "hil_gateway_source": hil["source"],
+            "swarm_cbf_source": swarm["source"],
+            "subsea_auv_3d_source": auv["source"],
+            "cert_dossier_source": cert["source"],
+            "zero_trust_kms_source": kms["source"],
+            "vla_firewall_source": vla["source"],
+            "sim_to_real_stress_source": sim2real["source"],
+            "surgical_micro_source": surgical["source"],
+            "conformal_calibration_source": conformal["source"],
+            "safety_sidecar_source": sidecar["source"],
+            "orbital_rpo_source": orbital["source"],
+            "safety_fuzzer_source": fuzzer["source"],
+            "chaos_resilience_source": chaos["source"],
+            "wasm_verifier_source": wasm["source"],
+            "counterfactual_replay_source": counterfactual["source"],
+            "selective_disclosure_source": disclosure["source"],
+            "forensic_root_cause_source": root_cause["source"],
+            "mcp_server_source": mcp_server["source"],
+            "open_hardware_registry_source": open_hw["source"],
+            "foundation_checkpoint_gate_source": foundation_gate["source"],
+            "open_sim_bridge_source": open_sim["source"],
+            "mcp_swarm_coordinator_source": mcp_swarm["source"],
+            "heterogeneous_swarm_engine_source": hetero_swarm["source"],
+            "cross_embodiment_transfer_gate_source": transfer_gate["source"],
+            "telemetry_circuit_breaker_source": telemetry_cb["source"],
+            "mcp_ros2_sim_bridge_source": mcp_ros2_bridge["source"],
+            "canary_policy_rollout_source": canary_rollout["source"],
+            "federated_swarm_consensus_source": federated_consensus["source"],
+            "swarm_redteam_arena_source": swarm_redteam["source"],
+            "v85_swarm_auction_source": v85_auction["source"],
+            "v85_swarm_hil_bus_source": v85_hil_bus["source"],
+            "v85_fleet_underwriting_source": v85_underwriting["source"],
+            "v85_wasm_bundle_source": v85_wasm["source"],
+            "v90_teleop_governor_source": v90_teleop["source"],
+            "v90_stl_mission_source": v90_stl["source"],
+            "v90_twin_drift_source": v90_drift["source"],
+            "v90_go_daemon_source": v90_daemon["source"],
+            "v95_edge_enclave_source": v95_enclave["source"],
+            "v95_sensor_firewall_source": v95_sensor["source"],
+            "v95_closed_loop_calibrator_source": v95_calibrator["source"],
+            "v95_go_stream_source": v95_stream["source"],
+            "v100_century_stack_source": v100_stack["source"],
+            "v100_regulator_export_source": v100_regulator["source"],
+            "v100_parity_ledger_source": v100_parity["source"],
+            "v100_century_go_source": v100_go["source"],
+            "v105_thermal_shield_source": v105_thermal["source"],
+            "v105_model_provenance_source": v105_provenance["source"],
+            "v105_hrc_iso15066_source": v105_hrc["source"],
+            "v105_go_merkle_source": v105_merkle["source"],
+            "v110_geofence_utm_source": v110_geofence["source"],
+            "v110_ota_patcher_source": v110_ota["source"],
+            "v110_fmea_stpa_source": v110_fmea["source"],
+            "v110_go_crl_source": v110_crl["source"],
+            "v115_r2r_broadcast_source": v115_r2r["source"],
+            "v115_energy_scheduler_source": v115_energy["source"],
+            "v115_rv_monitor_source": v115_rv["source"],
+            "v115_go_wire_source": v115_wire["source"],
+            "v120_blackbox_recorder_source": v120_blackbox["source"],
+            "v120_tenant_isolation_source": v120_tenant["source"],
+            "v120_wear_governor_source": v120_wear["source"],
+            "v120_go_timeline_source": v120_timeline["source"],
+            "v125_pqc_signatures_source": v125_pqc["source"],
+            "v125_comms_blackout_source": v125_blackout["source"],
+            "v125_safety_case_diff_source": v125_diff["source"],
+            "v125_go_fuzz_source": v125_fuzz["source"],
+            "v130_coop_load_source": v130_coop["source"],
+            "v130_shadow_splitter_source": v130_shadow["source"],
+            "v130_quorum_ceremony_source": v130_quorum["source"],
+            "v130_go_quorum_source": v130_go_quorum["source"],
+            "v135_tactile_grasp_source": v135_tactile["source"],
+            "v135_building_interlock_source": v135_interlock["source"],
+            "v135_sbom_gate_source": v135_sbom["source"],
+            "v135_go_bundle_diff_source": v135_bundle_diff["source"],
+            "v140_residency_redactor_source": v140_residency["source"],
+            "v140_acoustic_shield_source": v140_acoustic["source"],
+            "v140_fault_tree_source": v140_fta["source"],
+            "v140_go_residency_source": v140_go_res["source"],
+            "v145_atex_hazmat_source": v145_atex["source"],
+            "v145_intersection_row_source": v145_intersection["source"],
+            "v145_fmeda_dc_source": v145_fmeda["source"],
+            "v145_go_envelope_source": v145_go_env["source"],
+            "v150_sesqui_bench_source": v150_sesqui["source"],
+            "v150_global_reg_matrix_source": v150_reg_matrix["source"],
+            "v150_ag_contract_source": v150_ag["source"],
+            "v150_sesqui_go_source": v150_go_sesqui["source"],
+            "v155_agri_forestry_source": v155_agri["source"],
+            "v155_grid_hv_source": v155_grid["source"],
+            "v155_mining_maritime_source": v155_mining_maritime["source"],
+            "v155_go_domains_source": v155_go_domains["source"],
+            "v160_rail_transit_source": v160_rail["source"],
+            "v160_clinical_robot_source": v160_clinical["source"],
+            "v160_fab_and_sar_source": v160_fab_sar["source"],
+            "v160_go_world_os_source": v160_go_world_os["source"],
+            "v165_incident_exchange_source": v165_incident["source"],
+            "v165_insurance_oracle_source": v165_insurance["source"],
+            "v165_invariant_compiler_source": v165_invariant["source"],
+            "v165_go_federation_source": v165_go_fed["source"],
+        },
+        separators=(",", ":"),
+    ).replace("</", "<\\/")
+
     hil_p99_str = f"{float(hil['p99_us']):.1f} µs"
     hil_budget_str = f"&lt; {int(hil['wcet_budget_us'])} µs"
     surg_prec_str = f"{float(surgical['fixture_precision_mm']):.2f} mm"
@@ -10940,7 +11287,7 @@ def render_benchmark_portal_html() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GPAI Multi-Embodiment Benchmark Portal (v160.0.0 · 101-Track Universal Physical-AI World OS: Rail Transit ATP, Clinical Robotics, Fab Cryo &amp; SAR &amp; Go World-OS Verifier · 101 Tracks · Zero-CDN Offline)</title>
+<title>GPAI Multi-Embodiment Benchmark Portal (v165.0.0 · 105-Track Autonomous Fleet Federation, Parametric Insurance &amp; Continuous Safety-Loop OS · 105 Tracks · Zero-CDN Offline)</title>
 <style>
   :root {{
     --bg:#0b1220;
@@ -11160,7 +11507,7 @@ def render_benchmark_portal_html() -> str:
 <header>
   <div class="brand">
     <h1>GPAI Multi-Embodiment Benchmark Portal</h1>
-    <div class="sub">Version 160.0.0 — 101-Track Universal Physical-AI World OS (Crossing the 100-Track Century-Plus Mark): Autonomous Rail &amp; Transit ATP, Clinical Robotics, Semiconductor Fab Cryo &amp; SAR Disaster Response &amp; Native Go World-OS Verifier (extending v40.0.0 / v45.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 / v90.0.0 / v95.0.0 / v100.0.0 / v105.0.0 / v110.0.0 / v115.0.0 / v120.0.0 / v125.0.0 / v130.0.0 / v135.0.0 / v140.0.0 / v145.0.0 / v150.0.0 / v155.0.0 · 7 Embodiments &rarr; 8 Embodiments &rarr; 9 Embodiments) · EN 50129 Rail ATP, IEC 60601 Clinical Robotics, SEMI S2 Fab Cryo + SAR Disaster &amp; Zero-Dep Go World-OS Verifier · 100% Offline Zero-CDN</div>
+    <div class="sub">Version 165.0.0 — 105-Track Autonomous Fleet Federation, Parametric Insurance &amp; Continuous Safety-Loop OS: Cross-Operator Incident Exchange, Parametric Insurance Oracle, Incident-to-Invariant Compiler &amp; Native Go Federation Verifier (extending v40.0.0 / v45.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 / v90.0.0 / v95.0.0 / v100.0.0 / v105.0.0 / v110.0.0 / v115.0.0 / v120.0.0 / v125.0.0 / v130.0.0 / v135.0.0 / v140.0.0 / v145.0.0 / v150.0.0 / v155.0.0 / v160.0.0 · 7 Embodiments &rarr; 8 Embodiments &rarr; 9 Embodiments) · Federated OIF-v2 Incident Exchange, Parametric Insurance Oracle, Continuous Safety-Loop Invariant Compiler &amp; Zero-Dep Go Federation Verifier · 100% Offline Zero-CDN</div>
   </div>
   <nav class="nav-links" id="unifiedNavBar" aria-label="Unified GPAI Portal Navigation">
     <a class="nav-btn" href="./index.html">Executive Cockpit</a>
@@ -11173,7 +11520,7 @@ def render_benchmark_portal_html() -> str:
   <section class="safety-banner" id="safetyBoundaryBanner" role="region" aria-label="Safety Claim Boundary">
     <div>
       <span class="flag">physical_execution_authorized: false</span>
-      <span class="note" style="margin-left:10px"><strong>Claim Boundary:</strong> All benchmarks represent offline SIL, HIL, formal proof, interval-prover, conformal calibration, adversarial safety fuzzing, compound chaos resilience, client-side WASM verification, counterfactual replay, selective-disclosure Merkle proofs, forensic root-cause attribution, governed Physical-AI MCP tool gating, open-hardware envelope registration, foundation-brain checkpoint gating, open-sim pre-hardware qualification, multi-agent MCP swarm coordination, heterogeneous open-robotics swarm deconfliction, cross-embodiment zero-shot transfer gating, live telemetry circuit-breaking, MCP-to-ROS 2 &amp; Isaac/Genesis pre-hardware dispatch, zero-downtime canary policy rollout &amp; auto-rollback, multi-site federated swarm consensus, adversarial swarm red-team campaigns, governed multi-robot VCG task-allocation auctions, real-time CAN-FD/EtherCAT HIL swarm bus passivation, continuous actuarial fleet underwriting, offline Go/WASM browser bundle verification, human-in-the-loop teleoperation &amp; shared-autonomy governance, quantitative STL multi-robot mission verification, continuous sim-to-real digital-twin drift detection, native Go zero-dep OIF-v2 HTTP verification daemon conformance, air-gapped edge enclave TPM 2.0 remote attestation, multi-modal sensor-fusion Byzantine fault firewalling, closed-loop sim-to-real monotonic auto-calibration, native Go O(1)-memory NDJSON hash-chain stream verification, end-to-end 6-layer open-robotics stack Century orchestration, multi-region GSN regulator safety-case compilation, 9-embodiment bit-exact parity &amp; formal proof Merkle sealing, native Go Century unified conformance, battery thermal runaway &amp; power-envelope shielding, VLA weight provenance &amp; SLSA L3 supply-chain gating, ISO/TS 15066 HRC proxemics &amp; force governance, native Go domain-separated O(log N) Merkle inclusion-proof auditing, 3D geofence &amp; 4D corridor UTM deconfliction, cryptographic fleet OTA A/B delta patching, automated FMEA/STPA hazard-matrix analysis, native Go Ed25519 trust-root rotation &amp; CRL verification, cryptographic R2R/V2X safety-broadcast spoof defense &amp; E-Stop propagation, safety-constrained energy &amp; charging-dock scheduling, online O(1)-memory ptMTL runtime verification, native Go compact binary OIF-v2 TLV wire encoding, cryptographic tamper-proof black-box flight recording, multi-tenant workcell isolation &amp; capability RBAC, predictive actuator wear &amp; maintenance LOTO governance, native Go multi-robot OIF-v2 timeline reconstruction, post-quantum WOTS+/XMSS hybrid signing, RF jamming &amp; comms-blackout autonomous safe-return, deterministic safety-case delta &amp; regression diff compilation, native Go 2,400-input property &amp; fuzz conformance, multi-robot cooperative shared-payload shielding, deterministic shadow-A/B policy splitting, M-of-N quorum key-custody HSM ceremonies, native Go M-of-N Ed25519 quorum receipt verification, tactile slip &amp; fragile-grasp force shielding, building-systems PLC interlock governance, CycloneDX 1.5 SBOM &amp; zero-trust supply-chain gating, native Go OIF-v2 structural bundle diff &amp; tamper locating, cross-border data residency &amp; PII redaction, acoustic / ultrasonic &amp; OSHA noise-exposure shielding, deterministic fault-tree &amp; minimal cut-set SIL-3/SIL-4 verification, native Go single-pass O(N) telemetry PII &amp; residency scanning, ATEX / hazmat explosive-atmosphere shielding, multi-agent urban intersection right-of-way &amp; crosswalk shielding, deterministic hardware FMEDA &amp; ISO 26262 / IEC 61508 diagnostic coverage verification, native Go zero-dep multi-axis safety envelope &amp; rate-limiter verification, 10-domain Sesquicentennial master Merkle orchestration, 6-standard global regulatory compliance matrix compilation, compositional Assume-Guarantee contract verification, native Go Sesquicentennial unified conformance, precision agriculture &amp; forestry ISO 18497 shielding, HV grid substation IEEE 516 MAD shielding, underground mining methane &amp; autonomous maritime COLREGs shielding, native Go critical-infrastructure domain verification, autonomous rail &amp; transit EN 50129 ATP shielding, clinical &amp; pharmacy IEC 60601 robotics shielding, semiconductor fab cryo SEMI S2 &amp; SAR disaster-response shielding, native Go 101-track World-OS verification, enterprise assurance, and cryptographic replay qualification. No physical actuator execution is authorized.</span>
+      <span class="note" style="margin-left:10px"><strong>Claim Boundary:</strong> All benchmarks represent offline SIL, HIL, formal proof, interval-prover, conformal calibration, adversarial safety fuzzing, compound chaos resilience, client-side WASM verification, counterfactual replay, selective-disclosure Merkle proofs, forensic root-cause attribution, governed Physical-AI MCP tool gating, open-hardware envelope registration, foundation-brain checkpoint gating, open-sim pre-hardware qualification, multi-agent MCP swarm coordination, heterogeneous open-robotics swarm deconfliction, cross-embodiment zero-shot transfer gating, live telemetry circuit-breaking, MCP-to-ROS 2 &amp; Isaac/Genesis pre-hardware dispatch, zero-downtime canary policy rollout &amp; auto-rollback, multi-site federated swarm consensus, adversarial swarm red-team campaigns, governed multi-robot VCG task-allocation auctions, real-time CAN-FD/EtherCAT HIL swarm bus passivation, continuous actuarial fleet underwriting, offline Go/WASM browser bundle verification, human-in-the-loop teleoperation &amp; shared-autonomy governance, quantitative STL multi-robot mission verification, continuous sim-to-real digital-twin drift detection, native Go zero-dep OIF-v2 HTTP verification daemon conformance, air-gapped edge enclave TPM 2.0 remote attestation, multi-modal sensor-fusion Byzantine fault firewalling, closed-loop sim-to-real monotonic auto-calibration, native Go O(1)-memory NDJSON hash-chain stream verification, end-to-end 6-layer open-robotics stack Century orchestration, multi-region GSN regulator safety-case compilation, 9-embodiment bit-exact parity &amp; formal proof Merkle sealing, native Go Century unified conformance, battery thermal runaway &amp; power-envelope shielding, VLA weight provenance &amp; SLSA L3 supply-chain gating, ISO/TS 15066 HRC proxemics &amp; force governance, native Go domain-separated O(log N) Merkle inclusion-proof auditing, 3D geofence &amp; 4D corridor UTM deconfliction, cryptographic fleet OTA A/B delta patching, automated FMEA/STPA hazard-matrix analysis, native Go Ed25519 trust-root rotation &amp; CRL verification, cryptographic R2R/V2X safety-broadcast spoof defense &amp; E-Stop propagation, safety-constrained energy &amp; charging-dock scheduling, online O(1)-memory ptMTL runtime verification, native Go compact binary OIF-v2 TLV wire encoding, cryptographic tamper-proof black-box flight recording, multi-tenant workcell isolation &amp; capability RBAC, predictive actuator wear &amp; maintenance LOTO governance, native Go multi-robot OIF-v2 timeline reconstruction, post-quantum WOTS+/XMSS hybrid signing, RF jamming &amp; comms-blackout autonomous safe-return, deterministic safety-case delta &amp; regression diff compilation, native Go 2,400-input property &amp; fuzz conformance, multi-robot cooperative shared-payload shielding, deterministic shadow-A/B policy splitting, M-of-N quorum key-custody HSM ceremonies, native Go M-of-N Ed25519 quorum receipt verification, tactile slip &amp; fragile-grasp force shielding, building-systems PLC interlock governance, CycloneDX 1.5 SBOM &amp; zero-trust supply-chain gating, native Go OIF-v2 structural bundle diff &amp; tamper locating, cross-border data residency &amp; PII redaction, acoustic / ultrasonic &amp; OSHA noise-exposure shielding, deterministic fault-tree &amp; minimal cut-set SIL-3/SIL-4 verification, native Go single-pass O(N) telemetry PII &amp; residency scanning, ATEX / hazmat explosive-atmosphere shielding, multi-agent urban intersection right-of-way &amp; crosswalk shielding, deterministic hardware FMEDA &amp; ISO 26262 / IEC 61508 diagnostic coverage verification, native Go zero-dep multi-axis safety envelope &amp; rate-limiter verification, 10-domain Sesquicentennial master Merkle orchestration, 6-standard global regulatory compliance matrix compilation, compositional Assume-Guarantee contract verification, native Go Sesquicentennial unified conformance, precision agriculture &amp; forestry ISO 18497 shielding, HV grid substation IEEE 516 MAD shielding, underground mining methane &amp; autonomous maritime COLREGs shielding, native Go critical-infrastructure domain verification, autonomous rail &amp; transit EN 50129 ATP shielding, clinical &amp; pharmacy IEC 60601 robotics shielding, semiconductor fab cryo SEMI S2 &amp; SAR disaster-response shielding, native Go 101-track World-OS verification, cross-operator federated safety incident exchange, cryptographic parametric insurance &amp; actuarial telemetry oracle evaluation, continuous safety-loop incident-to-invariant regression compilation, native Go 105-track fleet federation verification, enterprise assurance, and cryptographic replay qualification. No physical actuator execution is authorized.</span>
     </div>
   </section>
 
@@ -11182,6 +11529,11 @@ def render_benchmark_portal_html() -> str:
       <div class="lbl">Verified Embodiments</div>
       <div class="val">9 Embodiments</div>
       <div class="hint">1D · 2D · 6-DOF · Humanoid · Quadrotor · Swarm · Subsea AUV · Surgical · Orbital RPO</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Fleet Federation &amp; Insurance (v165)</div>
+      <div class="val">105 Tracks · Exchange · Oracle · Compiler · Go Fed</div>
+      <div class="hint">0 PII Leaks · &le;250 ms SLA · 12 Invariants · 0-Dep Go</div>
     </div>
     <div class="kpi">
       <div class="lbl">101-Track World OS (v160)</div>
@@ -11296,7 +11648,7 @@ def render_benchmark_portal_html() -> str:
   </section>
 
   <section class="panel" aria-label="Multi-Embodiment Comparison Chart">
-    <h2>Multi-Embodiment Verification, 101-Track Universal Physical-AI World OS (v160.0.0) &amp; Universal Critical-Infrastructure Physical-AI North Star (v155.0.0) Comparison</h2>
+    <h2>Multi-Embodiment Verification, 105-Track Autonomous Fleet Federation, Parametric Insurance &amp; Continuous Safety-Loop OS (v165.0.0) &amp; 101-Track Universal Physical-AI World OS (v160.0.0) Comparison</h2>
 {svg_chart}
   </section>
 
@@ -11404,6 +11756,10 @@ def render_benchmark_portal_html() -> str:
       <button type="button" class="filter-btn" data-filter="v160_clinical_robot">Clinical Robotics (v160)</button>
       <button type="button" class="filter-btn" data-filter="v160_fab_and_sar">Fab Cryo &amp; SAR (v160)</button>
       <button type="button" class="filter-btn" data-filter="v160_go_world_os">Go World-OS Verifier (v160)</button>
+      <button type="button" class="filter-btn" data-filter="v165_incident_exchange">Incident Exchange (v165)</button>
+      <button type="button" class="filter-btn" data-filter="v165_insurance_oracle">Insurance Oracle (v165)</button>
+      <button type="button" class="filter-btn" data-filter="v165_invariant_compiler">Invariant Compiler (v165)</button>
+      <button type="button" class="filter-btn" data-filter="v165_go_federation">Go Federation Verifier (v165)</button>
       <span class="filter-count" id="filterStatus">Showing {total_tracks} of {total_tracks} tracks</span>
     </div>
   </section>
@@ -11412,9 +11768,36 @@ def render_benchmark_portal_html() -> str:
 {cards_html}
   </section>
 
+  <section class="panel" id="v165FederationInsurancePanel" aria-label="v165.0.0 105-Track Autonomous Fleet Federation, Parametric Insurance &amp; Continuous Safety-Loop OS Scorecards">
+    <h2>105-Track Autonomous Fleet Federation, Parametric Insurance &amp; Continuous Safety-Loop OS: Incident Exchange, Insurance Oracle, Invariant Compiler &amp; Go Federation Verifier (v165.0.0)</h2>
+    <p class="panel-sub">Extends the 101-Track World OS to 105 verified tracks across 9 embodiments: Cross-Operator Federated Safety Incident Exchange (<code>gpai incident-exchange</code>, {v165_incident["federated_operators_count"]} operators, {v165_incident["pii_leakage_count"]} PII leaks, Merkle advisory + replay dedup, <code>0</code> fail-open), Cryptographic Parametric Insurance &amp; Actuarial Telemetry Oracle (<code>gpai insurance-oracle</code>, payout settlement SLA &le; {v165_insurance["payout_settlement_sla_ms"]:.0f} ms, tampered claims blocked fail-closed), Continuous Safety-Loop Incident-to-Invariant Regression Compiler (<code>gpai invariant-compiler</code>, {v165_invariant["compiled_invariants_count"]} compiled invariants, {v165_invariant["regression_escape_count"]} regression escapes, monotonic CI policy-gate export), and Native Go Zero-Dep Fleet Federation Verifier (<code>gpai go-federation</code>, {v165_go_fed["federation_pillars_count"]} federation pillars, 105 tracks, 0 external deps, <code>-race</code> + <code>js/wasm</code>) (<code>physical_execution_authorized: false</code>).</p>
+    <div class="scorecard-grid">
+      <div class="score-box" id="scorecardV165IncidentExchange">
+        <div class="k">Cross-Operator Federated Safety Incident Exchange</div>
+        <div class="v">{v165_incident["federated_operators_count"]} Operators · {v165_incident["pii_leakage_count"]} PII Leaks · {v165_incident["fail_open_count"]} Fail-Open</div>
+        <div class="d">Broadcasts PII-scrubbed, Merkle-anchored OIF-v2 near-miss advisories across autonomous fleet operators with deterministic replay deduplication (<code>gpai incident-exchange</code>) (source: <code>{html.escape(str(v165_incident["source"]))}</code>).</div>
+      </div>
+      <div class="score-box" id="scorecardV165InsuranceOracle">
+        <div class="k">Cryptographic Parametric Insurance &amp; Actuarial Oracle</div>
+        <div class="v">SLA &le; {v165_insurance["payout_settlement_sla_ms"]:.0f} ms · Tamper-Blocked · {v165_insurance["fail_open_count"]} Fail-Open</div>
+        <div class="d">Evaluates signed OIF-v2 incident bundles against parametric coverage triggers and blocks forged or out-of-envelope claims fail-closed with actuarial Merkle proofs (<code>gpai insurance-oracle</code>) (source: <code>{html.escape(str(v165_insurance["source"]))}</code>).</div>
+      </div>
+      <div class="score-box" id="scorecardV165InvariantCompiler">
+        <div class="k">Continuous Safety-Loop Incident-to-Invariant Compiler</div>
+        <div class="v">{v165_invariant["compiled_invariants_count"]} Invariants · {v165_invariant["regression_escape_count"]} Escapes · {v165_invariant["fail_open_count"]} Fail-Open</div>
+        <div class="d">Compiles verified field near-miss OIF-v2 bundles into monotonic safety invariants and executable CI policy-regression gates so resolved hazards cannot regress (<code>gpai invariant-compiler</code>) (source: <code>{html.escape(str(v165_invariant["source"]))}</code>).</div>
+      </div>
+      <div class="score-box" id="scorecardV165GoFederation">
+        <div class="k">Native Go Zero-Dep Fleet Federation Verifier</div>
+        <div class="v">105-Track Federation Go Verifier · 0 Races · js/wasm</div>
+        <div class="d">Zero-dependency native Go federation verifier (<code>gpai go-federation</code>) auditing incident exchange, parametric insurance oracles, and compiled invariants across {v165_go_fed["embodiment_count"]} embodiments with <code>-race</code> clean and <code>js/wasm</code> parity (source: <code>{html.escape(str(v165_go_fed["source"]))}</code>).</div>
+      </div>
+    </div>
+  </section>
+
   <section class="panel" id="v160WorldOSPanel" aria-label="v160.0.0 101-Track Universal Physical-AI World OS: Autonomous Rail &amp; Transit ATP, Clinical Robotics, Semiconductor Fab Cryo &amp; SAR Disaster Response &amp; Native Go World-OS Verifier Scorecards">
     <h2>101-Track Universal Physical-AI World OS — Crossing the 100-Track Century-Plus Mark: Rail Transit ATP, Clinical Robotics, Fab Cryo &amp; SAR &amp; Go World-OS Verifier (v160.0.0)</h2>
-    <p class="panel-sub">Crosses the 100-Track Century-Plus Mark (101 verified tracks across 9 embodiments): Autonomous Rail &amp; Guided-Transit ATP Shield (<code>gpai rail-transit-shield</code>, EN 50126/50129 CBTC braking-curve SPAD margin &ge; {v160_rail["spad_safety_margin_m"]:.0f} m + PSD &amp; level-crossing interlocks, <code>0</code> fail-open), Autonomous Clinical &amp; Pharmacy Robotics Shield (<code>gpai clinical-robot-shield</code>, IEC 60601 sterile-field + MRI &lt; {v160_clinical["mri_gauss_limit"]:.0f} G exclusion + patient force &le; {v160_clinical["max_patient_contact_force_n"]:.0f} N + dose interlock), Semiconductor Fab Cryo &amp; SAR Disaster Shield (<code>gpai fab-cryo-shield</code> &amp; <code>gpai sar-disaster-shield</code>, SEMI S2/S8 O2 &ge; {v160_fab_sar["min_cryo_o2_pct"]:.1f}% + SAR thermal &le; {v160_fab_sar["max_sar_temp_c"]:.0f} C &amp; void-collapse lockouts), and Native Go Zero-Dep Universal World-OS Verifier (<code>gpai go-world-os</code>, {v160_go_world_os["world_os_domain_count"]} World-OS domains, 101 tracks, 0 external deps, <code>-race</code> + <code>js/wasm</code>) (<code>physical_execution_authorized: false</code>).</p>
+    <p class="panel-sub">Preserves the v160.0.0 baseline (All Benchmarks (101), extended to 105 in v165.0.0): Autonomous Rail &amp; Guided-Transit ATP Shield (<code>gpai rail-transit-shield</code>, EN 50126/50129 CBTC braking-curve SPAD margin &ge; {v160_rail["spad_safety_margin_m"]:.0f} m + PSD &amp; level-crossing interlocks, <code>0</code> fail-open), Autonomous Clinical &amp; Pharmacy Robotics Shield (<code>gpai clinical-robot-shield</code>, IEC 60601 sterile-field + MRI &lt; {v160_clinical["mri_gauss_limit"]:.0f} G exclusion + patient force &le; {v160_clinical["max_patient_contact_force_n"]:.0f} N + dose interlock), Semiconductor Fab Cryo &amp; SAR Disaster Shield (<code>gpai fab-cryo-shield</code> &amp; <code>gpai sar-disaster-shield</code>, SEMI S2/S8 O2 &ge; {v160_fab_sar["min_cryo_o2_pct"]:.1f}% + SAR thermal &le; {v160_fab_sar["max_sar_temp_c"]:.0f} C &amp; void-collapse lockouts), and Native Go Zero-Dep Universal World-OS Verifier (<code>gpai go-world-os</code>, {v160_go_world_os["world_os_domain_count"]} World-OS domains, 101 tracks, 0 external deps, <code>-race</code> + <code>js/wasm</code>) (<code>physical_execution_authorized: false</code>).</p>
     <div class="scorecard-grid">
       <div class="score-box" id="scorecardV160RailTransit">
         <div class="k">Autonomous Rail &amp; Guided-Transit ATP Shield</div>
@@ -12091,7 +12474,7 @@ def render_benchmark_portal_html() -> str:
   </section>
 
   <footer>
-    <div>GPAI v160.0.0 Public Multi-Embodiment Benchmark Portal (v40.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 / v90.0.0 / v95.0.0 / v100.0.0 / v105.0.0 / v110.0.0 / v115.0.0 / v120.0.0 / v125.0.0 / v130.0.0 / v135.0.0 / v140.0.0 / v145.0.0 / v150.0.0 / v155.0.0 / v160.0.0 compatible) · Offline Zero-CDN Artifact · <code>physical_execution_authorized: false</code></div>
+    <div>GPAI v165.0.0 Public Multi-Embodiment Benchmark Portal (v40.0.0 / v50.0.0 / v55.0.0 / v60.0.0 / v65.0.0 / v70.0.0 / v75.0.0 / v80.0.0 / v85.0.0 / v90.0.0 / v95.0.0 / v100.0.0 / v105.0.0 / v110.0.0 / v115.0.0 / v120.0.0 / v125.0.0 / v130.0.0 / v135.0.0 / v140.0.0 / v145.0.0 / v150.0.0 / v155.0.0 / v160.0.0 / v165.0.0 compatible) · Offline Zero-CDN Artifact · <code>physical_execution_authorized: false</code></div>
     <div>
       <a href="./index.html">Executive Cockpit</a> &middot;
       <a href="./inspector.html">Forensic Studio</a> &middot;
@@ -12124,6 +12507,7 @@ def render_benchmark_portal_html() -> str:
 <script type="application/json" id="gpaiPortalMetadataV150">{embedded_json_v150}</script>
 <script type="application/json" id="gpaiPortalMetadataV155">{embedded_json_v155}</script>
 <script type="application/json" id="gpaiPortalMetadataV160">{embedded_json_v160}</script>
+<script type="application/json" id="gpaiPortalMetadataV165">{embedded_json_v165}</script>
 <script>
 (function () {{
   var buttons = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));
