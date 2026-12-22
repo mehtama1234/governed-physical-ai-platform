@@ -709,6 +709,32 @@ from gpai.release.go_federation_harness import (
     run_v165_go_federation_suite,
     verify_v165_go_federation_summary,
 )
+from gpai.attestation.sensor_actuator_coc import (
+    CoCLink,
+    CoCVerificationVerdict,
+    SensorActuatorCoCVerifier,
+    run_v170_sensor_coc_suite,
+    verify_coc_verdict,
+)
+from gpai.compliance.iso42001_lifecycle_gate import (
+    ISO42001LifecycleGate,
+    ISO42001LifecycleRecord,
+    ISO42001LifecycleVerdict,
+    run_v170_iso42001_suite,
+    verify_iso42001_verdict,
+)
+from gpai.formal.multi_agent_cbf_arbiter import (
+    AgentKinematics2D,
+    CBFProofBundle,
+    MultiAgentCBFArbiter,
+    run_v170_cbf_arbiter_suite,
+    verify_cbf_proof_bundle,
+)
+from gpai.qualification.benchmark_portal import get_v170_benchmark_portal_data
+from gpai.release.go_coc_cbf_harness import (
+    run_v170_go_coc_cbf_suite,
+    verify_v170_go_coc_cbf_summary,
+)
 
 __all__ = [
     "AUV3DConfig",
@@ -1234,5 +1260,23 @@ __all__ = [
     "verify_parametric_oracle_verdict",
     "verify_synthesized_invariant_proof",
     "verify_v165_go_federation_summary",
+    "AgentKinematics2D",
+    "CBFProofBundle",
+    "CoCLink",
+    "CoCVerificationVerdict",
+    "ISO42001LifecycleGate",
+    "ISO42001LifecycleRecord",
+    "ISO42001LifecycleVerdict",
+    "MultiAgentCBFArbiter",
+    "SensorActuatorCoCVerifier",
+    "get_v170_benchmark_portal_data",
+    "run_v170_cbf_arbiter_suite",
+    "run_v170_go_coc_cbf_suite",
+    "run_v170_iso42001_suite",
+    "run_v170_sensor_coc_suite",
+    "verify_cbf_proof_bundle",
+    "verify_coc_verdict",
+    "verify_iso42001_verdict",
+    "verify_v170_go_coc_cbf_summary",
 ]
-__version__ = "165.0.0"
+__version__ = "170.0.0"

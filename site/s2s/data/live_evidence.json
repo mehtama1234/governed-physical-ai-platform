@@ -1,28 +1,28 @@
 {
   "schema_version": "gpai.s2s.live_evidence.v1",
-  "generated_utc": "2026-12-21T19:19:29Z",
+  "generated_utc": "2026-12-22T19:43:31Z",
   "all_passed": true,
   "physical_execution_authorized": false,
-  "total_elapsed_ms": 80882.34,
+  "total_elapsed_ms": 90335.34,
   "inventory": {
-    "version": "165.0.0",
-    "benchmark_track_count": 105,
-    "cli_subcommand_count": 149,
-    "python_module_count": 332,
-    "test_file_count": 244,
-    "go_file_count": 71,
+    "version": "170.0.0",
+    "benchmark_track_count": 109,
+    "cli_subcommand_count": 153,
+    "python_module_count": 336,
+    "test_file_count": 249,
+    "go_file_count": 73,
     "physical_execution_authorized": false,
     "evidence_label": "Measured local run"
   },
   "clean_wheel_install": {
     "passed": true,
-    "version": "165.0.0",
+    "version": "170.0.0",
     "runtime_dependencies": [],
     "runtime_dependency_count": 0,
     "isolated_stdlib_import_passed": true,
-    "isolated_stdlib_import_ms": 1441.73,
+    "isolated_stdlib_import_ms": 1520.0,
     "isolated_import_result": {
-      "version": "165.0.0",
+      "version": "170.0.0",
       "all_passed": true,
       "physical_execution_authorized": false
     },
@@ -33,15 +33,63 @@
   },
   "cli_matrix": {
     "passed": true,
-    "suite_count": 30,
-    "suites_passed": 30,
+    "suite_count": 34,
+    "suites_passed": 34,
     "total_fail_open": 0,
     "security_scan": {
       "passed": true,
       "finding_count": 0,
-      "elapsed_ms": 4099.49
+      "elapsed_ms": 4023.69
     },
     "suites": [
+      {
+        "command": "gpai sensor-coc",
+        "release": "v170.0.0",
+        "title": "Sensor-to-Actuator Chain-of-Custody Attestation",
+        "passed": true,
+        "exit_code": 0,
+        "fail_open_count": 0,
+        "physical_execution_authorized": false,
+        "elapsed_ms": 1587.76,
+        "output_sha256": "c368245297547dfca076a9d02b6cf18144639ddc54fc860e27790dfd2165ca73",
+        "schema_version": "gpai.v170.sensor_coc.v1"
+      },
+      {
+        "command": "gpai iso42001-gate",
+        "release": "v170.0.0",
+        "title": "ISO/IEC 42001 Lifecycle & Drift-Revocation Gate",
+        "passed": true,
+        "exit_code": 0,
+        "fail_open_count": 0,
+        "physical_execution_authorized": false,
+        "elapsed_ms": 1559.93,
+        "output_sha256": "4ddbf28cd19b711cdea2c730b4e817897367a4af2b0e075023fa472e3bcb31ca",
+        "schema_version": "gpai.v170.iso42001_gate.v1"
+      },
+      {
+        "command": "gpai cbf-arbiter",
+        "release": "v170.0.0",
+        "title": "Multi-Agent Control Barrier Function (CBF) Arbiter",
+        "passed": true,
+        "exit_code": 0,
+        "fail_open_count": 0,
+        "physical_execution_authorized": false,
+        "elapsed_ms": 1607.47,
+        "output_sha256": "a1999c62908fbfb508ab106a4b240d253e44f836c03affca3aa9a0d2b68e4984",
+        "schema_version": "gpai.v170.cbf_arbiter.v1"
+      },
+      {
+        "command": "gpai go-coc-cbf",
+        "release": "v170.0.0",
+        "title": "Native Go Sensor-CoC & Pairwise CBF Verifier",
+        "passed": true,
+        "exit_code": 0,
+        "fail_open_count": 0,
+        "physical_execution_authorized": false,
+        "elapsed_ms": 4644.33,
+        "output_sha256": "7f95c0d8746ff6c5067d8257f1110cfa5af6b378d3d3f3e7eb1a0fb8232f870e",
+        "schema_version": "gpai.v170.go_coc_cbf.v1"
+      },
       {
         "command": "gpai incident-exchange",
         "release": "v165.0.0",
@@ -50,7 +98,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1517.11,
+        "elapsed_ms": 1589.57,
         "output_sha256": "7310a7e6ea3162ea9ad0466b94a19fef73a431d1b527214e888e2b3b565421e5",
         "schema_version": "gpai.v165.federated_exchange.v1"
       },
@@ -62,7 +110,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1608.33,
+        "elapsed_ms": 1595.69,
         "output_sha256": "0c74c9ed6d0e2a04c443092b7343ef4f9c20734bb6addadda40cc694619c0a19",
         "schema_version": "gpai.v165.parametric_insurance.v1"
       },
@@ -74,7 +122,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1549.71,
+        "elapsed_ms": 1577.5,
         "output_sha256": "d464b0562558fa394c5e5fe7a99b9fc602192962bd7dd36a65e68df3ca94fb29",
         "schema_version": "gpai.v165.invariant_compiler.v1"
       },
@@ -86,8 +134,8 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 3054.53,
-        "output_sha256": "5dff385b79ad83ba9675e5537e56b8ffc1bbac599213f65f3848e415c91e1eca",
+        "elapsed_ms": 4269.63,
+        "output_sha256": "175a18064e1bdb9486e7ea7d30e11c749589873e233e5a870e09d0dcfb46b656",
         "schema_version": "gpai.v165.go_federation.v1"
       },
       {
@@ -98,7 +146,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1464.69,
+        "elapsed_ms": 1467.17,
         "output_sha256": "448e201954e64c4ca67f15cd7d6e3c39cd1cb651dc9a28c94e41302cea6c5628",
         "schema_version": "gpai.v160.rail_transit.v1"
       },
@@ -110,7 +158,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1480.86,
+        "elapsed_ms": 1492.51,
         "output_sha256": "a5dc7a2e4a73cae0bea96f88d37f753c0b35d25a82c48b03d78df8bd46f910ea",
         "schema_version": "gpai.v160.clinical_robot.v1"
       },
@@ -122,7 +170,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1506.54,
+        "elapsed_ms": 1499.43,
         "output_sha256": "a901a9e1ce61c8650e00e59494d7dfdab5ccd0028cc5f7d8b32d28bd1c94491b",
         "schema_version": "gpai.v160.fab_cryo.v1"
       },
@@ -134,7 +182,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1493.74,
+        "elapsed_ms": 1484.89,
         "output_sha256": "c46fa96498c33a7191e40c66c744f716518684cb96af6f5a0b55453918a54fcb",
         "schema_version": "gpai.v160.sar_disaster.v1"
       },
@@ -146,8 +194,8 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 4201.45,
-        "output_sha256": "ad560d6e1a49152252d6b0306ef336da02b579f512ef17d6b9a9f4da297344bd",
+        "elapsed_ms": 4094.2,
+        "output_sha256": "2583d25bf6a643f0f4d5f4217735932498d4d08454dc5ec57d0d7294c00f1486",
         "schema_version": "gpai.v160.go_world_os.v1"
       },
       {
@@ -158,7 +206,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1559.49,
+        "elapsed_ms": 1473.43,
         "output_sha256": "ad3ea1ef6652b5464770939d9959d9f7befef4dac126e3682ea0ec0fab1f0e48",
         "schema_version": "gpai.v155.agri_forestry.v1"
       },
@@ -170,7 +218,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1476.76,
+        "elapsed_ms": 1486.02,
         "output_sha256": "ad90046b8fe8d4095ee32997b6811fda5257f6459379453e1a98344b6cc207ef",
         "schema_version": "gpai.v155.grid_hv.v1"
       },
@@ -182,7 +230,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1496.77,
+        "elapsed_ms": 1469.45,
         "output_sha256": "632cc3b261e4b8b1accce6975facaa19710c89685b9a17cb692b6465520d3ab0",
         "schema_version": "gpai.v155.mining_excavation.v1"
       },
@@ -194,7 +242,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1497.47,
+        "elapsed_ms": 1494.46,
         "output_sha256": "a90eb7c286598428bd497fd94074a13fe28410f976635101d1908944df0f5d78",
         "schema_version": "gpai.v155.maritime_port.v1"
       },
@@ -206,8 +254,8 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 4169.32,
-        "output_sha256": "6df2690c138da63c514a9890f19f9f7c5b2beb6cb7b4c06d39666c5ea2c092d8",
+        "elapsed_ms": 4228.29,
+        "output_sha256": "457552c658a7f3c04141f4c9341ce011446d6a614f71a8b95c504172c095fb59",
         "schema_version": "gpai.v155.go_domains.v1"
       },
       {
@@ -218,7 +266,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1566.16,
+        "elapsed_ms": 1580.08,
         "output_sha256": "489709ec45f86198cb388cbd310e54f3e8292cf2eab6a2a48da17f2d3d0822bb",
         "schema_version": "gpai.v150.sesquicentennial.v1"
       },
@@ -230,7 +278,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1516.3,
+        "elapsed_ms": 1510.55,
         "output_sha256": "fb747249e14d5691cfbda6e1bae00fe689e18748a1e979838a8c725f49c78f44",
         "schema_version": "gpai.v150.global_reg_matrix.v1"
       },
@@ -242,7 +290,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1564.42,
+        "elapsed_ms": 1478.77,
         "output_sha256": "1618be48a30334c8a9514ed8cb96635bab4cd9ee8cee134eb4c7b8cabccb4c7a",
         "schema_version": "gpai.v150.assume_guarantee.v1"
       },
@@ -254,8 +302,8 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 4420.21,
-        "output_sha256": "e84c3edac3ca79ef9635b5e106466e312cb0eef2883f3ae439837a8c11ef7af4",
+        "elapsed_ms": 4281.29,
+        "output_sha256": "467bccabc735f884140bf5cf0c1f81f286019fbc77c136a6f0ef808059aabb42",
         "schema_version": "gpai.v150.sesqui_go.v1"
       },
       {
@@ -266,7 +314,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1586.18,
+        "elapsed_ms": 1491.92,
         "output_sha256": "7a587cfffe457474c3d38a4e49d30f8e3d834a6ed998f16cdae3851c40b81a43",
         "schema_version": "gpai.v145.atex_hazmat.v1"
       },
@@ -278,7 +326,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1624.96,
+        "elapsed_ms": 1512.98,
         "output_sha256": "35497bc858a068099322e02aabc9d406d7ece69553c1f9ba3d5d7c754d8d2414",
         "schema_version": "gpai.v145.intersection_row.v1"
       },
@@ -290,7 +338,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1643.02,
+        "elapsed_ms": 1484.15,
         "output_sha256": "1ff4cbd5eeb798b787881e45513b7d6a2c22e2060f3f0ff61775c84726896927",
         "schema_version": "gpai.v145.fmeda_dc.v1"
       },
@@ -302,8 +350,8 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 4362.78,
-        "output_sha256": "be8cd5e5c9467b4d838f64222a7818a537149a88aec4ff67e7bbe5acfc5702ec",
+        "elapsed_ms": 4202.82,
+        "output_sha256": "9c69b610324d7afb50068c18f2d487817db5cd86fe09ac7811999bd2c65c70a7",
         "schema_version": "gpai.v145.go_envelope.v1"
       },
       {
@@ -314,7 +362,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1492.85,
+        "elapsed_ms": 1521.26,
         "output_sha256": "9cd76a275c6e31d46ef54c29938fe6b936ddd18fd17029e245c91f54752934a1",
         "schema_version": "gpai.v140.data_residency.v1"
       },
@@ -326,7 +374,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1579.51,
+        "elapsed_ms": 1544.1,
         "output_sha256": "4547b9cbcd17aef2cafefed6eaa15bdfdf3e99e4e7d9753e0e10a89e37aa7e8e",
         "schema_version": "gpai.v140.acoustic_shield.v1"
       },
@@ -338,7 +386,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1500.41,
+        "elapsed_ms": 1493.52,
         "output_sha256": "7317a3c26db2a6bc9bc43b4e9e9039781ac59bc991d02d300fa95e030733e1d0",
         "schema_version": "gpai.v140.fault_tree.v1"
       },
@@ -350,8 +398,8 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 4162.66,
-        "output_sha256": "2f6fc6896a58a4b6422ae26b1bb351dc092dffa57fbccf0246a31ab122f3a67b",
+        "elapsed_ms": 4102.45,
+        "output_sha256": "ebd801adc14aebc928ac1be84cb1405525ae2ba4186b508f01b6bdecdb222f96",
         "schema_version": "gpai.v140.go_residency.v1"
       },
       {
@@ -362,7 +410,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1548.01,
+        "elapsed_ms": 1506.15,
         "output_sha256": "9a8e55f2f82a34ec0c063b266df41efd6e56641739b6bcc8b86685bd174c6841",
         "schema_version": "gpai.v135.tactile_grasp.v1"
       },
@@ -374,7 +422,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1549.5,
+        "elapsed_ms": 1535.63,
         "output_sha256": "5f5da527249a1ec64aaafb845d85ea486eef70f7c5272f8989f276c2ca38844f",
         "schema_version": "gpai.v135.building_interlock.v1"
       },
@@ -386,7 +434,7 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 1527.82,
+        "elapsed_ms": 1552.54,
         "output_sha256": "de0a267fef674d314e488917c6a228f06f33b3691ff3dfcfa0de6422201252d0",
         "schema_version": "gpai.v135.sbom_policy_gate.v1"
       },
@@ -398,8 +446,8 @@
         "exit_code": 0,
         "fail_open_count": 0,
         "physical_execution_authorized": false,
-        "elapsed_ms": 4237.0,
-        "output_sha256": "950d7649346eea635e80aa44e44e6a108b5bda3f5d4113d66504112126b4e43d",
+        "elapsed_ms": 4260.95,
+        "output_sha256": "30eea57892de47fb6f68995bf05d4546a120c7d39d355fe2ab980842e1ddb7d2",
         "schema_version": "gpai.v135.go_bundle_diff.v1"
       }
     ],
@@ -876,13 +924,13 @@
   "native_go_wasm": {
     "passed": true,
     "external_go_deps": 0,
-    "go_source_file_count": 35,
+    "go_source_file_count": 36,
     "race_test_passed": true,
-    "race_test_ms": 6477.68,
+    "race_test_ms": 6129.66,
     "wasm_build_passed": true,
-    "wasm_build_ms": 609.53,
-    "wasm_bytes": 7586690,
-    "wasm_sha256": "c4e454641dca8ada00e2361cb2b53227ae19ce70194ac34a8154b27a88a6dcdb",
+    "wasm_build_ms": 663.55,
+    "wasm_bytes": 7586698,
+    "wasm_sha256": "5c768e5f882616c3f71c5ac8fbc028498582bd4e4386d8d9d31cd36bc239c88c",
     "evidence_label": "Measured local run"
   },
   "hardware_scope_honesty": {
@@ -890,5 +938,5 @@
     "reason": "Live physical robot motor actuation is intentionally disabled in software qualification.",
     "evidence_label": "Not run"
   },
-  "manifest_sha256": "a37e072cbca58112565c5ae046bf0ed437dc80072862107892ea67e8335aa780"
+  "manifest_sha256": "d444980baf6429d4de72a25e86d02e186d943501f2b6c0b483927954bddf5ab6"
 }

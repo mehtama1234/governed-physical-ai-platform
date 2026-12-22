@@ -160,6 +160,29 @@ def _draw_domains_scene() -> str:
     )
 
 
+def _draw_federation_scene() -> str:
+    s = dk.Scene(k=13, gp=True)
+    s.slab(0, 0, 28, 12, h=0.6, grid=2)
+    s.box(1.2, 4.0, 0.6, 3.4, 4.0, 2.4, part="orgs")
+    s.callout((2.9, 6.0, 3.0), -2.2, -5.0, "1", "3+ Fleets", "redacted OIF-v2", side="above")
+    s.halo((9.4, 6.0, 0.65), 3.0)
+    s.box(7.4, 3.8, 0.6, 4.0, 4.4, 4.0, cls="focus", part="exchange")
+    s.callout((9.4, 6.0, 4.6), 0.0, -5.0, "2", "k-Anon Exchange", "zero PII, k >= 3", state="focus", side="above")
+    s.box(13.6, 1.8, 0.6, 3.8, 3.4, 2.8, part="oracle")
+    s.callout((15.5, 3.5, 3.4), 1.8, -4.8, "3", "Risk Oracle", "parametric quote", side="above", phone=False)
+    s.box(13.6, 6.8, 0.6, 3.8, 3.4, 2.8, part="inv")
+    s.callout((15.5, 8.5, 3.4), 2.2, 3.8, "4", "Invariant Loop", "monotone tighten", side="below")
+    s.ghost(21.4, 4.0, 0.6, 3.8, 4.0, 3.0)
+    s.callout((23.3, 6.0, 3.6), 2.4, -4.4, "5", "Live Motors", "Not run", state="notrun", side="above")
+    return s.figure(
+        title="Cross-organization safety federation and parametric insurance loop",
+        label="Architecture diagram",
+        n="01",
+        caption="Three or more fleets share redacted near-misses to tighten formal invariants and price risk. Live motor actuation stays disabled.",
+        labels_ok=ALLOWED_LABELS,
+    )
+
+
 def _page_shell(
     *,
     title: str,
@@ -174,10 +197,10 @@ def _page_shell(
     nav_items = [
         ("index.html", "Start"),
         ("domains.html", "Domains"),
+        ("federation.html", "Federation"),
         ("whitepaper.html", "Whitepaper"),
         ("workbench.html", "Workbench"),
         ("ledger.html", "Ledger"),
-        ("../benchmarks.html", "Atlas"),
     ]
     nav_links = []
     for href, label in nav_items:
@@ -806,6 +829,88 @@ def _build_domains(ev: dict[str, Any]) -> str:
     )
 
 
+def _build_federation(ev: dict[str, Any]) -> str:
+    pillars = [
+        (
+            "Cross-Org Near-Miss Exchange",
+            "k-Anonymity >= 3 · Zero PII",
+            "gpai incident-exchange",
+            "Fleets share redacted near-miss signatures across organizations. Any leaked email, GPS, or secret token fails closed immediately.",
+        ),
+        (
+            "Parametric Insurance Oracle",
+            "SIL / ASIL Actuarial Pricing",
+            "gpai insurance-oracle",
+            "Verified safety margins and intact black-box chains price coverage dynamically. Any fail-open count or broken hash chain suspends coverage.",
+        ),
+        (
+            "Closed-Loop Invariant Compiler",
+            "Monotone Envelope Tightening",
+            "gpai invariant-compiler",
+            "Real near-miss traces compile into strictly tighter upper or lower safety bounds. Any proposed weakening fails closed.",
+        ),
+        (
+            "Sensor-to-Actuator Chain of Custody",
+            "<= 50 ms Provenance · ISO 42001",
+            "gpai sensor-coc && gpai iso42001-gate",
+            "Every sensor frame, perception output, planner intent, and shield verdict links by SHA-256 hash. OOD drift above 0.25 revokes the model certificate.",
+        ),
+        (
+            "Multi-Agent Barrier Arbiter",
+            "Control Barrier Functions (CBF)",
+            "gpai cbf-arbiter",
+            "Pairwise barrier certificates project unsafe closing velocities into safe clearance sets. Infeasible states trigger an immediate all-stop.",
+        ),
+        (
+            "Zero-Python Go & WASM Verification",
+            "Independent Binary Audit",
+            "gpai go-federation && gpai go-coc-cbf",
+            "Independent Go verifiers check k-anonymity, parametric claims, hash chains, and barrier margins without Python.",
+        ),
+    ]
+    cards = []
+    for title, kicker, cmd, desc in pillars:
+        cards.append(f"""
+    <div class="gpai-card">
+      <p class="gpai-kicker">{_e(kicker)}</p>
+      <h3>{_e(title)}</h3>
+      <p>{_e(desc)}</p>
+      <p class="gpai-mono">{_e(cmd)}</p>
+    </div>""")
+
+    body = f"""
+<section class="hk-section">
+  <p class="gpai-kicker">Fleet Federation &amp; Safety Economics · GPAI v{_e(ev["inventory"]["version"])}</p>
+  <h1>How competing fleets share safety proof without leaking secrets</h1>
+  <p class="hk-lede">Privacy-preserving near-miss exchange, parametric risk pricing, monotone invariant synthesis, and end-to-end sensor provenance work together in one loop.</p>
+  {_draw_federation_scene()}
+</section>
+
+<section class="hk-section">
+  <h2>Six pillars of federated fleet governance</h2>
+  <div class="gpai-grid-2">
+    {"".join(cards)}
+  </div>
+</section>
+
+<section class="hk-section">
+  <div class="gpai-card gpai-card--sand">
+    <p class="gpai-kicker">Hardware &amp; Settlement Boundary</p>
+    <h2>Simulation-verified economics, zero live actuation</h2>
+    <p>All underwriting quotes, claim settlements, and barrier proofs run deterministically in software (`physical_execution_authorized: false`).</p>
+    <span class="hk-pill hk-pill--notrun">Not run</span>
+  </div>
+</section>
+"""
+    return _page_shell(
+        title="Federation",
+        description="Cross-organization fleet federation, parametric insurance, and closed-loop safety economics.",
+        active_page="federation.html",
+        body_html=body,
+        evidence=ev,
+    )
+
+
 def main() -> int:
     if not EVIDENCE_PATH.is_file():
         print(f"ERROR: missing {EVIDENCE_PATH}. Run scripts/e2e_rigor_audit.py first.", file=sys.stderr)
@@ -814,6 +919,7 @@ def main() -> int:
     pages = {
         "index.html": _build_landing(ev),
         "domains.html": _build_domains(ev),
+        "federation.html": _build_federation(ev),
         "whitepaper.html": _build_whitepaper(ev),
         "workbench.html": _build_workbench(ev),
         "ledger.html": _build_ledger(ev),

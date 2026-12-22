@@ -1,6 +1,6 @@
 # GPAI CLI Reference
 
-> Auto-generated directly from `gpai.cli.build_parser()` (version `165.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
+> Auto-generated directly from `gpai.cli.build_parser()` (version `170.0.0`). Regenerate with `gpai docs-gen --output docs/CLI_REFERENCE.md`.
 
 Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m gpai <command> [options]`.
 
@@ -33,6 +33,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai go-domains` | Verify Native Go Zero-Dep 4-Domain Critical-Infrastructure Envelope Verifier (-race + js/wasm) | *(none)* |
 | `gpai go-world-os` | Verify Native Go Zero-Dep 101-Track World-OS Domain Verifier (-race + js/wasm) | *(none)* |
 | `gpai go-federation` | Verify Native Go Zero-Dep Cross-Org Federation & Parametric Claim Verifier (-race + js/wasm) | *(none)* |
+| `gpai go-coc-cbf` | Verify Native Go Zero-Dep Sensor-CoC & Pairwise CBF Verifier (-race + js/wasm) | *(none)* |
 | `gpai century-go` | Run Native Go Century Unified Conformance Suite (0 external deps, 9/9 embodiments, HTTP + NDJSON + WASM) | *(none)* |
 | `gpai sesqui-go` | Verify Native Go Zero-Dep Sesquicentennial Unified Conformance Matrix (-race + js/wasm) | *(none)* |
 
@@ -95,12 +96,14 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai fmeda-dc` | Run ISO 26262 / IEC 61508 FMEDA & Hardware Diagnostic-Coverage (SPFM/LFM/PMHF) Verifier suite | *(none)* |
 | `gpai ag-contract` | Run Formal Compositional Assume-Guarantee (A/G) Contract Verifier suite | *(none)* |
 | `gpai invariant-compiler` | Run Closed-Loop Field-Incident to Formal-Invariant Synthesis Compiler suite | *(none)* |
+| `gpai cbf-arbiter` | Run Deterministic Multi-Agent Control Barrier Function (CBF) Conflict Arbiter suite | *(none)* |
 | `gpai parity-ledger` | Verify & seal 9-Embodiment Cross-Language Bit-Exact Parity & Formal Invariance Master Ledger | *(none)* |
 | `gpai proof-export` | Emit & audit machine-checkable SMT-LIB2 and Lean 4 safety certificates across all 5 embodiments | `--output-dir` |
 | `gpai conformal-calibrate` | Run Split-Conformal & Adaptive Conformal (ACI) Safety Margin Calibration Suite | `--alpha`, `--seed` |
 | `gpai cert-dossier` | Compile fail-closed ISO 26262 / ISO 10218 / DO-178C / EU AI Act Certification Dossier | `--output-dir` |
 | `gpai regulator-export` | Compile Multi-Region GSN Regulator Safety Case (EU AI Act / ISO 10218 / ISO 26262 / IEC 61508 / DO-178C) | *(none)* |
 | `gpai global-reg-matrix` | Run Global Multi-Jurisdiction 6-Standard Regulatory Harmonization Matrix compiler | *(none)* |
+| `gpai iso42001-gate` | Run ISO/IEC 42001 & EU AI Act Post-Market Drift-Revocation Lifecycle Gate suite | *(none)* |
 | `gpai safety-case-diff` | Run Deterministic Safety-Case Delta & Cross-Version Regression Diff Compiler suite | *(none)* |
 | `gpai fmea-stpa` | Run Automated Deterministic FMEA / STPA Hazard-Matrix & Residual-Risk Analyzer suite | *(none)* |
 | `gpai sbom-gate` | Run Software Supply-Chain CycloneDX 1.5 SBOM & Zero-Trust Policy Gate suite | *(none)* |
@@ -120,6 +123,7 @@ Invoke via `gpai <command> [options]` (after `pip install -e .`) or `python3 -m 
 | `gpai enclave-attest` | Run Air-Gapped Edge Enclave & TPM 2.0 Remote Attestation suite (PCR[0,4,7,15], anti-downgrade, OIF-v2) | *(none)* |
 | `gpai pqc-verify` | Run Post-Quantum Hash-Based (WOTS+/XMSS) Hybrid OIF-v2 Signature & Anti-Reuse suite | *(none)* |
 | `gpai quorum-ceremony` | Run M-of-N Quorum Key-Custody & HSM Signing Ceremony Engine suite (3-of-5 custodians) | *(none)* |
+| `gpai sensor-coc` | Run Cryptographic Sensor-to-Actuator Chain-of-Custody Attestation suite (<= 50 ms) | *(none)* |
 | `gpai blackbox-recorder` | Run Cryptographic Tamper-Proof Black-Box Flight Recorder & Post-Incident Reconstructor suite | *(none)* |
 | `gpai security` | Run PII & secret CI scan across production directories | `--root` |
 | `gpai sbom` | Generate and audit CycloneDX 1.5 SBOM | `--root`, `--output` |

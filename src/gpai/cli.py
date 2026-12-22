@@ -2108,10 +2108,58 @@ def _cmd_go_federation(_args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_sensor_coc(_args: argparse.Namespace) -> int:
+    from gpai.attestation.sensor_actuator_coc import run_v170_sensor_coc_suite
+
+    rep = run_v170_sensor_coc_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_iso42001_gate(_args: argparse.Namespace) -> int:
+    from gpai.compliance.iso42001_lifecycle_gate import run_v170_iso42001_suite
+
+    rep = run_v170_iso42001_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_cbf_arbiter(_args: argparse.Namespace) -> int:
+    from gpai.formal.multi_agent_cbf_arbiter import run_v170_cbf_arbiter_suite
+
+    rep = run_v170_cbf_arbiter_suite()
+    print(json.dumps(rep, indent=2))
+    ok = (
+        bool(rep.get("all_passed", False))
+        and int(rep.get("fail_open_count", 1)) == 0
+        and rep.get("physical_execution_authorized") is False
+    )
+    return 0 if ok else 1
+
+
+def _cmd_go_coc_cbf(_args: argparse.Namespace) -> int:
+    from gpai.release.go_coc_cbf_harness import run_v170_go_coc_cbf_suite
+
+    rep = run_v170_go_coc_cbf_suite()
+    print(json.dumps(rep, indent=2))
+    ok = bool(rep.get("all_passed", False)) and rep.get("physical_execution_authorized") is False
+    return 0 if ok else 1
+
+
 _CLI_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "go-merkle", "go-crl", "go-wire", "go-timeline", "go-fuzz", "go-quorum", "go-bundle-diff", "go-residency", "go-envelope", "go-domains", "go-world-os", "go-federation", "century-go", "sesqui-go")),
+    ("Core OIF-v1 & CI Gates", ("diff-policy", "envelope-diff", "ingest", "regression-suite", "pilot-init", "wasm-verify", "go-daemon", "go-stream", "go-merkle", "go-crl", "go-wire", "go-timeline", "go-fuzz", "go-quorum", "go-bundle-diff", "go-residency", "go-envelope", "go-domains", "go-world-os", "go-federation", "go-coc-cbf", "century-go", "sesqui-go")),
     ("2D, 3D & Sim Bridges", ("bicycle2d", "arm6dof", "humanoid-zmp", "quad3d", "swarm-shield", "hetero-swarm", "swarm-hil-bus", "teleop-governor", "hrc-governor", "thermal-shield", "wear-governor", "coop-load", "tactile-grasp", "acoustic-shield", "atex-shield", "agri-shield", "grid-hv-shield", "mining-shield", "maritime-shield", "rail-transit-shield", "clinical-robot-shield", "fab-cryo-shield", "sar-disaster-shield", "geofence-utm", "sensor-firewall", "auv-shield", "surgical-shield", "space-rpo-shield", "open-hardware", "self-play-bridge", "mujoco-bridge", "open-sim-bridge", "mcp-ros2-bridge", "counterfactual-replay", "sim2real-stress", "twin-drift", "auto-calibrate", "plants-bench", "sim3d", "usd-validate", "sandbox")),
-    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "rv-monitor", "fault-tree", "fmeda-dc", "ag-contract", "invariant-compiler", "parity-ledger", "proof-export", "conformal-calibrate", "cert-dossier", "regulator-export", "global-reg-matrix", "safety-case-diff", "fmea-stpa", "sbom-gate", "residency-redactor", "fleet-underwrite", "insurance-oracle", "zkp-audit", "vla-firewall", "open-vla-gate", "model-provenance", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "pqc-verify", "quorum-ceremony", "blackbox-recorder", "security", "sbom", "compliance")),
+    ("Verification, Formal & Security", ("self-audit", "doctor", "formal", "stl-mission", "rv-monitor", "fault-tree", "fmeda-dc", "ag-contract", "invariant-compiler", "cbf-arbiter", "parity-ledger", "proof-export", "conformal-calibrate", "cert-dossier", "regulator-export", "global-reg-matrix", "iso42001-gate", "safety-case-diff", "fmea-stpa", "sbom-gate", "residency-redactor", "fleet-underwrite", "insurance-oracle", "zkp-audit", "vla-firewall", "open-vla-gate", "model-provenance", "transfer-gate", "fuzz-shields", "swarm-arena", "root-cause", "nversion", "attest", "enclave-attest", "pqc-verify", "quorum-ceremony", "sensor-coc", "blackbox-recorder", "security", "sbom", "compliance")),
     ("Qualification, Benchmarks & Ops", ("qualify", "verify", "benchmark", "benchmark-portal", "century-bench", "sesqui-bench", "soak", "chaos", "chaos-resilience", "drills", "edge-bench", "hil-bench", "sidecar-bench", "telemetry-breaker", "mcp-server", "mcp-swarm", "swarm-auction", "r2r-broadcast", "comms-blackout", "building-interlock", "intersection-row", "incident-exchange", "energy-scheduler", "tenant-isolation", "shadow-splitter", "ota-patcher", "canary-rollout", "federated-swarm", "dossier", "blackbox", "shift", "serve")),
     ("SDK, Ecosystem & Utilities", ("init", "leaderboard", "redteam", "evolve", "harness-improve", "fleet-immunity", "fleet-kms", "vla-audit", "edge-cert", "fleet-os", "certify", "ecosystem", "version", "completion", "docs-gen", "info")),
 )
@@ -2773,6 +2821,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_gf = sub.add_parser("go-federation", help="Verify Native Go Zero-Dep Cross-Org Federation & Parametric Claim Verifier (-race + js/wasm)")
     p_gf.set_defaults(func=_cmd_go_federation)
+
+    p_sc = sub.add_parser("sensor-coc", help="Run Cryptographic Sensor-to-Actuator Chain-of-Custody Attestation suite (<= 50 ms)")
+    p_sc.set_defaults(func=_cmd_sensor_coc)
+
+    p_i4 = sub.add_parser("iso42001-gate", help="Run ISO/IEC 42001 & EU AI Act Post-Market Drift-Revocation Lifecycle Gate suite")
+    p_i4.set_defaults(func=_cmd_iso42001_gate)
+
+    p_cb = sub.add_parser("cbf-arbiter", help="Run Deterministic Multi-Agent Control Barrier Function (CBF) Conflict Arbiter suite")
+    p_cb.set_defaults(func=_cmd_cbf_arbiter)
+
+    p_gcc = sub.add_parser("go-coc-cbf", help="Verify Native Go Zero-Dep Sensor-CoC & Pairwise CBF Verifier (-race + js/wasm)")
+    p_gcc.set_defaults(func=_cmd_go_coc_cbf)
 
     p_pi = sub.add_parser("pilot-init", help="Scaffold a zero-Python external consumer repo wired to gpai-policy-gate")
     p_pi.add_argument("target_dir", type=Path, help="Directory to scaffold the consumer repo in")

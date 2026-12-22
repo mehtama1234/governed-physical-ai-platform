@@ -28,8 +28,8 @@ class TestS2SHouseKitFrontend(unittest.TestCase):
         self.assertEqual(ev["clean_wheel_install"]["runtime_dependency_count"], 0)
         self.assertEqual(ev["native_go_wasm"]["external_go_deps"], 0)
 
-    def test_all_five_s2s_pages_exist_and_pass_static_guards(self) -> None:
-        page_names = ("index.html", "domains.html", "whitepaper.html", "workbench.html", "ledger.html")
+    def test_all_six_s2s_pages_exist_and_pass_static_guards(self) -> None:
+        page_names = ("index.html", "domains.html", "federation.html", "whitepaper.html", "workbench.html", "ledger.html")
         for name in page_names:
             p = S2S_DIR / name
             self.assertTrue(p.is_file(), f"Missing {p}")

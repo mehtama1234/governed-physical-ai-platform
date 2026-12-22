@@ -35,6 +35,10 @@ GO_DIR = REPO_ROOT / "native" / "gpai_oif_verifier"
 OUT_JSON = REPO_ROOT / "site" / "s2s" / "data" / "live_evidence.json"
 
 FLAGSHIP_CLI_SUITES: tuple[tuple[str, str, str], ...] = (
+    ("sensor-coc", "v170.0.0", "Sensor-to-Actuator Chain-of-Custody Attestation"),
+    ("iso42001-gate", "v170.0.0", "ISO/IEC 42001 Lifecycle & Drift-Revocation Gate"),
+    ("cbf-arbiter", "v170.0.0", "Multi-Agent Control Barrier Function (CBF) Arbiter"),
+    ("go-coc-cbf", "v170.0.0", "Native Go Sensor-CoC & Pairwise CBF Verifier"),
     ("incident-exchange", "v165.0.0", "Cross-Org Federated Near-Miss Threat-Intelligence Exchange"),
     ("insurance-oracle", "v165.0.0", "Parametric Robotics Insurance & Risk-Pool Oracle"),
     ("invariant-compiler", "v165.0.0", "Field-Incident to Formal-Invariant Synthesis Compiler"),
@@ -322,12 +326,12 @@ def _layer4_inventory() -> dict[str, Any]:
     sys.path.insert(0, str(SRC_DIR))
     import gpai
     from gpai.cli import build_parser
-    from gpai.qualification.benchmark_portal import get_v165_benchmark_portal_data
+    from gpai.qualification.benchmark_portal import get_v170_benchmark_portal_data
 
     parser = build_parser()
     sub_action = next(a for a in parser._actions if hasattr(a, "choices") and isinstance(a.choices, dict))
     cli_count = len(sub_action.choices)
-    portal = get_v165_benchmark_portal_data()
+    portal = get_v170_benchmark_portal_data()
     py_modules = list((SRC_DIR / "gpai").rglob("*.py"))
     test_files = list((REPO_ROOT / "tests").rglob("test_*.py"))
 

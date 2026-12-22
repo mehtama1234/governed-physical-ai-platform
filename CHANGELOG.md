@@ -2,6 +2,15 @@
 
 All notable changes to the **Governed Physical AI & Autonomy Platform (`gpai`)** are documented here.
 
+## [170.0.0] — 2026-12-22
+
+### Zero-Trust Sensor-to-Actuator Chain-of-Custody, ISO/IEC 42001 Lifecycle Gate, Multi-Agent CBF Arbiter & 6-Page Sense-to-Silicon Federation UI (5-Workstream Parallel Release)
+- **WS1 — Cryptographic Sensor-to-Actuator Chain-of-Custody Attestation (`src/gpai/attestation/sensor_actuator_coc.py`, `gpai sensor-coc`):** Verifies 4-stage hash-linked provenance (`SENSOR_FRAME -> PERCEPTION_STATE -> PLANNER_INTENT -> SHIELD_VERDICT`) with monotonic sequences, `<= 50 ms` end-to-end latency budget, constant-time HMAC per link, and fail-closed `physical_execution_authorized: False` enforcement (`0` fail-open).
+- **WS2 — ISO/IEC 42001 AI Management System & EU AI Act Post-Market Drift-Revocation Gate (`src/gpai/compliance/iso42001_lifecycle_gate.py`, `gpai iso42001-gate`):** Enforces 64-hex model-card & dataset-lineage digests, `<= 5 s` human-oversight SLA, `<= 24 h` incident-report SLA, active post-market monitoring, and automatic `MODEL_CERTIFICATE_REVOKED` when `drift_psi >= 0.25` (`0` fail-open).
+- **WS3 — Deterministic Multi-Agent Control Barrier Function (CBF) Conflict Arbiter (`src/gpai/formal/multi_agent_cbf_arbiter.py`, `gpai cbf-arbiter`):** Computes pairwise barrier `h(x) = ||p_i - p_j||^2 - R^2 >= 0` and derivative `h_dot + alpha * h >= 0`, projecting unsafe closing velocities into safe separation sets (`CBF_SAFE_PROJECTION`) or failing closed to `MULTI_AGENT_ALL_STOP` with HMAC-sealed `CBFProofBundle` (`0` fail-open).
+- **WS4 — Native Go Zero-Dep Sensor-CoC & Pairwise CBF Verifier (`native/gpai_oif_verifier/coc_cbf_verifier.go`, `coc_cbf_verifier_test.go`, `src/gpai/release/go_coc_cbf_harness.py`, `gpai go-coc-cbf`):** Pure Go stdlib verifier checking 4-stage CoC hash chains and pairwise 2D CBF constraints under 8-goroutine `-race` determinism and `js/wasm` compilation (`0` fail-open).
+- **WS5 & S2S Frontend — 109-Track Benchmark Atlas, 6th Sense-to-Silicon Editorial Page (`site/s2s/federation.html`), External Pilot @ `v165.0.0` & Lab Examples:** Upgraded zero-CDN benchmark portal (**109 tracks**, `#v170ZeroTrustCbfPanel`), added `site/s2s/federation.html` with bespoke `drawkit` isometric drawing (all 6 S2S pages passing 14/14 static & Playwright guards), upgraded `gpai-external-pilot-demo` to `v165.0.0` (CI green), and pushed `examples/gpai_v170_coc_iso42001_and_cbf.py` to `physical-ai-lab` and `robot-autonomy-lab`.
+
 ## [165.0.0] — 2026-12-21
 
 ### Autonomous Fleet Federation, Parametric Insurance & Continuous Safety-Loop OS: Cross-Org Near-Miss Exchange, Parametric Risk Oracle, Incident-to-Invariant Compiler & Native Go Federation Verifier (5-Workstream Parallel Release)

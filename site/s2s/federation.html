@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Federation — Governed Physical AI</title>
+<meta name="description" content="Cross-organization fleet federation, parametric insurance, and closed-loop safety economics.">
+<link rel="stylesheet" href="house-kit/fonts.css">
+<link rel="stylesheet" href="house-kit/tokens.css">
+<link rel="stylesheet" href="house-kit/alias.css">
+<link rel="stylesheet" href="house-kit/components.css">
+<link rel="stylesheet" href="house-kit/premium.css">
+<link rel="stylesheet" href="house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="gpai-s2s.css">
+<script src="house-kit/premium.js"></script>
+<script src="house-kit/components.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to content</a>
+<header class="hk-appbar">
+  <div class="hk-wrap gpai-nav-wrap" style="justify-content:space-between;width:100%">
+    <a class="hk-appbar__brand" href="index.html">GPAI v170.0.0</a>
+    <nav class="hk-appbar__nav" aria-label="Primary">
+      <a href="index.html">Start</a><a href="domains.html">Domains</a><a href="federation.html" aria-current="page">Federation</a><a href="whitepaper.html">Whitepaper</a><a href="workbench.html">Workbench</a><a href="ledger.html">Ledger</a>
+    </nav>
+    <div class="hk-appbar__end">
+      <button type="button" class="gpai-theme-btn" id="gpaiThemeToggle" aria-label="Toggle light or dark theme">Theme</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="hk-wrap" style="padding-top:var(--s4)">
+
+<section class="hk-section">
+  <p class="gpai-kicker">Fleet Federation &amp; Safety Economics · GPAI v170.0.0</p>
+  <h1>How competing fleets share safety proof without leaking secrets</h1>
+  <p class="hk-lede">Privacy-preserving near-miss exchange, parametric risk pricing, monotone invariant synthesis, and end-to-end sensor provenance work together in one loop.</p>
+  <figure class="hk-figure hk-drawn " data-hk-loupe data-hk-first><div class="hk-stage" style="--ar:1.685"><svg class="dk" viewBox="-163.62 -22.15 507.37 301.15" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Cross-organization safety federation and parametric insurance loop"><title>Cross-organization safety federation and parametric insurance loop</title><polygon class="gp" points="0.0,-13.0 337.7,182.0 180.1,273.0 -157.6,78.0"/><polygon class="ft e" points="0.0,-7.8 315.2,174.2 180.1,252.2 -135.1,70.2"/><polygon class="fl e" points="-135.1,78.0 180.1,260.0 180.1,252.2 -135.1,70.2"/><polygon class="fr e" points="315.2,182.0 180.1,260.0 180.1,252.2 315.2,174.2"/><polygon class="side-h" points="-135.1,78.0 180.1,260.0 180.1,252.2 -135.1,70.2"/><path class="gl" d="M22.5 5.2L-112.6 83.2M45.0 18.2L-90.1 96.2M67.5 31.2L-67.5 109.2M90.1 44.2L-45.0 122.2M112.6 57.2L-22.5 135.2M135.1 70.2L0.0 148.2M157.6 83.2L22.5 161.2M180.1 96.2L45.0 174.2M202.6 109.2L67.5 187.2M225.2 122.2L90.1 200.2M247.7 135.2L112.6 213.2M270.2 148.2L135.1 226.2M292.7 161.2L157.6 239.2M-22.5 5.2L292.7 187.2M-45.0 18.2L270.2 200.2M-67.5 31.2L247.7 213.2M-90.1 44.2L225.2 226.2M-112.6 57.2L202.6 239.2"/><g data-part="orgs"><polygon class="ft e" points="-31.5,-5.2 6.8,16.9 -38.3,42.9 -76.6,20.8"/><polygon class="fl e" points="-76.6,52.0 -38.3,74.1 -38.3,42.9 -76.6,20.8"/><polygon class="fr e" points="6.8,48.1 -38.3,74.1 -38.3,42.9 6.8,16.9"/></g><g class="focus" data-part="exchange"><polygon class="ft e" points="40.5,13.0 85.6,39.0 36.0,67.6 -9.0,41.6"/><polygon class="fl e" points="-9.0,93.6 36.0,119.6 36.0,67.6 -9.0,41.6"/><polygon class="fr e" points="85.6,91.0 36.0,119.6 36.0,67.6 85.6,39.0"/></g><g data-part="oracle"><polygon class="ft e" points="132.8,55.9 175.6,80.6 137.4,102.7 94.6,78.0"/><polygon class="fl e" points="94.6,114.4 137.4,139.1 137.4,102.7 94.6,78.0"/><polygon class="fr e" points="175.6,117.0 137.4,139.1 137.4,102.7 175.6,80.6"/></g><g data-part="inv"><polygon class="ft e" points="76.6,88.4 119.3,113.1 81.1,135.2 38.3,110.5"/><polygon class="fl e" points="38.3,146.9 81.1,171.6 81.1,135.2 38.3,110.5"/><polygon class="fr e" points="119.3,149.5 81.1,171.6 81.1,135.2 119.3,113.1"/></g><g data-state="notrun"><polygon class="tex" points="195.9,157.3 238.7,182.0 193.6,208.0 150.9,183.3"/><path class="ghost" d="M195.9 157.3L238.7 182.0M238.7 182.0L193.6 208.0M193.6 208.0L150.9 183.3M150.9 183.3L195.9 157.3M195.9 118.3L238.7 143.0M238.7 143.0L193.6 169.0M193.6 169.0L150.9 144.3M150.9 144.3L195.9 118.3M195.9 157.3L195.9 118.3M238.7 182.0L238.7 143.0M193.6 208.0L193.6 169.0M150.9 183.3L150.9 144.3"/></g><polygon class="halo" points="72.1,111.1 67.4,113.5 62.2,115.5 56.6,117.1 50.6,118.3 44.5,119.0 38.3,119.2 32.0,119.0 25.9,118.3 20.0,117.1 14.4,115.5 9.2,113.5 4.5,111.1 0.4,108.4 -3.1,105.4 -5.9,102.2 -7.9,98.8 -9.1,95.2 -9.5,91.7 -9.1,88.1 -7.9,84.5 -5.9,81.1 -3.1,77.9 0.4,74.9 4.5,72.2 9.2,69.8 14.4,67.8 20.0,66.2 25.9,65.0 32.0,64.3 38.3,64.1 44.5,64.3 50.6,65.0 56.6,66.2 62.2,67.8 67.4,69.8 72.1,72.2 76.2,74.9 79.6,77.9 82.4,81.1 84.4,84.5 85.6,88.1 86.0,91.6 85.6,95.2 84.4,98.8 82.4,102.2 79.6,105.4 76.2,108.4"/><path class="co-l" d="M-34.9 18.9L-37.1 13.9"/><circle class="co-d" cx="-34.9" cy="18.9" r="2.6"/><path class="co-l co-f" d="M38.3 40.3L38.3 35.3"/><circle class="co-d co-f" cx="38.3" cy="40.3" r="2.6"/><path class="co-l co-off" d="M135.1 79.3L136.9 74.5"/><circle class="co-d co-off" cx="135.1" cy="79.3" r="2.6"/><path class="co-l" d="M78.8 111.8L81.0 115.6"/><circle class="co-d" cx="78.8" cy="111.8" r="2.6"/><path class="co-l" d="M194.8 143.7L197.2 139.2"/><circle class="co-d" cx="194.8" cy="143.7" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="above" style="--x:24.94%;--y:11.95%"><span class="hk-co__k" aria-hidden="true">1</span><b>3+ Fleets</b><span class="hk-co__v">redacted OIF-v2</span></span><span class="hk-co" data-side="above" data-state="focus" style="--x:39.79%;--y:19.08%"><span class="hk-co__k" aria-hidden="true">2</span><b>k-Anon Exchange</b><span class="hk-co__v">zero PII, k &gt;= 3</span></span><span class="hk-co" data-side="above" data-phone="off" style="--x:59.23%;--y:32.09%"><span class="hk-co__k" aria-hidden="true">3</span><b>Risk Oracle</b><span class="hk-co__v">parametric quote</span></span><span class="hk-co" data-side="below" style="--x:48.21%;--y:45.74%"><span class="hk-co__k" aria-hidden="true">4</span><b>Invariant Loop</b><span class="hk-co__v">monotone tighten</span></span><span class="hk-co" data-side="above" data-state="notrun" style="--x:71.11%;--y:53.59%"><span class="hk-co__k" aria-hidden="true">5</span><b>Live Motors</b><span class="hk-co__v">Not run</span></span></div></div><ul class="hk-sr"><li>1: 3+ Fleets, redacted OIF-v2</li><li>2: k-Anon Exchange, zero PII, k &gt;= 3</li><li>3: Risk Oracle, parametric quote</li><li>4: Invariant Loop, monotone tighten</li><li>5: Live Motors, Not run</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 01</b><span class="hk-figplate__t">Three or more fleets share redacted near-misses to tighten formal invariants and price risk. Live motor actuation stays disabled.</span><span class="hk-pill hk-label" data-hk-label>Architecture diagram</span></figcaption></figure>
+</section>
+
+<section class="hk-section">
+  <h2>Six pillars of federated fleet governance</h2>
+  <div class="gpai-grid-2">
+    
+    <div class="gpai-card">
+      <p class="gpai-kicker">k-Anonymity &gt;= 3 · Zero PII</p>
+      <h3>Cross-Org Near-Miss Exchange</h3>
+      <p>Fleets share redacted near-miss signatures across organizations. Any leaked email, GPS, or secret token fails closed immediately.</p>
+      <p class="gpai-mono">gpai incident-exchange</p>
+    </div>
+    <div class="gpai-card">
+      <p class="gpai-kicker">SIL / ASIL Actuarial Pricing</p>
+      <h3>Parametric Insurance Oracle</h3>
+      <p>Verified safety margins and intact black-box chains price coverage dynamically. Any fail-open count or broken hash chain suspends coverage.</p>
+      <p class="gpai-mono">gpai insurance-oracle</p>
+    </div>
+    <div class="gpai-card">
+      <p class="gpai-kicker">Monotone Envelope Tightening</p>
+      <h3>Closed-Loop Invariant Compiler</h3>
+      <p>Real near-miss traces compile into strictly tighter upper or lower safety bounds. Any proposed weakening fails closed.</p>
+      <p class="gpai-mono">gpai invariant-compiler</p>
+    </div>
+    <div class="gpai-card">
+      <p class="gpai-kicker">&lt;= 50 ms Provenance · ISO 42001</p>
+      <h3>Sensor-to-Actuator Chain of Custody</h3>
+      <p>Every sensor frame, perception output, planner intent, and shield verdict links by SHA-256 hash. OOD drift above 0.25 revokes the model certificate.</p>
+      <p class="gpai-mono">gpai sensor-coc &amp;&amp; gpai iso42001-gate</p>
+    </div>
+    <div class="gpai-card">
+      <p class="gpai-kicker">Control Barrier Functions (CBF)</p>
+      <h3>Multi-Agent Barrier Arbiter</h3>
+      <p>Pairwise barrier certificates project unsafe closing velocities into safe clearance sets. Infeasible states trigger an immediate all-stop.</p>
+      <p class="gpai-mono">gpai cbf-arbiter</p>
+    </div>
+    <div class="gpai-card">
+      <p class="gpai-kicker">Independent Binary Audit</p>
+      <h3>Zero-Python Go &amp; WASM Verification</h3>
+      <p>Independent Go verifiers check k-anonymity, parametric claims, hash chains, and barrier margins without Python.</p>
+      <p class="gpai-mono">gpai go-federation &amp;&amp; gpai go-coc-cbf</p>
+    </div>
+  </div>
+</section>
+
+<section class="hk-section">
+  <div class="gpai-card gpai-card--sand">
+    <p class="gpai-kicker">Hardware &amp; Settlement Boundary</p>
+    <h2>Simulation-verified economics, zero live actuation</h2>
+    <p>All underwriting quotes, claim settlements, and barrier proofs run deterministically in software (`physical_execution_authorized: false`).</p>
+    <span class="hk-pill hk-pill--notrun">Not run</span>
+  </div>
+</section>
+
+</main>
+
+<footer class="gpai-footer">
+  <div class="hk-wrap">
+    <div class="hk-seal">
+      <div class="hk-seal__wax" aria-hidden="true">GP</div>
+      <div>
+        <p class="hk-seal__note"><strong>Governed Physical AI Platform v170.0.0</strong>. Software verification and qualification engine only. Live motor actuation stays disabled (`physical_execution_authorized: false`).</p>
+        <p class="hk-seal__hash">Evidence manifest SHA-256: d444980baf6429d4… · <a href="ledger.html">Full audit ledger</a> · <a href="../index.html">Executive cockpit</a></p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root = document.documentElement;
+  var saved = null;
+  try { saved = localStorage.getItem('gpai-s2s-theme'); } catch (e) {}
+  if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+  var btn = document.getElementById('gpaiThemeToggle');
+  if (btn) {
+    btn.addEventListener('click', function(){
+      var cur = root.getAttribute('data-theme');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('gpai-s2s-theme', next); } catch (e) {}
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

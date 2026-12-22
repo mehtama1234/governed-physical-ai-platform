@@ -18,7 +18,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 S2S_DIR = REPO_ROOT / "site" / "s2s"
 GUARDS_DIR = S2S_DIR / "house-kit" / "guards"
-PAGES = [str(S2S_DIR / name) for name in ("index.html", "domains.html", "whitepaper.html", "workbench.html", "ledger.html")]
+PAGES = [str(S2S_DIR / name) for name in ("index.html", "domains.html", "federation.html", "whitepaper.html", "workbench.html", "ledger.html")]
 LABELS = str(S2S_DIR / "labels.txt")
 TOKENS = str(S2S_DIR / "house-kit" / "tokens.css")
 BANNED_TERMS = str(GUARDS_DIR / "banned-terms.example.txt")
