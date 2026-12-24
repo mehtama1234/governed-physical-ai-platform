@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Build the house-style (house-kit v2.0.0) editorial frontend for GPAI.
 
-Reads measured verification evidence from `site/s2s/data/live_evidence.json` and
-renders 4 connected, zero-CDN, no-JS-safe, light/dark HTML pages under `site/s2s/`:
+Reads measured verification evidence from `site/guide/data/live_evidence.json` and
+renders 4 connected, zero-CDN, no-JS-safe, light/dark HTML pages under `site/guide/`:
   - index.html      (Flagship Landing Page)
   - whitepaper.html (6-Plane Architectural Whitepaper with 4-Beat Conceptual Arcs)
   - workbench.html  (Interactive Live Proof & Fault-Injection Workbench)
   - ledger.html     (Privacy-Redacted SHA-256 Evidence & Audit Ledger)
 
-Uses `site/s2s/house-kit/drawkit/scene.py` for 30-degree isometric engineering
+Uses `site/guide/house-kit/drawkit/scene.py` for 30-degree isometric engineering
 drawings with exactly one rust focus part per scene and hatched ghost blocks for
 unrun physical hardware.
 """
@@ -21,11 +21,11 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-S2S_DIR = REPO_ROOT / "site" / "s2s"
-EVIDENCE_PATH = S2S_DIR / "data" / "live_evidence.json"
-LABELS_PATH = S2S_DIR / "labels.txt"
+GUIDE_DIR = REPO_ROOT / "site" / "guide"
+EVIDENCE_PATH = GUIDE_DIR / "data" / "live_evidence.json"
+LABELS_PATH = GUIDE_DIR / "labels.txt"
 
-sys.path.insert(0, str(S2S_DIR / "house-kit"))
+sys.path.insert(0, str(GUIDE_DIR / "house-kit"))
 from drawkit import scene as dk  # type: ignore[import-not-found]
 
 
@@ -219,7 +219,7 @@ def _page_shell(
 <link rel="stylesheet" href="house-kit/components.css">
 <link rel="stylesheet" href="house-kit/premium.css">
 <link rel="stylesheet" href="house-kit/drawkit/drawkit.css">
-<link rel="stylesheet" href="gpai-s2s.css">
+<link rel="stylesheet" href="gpai-guide.css">
 <script src="house-kit/premium.js"></script>
 <script src="house-kit/components.js" defer></script>
 </head>
@@ -258,7 +258,7 @@ def _page_shell(
 (function(){{
   var root = document.documentElement;
   var saved = null;
-  try {{ saved = localStorage.getItem('gpai-s2s-theme'); }} catch (e) {{}}
+  try {{ saved = localStorage.getItem('gpai-guide-theme'); }} catch (e) {{}}
   if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
   var btn = document.getElementById('gpaiThemeToggle');
   if (btn) {{
@@ -266,7 +266,7 @@ def _page_shell(
       var cur = root.getAttribute('data-theme');
       var next = cur === 'dark' ? 'light' : 'dark';
       root.setAttribute('data-theme', next);
-      try {{ localStorage.setItem('gpai-s2s-theme', next); }} catch (e) {{}}
+      try {{ localStorage.setItem('gpai-guide-theme', next); }} catch (e) {{}}
     }});
   }}
 }})();
@@ -925,10 +925,10 @@ def main() -> int:
     }
     written = {}
     for name, html in pages.items():
-        dst = S2S_DIR / name
+        dst = GUIDE_DIR / name
         dst.write_text(html, encoding="utf-8")
         written[name] = len(html.encode("utf-8"))
-    print(json.dumps({"built_dir": "site/s2s", "pages": written, "version": ev["inventory"]["version"]}, indent=2))
+    print(json.dumps({"built_dir": "site/guide", "pages": written, "version": ev["inventory"]["version"]}, indent=2))
     return 0
 
 

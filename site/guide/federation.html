@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="house-kit/components.css">
 <link rel="stylesheet" href="house-kit/premium.css">
 <link rel="stylesheet" href="house-kit/drawkit/drawkit.css">
-<link rel="stylesheet" href="gpai-s2s.css">
+<link rel="stylesheet" href="gpai-guide.css">
 <script src="house-kit/premium.js"></script>
 <script src="house-kit/components.js" defer></script>
 </head>
@@ -108,7 +108,7 @@
 (function(){
   var root = document.documentElement;
   var saved = null;
-  try { saved = localStorage.getItem('gpai-s2s-theme'); } catch (e) {}
+  try { saved = localStorage.getItem('gpai-guide-theme'); } catch (e) {}
   if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
   var btn = document.getElementById('gpaiThemeToggle');
   if (btn) {
@@ -116,7 +116,7 @@
       var cur = root.getAttribute('data-theme');
       var next = cur === 'dark' ? 'light' : 'dark';
       root.setAttribute('data-theme', next);
-      try { localStorage.setItem('gpai-s2s-theme', next); } catch (e) {}
+      try { localStorage.setItem('gpai-guide-theme', next); } catch (e) {}
     });
   }
 })();

@@ -1,5 +1,5 @@
 {
-  "schema_version": "gpai.s2s.live_evidence.v1",
+  "schema_version": "gpai.guide.live_evidence.v1",
   "generated_utc": "2026-12-22T19:43:31Z",
   "all_passed": true,
   "physical_execution_authorized": false,

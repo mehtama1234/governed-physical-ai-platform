@@ -80,16 +80,16 @@ class TestS2SBackend(_ServerCase):
         self.assertEqual(code, 503)
         self.assertEqual(json.loads(body)["error"], "conformance_corpus_unavailable")
 
-    def test_s2s_static_serving_self_hosted_and_traversal_safe(self) -> None:
-        code, body, ctype = _http(self.base + "/s2s/")
+    def test_guide_static_serving_self_hosted_and_traversal_safe(self) -> None:
+        code, body, ctype = _http(self.base + "/guide/")
         self.assertEqual(code, 200)
         self.assertIn("text/html", ctype)
         html = body.decode("utf-8")
         self.assertNotIn("fonts.googleapis.com", html)
         self.assertNotRegex(html.split("<body>")[0], r"(src|href)=\"https://")
-        code, _, ctype = _http(self.base + "/s2s/fonts/fraunces-latin-400-normal.woff2")
+        code, _, ctype = _http(self.base + "/guide/fonts/fraunces-latin-400-normal.woff2")
         self.assertEqual((code, ctype), (200, "font/woff2"))
-        for bad in ("/s2s/../index.html", "/s2s/%2e%2e/index.html", "/s2s/fonts/../../index.html", "/s2s/missing.html"):
+        for bad in ("/guide/../index.html", "/guide/%2e%2e/index.html", "/guide/fonts/../../index.html", "/guide/missing.html"):
             code, _, _ = _http(self.base + bad)
             self.assertEqual(code, 404, bad)
 
@@ -110,7 +110,7 @@ class TestS2SBrowserSmoke(_ServerCase):
         from playwright.sync_api import sync_playwright
 
         exe = os.environ.get("GPAI_CHROMIUM") or ("/opt/pw-browsers/chromium" if Path("/opt/pw-browsers/chromium").exists() else None)
-        url = self.base + "/s2s/"
+        url = self.base + "/guide/"
         with sync_playwright() as pw:
             try:
                 browser = pw.chromium.launch(**({"executable_path": exe} if exe else {}))
