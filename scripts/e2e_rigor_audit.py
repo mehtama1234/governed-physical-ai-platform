@@ -3,7 +3,7 @@
 
 Executes 4 independent verification layers and writes a SHA-256 sealed
 `site/s2s/data/live_evidence.json` manifest so every figure shown on the
-Sense-to-Silicon editorial site comes from a real measured run:
+house-style editorial site comes from a real measured run:
 
   1. Clean-room zero-dependency wheel build & isolated venv import test.
   2. Live CLI matrix across flagship v100..v150 governance suites (exit 0,

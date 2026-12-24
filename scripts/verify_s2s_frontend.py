@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the Sense-to-Silicon (house-kit v2.0.0) frontend end-to-end.
+"""Verify the house-style (house-kit v2.0.0) frontend end-to-end.
 
 Runs:
   1. All 6 house-kit static guards (h1, token, type, terms, one_label, words).

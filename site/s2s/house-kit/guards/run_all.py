@@ -1,6 +1,6 @@
 """Run every guard.
     python3 guards/run_all.py --self-test                      every guard's self-test
-    python3 guards/run_all.py SITE_DIR (--terms LIST | --site s2s|afs|sensemaking) [--click SEL]... [--budget 12] [--token-file tokens.css] [--labels FILE]
+    python3 guards/run_all.py SITE_DIR (--terms LIST | --site NAME) [--click SEL]... [--budget 12] [--token-file tokens.css] [--labels FILE]
 SITE_DIR holds your built .html and .css. --terms is your project's banned-terms list (required: no list, no pass).
 Static guards: h1, token (raw hex, green), type (size tokens), terms (banned words), one_label (one evidence label a
 figure), words (25 words a sentence). Browser guards, on every .html in SITE_DIR (files named *.src.html are skipped):
@@ -41,7 +41,7 @@ if __name__ == "__main__":
         from terms_guard import site_lists
         opt["--terms"] = site_lists(opt["--site"])
     if not site or not opt["--terms"]:
-        sys.exit("usage: run_all.py SITE_DIR --terms LIST | --site s2s|afs|sensemaking | --self-test")
+        sys.exit("usage: run_all.py SITE_DIR --terms LIST | --site NAME | --self-test")
     pages = [str(p) for p in sorted(Path(site).rglob("*.html")) if not p.name.endswith(".src.html")]
     tf = ["--token-file", opt["--token-file"]] if opt["--token-file"] else []
     lf = ["--labels", opt["--labels"]] if opt["--labels"] else []

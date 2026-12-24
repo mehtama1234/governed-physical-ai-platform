@@ -1,6 +1,6 @@
 """Build house-kit/tokens/tokens.css and the per-site alias files from tokens.json.
 
-    python3 house-kit/tokens/generate.py          # write tokens.css, s2s.css, afs.css, sensemaking.css
+    python3 house-kit/tokens/generate.py          # write tokens.css (and one alias file per entry in "aliases", if any)
     python3 house-kit/tokens/generate.py --check  # exit 1 if any file is stale, or if house-kit/tokens.css
                                                   # (the hand-kept copy with base styles) disagrees with tokens.json
 
@@ -39,7 +39,7 @@ def tokens_css() -> str:
 
 
 def alias_css(site: str) -> str:
-    a = SRC["aliases"][site]
+    a = SRC.get("aliases", {})[site]
     known = set(SRC["light"])
     lines = [HEAD, f"/* {site}: {a['note']} */\n", "/* Load after tokens.css. Each name below follows the kit, in light and in dark. */\n", ":root{\n"]
     for name, target in a["map"].items():
@@ -56,7 +56,7 @@ def alias_css(site: str) -> str:
 
 def outputs() -> dict[str, str]:
     out = {"tokens.css": tokens_css()}
-    for site in SRC["aliases"]:
+    for site in SRC.get("aliases", {}):
         out[f"{site}.css"] = alias_css(site)
     return out
 
