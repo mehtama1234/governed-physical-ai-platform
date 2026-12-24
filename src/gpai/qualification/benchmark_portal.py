@@ -12956,5 +12956,7 @@ def write_benchmark_portal_html(output_path: Path) -> Path:
     """Write the standalone zero-CDN Multi-Embodiment Benchmark Portal HTML to ``output_path``."""
     out = Path(output_path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(render_benchmark_portal_html(), encoding="utf-8")
+    from gpai.qualification.house_skin import apply_house_skin
+
+    out.write_text(apply_house_skin(render_benchmark_portal_html(), "benchmarks", out.parent), encoding="utf-8")
     return out

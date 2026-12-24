@@ -1,0 +1,182 @@
+/* gpai-house.css: the house-style skin for the three generated pages.
+   Loaded after each page's own <style>, after house-kit/tokens.css. It maps each page's own variables
+   and classes onto the house tokens: warm paper, ink, sand; one rust mark per page (the focus part of
+   the page's drawing); no green; state carried by words and shape, never by hue alone.
+   Dark mode follows the system setting (tokens.css); the cockpit's Theme button can pin it.
+   Written by hand; the generators only link it (src/gpai/qualification/house_skin.py). */
+
+@font-face{font-family:"Inter Tight";font-style:normal;font-weight:400;font-display:swap;src:url("s2s/fonts/inter-tight-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Inter Tight";font-style:normal;font-weight:500 700;font-display:swap;src:url("s2s/fonts/inter-tight-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400;font-display:swap;src:url("s2s/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:500 700;font-display:swap;src:url("s2s/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2")}
+
+/* ---- 1. The pages' own variables, mapped onto the house tokens (all three pages, both themes) ---- */
+:root,:root[data-theme]{
+  --font-ui:"Inter Tight",Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  /* cockpit */
+  --bg:var(--paper);--bg-elev:var(--sand);--surface:var(--card);--surface-hover:var(--sand);
+  --muted:var(--mute);--subtle:var(--quiet);--border:var(--line);--border-strong:var(--line-strong);
+  --accent:var(--ink);--accent-soft:var(--sand);
+  --ok:var(--ink);--ok-bg:transparent;--warn:var(--ink);--warn-bg:var(--sand);
+  --bad:var(--ink);--bad-bg:var(--sand);--info:var(--ink);--info-bg:transparent;
+  --code-bg:var(--sand);--shadow:none;--radius:var(--r);--radius-sm:var(--r);
+  --font-sans:var(--font-ui);
+  /* benchmark portal and inspector */
+  --card-alt:var(--sand);--fg:var(--ink);--acc:var(--ink);--purple:var(--ink);
+}
+
+/* ---- 2. Page ground and type ---- */
+body[data-gpai-house]{background:var(--paper);color:var(--ink);font-family:var(--font-ui);font-size:var(--t-body);line-height:1.55}
+body[data-gpai-house] h1,body[data-gpai-house] h2,body[data-gpai-house] h3{font-family:var(--font-display);font-weight:500;letter-spacing:-.01em;color:var(--ink)}
+body[data-gpai-house] h1{font-size:var(--t-h1);line-height:1.08}
+body[data-gpai-house] h2{font-size:var(--t-h3);line-height:1.2}
+body[data-gpai-house] h3{font-size:1.1875rem}
+body[data-gpai-house] p{color:var(--mute)}
+body[data-gpai-house] a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--hair-2);text-underline-offset:3px}
+body[data-gpai-house] a:hover{text-decoration-color:var(--ink)}
+body[data-gpai-house] :focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+body[data-gpai-house] code,body[data-gpai-house] pre,body[data-gpai-house] kbd{font-family:var(--font-mono);color:var(--ink)}
+body[data-gpai-house] code{background:var(--sand);border-radius:4px}
+body[data-gpai-house] pre{background:var(--sand)!important;color:var(--ink);border:1px solid var(--line)}
+body[data-gpai-house] table{color:var(--ink)}
+body[data-gpai-house] th{color:var(--quiet);font-family:var(--font-mono);letter-spacing:.06em;background:transparent}
+body[data-gpai-house] th,body[data-gpai-house] td{border-bottom:1px solid var(--line)}
+body[data-gpai-house] input,body[data-gpai-house] textarea,body[data-gpai-house] select{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line-strong)!important;font-family:var(--font-mono)}
+body[data-gpai-house] input[type=range]{accent-color:var(--ink)}
+body[data-gpai-house] ::selection{background:var(--sand);color:var(--ink)}
+
+/* No text under 14px: every rule that set a smaller size, on any of the three pages */
+body[data-gpai-house] :is(button,.badge,.brand-mark,.btn,.cmd-item,.cmd-item span.hint,.gate-chip,.kbd,.kicker,.kpi .sub,.lane,.links a,.m-block,.search-input,.seg-btn,.story-tab .num,.story-tab .ttl,.telemetry-bar,code,footer,pre,pre.console-out,table,th,td,
+  .brand .sub,.bullet-list,.card-summary,.filter-btn,.filter-count,.kpi .hint,.kpi .lbl,.metric-sub,.nav-btn,.panel-sub,.safety-banner .note,.score-box .d,.score-box .k,.status-pill,
+  .btn-sm,.tick-box .tlbl,.tick-meta,.safety-banner .flag){font-size:var(--t-label)}
+body[data-gpai-house] [style*="font-size:0."]{font-size:var(--t-label)!important}
+
+/* Tap targets: 44px both ways */
+body[data-gpai-house] :is(button,.btn,.seg-btn,.nav-btn,.filter-btn,.btn-sm,.story-tab,.m-block,.links a,.cmd-item,select,input[type=text],input[type=search],input:not([type])){min-height:var(--hit)}
+body[data-gpai-house] :is(button,.btn,.nav-btn,.filter-btn,.btn-sm,.links a,.m-block){min-width:var(--hit);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+body[data-gpai-house] input[type=range]{min-height:var(--hit)}
+
+/* ---- 3. Buttons, pills and badges: ink on paper, outlined; no hue carries a state ---- */
+body[data-gpai-house] :is(.btn,.btn-sm,.filter-btn,.btn-2d,.btn-6dof,.btn-quad3d,.links a){
+  background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--ink)!important;border-radius:var(--r);
+  font-family:var(--font-ui);font-weight:600;box-shadow:none;text-decoration:none}
+body[data-gpai-house] :is(.btn,.btn-sm,.filter-btn,.btn-2d,.btn-6dof,.btn-quad3d,.links a):hover{background:var(--sand)!important}
+body[data-gpai-house] :is(.btn-primary,.filter-btn.active){background:var(--ink)!important;color:var(--paper)!important}
+body[data-gpai-house] :is(.badge,.status-pill,.gate-chip,.kbd){
+  background:transparent!important;color:var(--ink)!important;border:1px solid var(--hair-2)!important;border-radius:999px;font-family:var(--font-mono);letter-spacing:.02em}
+body[data-gpai-house] :is(.badge.warn,.badge.bad,.gate-chip.fail){border-style:dashed!important;background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 5px,transparent 5px 8px)!important}
+body[data-gpai-house] :is(.ok,.bad,.warn){color:var(--ink)!important}
+body[data-gpai-house] .bad{text-decoration:underline dashed;text-underline-offset:3px}
+
+/* ---- 4. Cockpit ---- */
+body[data-gpai-house=cockpit] .nav-bar{background:var(--bar);border-bottom:1px solid var(--bar-line);backdrop-filter:none}
+body[data-gpai-house=cockpit] .nav-bar .brand{color:var(--on-bar);font-family:var(--font-display);font-weight:500;font-size:1.0625rem}
+body[data-gpai-house=cockpit] .brand-mark{background:transparent!important;color:var(--on-bar)!important;border:1px solid var(--on-bar-mute);border-radius:4px;font-family:var(--font-mono)}
+body[data-gpai-house=cockpit] .segmented{background:var(--card);border:1px solid var(--line-strong)}
+body[data-gpai-house=cockpit] .seg-btn{color:var(--mute)}
+body[data-gpai-house=cockpit] .seg-btn:hover{color:var(--ink)}
+body[data-gpai-house=cockpit] .seg-btn.active{background:var(--ink);color:var(--paper)}
+body[data-gpai-house=cockpit] .nav-bar .segmented{background:transparent;border-color:var(--bar-line)}
+body[data-gpai-house=cockpit] .nav-bar .seg-btn{color:var(--on-bar-mute)}
+body[data-gpai-house=cockpit] .nav-bar .seg-btn:hover{color:var(--on-bar)}
+body[data-gpai-house=cockpit] .nav-bar .seg-btn.active{background:var(--on-bar);color:var(--bar)}
+body[data-gpai-house=cockpit] .nav-bar .btn{background:transparent!important;color:var(--on-bar)!important;border-color:var(--bar-line)!important}
+body[data-gpai-house=cockpit] .nav-bar .btn:hover{border-color:var(--on-bar-mute)!important}
+body[data-gpai-house=cockpit] .nav-bar .kbd{color:var(--on-bar-mute)!important;border-color:var(--bar-line)!important}
+body[data-gpai-house=cockpit] .kicker{color:var(--quiet);font-family:var(--font-mono);letter-spacing:var(--track-kicker)}
+body[data-gpai-house=cockpit] .hero-lead{font-family:var(--font-read);font-size:var(--t-read);color:var(--mute);max-width:var(--measure)}
+body[data-gpai-house=cockpit] .boundary-bar{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ink);color:var(--mute)}
+body[data-gpai-house=cockpit] :is(.kpi,.card,.table-wrap){background:var(--card);border:1px solid var(--line);box-shadow:none}
+body[data-gpai-house=cockpit] .kpi .lbl,body[data-gpai-house=cockpit] .kpi > div:first-child{color:var(--quiet)}
+body[data-gpai-house=cockpit] .kpi .val{font-family:var(--font-display);font-weight:500;color:var(--ink)}
+body[data-gpai-house=cockpit] .story-tab{background:var(--card);color:var(--mute);border-color:var(--line)}
+body[data-gpai-house=cockpit] .story-tab.active{background:var(--sand);border-color:var(--ink);color:var(--ink)}
+body[data-gpai-house=cockpit] .story-tab .num{color:var(--quiet)}
+body[data-gpai-house=cockpit] .story-body{background:var(--sand)}
+body[data-gpai-house=cockpit] .lane{background:var(--sand);color:var(--ink)}
+body[data-gpai-house=cockpit] .lane.faulted{border-style:dashed;background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 5px,var(--sand) 5px 8px)}
+body[data-gpai-house=cockpit] .m-block{background:var(--card);color:var(--ink)}
+body[data-gpai-house=cockpit] .m-block.selected{border-color:var(--ink);background:var(--sand)}
+body[data-gpai-house=cockpit] .m-block.tampered{border-style:dashed;color:var(--ink)}
+body[data-gpai-house=cockpit] .cmd-backdrop{background:color-mix(in srgb,var(--espresso) 60%,transparent)}
+body[data-gpai-house=cockpit] .cmd-modal{background:var(--card);border:1px solid var(--line-strong);box-shadow:var(--shadow-sheet)}
+body[data-gpai-house=cockpit] footer{color:var(--quiet);border-top:1px solid var(--line)}
+body[data-gpai-house=cockpit] .canvas-shell{background:var(--espresso);border-color:var(--line-strong)}
+
+/* The cockpit's measured SVG charts: full width, so their words stay 14px; on phones they scroll inside their card */
+body[data-gpai-house=cockpit] #sec-telemetry .grid-2{grid-template-columns:minmax(0,1fr)}
+body[data-gpai-house=cockpit] svg[role=img] text[font-size="9.5"]{font-size:10.5px}
+body[data-gpai-house=cockpit] svg[viewBox="0 0 840 210"] text:is([font-size="9.5"],[font-size="10.5"]){font-size:11px}
+@media (max-width:1099px){
+  body[data-gpai-house=cockpit] svg[viewBox="0 0 760 312"]{min-width:1020px}
+  body[data-gpai-house=cockpit] svg[viewBox="0 0 720 420"]{min-width:965px}
+  body[data-gpai-house=cockpit] svg[viewBox="0 0 840 210"]{min-width:1130px}
+}
+
+/* Instrument canvases are painted by script in their own palette: shown in warm mono, so no hue carries a state */
+body[data-gpai-house] canvas{filter:grayscale(1) sepia(.18)}
+
+/* Phones: the cockpit's command bar wraps instead of pushing the page sideways */
+@media (max-width:720px){
+  body[data-gpai-house=cockpit] .nav-inner{flex-wrap:wrap;gap:8px;padding:8px var(--gutter)}
+  body[data-gpai-house=cockpit] .segmented{order:3;width:100%;display:flex;overflow-x:auto}
+  body[data-gpai-house=cockpit] .seg-btn{flex:1 0 auto}
+  body[data-gpai-house=cockpit] .wrap{padding:0 var(--gutter)}
+  body[data-gpai-house] :is(.status-row,.links,.toolbar){display:flex;flex-wrap:wrap;gap:8px}
+  body[data-gpai-house=cockpit] :is(.grid-2,.grid-3){grid-template-columns:minmax(0,1fr)}
+  body[data-gpai-house=cockpit] .card{min-width:0}
+  body[data-gpai-house] .badge{white-space:normal;max-width:100%}
+}
+
+/* ---- 5. Benchmark portal and inspector ---- */
+body[data-gpai-house=benchmarks] > header,body[data-gpai-house=inspector] > header{background:var(--bar);border-bottom:1px solid var(--bar-line);color:var(--on-bar)}
+body[data-gpai-house] > header .brand h1{color:var(--on-bar);font-size:var(--t-board);line-height:1.12}
+body[data-gpai-house] > header .brand .sub{color:var(--on-bar-mute)}
+body[data-gpai-house] > header .nav-btn{background:transparent;color:var(--on-bar);border:1px solid var(--bar-line);border-radius:var(--r);text-decoration:none}
+body[data-gpai-house] > header .nav-btn:hover{border-color:var(--on-bar-mute)}
+body[data-gpai-house] > header .nav-btn.active{background:var(--on-bar);color:var(--bar);border-color:var(--on-bar)}
+body[data-gpai-house] .safety-banner{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ink);border-radius:var(--r)}
+body[data-gpai-house] .safety-banner .flag{background:var(--sand);color:var(--ink);border:1px solid var(--line-strong);font-family:var(--font-mono)}
+body[data-gpai-house] .safety-banner .note{color:var(--mute)}
+body[data-gpai-house] :is(.kpi,.panel,.card){background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:none}
+body[data-gpai-house] .kpi .lbl,body[data-gpai-house] .score-box .k{color:var(--quiet);font-family:var(--font-mono);letter-spacing:.06em}
+body[data-gpai-house] .kpi .val{color:var(--ink);font-family:var(--font-mono)}
+body[data-gpai-house] :is(.metric-row,.score-box){background:var(--sand);border-color:var(--line)}
+body[data-gpai-house] .score-box .v{color:var(--ink)}
+body[data-gpai-house] :is(.card-summary,.score-box .d,.bullet-list,.metric-sub,.panel-sub,.kpi .hint){color:var(--mute)}
+body[data-gpai-house] .card h2{font-size:1.1875rem}
+body[data-gpai-house] .dropzone{background:var(--card);border:2px dashed var(--line-strong)}
+body[data-gpai-house] .dropzone.over{background:var(--sand);border-color:var(--ink)}
+body[data-gpai-house] :is(.scrubber-bar,.tick-box){background:var(--sand)!important;border-color:var(--line)}
+body[data-gpai-house] canvas{background:var(--espresso)}
+body[data-gpai-house] footer{color:var(--quiet);border-top:1px solid var(--line)}
+
+/* The portal's long comparison chart: house ink, and wide enough that its words stay 14px.
+   On narrow screens it scrolls inside its own panel; the page itself never scrolls sideways. */
+body[data-gpai-house=benchmarks] .panel:has(> .bench-svg),body[data-gpai-house=benchmarks] .panel:has(.bench-svg){overflow-x:auto}
+body[data-gpai-house=benchmarks] .bench-svg text{font-size:12.5px}
+@media (max-width:1099px){body[data-gpai-house=benchmarks] .bench-svg{min-width:1100px}}
+body[data-gpai-house=benchmarks] .bench-svg > rect:first-child{fill:var(--card)}
+body[data-gpai-house=benchmarks] .bench-svg text{fill:var(--ink);font-family:var(--font-ui);font-weight:400}
+body[data-gpai-house=benchmarks] .bench-svg text[font-family=monospace]{font-family:var(--font-mono);fill:var(--mute)}
+body[data-gpai-house=benchmarks] .bench-svg line{stroke:var(--line)}
+body[data-gpai-house=benchmarks] .bench-svg .svg-bar-row rect{fill:var(--line-strong)}
+body[data-gpai-house=benchmarks] .bench-svg .svg-bar-row rect:first-of-type{fill:var(--sand)}
+
+/* ---- 6. The page's drawing ---- */
+.gpai-house-fig{max-width:1200px;margin:var(--s4) auto var(--s3);padding:0 24px}
+body[data-gpai-house=benchmarks] .gpai-house-fig{max-width:1160px;padding:0 20px}
+body[data-gpai-house=inspector] .gpai-house-fig{max-width:1120px;padding:0 20px}
+.gpai-house-fig .hk-figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s3) var(--s2)}
+.gpai-house-fig .hk-stage{max-width:720px;margin:0 auto}
+@media (max-width:720px){
+  .gpai-house-fig{padding:0 var(--gutter)!important;margin-top:var(--s3)}
+  .gpai-house-fig .hk-figure{padding:var(--s2) var(--s15)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  body[data-gpai-house] *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+
+/* Links the generators colour inline (blue) are set in ink like every other link */
+body[data-gpai-house] a[style*="color"]{color:var(--ink)!important}

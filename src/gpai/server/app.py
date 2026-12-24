@@ -361,6 +361,25 @@ class ControlPlaneServer:
                     self._send_json(HTTPStatus.NOT_FOUND, {"error": "not_found", "path": path})
                     return
 
+                if parent.site_dir is not None and (
+                    path.startswith("/house-kit/") or path in ("/gpai-house.css", "/gpai-house.js")
+                ):
+                    # House-style skin shared by the cockpit, benchmark portal and inspector.
+                    root = parent.site_dir.resolve()
+                    target = (root / path.lstrip("/")).resolve()
+                    ctype = STATIC_CONTENT_TYPES.get(target.suffix.lower())
+                    if root in target.parents and target.is_file() and ctype is not None:
+                        data = target.read_bytes()
+                        self.send_response(HTTPStatus.OK)
+                        self.send_header("Content-Type", ctype)
+                        self.send_header("Content-Length", str(len(data)))
+                        self.send_header("X-Content-Type-Options", "nosniff")
+                        self.end_headers()
+                        self.wfile.write(data)
+                        return
+                    self._send_json(HTTPStatus.NOT_FOUND, {"error": "not_found", "path": path})
+                    return
+
                 if path in ("/", "/index.html") and parent.site_dir is not None:
                     index_file = parent.site_dir / "index.html"
                     if index_file.is_file():
