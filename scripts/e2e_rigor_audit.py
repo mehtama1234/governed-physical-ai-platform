@@ -2,7 +2,7 @@
 """Rigorous End-to-End Verification Audit for Governed Physical AI Platform (gpai).
 
 Executes 4 independent verification layers and writes a SHA-256 sealed
-`site/s2s/data/live_evidence.json` manifest so every figure shown on the
+`site/guide/data/live_evidence.json` manifest so every figure shown on the
 house-style editorial site comes from a real measured run:
 
   1. Clean-room zero-dependency wheel build & isolated venv import test.
@@ -32,7 +32,7 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SRC_DIR = REPO_ROOT / "src"
 GO_DIR = REPO_ROOT / "native" / "gpai_oif_verifier"
-OUT_JSON = REPO_ROOT / "site" / "s2s" / "data" / "live_evidence.json"
+OUT_JSON = REPO_ROOT / "site" / "guide" / "data" / "live_evidence.json"
 
 FLAGSHIP_CLI_SUITES: tuple[tuple[str, str, str], ...] = (
     ("sensor-coc", "v170.0.0", "Sensor-to-Actuator Chain-of-Custody Attestation"),
@@ -356,7 +356,7 @@ def main() -> int:
 
     all_passed = bool(layer1["passed"] and layer2["passed"] and layer3["passed"])
     payload: dict[str, Any] = {
-        "schema_version": "gpai.s2s.live_evidence.v1",
+        "schema_version": "gpai.guide.live_evidence.v1",
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "all_passed": all_passed,
         "physical_execution_authorized": False,

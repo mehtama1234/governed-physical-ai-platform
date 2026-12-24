@@ -12,7 +12,7 @@ Endpoints:
   GET  /                     -> 200 Executive Cockpit HTML (when site/index.html exists)
   POST /api/v1/gateway/evaluate -> 200 one fresh or stale proposal through a side-effect-free ActionGateway
   GET  /api/v1/oif/conformance  -> 200 live OIF-v1 verification of the conformance corpus (503 if absent)
-  GET  /s2s/                 -> 200 house-style drawing-kit UX (site/s2s/), self-hosted fonts, zero CDN
+  GET  /guide/                 -> 200 house-style drawing-kit UX (site/guide/), self-hosted fonts, zero CDN
 """
 
 from __future__ import annotations
@@ -338,15 +338,15 @@ class ControlPlaneServer:
                     self._send_json(HTTPStatus.OK, payload)
                     return
 
-                if (path == "/s2s" or path.startswith("/s2s/")) and parent.site_dir is not None:
-                    if path == "/s2s":
+                if (path == "/guide" or path.startswith("/guide/")) and parent.site_dir is not None:
+                    if path == "/guide":
                         self.send_response(HTTPStatus.MOVED_PERMANENTLY)
-                        self.send_header("Location", "/s2s/")
+                        self.send_header("Location", "/guide/")
                         self.send_header("Content-Length", "0")
                         self.end_headers()
                         return
-                    root = (parent.site_dir / "s2s").resolve()
-                    rel = path[len("/s2s/"):] or "index.html"
+                    root = (parent.site_dir / "guide").resolve()
+                    rel = path[len("/guide/"):] or "index.html"
                     target = (root / rel).resolve()
                     ctype = STATIC_CONTENT_TYPES.get(target.suffix.lower())
                     if root in target.parents and target.is_file() and ctype is not None:

@@ -16,11 +16,11 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-S2S_DIR = REPO_ROOT / "site" / "s2s"
-GUARDS_DIR = S2S_DIR / "house-kit" / "guards"
-PAGES = [str(S2S_DIR / name) for name in ("index.html", "domains.html", "federation.html", "whitepaper.html", "workbench.html", "ledger.html")]
-LABELS = str(S2S_DIR / "labels.txt")
-TOKENS = str(S2S_DIR / "house-kit" / "tokens.css")
+GUIDE_DIR = REPO_ROOT / "site" / "guide"
+GUARDS_DIR = GUIDE_DIR / "house-kit" / "guards"
+PAGES = [str(GUIDE_DIR / name) for name in ("index.html", "domains.html", "federation.html", "whitepaper.html", "workbench.html", "ledger.html")]
+LABELS = str(GUIDE_DIR / "labels.txt")
+TOKENS = str(GUIDE_DIR / "house-kit" / "tokens.css")
 BANNED_TERMS = str(GUARDS_DIR / "banned-terms.example.txt")
 
 
@@ -66,9 +66,9 @@ def main() -> int:
 
     # Static guards
     results.append(_run_guard("h1", "h1_guard.py", *PAGES))
-    results.append(_run_guard("token", "token_guard.py", str(S2S_DIR), "--token-file", TOKENS))
-    results.append(_run_guard("type", "type_guard.py", str(S2S_DIR)))
-    results.append(_run_guard("terms", "terms_guard.py", "--terms", BANNED_TERMS, *PAGES, str(S2S_DIR / "gpai-s2s.css")))
+    results.append(_run_guard("token", "token_guard.py", str(GUIDE_DIR), "--token-file", TOKENS))
+    results.append(_run_guard("type", "type_guard.py", str(GUIDE_DIR)))
+    results.append(_run_guard("terms", "terms_guard.py", "--terms", BANNED_TERMS, *PAGES, str(GUIDE_DIR / "gpai-guide.css")))
     results.append(_run_guard("one_label", "one_label_guard.py", *PAGES, "--labels", LABELS))
     results.append(_run_guard("words", "words_guard.py", *PAGES))
 
@@ -93,7 +93,7 @@ def main() -> int:
         for e in link_errors:
             print(f"[FAIL] {e}", file=sys.stderr)
 
-    ev_path = S2S_DIR / "data" / "live_evidence.json"
+    ev_path = GUIDE_DIR / "data" / "live_evidence.json"
     ev_ok = False
     if ev_path.is_file():
         ev = json.loads(ev_path.read_text(encoding="utf-8"))
