@@ -12,7 +12,7 @@ Endpoints:
   GET  /                     -> 200 Executive Cockpit HTML (when site/index.html exists)
   POST /api/v1/gateway/evaluate -> 200 one fresh or stale proposal through a side-effect-free ActionGateway
   GET  /api/v1/oif/conformance  -> 200 live OIF-v1 verification of the conformance corpus (503 if absent)
-  GET  /s2s/                 -> 200 S2S drawing-kit UX (site/s2s/), self-hosted fonts, zero CDN
+  GET  /s2s/                 -> 200 house-style drawing-kit UX (site/s2s/), self-hosted fonts, zero CDN
 """
 
 from __future__ import annotations

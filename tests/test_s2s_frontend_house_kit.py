@@ -1,4 +1,4 @@
-"""Tests for the Sense-to-Silicon (house-kit v2.0.0) editorial frontend & E2E evidence."""
+"""Tests for the house-style (house-kit v2.0.0) editorial frontend & E2E evidence."""
 from __future__ import annotations
 
 import json

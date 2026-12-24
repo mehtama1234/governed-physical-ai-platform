@@ -1,4 +1,4 @@
-# Honesty evidence labels for Governed Physical AI Platform (Sense-to-Silicon site)
+# Honesty evidence labels for Governed Physical AI Platform (house-style site)
 Measured local run
 Cross-platform CI verified
 Architecture diagram

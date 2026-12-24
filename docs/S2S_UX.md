@@ -1,4 +1,4 @@
-# S2S UX: the gateway as a scale model, wired to the control plane
+# House-style UX: the gateway as a scale model, wired to the control plane
 
 `site/s2s/` is a drawing-kit front end for the platform. It is served by the existing zero-dependency
 control-plane server (`src/gpai/server/app.py`), uses self-hosted fonts (`site/s2s/fonts/`, SIL OFL 1.1,
