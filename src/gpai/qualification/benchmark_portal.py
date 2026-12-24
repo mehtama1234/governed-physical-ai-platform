@@ -9597,7 +9597,8 @@ def _render_inline_svg_chart(hil_p99_us: float) -> str:
         f'xmlns="http://www.w3.org/2000/svg">',
         f'  <rect x="0" y="0" width="{width}" height="{height}" rx="10" fill="#070d18" />',
         '  <text x="18" y="26" fill="#e2e8f0" font-size="13" font-weight="700" '
-        'font-family="system-ui,-apple-system,sans-serif">v110.0.0 Autonomous Fleet Assurance — 3D Geofence UTM, OTA A/B Patcher, FMEA/STPA &amp; Go Ed25519 CRL · 9 Embodiments · 61 Tracks (0% – 100%)</text>',
+        'font-family="system-ui,-apple-system,sans-serif">v110.0.0 Autonomous Fleet Assurance — 3D Geofence UTM, OTA A/B Patcher, FMEA/STPA &amp; Go Ed25519 CRL · 9 Embodiments · '
+        f'{len(chart_rows)} Tracks (0% – 100%) · Measured</text>',
     ]
 
     for pct in (0, 25, 50, 75, 100):

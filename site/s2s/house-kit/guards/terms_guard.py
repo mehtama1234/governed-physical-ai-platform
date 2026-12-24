@@ -10,7 +10,7 @@ Keep the list private to the project (it names the things the project must never
 folder you scan, or pass it with --terms and it is skipped automatically.
 
     python3 -I guards/terms_guard.py --terms banned-terms.txt PATH...
-    python3 -I guards/terms_guard.py --site s2s PATH...      the shared words/core.txt plus words/s2s.txt
+    python3 -I guards/terms_guard.py --site NAME PATH...     the shared words/core.txt plus words/NAME.txt
     python3 -I guards/terms_guard.py --terms a.txt,b.txt PATH...   several lists, read as one
 
 A site list ADDS to words/core.txt (the words every site bans); it never takes one away.
@@ -111,6 +111,6 @@ if __name__ == "__main__":
             args.append(a)
     tf = opts.get("--terms") or (site_lists(opts["--site"]) if "--site" in opts else None)
     if not tf or not args:
-        sys.exit("usage: terms_guard.py --terms LIST | --site s2s|afs|sensemaking PATH... | --self-test")
+        sys.exit("usage: terms_guard.py --terms LIST | --site NAME PATH... | --self-test")
     bad, n = check(args, tf)
     sys.exit(report("terms", bad, n))

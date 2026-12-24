@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Sense-to-Silicon (house-kit v2.0.0) editorial frontend for GPAI.
+"""Build the house-style (house-kit v2.0.0) editorial frontend for GPAI.
 
 Reads measured verification evidence from `site/s2s/data/live_evidence.json` and
 renders 4 connected, zero-CDN, no-JS-safe, light/dark HTML pages under `site/s2s/`:
@@ -216,7 +216,6 @@ def _page_shell(
 <meta name="description" content="{_e(description)}">
 <link rel="stylesheet" href="house-kit/fonts.css">
 <link rel="stylesheet" href="house-kit/tokens.css">
-<link rel="stylesheet" href="house-kit/alias.css">
 <link rel="stylesheet" href="house-kit/components.css">
 <link rel="stylesheet" href="house-kit/premium.css">
 <link rel="stylesheet" href="house-kit/drawkit/drawkit.css">
@@ -287,7 +286,7 @@ def _build_landing(ev: dict[str, Any]) -> str:
 
     body = f"""
 <section class="hk-section">
-  <p class="gpai-kicker">Governed Physical AI · v{_e(inv["version"])} · Sense-to-Silicon Edition</p>
+  <p class="gpai-kicker">Governed Physical AI · v{_e(inv["version"])} · House Style Edition</p>
   <h1>Before a robot moves, who proves it will not hurt someone?</h1>
   <p class="hk-lede">A deterministic software safety gate, tamper-proof black box, and zero-Python verifier that blocks unsafe robot updates before release.</p>
   <div class="gpai-hero-actions">
@@ -403,7 +402,7 @@ def _build_landing(ev: dict[str, Any]) -> str:
 """
     return _page_shell(
         title="Start",
-        description="Governed Physical AI Platform — Sense-to-Silicon editorial landing page.",
+        description="Governed Physical AI Platform — house-style editorial landing page.",
         active_page="index.html",
         body_html=body,
         evidence=ev,
