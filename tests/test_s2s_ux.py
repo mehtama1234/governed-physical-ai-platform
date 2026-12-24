@@ -1,4 +1,4 @@
-"""S2S UX: live gateway preview, live OIF-v1 conformance endpoint, static UX serving, browser smoke test."""
+"""House-style UX: live gateway preview, live OIF-v1 conformance endpoint, static UX serving, browser smoke test."""
 
 from __future__ import annotations
 
