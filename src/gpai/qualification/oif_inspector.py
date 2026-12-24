@@ -1352,5 +1352,7 @@ def write_oif_inspector_html(output_path: Path | str) -> Path:
         .replace("__EMBEDDED_QUAD3D_SAMPLE_PEM__", json.dumps(pem_quad3d))
     )
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(html, encoding="utf-8")
+    from gpai.qualification.house_skin import apply_house_skin
+
+    out.write_text(apply_house_skin(html, "inspector", out.parent), encoding="utf-8")
     return out

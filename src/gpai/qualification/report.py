@@ -762,7 +762,9 @@ def build_executive_cockpit(packet: dict[str, Any], *, site_dir: Path) -> Path:
 </html>
 """
     out_path = site_dir / "index.html"
-    out_path.write_text(doc, encoding="utf-8")
+    from gpai.qualification.house_skin import apply_house_skin
+
+    out_path.write_text(apply_house_skin(doc, "cockpit", site_dir), encoding="utf-8")
     from gpai.qualification.oif_inspector import write_oif_inspector_html
 
     write_oif_inspector_html(site_dir / "inspector.html")
