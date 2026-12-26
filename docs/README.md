@@ -2,7 +2,14 @@
 
 Welcome to the canonical documentation index for **Governed Physical AI & Autonomy Platform (`gpai`)**.
 
-## Start Here
+## Plain-English Guides (Start Here — Simple Words, `v170.0.0`)
+
+- [01. Platform Overview (Plain English)](plain-english/01_PLATFORM_OVERVIEW.md) — What this platform is, why it exists, its 6 safety planes, and honest limits.
+- [02. All 12 Real-World Physical-AI Domains](plain-english/02_TWELVE_REAL_WORLD_DOMAINS.md) — Factory, hospital, ATEX, clinical, agriculture, grid HV, mining, maritime, rail, fab, SAR, and airspace/space explained simply.
+- [03. Math Proofs, Crypto Attestation, Go/WASM & Fleet Federation](plain-english/03_PROOFS_CRYPTO_AND_FEDERATION.md) — Fault trees, FMEDA, CBFs, black-box chain-of-custody, PQC, k-anonymous near-miss exchange, and parametric insurance.
+- [04. Connected Repositories & 6-Page Editorial Guide Website](plain-english/04_ECOSYSTEM_AND_FRONTEND_GUIDE.md) — How the connected GitHub repositories and the 14-guard editorial frontend fit together.
+
+## Technical Onboarding & Reference
 
 - [Getting Started (Pick Your Role)](GETTING_STARTED.md) — 3-command onboarding for Robotics Engineers, ML/RL Engineers, and Safety Auditors.
 - [Production Python SDK Guide](SDK_GUIDE.md) — `GPAIClient`, typed exceptions, 1D/2D shields, OIF-v1 ingestion, and runnable examples.
