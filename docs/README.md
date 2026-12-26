@@ -2,12 +2,17 @@
 
 Welcome to the canonical documentation index for **Governed Physical AI & Autonomy Platform (`gpai`)**.
 
-## Plain-English Guides (Start Here — Simple Words, `v170.0.0`)
+## Plain-English Zero-Prerequisite Handbook (Start Here — `v170.0.0`)
 
-- [01. Platform Overview (Plain English)](plain-english/01_PLATFORM_OVERVIEW.md) — What this platform is, why it exists, its 6 safety planes, and honest limits.
-- [02. All 12 Real-World Physical-AI Domains](plain-english/02_TWELVE_REAL_WORLD_DOMAINS.md) — Factory, hospital, ATEX, clinical, agriculture, grid HV, mining, maritime, rail, fab, SAR, and airspace/space explained simply.
-- [03. Math Proofs, Crypto Attestation, Go/WASM & Fleet Federation](plain-english/03_PROOFS_CRYPTO_AND_FEDERATION.md) — Fault trees, FMEDA, CBFs, black-box chain-of-custody, PQC, k-anonymous near-miss exchange, and parametric insurance.
-- [04. Connected Repositories & 6-Page Editorial Guide Website](plain-english/04_ECOSYSTEM_AND_FRONTEND_GUIDE.md) — How the connected GitHub repositories and the 14-guard editorial frontend fit together.
+Read from scratch with **no prior background** in robotics, physics, math, cryptography, or safety law. Every concept, unit, and formula is built recursively from everyday examples and worked numbers:
+
+- [00. Zero-Prerequisite Primer](plain-english/00_ZERO_PREREQUISITE_PRIMER.md) — Start here if you know nothing about robots, AI brains, determinism, fail-closed switches, `NaN`, digital fingerprints (SHA-256), or math proofs vs. tests.
+- [01. Platform Overview: Life of One Robot Command](plain-english/01_PLATFORM_OVERVIEW.md) — Step-by-step trace from sensor reading to `ActionGateway` verdict, 3 worked numerical examples, all 6 safety planes, measured `v170.0.0` facts, honest limits (`physical_execution_authorized: false`), and a 60-second walkthrough.
+- [02. Domains 1–4: Indoor & Human-Shared Robots](plain-english/02_DOMAINS_INDOOR_AND_HUMAN_SHARED.md) — Factories & delicate grip, smart buildings/elevators/fire egress/quiet zones, explosive atmospheres (ATEX), and clinical/pharmacy cleanrooms (`USP <797>`).
+- [03. Domains 5–8: Outdoor & Critical Infrastructure](plain-english/03_DOMAINS_OUTDOOR_AND_INFRASTRUCTURE.md) — Agriculture & forestry, high-voltage power grids (`15 kV`–`500 kV`), mining & excavation, and maritime & port cranes.
+- [04. Domains 9–12: Transit, Cleanrooms, Disaster & Frontier](plain-english/04_DOMAINS_TRANSIT_CLEANROOM_DISASTER_FRONTIER.md) — Rail & level crossings, semiconductor fabs & cryogenics, wildfire & search-and-rescue, and airspace/underwater/surgical/orbital shields.
+- [05. Math Proofs, Cryptography & Independent Go/WASM From Scratch](plain-english/05_MATH_PROOFS_AND_CRYPTO_FROM_SCRATCH.md) — Fault trees (`SIL`), FMEDA (`FIT`/`ASIL`), Assume-Guarantee contracts, Control Barrier Functions, invariant synthesis, black-box chains, post-quantum signatures, quorum keys, and independent Go/WebAssembly verification.
+- [06. Privacy, Global Laws, Fleet Federation, Insurance & Ecosystem](plain-english/06_FEDERATION_REGULATIONS_AND_ECOSYSTEM.md) — EU/US/JP data residency, 6-standard regulatory matrix, ISO 42001 drift revocation (`PSI`), `k >= 3` anonymous near-miss sharing, parametric robotics insurance, connected GitHub repos, and the 6-page `site/guide/` website with its 14 guards.
 
 ## Technical Onboarding & Reference
 
